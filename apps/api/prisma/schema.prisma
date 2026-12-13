@@ -1,0 +1,417 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String          @id @default(uuid()) @db.Uuid
+  email          String          @unique
+  password_hash  String
+  display_name   String
+  status         String
+  created_at     DateTime        @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime        @default(now()) @db.Timestamptz(3)
+  roles          UserRole[]
+  sessions       Session[]
+  courses        Course[]
+  tests          Test[]
+  media_assets   MediaAsset[]
+  enrollments    Enrollment[]
+  flashCards     FlashCard[]
+  attempts       Attempt[]
+  teacherReviews TeacherReview[]
+
+  @@map("users")
+}
+
+model UserRole {
+  user_id    String   @db.Uuid
+  role       String
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  user       User     @relation(fields: [user_id], references: [id])
+
+  @@id([user_id, role])
+  @@map("user_roles")
+}
+
+model Session {
+  id                 String    @id @default(uuid()) @db.Uuid
+  user_id            String    @db.Uuid
+  refresh_token_hash String    @unique
+  expires_at         DateTime  @db.Timestamptz(3)
+  revoked_at         DateTime? @db.Timestamptz(3)
+  created_at         DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [user_id], references: [id])
+
+  @@map("sessions")
+}
+
+model ExamType {
+  id         String   @id @default(uuid()) @db.Uuid
+  code       String   @unique
+  name       String
+  status     String
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @db.Timestamptz(3)
+  courses    Course[]
+  tests      Test[]
+
+  @@map("exam_types")
+}
+
+model Course {
+  id              String   @id @default(uuid()) @db.Uuid
+  exam_type_id    String   @db.Uuid
+  owner_id        String   @db.Uuid
+  slug            String   @unique
+  title           String
+  description     String
+  status          String
+  final_test_id   String?  @db.Uuid
+  min_final_score Decimal? @db.Decimal(8, 2)
+  created_at      DateTime @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime @default(now()) @db.Timestamptz(3)
+
+  exam_type   ExamType     @relation(fields: [exam_type_id], references: [id])
+  owner       User         @relation(fields: [owner_id], references: [id])
+  test        Test?        @relation(fields: [final_test_id, exam_type_id], references: [id, exam_type_id], onDelete: Restrict)
+  lessions    Lesson[]
+  enrollments Enrollment[]
+
+  @@map("courses")
+}
+
+model Lesson {
+  id               String           @id @default(uuid()) @db.Uuid
+  course_id        String           @db.Uuid
+  position         Int
+  title            String
+  content_md       String
+  media_id         String?          @db.Uuid
+  practice_test_id String?          @db.Uuid
+  is_required      Boolean          @default(false)
+  created_at       DateTime         @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime         @default(now()) @db.Timestamptz(3)
+  course           Course           @relation(fields: [course_id], references: [id])
+  media            MediaAsset?      @relation(fields: [media_id], references: [id])
+  practice_test    Test?            @relation(fields: [practice_test_id], references: [id])
+  lessonProgresses LessonProgress[]
+
+  @@unique([course_id, position])
+  @@unique([id, course_id])
+  @@map("lessons")
+}
+
+model Enrollment {
+  id               String           @id @default(uuid()) @db.Uuid
+  user_id          String           @db.Uuid
+  course_id        String           @db.Uuid
+  status           String
+  enrolled_at      DateTime         @default(now()) @db.Timestamptz(3)
+  completed_at     DateTime?        @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime         @default(now()) @db.Timestamptz(3)
+  user             User             @relation(fields: [user_id], references: [id])
+  course           Course           @relation(fields: [course_id], references: [id])
+  lessonProgresses LessonProgress[]
+  attempts         Attempt[]
+  credentials      Credential[]
+
+  @@unique([user_id, course_id])
+  @@unique([id, course_id])
+  @@unique([id, user_id])
+  @@map("enrollments")
+}
+
+model LessonProgress {
+  enrollment_id  String     @db.Uuid
+  lesson_id      String     @db.Uuid
+  course_id      String     @db.Uuid
+  status         String
+  last_viewed_at DateTime   @default(now()) @db.Timestamptz(3)
+  completed_at   DateTime?  @default(now()) @db.Timestamptz(3)
+  enrollment     Enrollment @relation(fields: [enrollment_id, course_id], references: [id, course_id])
+  lesson         Lesson     @relation(fields: [lesson_id, course_id], references: [id, course_id])
+
+  @@id([enrollment_id, lesson_id])
+  @@map("lesson_progress")
+}
+
+model Test {
+  id           String    @id @default(uuid()) @db.Uuid
+  exam_type_id String    @db.Uuid
+  owner_id     String    @db.Uuid
+  slug         String
+  title        String
+  archived_at  DateTime? @db.Timestamptz(3)
+  created_at   DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at   DateTime  @default(now()) @db.Timestamptz(3)
+
+  exam_type        ExamType      @relation(fields: [exam_type_id], references: [id])
+  owner            User          @relation(fields: [owner_id], references: [id])
+  final_courses    Course[]
+  practice_lessons Lesson[]
+  testVersions     TestVersion[]
+
+  @@unique([exam_type_id, slug])
+  @@unique([id, exam_type_id])
+  @@map("tests")
+}
+
+model TestVersion {
+  id               String    @id @default(uuid()) @db.Uuid
+  test_id          String    @db.Uuid
+  version_no       Int
+  status           String
+  title_snapshot   String
+  duration_seconds Int
+  scoring_config   Json
+  published_at     DateTime? @db.Timestamptz(3)
+  created_at       DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(3)
+
+  test         Test          @relation(fields: [test_id], references: [id])
+  testSections TestSection[]
+  attempts     Attempt[]
+
+  @@unique([test_id, version_no])
+  @@map("test_versions")
+}
+
+model TestSection {
+  id                String           @id @default(uuid()) @db.Uuid
+  test_version_id   String           @db.Uuid
+  code              String
+  skill             String
+  position          Int
+  title             String
+  suggested_seconds Int?
+  grading_mode      String
+  rubric_config     Json?
+  testVersion       TestVersion      @relation(fields: [test_version_id], references: [id])
+  questionGroups    QuestionGroup[]
+  attemptSections   AttemptSection[]
+
+  @@unique([test_version_id, code])
+  @@unique([test_version_id, position])
+  @@unique([id, test_version_id])
+  @@map("test_sections")
+}
+
+model QuestionGroup {
+  id              String      @id @default(uuid()) @db.Uuid
+  test_version_id String      @db.Uuid
+  section_id      String      @db.Uuid
+  position        Int
+  prompt_md       String?
+  audio_id        String?     @db.Uuid
+  transcript      String?
+  testSection     TestSection @relation(fields: [section_id, test_version_id], references: [id, test_version_id])
+  mediaAsset      MediaAsset? @relation(fields: [audio_id], references: [id])
+  questions       Question[]
+
+  @@unique([section_id, position])
+  @@unique([id, section_id, test_version_id])
+  @@map("question_groups")
+}
+
+model MediaAsset {
+  id          String   @id @default(uuid()) @db.Uuid
+  uploader_id String   @db.Uuid
+  object_key  String   @unique
+  kind        String
+  mime_type   String
+  size_bytes  BigInt
+  duration_ms Int?
+  status      String
+  created_at  DateTime @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime @default(now()) @db.Timestamptz(3)
+
+  uploader       User            @relation(fields: [uploader_id], references: [id])
+  lessons        Lesson[]
+  questionGroups QuestionGroup[]
+  questions      Question[]
+  attemptAnswers AttemptAnswer[]
+
+  @@map("media_assets")
+}
+
+model Question {
+  id              String          @id @default(uuid()) @db.Uuid
+  test_version_id String          @db.Uuid
+  section_id      String          @db.Uuid
+  group_id        String          @db.Uuid
+  position        Int
+  type            String
+  subtype         String
+  prompt_md       String
+  image_id        String?         @db.Uuid
+  choice_config   Json?
+  max_points      Decimal         @default(10) @db.Decimal(8, 2)
+  questionGroup   QuestionGroup   @relation(fields: [group_id, section_id, test_version_id], references: [id, section_id, test_version_id])
+  mediaAsset      MediaAsset?     @relation(fields: [image_id], references: [id])
+  answerKeys      AnswerKey[]
+  flashCards      FlashCard[]
+  attemptAnswers  AttemptAnswer[]
+
+  @@unique([group_id, position])
+  @@unique([id, section_id, test_version_id])
+  @@map("questions")
+}
+
+model AnswerKey {
+  question_id    String  @id @db.Uuid
+  key_data       Json
+  explanation_md String?
+
+  question Question @relation(fields: [question_id], references: [id])
+
+  @@map("answer_keys")
+}
+
+model Attempt {
+  id                String           @id @default(uuid()) @db.Uuid
+  user_id           String           @db.Uuid
+  test_version_id   String           @db.Uuid
+  enrollment_id     String?          @db.Uuid
+  client_request_id String
+  mode              String
+  status            String
+  started_at        DateTime
+  deadline_at       DateTime?
+  submitted_at      DateTime?
+  graded_at         DateTime?
+  revision          Int
+  overall_score     Decimal?         @db.Decimal(8, 2)
+  completion_reason String?
+  user              User             @relation(fields: [user_id], references: [id])
+  testVersion       TestVersion      @relation(fields: [test_version_id], references: [id])
+  enrollment        Enrollment?      @relation(fields: [enrollment_id, user_id], references: [id, user_id])
+  attemptSections   AttemptSection[]
+  credentials       Credential[]
+
+  @@unique([user_id, client_request_id])
+  @@unique([id, test_version_id])
+  @@unique([id, enrollment_id])
+  @@map("attempts")
+}
+
+model AttemptSection {
+  attempt_id      String   @db.Uuid
+  section_id      String   @db.Uuid
+  test_version_id String   @db.Uuid
+  grading_status  String
+  raw_points      Decimal? @db.Decimal(8, 2)
+  scaled_points   Decimal? @db.Decimal(8, 2)
+
+  attempt        Attempt         @relation(fields: [attempt_id, test_version_id], references: [id, test_version_id])
+  testSection    TestSection     @relation(fields: [section_id, test_version_id], references: [id, test_version_id])
+  attemptAnswers AttemptAnswer[]
+  teacherReviews TeacherReview[]
+
+  @@id([attempt_id, section_id])
+  @@unique([attempt_id, section_id, test_version_id])
+  @@map("attempt_sections")
+}
+
+model AttemptAnswer {
+  attempt_id      String         @db.Uuid
+  question_id     String         @db.Uuid
+  section_id      String         @db.Uuid
+  test_version_id String         @db.Uuid
+  answer_date     Json?
+  media_id        String?        @db.Uuid
+  is_correct      Boolean?
+  awarded_points  Decimal        @db.Decimal(8, 2)
+  saved_at        DateTime       @default(now()) @db.Timestamptz(3)
+  attemptSection  AttemptSection @relation(fields: [attempt_id, section_id, test_version_id], references: [attempt_id, section_id, test_version_id])
+  question        Question       @relation(fields: [question_id, section_id, test_version_id], references: [id, section_id, test_version_id])
+  mediaAsset      MediaAsset?    @relation(fields: [media_id], references: [id])
+
+  @@id([attempt_id, question_id])
+  @@map("attempt_answers")
+}
+
+model TeacherReview {
+  id               String         @id @default(uuid()) @db.Uuid
+  attempt_id       String         @db.Uuid
+  section_id       String         @db.Uuid
+  reviewer_id      String         @db.Uuid
+  revision_no      Int
+  criterion_scores Json
+  section_score    Decimal        @db.Decimal(8, 2)
+  feedback         String
+  created_at       DateTime       @default(now()) @db.Timestamptz(3)
+  attemptSection   AttemptSection @relation(fields: [attempt_id, section_id], references: [attempt_id, section_id])
+  reviewer         User           @relation(fields: [reviewer_id], references: [id])
+
+  @@unique([attempt_id, section_id, revision_no])
+  @@map("teacher_reviews")
+}
+
+model Credential {
+  id                    String    @id @default(uuid()) @db.Uuid
+  enrollment_id         String    @db.Uuid
+  qualifying_attempt_id String?   @db.Uuid
+  public_code           String    @unique
+  status                String
+  signed_payload        Bytes
+  content_hash          Bytes     @unique
+  signing_key_id        String
+  chain_id              BigInt
+  contract_address      String
+  issued_at             DateTime?
+  revoked_at            DateTime?
+  created_at            DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at            DateTime  @default(now()) @db.Timestamptz(3)
+
+  enrollment        Enrollment @relation(fields: [enrollment_id], references: [id])
+  qualifyingAttempt Attempt?   @relation(fields: [qualifying_attempt_id, enrollment_id], references: [id, enrollment_id])
+
+  credentialJobs CredentialJob[]
+
+  @@map("credentials")
+}
+
+model CredentialJob {
+  id            String     @id @default(uuid()) @db.Uuid
+  credential_id String     @db.Uuid
+  action        String
+  status        String
+  tx_hash       String?
+  retry_count   Int
+  next_retry_at DateTime?
+  last_error    String?
+  created_at    DateTime   @default(now()) @db.Timestamptz(3)
+  confirmed_at  DateTime?  @default(now()) @db.Timestamptz(3)
+  credential    Credential @relation(fields: [credential_id], references: [id])
+
+  @@unique([credential_id, action])
+  @@map("credential_jobs")
+}
+
+model FlashCard {
+  id                 String    @id @default(uuid()) @db.Uuid
+  user_id            String    @db.Uuid
+  front              String
+  back               String
+  source_question_id String?   @db.Uuid
+  due_at             DateTime  @db.Timestamptz(3)
+  interval_days      Int
+  last_reviewed_at   DateTime? @db.Timestamptz(3)
+  created_at         DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime  @default(now()) @db.Timestamptz(3)
+  user               User      @relation(fields: [user_id], references: [id])
+  question           Question? @relation(fields: [source_question_id], references: [id])
+
+  @@map("flashcards")
+}

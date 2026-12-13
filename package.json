@@ -1,0 +1,14 @@
+{
+  "name": "lingostep",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "build": "npm run build --workspace @lingostep/api",
+    "start": "npm run start --workspace @lingostep/api",
+    "start:dev": "npm run start:dev --workspace @lingostep/api",
+    "start:prod": "npm run start:prod --workspace @lingostep/api",
+    "test": "npm run test --workspace @lingostep/api",
+    "test:e2e": "npm run test:e2e --workspace @lingostep/api",
+    "test:cov": "npm run test:cov --workspace @lingostep/api"
+  }
+}
