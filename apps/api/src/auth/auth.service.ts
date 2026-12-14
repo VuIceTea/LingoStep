@@ -4,6 +4,7 @@ import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { RegisterDto } from './dto/register.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LoginDto } from './dto/login.dto.js';
+import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 
 @Injectable()
 export class AuthService {
@@ -57,7 +58,64 @@ export class AuthService {
             throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
         }
 
-        const { accessToken, expiresIn } = await this.tokenService.issue(user.id, { method: 'password' });
-        return { accessToken, expiresIn };
+        return this.tokenService.issue(user.id, {
+            method: 'password',
+        });
+    }
+
+    async refresh(dto: RefreshTokenDto) {
+        return this.tokenService.refresh(dto.refreshToken, {
+            claims: async (claims, userId) => {
+                const user = await this.prisma.user.findFirst({
+                    where: {
+                        id: userId,
+                        status: 'active',
+                    },
+                    select: {
+                        id: true
+                    },
+                });
+                if (!user) {
+                    throw new UnauthorizedException('Tài khoản không còn hoạt động');
+                }
+                return claims;
+            },
+        });
+    }
+
+    async logout(dto: RefreshTokenDto) {
+        await this.tokenService.revoke(dto.refreshToken);
+    }
+
+    async logoutAll(userId: string) {
+        await this.tokenService.revokeAll(userId);
+    }
+
+    async getSessions(userId: string) {
+        return this.prisma.session.findMany({
+            where: {
+                user_id: userId,
+                revoked_at: null,
+                expires_at: {
+                    gt: new Date(),
+                },
+                refresh_tokens: {
+                    some: {
+                        used_at: null,
+                        expires_at: {
+                            gt: new Date()
+                        }
+                    }
+                }
+            },
+            select: {
+                id: true,
+                created_at: true,
+                expires_at: true
+            },
+            orderBy: {
+                created_at: 'desc'
+            }
+        })
     }
 }

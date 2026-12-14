@@ -1,9 +1,11 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import type { RegisterDto } from './dto/register.dto.js';
 import { registerSchema } from './dto/register.dto.js';
-import { Public } from '@nestjs/authentication';
+import { CurrentUser, Public } from '@nestjs/authentication';
 import { loginSchema, type LoginDto } from './dto/login.dto.js';
+import { type RefreshTokenDto, refreshTokenSchema } from './dto/refresh-token.dto.js';
+import { type CurrentAccount } from './jwt-auth.provider.js';
 
 @Controller('auth')
 export class AuthController {
@@ -20,5 +22,31 @@ export class AuthController {
   @HttpCode(200)
   login(@Body({ schema: loginSchema }) dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @Public()
+  @Post('refresh')
+  @HttpCode(200)
+  refresh(@Body({ schema: refreshTokenSchema }) dto: RefreshTokenDto,) {
+    return this.authService.refresh(dto)
+  }
+
+  @Public()
+  @Post('logout')
+  @HttpCode(204)
+  logout(@Body({ schema: refreshTokenSchema }) dto: RefreshTokenDto) {
+    return this.authService.logout(dto)
+  }
+
+  @Public()
+  @Post('logout-all')
+  @HttpCode(204)
+  logoutAll(@CurrentUser() user: CurrentAccount) {
+    return this.authService.logoutAll(user.id)
+  }
+
+  @Get('sessions')
+  getSession(@CurrentUser() user: CurrentAccount) {
+    return this.authService.getSessions((user.id))
   }
 }
