@@ -98,9 +98,6 @@ export class PrismaRefreshTokenStore implements RefreshTokenStore {
                 revoked_at: true
             }
         });
-        if (!session) {
-            return true
-        }
         return !session || session.revoked_at !== null
     }
     async revokeUserRefreshTokens(userId: string): Promise<void> {

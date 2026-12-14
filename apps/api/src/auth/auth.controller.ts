@@ -38,7 +38,6 @@ export class AuthController {
     return this.authService.logout(dto)
   }
 
-  @Public()
   @Post('logout-all')
   @HttpCode(204)
   logoutAll(@CurrentUser() user: CurrentAccount) {
@@ -47,6 +46,6 @@ export class AuthController {
 
   @Get('sessions')
   getSession(@CurrentUser() user: CurrentAccount) {
-    return this.authService.getSessions((user.id))
+    return this.authService.getSessions(user.id)
   }
 }
