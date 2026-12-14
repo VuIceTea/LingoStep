@@ -16,7 +16,10 @@ import { AuthenticationModule } from '@nestjs/authentication';
         }
         return {
           accessToken: { key, ttl: '15m' },
-          refreshToken: false
+          refreshToken: {
+            ttl: '7d',
+            absoluteTtl: '30d',
+          }
         }
       }
     }),

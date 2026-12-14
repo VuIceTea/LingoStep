@@ -3,10 +3,10 @@ import { AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from "@nest
 import { PrismaService } from "../prisma/prisma.service.js";
 
 export type CurrentAccount = {
-    id: String,
-    email: String,
-    displayName: String,
-    roles: String[],
+    id: string,
+    email: string,
+    displayName: string,
+    roles: string[],
     emailVerified: boolean
 };
 
