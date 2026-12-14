@@ -1,14 +1,16 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { PasswordHasher } from '@nestjs/authentication';
+import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { RegisterDto } from './dto/register.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { LoginDto } from './dto/login.dto.js';
 
 @Injectable()
 export class AuthService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly passwordHasher: PasswordHasher,
+        private readonly tokenService: TokenService,
     ) { }
 
     async register(dto: RegisterDto) {
@@ -41,5 +43,21 @@ export class AuthService {
             }
             throw error;
         }
+    }
+
+    async login(dto: LoginDto) {
+        const user = await this.prisma.user.findUnique({
+            where: { email: dto.email },
+            select: { id: true, password_hash: true, status: true }
+        });
+
+        const passwordIsValid = await this.passwordHasher.verify(dto.password, user?.password_hash)
+
+        if (!user || !passwordIsValid || user.status !== 'active') {
+            throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
+        }
+
+        const { accessToken, expiresIn } = await this.tokenService.issue(user.id, { method: 'password' });
+        return { accessToken, expiresIn };
     }
 }

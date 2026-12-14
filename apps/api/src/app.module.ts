@@ -4,10 +4,27 @@ import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ExamTypesModule } from './exam-types/exam-types.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { AuthenticationModule } from '@nestjs/authentication';
 
 @Module({
-  imports: [PrismaModule, ExamTypesModule, AuthModule],
+  imports: [
+    AuthenticationModule.forRootAsync({
+      useFactory: () => {
+        const key = process.env.JWT_SECRET;
+        if (!key) {
+          throw new Error('JWT is required');
+        }
+        return {
+          accessToken: { key, ttl: '15m' },
+          refreshToken: false
+        }
+      }
+    }),
+    PrismaModule,
+    ExamTypesModule,
+    AuthModule
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

@@ -2,11 +2,13 @@ import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';;
 import { PrismaModule } from '../prisma/prisma.module.js';
-import { PasswordHasher } from '@nestjs/authentication';
+import { MeController } from './me.controller.js';
+import { JwtAuthProvider } from './jwt-auth.provider.js';
 
 @Module({
   imports: [PrismaModule],
-  controllers: [AuthController],
-  providers: [AuthService, { provide: PasswordHasher, useFactory: () => new PasswordHasher() }],
+  controllers: [AuthController, MeController],
+  providers: [AuthService, JwtAuthProvider],
 })
+
 export class AuthModule { }
