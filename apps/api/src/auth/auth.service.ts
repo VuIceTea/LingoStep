@@ -5,6 +5,7 @@ import { RegisterDto } from './dto/register.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
+import { Role } from '../common/enums/role.enum.js';
 
 @Injectable()
 export class AuthService {
@@ -26,7 +27,7 @@ export class AuthService {
                     status: 'active',
                     roles: {
                         create: {
-                            role: 'student'
+                            role: Role.STUDENT
                         }
                     }
                 },
