@@ -4,11 +4,14 @@ import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ExamTypesModule } from './exam-types/exam-types.module.js';
 import { AuthModule } from './auth/auth.module.js';
-import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthenticationGuard, AuthenticationModule } from '@nestjs/authentication';
+import { APP_GUARD } from '@nestjs/core';
+import { RolesGuard } from './common/guards/roles.guard.js';
 
 @Module({
   imports: [
     AuthenticationModule.forRootAsync({
+      globalGuard: false,
       useFactory: () => {
         const key = process.env.JWT_SECRET;
         if (!key) {
@@ -28,6 +31,16 @@ import { AuthenticationModule } from '@nestjs/authentication';
     AuthModule
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useExisting: AuthenticationGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    }
+  ],
 })
 export class AppModule { }
