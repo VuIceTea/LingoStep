@@ -67,7 +67,9 @@ export class ExamTypesService {
           code: {
             contains: keyword,
             mode: 'insensitive'
-          },
+          }
+        },
+        {
           name: {
             contains: keyword,
             mode: 'insensitive'
