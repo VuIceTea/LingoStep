@@ -2,7 +2,8 @@ import { Test } from '@nestjs/testing';
 import { ExamTypesService } from './exam-types.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ExamTypeStatus } from '../common/enums/exam-type-status.enum.js';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, ConflictException } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client.js';
 
 describe('ExamTypesService', () => {
   let service: ExamTypesService;
@@ -17,6 +18,16 @@ describe('ExamTypesService', () => {
     },
     $transaction: vi.fn(),
   };
+
+  function createPrismaError(code: string) {
+    return new Prisma.PrismaClientKnownRequestError(
+      `Mock Prisma error: ${code}`,
+      {
+        code,
+        clientVersion: Prisma.prismaVersion.client,
+      },
+    );
+  }
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -137,6 +148,80 @@ describe('ExamTypesService', () => {
         hasNextPage: true,
         hasPreviousPage: true,
       });
+    });
+  });
+
+  describe('create', () => {
+    it('should throw an Conflict Exception when exam type code already exists', async () => {
+      const dto = {
+        code: 'IELTS',
+        name: 'IELTS Academic',
+        status: ExamTypeStatus.ACTIVE,
+      }
+      mockPrisma.examType.create.mockRejectedValue(createPrismaError('P2002'));
+      await expect(service.create(dto)).rejects.toThrow(ConflictException);
+    })
+
+    it('should rethrow unexpected errors', async () => {
+      const dto = {
+        code: 'IELTS',
+        name: 'IELTS Academic',
+        status: ExamTypeStatus.ACTIVE,
+      };
+
+      const error = new Error('Database connection failed');
+
+      mockPrisma.examType.create.mockRejectedValue(error);
+
+      await expect(service.create(dto)).rejects.toBe(error);
+    });
+
+    describe('update', () => {
+      it('should throw ConflictException when updating to an existing code', async () => {
+        const id = 'exam-01';
+        const dto = { code: 'IELTS' };
+        mockPrisma.examType.update.mockRejectedValue(createPrismaError('P2002'),);
+        await expect(service.update(id, dto)).rejects.toThrow(ConflictException);
+      });
+    });
+
+    it('should throw NotFoundException when updating a missing exam type', async () => {
+      const id = 'exam-01';
+      const dto = { name: 'TOEIC Listening & Reading' };
+
+      mockPrisma.examType.update.mockRejectedValue(createPrismaError('P2025'));
+
+      await expect(service.update(id, dto)).rejects.toThrow(NotFoundException);
+    });
+
+    it('should rethrow unhandled Prisma errors', async () => {
+      const id = 'exam-01';
+      const dto = { name: 'TOEIC', };
+      const error = createPrismaError('P2003');
+
+      mockPrisma.examType.update.mockRejectedValue(error);
+
+      await expect(service.update(id, dto)).rejects.toBe(error);
+    });
+
+    describe('updateStatus', () => {
+      it('should throw NotFoundException when exam type does not exist', async () => {
+        const id = 'exam-01';
+        const dto = { status: ExamTypeStatus.INACTIVE, };
+
+        mockPrisma.examType.update.mockRejectedValue(createPrismaError('P2025'),);
+        await expect(service.updateStatus(id, dto)).rejects.toThrow(NotFoundException);
+      });
+    });
+
+    it('should rethrow unexpected errors', async () => {
+      const id = 'exam-01';
+      const dto = { status: ExamTypeStatus.ACTIVE, };
+      const error = new Error('Database connection failed');
+
+      mockPrisma.examType.update.mockRejectedValue(error);
+
+      await expect(service.updateStatus(id, dto),).rejects.toBe(error);
     });
   });
 });
