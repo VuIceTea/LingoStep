@@ -4,6 +4,8 @@ import { Role } from '../common/enums/role.enum.js';
 import { createExamTypeSchema, type CreateExamTypeDto } from './dto/create-exam-type.dto.js';
 import { ExamTypesService } from './exam-types.service.js';
 import { type UpdateExamTypeDto, updateExamTypeSchema } from './dto/update-exam-type.dto.js';
+import { type UpdateExamTypeStatusDto, updateExamTypeStatusSchema } from './dto/update-exam-type-status.dto.js';
+import { type QueryExamTypeDto, queryExamTypeSchema } from './dto/query-exam-type.dto.js';
 
 @Roles(Role.ADMIN)
 @Controller('admin/exam-types')
@@ -16,8 +18,8 @@ export class AdminExamTypesController {
   }
 
   @Get()
-  findAllForAdmin() {
-    return this.examTypesService.findAllForAdmin();
+  findAllForAdmin(@Query({ schema: queryExamTypeSchema }) query: QueryExamTypeDto) {
+    return this.examTypesService.findAllForAdmin(query);
   }
 
   @Get(':id')
@@ -25,8 +27,13 @@ export class AdminExamTypesController {
     return this.examTypesService.findOneForAdmin(id);
   }
 
-  @Patch('id')
+  @Patch(':id')
   update(@Param('id', ParseUUIDPipe) id: string, @Body({ schema: updateExamTypeSchema }) dto: UpdateExamTypeDto) {
     return this.examTypesService.update(id, dto);
+  }
+
+  @Patch(':id/status')
+  updateStatus(@Param('id', ParseUUIDPipe) id: string, @Body({ schema: updateExamTypeStatusSchema }) dto: UpdateExamTypeStatusDto) {
+    return this.examTypesService.updateStatus(id, dto)
   }
 }
