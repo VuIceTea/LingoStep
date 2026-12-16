@@ -25,7 +25,7 @@ export class AdminExamTypesController {
     return this.examTypesService.findOneForAdmin(id);
   }
 
-  @Patch('id')
+  @Patch(':id')
   update(@Param('id', ParseUUIDPipe) id: string, @Body({ schema: updateExamTypeSchema }) dto: UpdateExamTypeDto) {
     return this.examTypesService.update(id, dto);
   }
