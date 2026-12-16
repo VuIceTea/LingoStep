@@ -5,6 +5,8 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateExamTypeDto } from './dto/create-exam-type.dto.js';
 import type { UpdateExamTypeDto } from './dto/update-exam-type.dto.js';
 import type { UpdateExamTypeStatusDto } from './dto/update-exam-type-status.dto.js';
+import { QueryExamTypeDto } from './dto/query-exam-type.dto.js';
+import { meta } from 'zod/v4/core';
 
 @Injectable()
 export class ExamTypesService {
@@ -51,11 +53,63 @@ export class ExamTypesService {
     return examType;
   }
 
-  findAllForAdmin() {
-    return this.prisma.examType.findMany({
-      select: { id: true, code: true, name: true, status: true, created_at: true, updated_at: true },
-      orderBy: { name: 'asc', }
-    });
+  async findAllForAdmin(query: QueryExamTypeDto) {
+    const { search, status, page, limit } = query;
+    const skip = (page - 1) * limit;
+    const where: Prisma.ExamTypeWhereInput = {};
+    if (status) {
+      where.status = status;
+    }
+    if (search) {
+      const keyword = search.replace(/[\\%_]/g, '\\$&');
+      where.OR = [
+        {
+          code: {
+            contains: keyword,
+            mode: 'insensitive'
+          },
+          name: {
+            contains: keyword,
+            mode: 'insensitive'
+          }
+        }
+      ]
+    }
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.examType.findMany({
+        where,
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          status: true,
+          created_at: true,
+          updated_at: true
+        },
+        orderBy: [
+          { name: 'asc' },
+          { id: 'asc' }
+        ]
+      }),
+      this.prisma.examType.count({ where }),
+    ],
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, })
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      data,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1
+      }
+    }
   }
 
   async findOneForAdmin(id: string) {
