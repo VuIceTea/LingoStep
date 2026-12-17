@@ -2,6 +2,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Controller, Get } from '@nestjs/common';
 import type { CurrentAccount } from './jwt-auth.provider.js';
 import {
+  ApiBearerAuth,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -11,6 +12,7 @@ import { unauthorized } from '../common/swagger/error-responses.js';
 import { currentAccount } from './dto/auth.responses.js';
 
 @ApiTags('Users')
+@ApiBearerAuth()
 @Controller('me')
 export class MeController {
   @Get()

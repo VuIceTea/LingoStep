@@ -29,6 +29,7 @@ import {
 } from './dto/query-exam-type.dto.js';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
@@ -55,10 +56,11 @@ import {
 @ApiTags('Admin - Exam Types')
 @ApiUnauthorizedResponse(unauthorized)
 @ApiForbiddenResponse(forbidden)
+@ApiBearerAuth()
 @Roles(Role.ADMIN)
 @Controller('admin/exam-types')
 export class AdminExamTypesController {
-  constructor(private readonly examTypesService: ExamTypesService) {}
+  constructor(private readonly examTypesService: ExamTypesService) { }
 
   @Post()
   @ApiOperation({

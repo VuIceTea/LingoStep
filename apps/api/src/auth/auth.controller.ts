@@ -11,6 +11,7 @@ import {
 import { type CurrentAccount } from './jwt-auth.provider.js';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiNoContentResponse,
@@ -126,6 +127,7 @@ export class AuthController {
     return this.authService.logout(dto);
   }
 
+  @ApiBearerAuth()
   @Post('logout-all')
   @HttpCode(204)
   @ApiOperation({
@@ -139,6 +141,7 @@ export class AuthController {
     return this.authService.logoutAll(user.id);
   }
 
+  @ApiBearerAuth()
   @Get('sessions')
   @ApiOperation({
     summary: 'Lấy danh sách phiên đăng nhập',
