@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -6,5 +7,9 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    env: {
+      NODE_ENV: 'test',
+      JWT_SECRET: randomBytes(32).toString('hex'),
+    }
   },
 });
