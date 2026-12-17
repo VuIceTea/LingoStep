@@ -16,7 +16,7 @@ export class AdminExamTypesController {
 
   @Post()
   @ApiOperation({
-    summary: 'Tạo kỳ thi mới'
+    summary: 'Tạo loại kỳ thi mới'
   })
   create(@Body({ schema: createExamTypeSchema }) dto: CreateExamTypeDto) {
     return this.examTypesService.create(dto);
@@ -24,7 +24,7 @@ export class AdminExamTypesController {
 
   @Get()
   @ApiOperation({
-    summary: 'Lấy danh sách kỳ thi có phân trang'
+    summary: 'Lấy danh sách loại kỳ thi có phân trang'
   })
   findAllForAdmin(@Query({ schema: queryExamTypeSchema }) query: QueryExamTypeDto) {
     return this.examTypesService.findAllForAdmin(query);
@@ -32,7 +32,7 @@ export class AdminExamTypesController {
 
   @Get(':id')
   @ApiOperation({
-    summary: 'Xem danh sách loại kỳ thi dành cho quản trị viên'
+    summary: 'Xem chi tiết loại kỳ thi dành cho quản trị viên'
   })
   findOneForAdmin(@Param('id', ParseUUIDPipe) id: string) {
     return this.examTypesService.findOneForAdmin(id);

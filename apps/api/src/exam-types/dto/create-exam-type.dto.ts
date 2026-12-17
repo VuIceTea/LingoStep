@@ -11,6 +11,12 @@ export const createExamTypeSchema = z.strictObject({
     .toUpperCase(),
   name: z.string().trim().min(1).max(150),
   status: z.enum(ExamTypeStatus).default(ExamTypeStatus.ACTIVE),
+}).meta({
+  example: {
+    code: 'TOEIC',
+    name: 'TOEIC Listening & Reading',
+    status: 'active',
+  }
 });
 
 export type CreateExamTypeDto = z.infer<typeof createExamTypeSchema>;
