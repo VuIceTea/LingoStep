@@ -317,5 +317,129 @@ describe('AdminExamTypes (e2e)', () => {
         expect(response.body.message).toBe('Không tìm thấy loại kỳ thi.');
       });
     });
+
+    describe('PATCH /api/v1/admin/exam-types/:id', () => {
+      const url = `${baseUrl}/${examTypeId}`;
+
+      it('updates only the supplied name and trims whitespace', async () => {
+        const name = 'TOEIC Listening and Reading';
+        const updated = { ...examType, name };
+        mockPrisma.examType.update.mockResolvedValue(updated);
+
+        await request(app.getHttpServer())
+          .patch(url)
+          .set('Authorization', authorization)
+          .send({ name: `  ${name}  ` })
+          .expect(200, updated);
+
+        expect(mockPrisma.examType.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { id: examTypeId },
+            data: { name },
+          }),
+        );
+      });
+
+      it('rejects an empty update', async () => {
+        await request(app.getHttpServer())
+          .patch(url)
+          .set('Authorization', authorization)
+          .send({})
+          .expect(400);
+
+        expect(mockPrisma.examType.update).not.toHaveBeenCalled();
+      });
+
+      it('rejects status changes even with a valid name', async () => {
+        await request(app.getHttpServer())
+          .patch(url)
+          .set('Authorization', authorization)
+          .send({ name: 'TOEIC', status: ExamTypeStatus.INACTIVE })
+          .expect(400);
+
+        expect(mockPrisma.examType.update).not.toHaveBeenCalled();
+      });
+
+      it('returns 409 when the normalized code is taken', async () => {
+        mockPrisma.examType.update.mockRejectedValue(
+          createPrismaError('P2002'),
+        );
+
+        const response = await request(app.getHttpServer())
+          .patch(url)
+          .set('Authorization', authorization)
+          .send({ code: ' ielts ' })
+          .expect(409);
+
+        expect(mockPrisma.examType.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { id: examTypeId },
+            data: { code: 'IELTS' },
+          }),
+        );
+        expect(response.body.message).toBe('Mã kỳ thi đã tồn tại.');
+      });
+
+      it('returns 404 when editing a missing exam type', async () => {
+        mockPrisma.examType.update.mockRejectedValue(
+          createPrismaError('P2025'),
+        );
+
+        const response = await request(app.getHttpServer())
+          .patch(url)
+          .set('Authorization', authorization)
+          .send({ name: 'TOEIC' })
+          .expect(404);
+
+        expect(response.body.message).toBe('Không tìm thấy loại kỳ thi.');
+      });
+    });
+
+    describe('PATCH /api/v1/admin/exam-types/:id/status', () => {
+      const url = `${baseUrl}/${examTypeId}/status`;
+      const status = ExamTypeStatus.INACTIVE;
+
+      it('updates only the status of the selected exam type', async () => {
+        const inactive = { ...examType, status };
+        mockPrisma.examType.update.mockResolvedValue(inactive);
+
+        await request(app.getHttpServer())
+          .patch(url)
+          .set('Authorization', authorization)
+          .send({ status })
+          .expect(200, inactive);
+
+        expect(mockPrisma.examType.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { id: examTypeId },
+            data: { status },
+          }),
+        );
+      });
+
+      it('rejects an invalid status before writing to Prisma', async () => {
+        await request(app.getHttpServer())
+          .patch(url)
+          .set('Authorization', authorization)
+          .send({ status: 'invalid' })
+          .expect(400);
+
+        expect(mockPrisma.examType.update).not.toHaveBeenCalled();
+      });
+
+      it('returns 404 when changing the status of a missing exam type', async () => {
+        mockPrisma.examType.update.mockRejectedValue(
+          createPrismaError('P2025'),
+        );
+
+        const response = await request(app.getHttpServer())
+          .patch(url)
+          .set('Authorization', authorization)
+          .send({ status })
+          .expect(404);
+
+        expect(response.body.message).toBe('Không tìm thấy loại kỳ thi.');
+      });
+    });
   });
 });
