@@ -6,7 +6,9 @@ import { ExamTypesService } from './exam-types.service.js';
 import { type UpdateExamTypeDto, updateExamTypeSchema } from './dto/update-exam-type.dto.js';
 import { type UpdateExamTypeStatusDto, updateExamTypeStatusSchema } from './dto/update-exam-type-status.dto.js';
 import { type QueryExamTypeDto, queryExamTypeSchema } from './dto/query-exam-type.dto.js';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Admin - Exam Types')
 @Roles(Role.ADMIN)
 @Controller('admin/exam-types')
 export class AdminExamTypesController {
