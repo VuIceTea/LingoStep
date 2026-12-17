@@ -3,7 +3,7 @@ import { ExamTypesController } from "./exam-types.controller.js"
 import { ExamTypesService } from "./exam-types.service.js";
 import { NotFoundException } from "@nestjs/common";
 
-describe('ExamTypeController', () => {
+describe('ExamTypesController', () => {
     let controller: ExamTypesController;
     const mockExamTypesService = {
         findAll: vi.fn(),
