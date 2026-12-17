@@ -10,6 +10,7 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { ExamTypeStatus } from '../src/common/enums/exam-type-status.enum.js';
 import { Role } from '../src/common/enums/role.enum.js';
+import { Prisma } from '../src/generated/prisma/client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('AdminExamTypes (e2e)', () => {
@@ -159,6 +160,162 @@ describe('AdminExamTypes (e2e)', () => {
         .expect(403);
 
       expect(mockPrisma.examType.update).not.toHaveBeenCalled();
+    });
+  });
+
+  function createPrismaError(code: string) {
+    return new Prisma.PrismaClientKnownRequestError(
+      `Mock Prisma error: ${code}`,
+      {
+        code,
+        clientVersion: Prisma.prismaVersion.client,
+      },
+    );
+  }
+
+  describe('Admin requests', () => {
+    let authorization: string;
+    const examType = {
+      id: examTypeId,
+      code: 'TOEIC-LR',
+      name: 'TOEIC Listening & Reading',
+      status: ExamTypeStatus.ACTIVE,
+    };
+
+    beforeEach(async () => {
+      authorization = `Bearer ${await loginAs(Role.ADMIN)}`;
+    });
+
+    describe('POST /api/v1/admin/exam-types', () => {
+      it('normalizes the code and defaults to active before creation', async () => {
+        mockPrisma.examType.create.mockResolvedValue(examType);
+
+        await request(app.getHttpServer())
+          .post(baseUrl)
+          .set('Authorization', authorization)
+          .send({ code: ' toeic-lr ', name: examType.name })
+          .expect(201, examType);
+
+        expect(mockPrisma.examType.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: {
+              code: examType.code,
+              name: examType.name,
+              status: ExamTypeStatus.ACTIVE,
+            },
+          }),
+        );
+      });
+
+      it('rejects invalid input before writing to Prisma', async () => {
+        await request(app.getHttpServer())
+          .post(baseUrl)
+          .set('Authorization', authorization)
+          .send({ code: 'TOEIC LR', name: examType.name })
+          .expect(400);
+
+        expect(mockPrisma.examType.create).not.toHaveBeenCalled();
+      });
+
+      it('returns 409 when the code already exists', async () => {
+        mockPrisma.examType.create.mockRejectedValue(
+          createPrismaError('P2002'),
+        );
+
+        const response = await request(app.getHttpServer())
+          .post(baseUrl)
+          .set('Authorization', authorization)
+          .send({ code: examType.code, name: examType.name })
+          .expect(409);
+
+        expect(response.body).toMatchObject({
+          statusCode: 409,
+          message: 'Mã kỳ thi đã tồn tại.',
+        });
+      });
+    });
+
+    describe('GET /api/v1/admin/exam-types', () => {
+      it('filters by status and code or name, and counts matches across pages', async () => {
+        mockPrisma.examType.findMany.mockResolvedValue([examType]);
+        mockPrisma.examType.count.mockResolvedValue(3);
+
+        const response = await request(app.getHttpServer())
+          .get(baseUrl)
+          .set('Authorization', authorization)
+          .query({
+            search: ' listening ',
+            status: 'active',
+            page: '2',
+            limit: '2',
+          })
+          .expect(200);
+
+        expect(response.body).toEqual({
+          data: [examType],
+          meta: {
+            page: 2,
+            limit: 2,
+            total: 3,
+            totalPages: 2,
+            hasNextPage: false,
+            hasPreviousPage: true,
+          },
+        });
+
+        const match = { contains: 'listening', mode: 'insensitive' };
+        const where = {
+          status: ExamTypeStatus.ACTIVE,
+          OR: [{ code: match }, { name: match }],
+        };
+        expect(mockPrisma.examType.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where,
+            skip: 2,
+            take: 2,
+            orderBy: [{ name: 'asc' }, { id: 'asc' }],
+          }),
+        );
+        expect(mockPrisma.examType.count).toHaveBeenCalledWith({ where });
+      });
+
+      it('rejects a page size over 100 before querying exam types', async () => {
+        await request(app.getHttpServer())
+          .get(baseUrl)
+          .set('Authorization', authorization)
+          .query({ limit: 101 })
+          .expect(400);
+
+        expect(mockPrisma.examType.findMany).not.toHaveBeenCalled();
+        expect(mockPrisma.examType.count).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('GET /api/v1/admin/exam-types/:id', () => {
+      it('allows admins to view inactive exam types', async () => {
+        const inactive = { ...examType, status: ExamTypeStatus.INACTIVE };
+        mockPrisma.examType.findUnique.mockResolvedValue(inactive);
+
+        await request(app.getHttpServer())
+          .get(`${baseUrl}/${examTypeId}`)
+          .set('Authorization', authorization)
+          .expect(200, inactive);
+
+        expect(mockPrisma.examType.findUnique).toHaveBeenCalledWith(
+          expect.objectContaining({ where: { id: examTypeId } }),
+        );
+      });
+
+      it('returns 404 for a missing exam type', async () => {
+        mockPrisma.examType.findUnique.mockResolvedValue(null);
+
+        const response = await request(app.getHttpServer())
+          .get(`${baseUrl}/${examTypeId}`)
+          .set('Authorization', authorization)
+          .expect(404);
+
+        expect(response.body.message).toBe('Không tìm thấy loại kỳ thi.');
+      });
     });
   });
 });
