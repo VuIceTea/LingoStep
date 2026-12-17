@@ -6,7 +6,9 @@ import { CurrentUser, Public } from '@nestjs/authentication';
 import { loginSchema, type LoginDto } from './dto/login.dto.js';
 import { type RefreshTokenDto, refreshTokenSchema } from './dto/refresh-token.dto.js';
 import { type CurrentAccount } from './jwt-auth.provider.js';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('authentication')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) { }

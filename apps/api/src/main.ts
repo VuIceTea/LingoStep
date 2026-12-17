@@ -3,6 +3,7 @@ import { loadEnvFile } from 'node:process';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
+import { setupSwagger } from './config/swagger.config.js';
 
 async function bootstrap() {
   const envFile = new URL('../.env', import.meta.url);
@@ -18,6 +19,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(new StandardSchemaValidationPipe());
+  if (process.env.SWAGGER_ENABLED === 'true') {
+    setupSwagger(app)
+  }
   app.enableShutdownHooks();
   await app.listen(port);
 }
