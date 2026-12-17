@@ -1,4 +1,4 @@
-import { email, z } from "zod";
+import { z } from "zod";
 
 export const loginSchema = z.strictObject({
     email: z.string().trim().toLowerCase().max(254).pipe(z.email()),

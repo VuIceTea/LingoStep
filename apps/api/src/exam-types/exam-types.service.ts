@@ -6,7 +6,6 @@ import type { CreateExamTypeDto } from './dto/create-exam-type.dto.js';
 import type { UpdateExamTypeDto } from './dto/update-exam-type.dto.js';
 import type { UpdateExamTypeStatusDto } from './dto/update-exam-type-status.dto.js';
 import { QueryExamTypeDto } from './dto/query-exam-type.dto.js';
-import { meta } from 'zod/v4/core';
 
 @Injectable()
 export class ExamTypesService {
