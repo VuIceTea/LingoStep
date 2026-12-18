@@ -8,6 +8,7 @@ import { CurrentUser } from "@nestjs/authentication";
 import { type CurrentAccount } from "../auth/jwt-auth.provider.js";
 import { forbidden, unauthorized } from "../common/swagger/error-responses.js";
 import { type UpdateCourseDto, updateCourseSchema } from "./dto/update-course.dto.js";
+import { type UpdateCourseStatusDto, updateCourseStatusSchema } from "./dto/update-course-status.dto.js";
 
 @ApiTags('Admin - Courses')
 @ApiBearerAuth()
@@ -101,5 +102,33 @@ export class AdminCoursesController {
     })
     update(@Param('id', ParseUUIDPipe) id: string, @Body({ schema: updateCourseSchema }) dto: UpdateCourseDto) {
         return this.coursesService.update(id, dto);
+    }
+
+    @Patch(':id/status')
+    @ApiOperation({
+        summary: 'Thay đổi trạng thái khóa học',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID của khóa học',
+        schema: {
+            type: 'string',
+            format: 'uuid',
+        },
+    })
+    @ApiOkResponse({
+        description: 'Cập nhật trạng thái thành công.',
+    })
+    @ApiBadRequestResponse({
+        description: 'ID hoặc trạng thái không hợp lệ.',
+    })
+    @ApiNotFoundResponse({
+        description: 'Không tìm thấy khóa học.',
+    })
+    @ApiConflictResponse({
+        description: 'Không đủ điều kiện chuyển trạng thái.',
+    })
+    updateStatus(@Param('id', ParseUUIDPipe) id: string, @Body({ schema: updateCourseStatusSchema }) dto: UpdateCourseStatusDto,) {
+        return this.coursesService.updateStatus(id, dto);
     }
 }
