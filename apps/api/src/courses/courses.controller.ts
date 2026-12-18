@@ -1,9 +1,42 @@
-import { Controller } from "@nestjs/common";
-import { ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Param } from "@nestjs/common";
+import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { CoursesService } from "./courses.service.js";
+import { Public } from "@nestjs/authentication";
 
 @ApiTags('Courses')
 @Controller('courses')
 export class CoursesController {
     constructor(private readonly coursesService: CoursesService) { }
+
+    @Public()
+    @Get()
+    @ApiOperation({
+        summary: 'Lấy danh sách khóa học đã xuất bản',
+    })
+    @ApiOkResponse({
+        description: 'Lấy danh sách khóa học thành công.'
+    })
+    findAll() {
+        return this.coursesService.findAll();
+    }
+
+    @Public()
+    @Get(':slug')
+    @ApiOperation({
+        summary: 'Lấy chi tiết khóa học theo slug'
+    })
+    @ApiParam({
+        name: 'slug',
+        description: 'Slug của khóa học',
+        example: 'khoa-hoc-toeic-650-plus'
+    })
+    @ApiOkResponse({
+        description: 'Lấy chi tiết khóa học thành công.'
+    })
+    @ApiNotFoundResponse({
+        description: 'Không tìm thấy khóa học'
+    })
+    findOne(@Param('slug') slug: string) {
+        return this.coursesService.findOne(slug);
+    }
 }
