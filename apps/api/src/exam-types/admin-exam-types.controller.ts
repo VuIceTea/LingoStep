@@ -36,6 +36,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -109,6 +110,16 @@ export class AdminExamTypesController {
   })
   @ApiBadRequestResponse(invalidId)
   @ApiNotFoundResponse(notFound)
+  @ApiParam({
+    name: 'id',
+    description: 'ID của loại kỳ thi',
+    required: true,
+    schema: {
+      type: 'string',
+      format: 'uuid'
+    },
+    example: '401511bf-9ab1-4149-9a4a-cacaa9325a0e'
+  })
   findOneForAdmin(@Param('id', ParseUUIDPipe) id: string) {
     return this.examTypesService.findOneForAdmin(id);
   }
@@ -128,6 +139,15 @@ export class AdminExamTypesController {
   )
   @ApiNotFoundResponse(notFound)
   @ApiConflictResponse(duplicateCode)
+  @ApiParam({
+    name: 'id',
+    description: 'ID của loại kỳ thi',
+    schema: {
+      type: 'string',
+      format: 'uuid'
+    },
+    example: '401511bf-9ab1-4149-9a4a-cacaa9325a0e'
+  })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: updateExamTypeSchema }) dto: UpdateExamTypeDto,
@@ -150,6 +170,15 @@ export class AdminExamTypesController {
     ),
   )
   @ApiNotFoundResponse(notFound)
+  @ApiParam({
+    name: 'id',
+    description: 'ID của loại kỳ thi',
+    schema: {
+      type: 'string',
+      format: 'uuid'
+    },
+    example: '401511bf-9ab1-4149-9a4a-cacaa9325a0e'
+  })
   updateStatus(
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: updateExamTypeStatusSchema }) dto: UpdateExamTypeStatusDto,
