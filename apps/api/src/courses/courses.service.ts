@@ -48,7 +48,7 @@ export class CoursesService {
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
                 throw new ConflictException('Slug khóa học đã tồn tại.')
             }
-            return error;
+            throw error;
         }
     }
 }

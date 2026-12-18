@@ -1,14 +1,17 @@
 import { Body, Controller, Post } from "@nestjs/common";
-import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiNotFoundResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { CoursesService } from "./courses.service.js";
 import { Roles } from "../common/decorators/role.decorator.js";
 import { Role } from "../common/enums/role.enum.js";
 import { type CreateCourseDto, createCourseSchema } from "./dto/create-course.dto.js";
 import { CurrentUser } from "@nestjs/authentication";
 import { type CurrentAccount } from "../auth/jwt-auth.provider.js";
+import { forbidden, unauthorized } from "../common/swagger/error-responses.js";
 
 @ApiTags('Admin - Courses')
 @ApiBearerAuth()
+@ApiUnauthorizedResponse(unauthorized)
+@ApiForbiddenResponse(forbidden)
 @Roles(Role.ADMIN)
 @Controller('admin/courses')
 export class AdminCoursesController {
@@ -16,7 +19,8 @@ export class AdminCoursesController {
 
     @Post()
     @ApiOperation({
-        description: 'Tạo khóa học mới'
+        summary: 'Tạo khóa học mới',
+        description: 'Tạo khóa học mới với trạng thái mặc định là bản nháp.'
     })
     @ApiCreatedResponse({
         description: 'Tạo khóa học thành công.',
