@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { AuthenticationGuard, AuthenticationModule } from '@nestjs/authentication';
 import { APP_GUARD } from '@nestjs/core';
 import { RolesGuard } from './common/guards/roles.guard.js';
+import { CoursesModule } from './courses/courses.module.js';
 
 @Module({
   imports: [
@@ -28,7 +29,8 @@ import { RolesGuard } from './common/guards/roles.guard.js';
     }),
     PrismaModule,
     ExamTypesModule,
-    AuthModule
+    AuthModule,
+    CoursesModule,
   ],
   controllers: [AppController],
   providers: [
