@@ -5,10 +5,17 @@ import { ExamTypeStatus } from "../common/enums/exam-type-status.enum.js";
 import { CourseStatus } from "../common/enums/course-status.enum.js";
 import { Prisma } from "../generated/prisma/client.js";
 import type { UpdateCourseDto } from "./dto/update-course.dto.js";
+import type { UpdateCourseStatusDto } from "./dto/update-course-status.dto.js";
 
 @Injectable()
 export class CoursesService {
     constructor(private readonly prisma: PrismaService) { }
+
+    private readonly allowedTransitions: Record<string, CourseStatus[]> = {
+        [CourseStatus.DRAFT]: [CourseStatus.PUBLISHED],
+        [CourseStatus.PUBLISHED]: [CourseStatus.DRAFT, CourseStatus.ARCHIVED],
+        [CourseStatus.ARCHIVED]: [CourseStatus.DRAFT]
+    }
 
     async create(dto: CreateCourseDto, ownerId: string) {
         const examType = await this.prisma.examType.findUnique({
@@ -204,6 +211,71 @@ export class CoursesService {
                 if (error.code === 'P2025') {
                     throw new NotFoundException('Không tìm thấy khóa học.')
                 }
+            }
+            throw error;
+        }
+    }
+
+    async updateStatus(id: string, dto: UpdateCourseStatusDto) {
+        const course = await this.prisma.course.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                status: true,
+                exam_type: {
+                    select: {
+                        status: true,
+                    },
+                },
+                _count: {
+                    select: {
+                        lessions: true,
+                    },
+                },
+            },
+        });
+        if (!course) {
+            throw new NotFoundException('Không tìm thấy khóa học.');
+        }
+        const allowed = this.allowedTransitions[course.status] ?? [];
+        if (!allowed.includes(dto.status)) {
+            throw new ConflictException('Không thể chuyển sang trạng thái này.');
+        }
+        if (dto.status === CourseStatus.PUBLISHED) {
+            if (course.exam_type.status !== ExamTypeStatus.ACTIVE) {
+                throw new ConflictException('Loại kỳ thi đã ngừng hoạt động.',);
+            }
+            if (course._count.lessions === 0) {
+                throw new ConflictException('Khóa học phải có ít nhất một bài học.',);
+            }
+        }
+        try {
+            return await this.prisma.course.update({
+                where: {
+                    id,
+                    status: course.status,
+                    ...(dto.status === CourseStatus.PUBLISHED && {
+                        exam_type: { status: ExamTypeStatus.ACTIVE },
+                        lessions: { some: {} },
+                    }),
+                },
+                data: {
+                    status: dto.status,
+                    updated_at: new Date(),
+                },
+                select: {
+                    id: true,
+                    title: true,
+                    slug: true,
+                    status: true,
+                    updated_at: true,
+                },
+            });
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025'
+            ) {
+                throw new ConflictException('Dữ liệu khóa học đã thay đổi. Vui lòng thử lại.',);
             }
             throw error;
         }
