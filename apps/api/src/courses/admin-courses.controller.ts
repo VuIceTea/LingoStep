@@ -1,5 +1,5 @@
-import { Body, Controller, Post } from "@nestjs/common";
-import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from "@nestjs/common";
+import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { CoursesService } from "./courses.service.js";
 import { Roles } from "../common/decorators/role.decorator.js";
 import { Role } from "../common/enums/role.enum.js";
@@ -7,6 +7,7 @@ import { type CreateCourseDto, createCourseSchema } from "./dto/create-course.dt
 import { CurrentUser } from "@nestjs/authentication";
 import { type CurrentAccount } from "../auth/jwt-auth.provider.js";
 import { forbidden, unauthorized } from "../common/swagger/error-responses.js";
+import { type UpdateCourseDto, updateCourseSchema } from "./dto/update-course.dto.js";
 
 @ApiTags('Admin - Courses')
 @ApiBearerAuth()
@@ -38,4 +39,67 @@ export class AdminCoursesController {
         return this.coursesService.create(dto, user.id);
     }
 
+    @Get()
+    @ApiOperation({
+        summary: 'Lấy danh sách khóa học dành cho Admin'
+    })
+    @ApiOkResponse({
+        description: 'Lấy danh sách khóa học thành công.'
+    })
+    findAllForAdmin() {
+        return this.coursesService.findAllForAdmin();
+    }
+
+    @Get(':id')
+    @ApiOperation({
+        summary: 'Lấy chi tiết khóa học dành cho Admin'
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID của khóa học',
+        schema: {
+            type: 'string',
+            format: 'uuid'
+        }
+    })
+    @ApiOkResponse({
+        description: 'Lấy chi tiết khóa học thành công.'
+    })
+    @ApiBadRequestResponse({
+        description: 'ID khóa học không hợp lệ.',
+    })
+    @ApiNotFoundResponse({
+        description: 'Không tìm thấy khóa học.',
+    })
+    findOneForAdmin(@Param('id', ParseUUIDPipe) id: string) {
+        return this.coursesService.findOneForAdmin(id);
+    }
+
+    @Patch(':id')
+    @ApiOperation({
+        summary: 'Cập nhật thông tin khóa học dành cho Admin'
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID của khóa học',
+        schema: {
+            type: 'string',
+            format: 'uuid'
+        }
+    })
+    @ApiOkResponse({
+        description: 'Cập nhật khóa học thành công.'
+    })
+    @ApiBadRequestResponse({
+        description: 'ID hoặc dữ liệu cập nhật không hợp lệ.'
+    })
+    @ApiConflictResponse({
+        description: 'Slug khóa học đã tồn tại.'
+    })
+    @ApiNotFoundResponse({
+        description: 'Không tìm thấy khóa học.'
+    })
+    update(@Param('id', ParseUUIDPipe) id: string, @Body({ schema: updateCourseSchema }) dto: UpdateCourseDto) {
+        return this.coursesService.update(id, dto);
+    }
 }
