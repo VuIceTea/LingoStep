@@ -14,4 +14,4 @@ export const createCourseSchema = z.strictObject({
     }
 })
 
-export type createCourseDto = z.infer<typeof createCourseSchema>
+export type CreateCourseDto = z.infer<typeof createCourseSchema>
