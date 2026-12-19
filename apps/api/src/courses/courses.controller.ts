@@ -1,7 +1,8 @@
-import { Controller, Get, Param } from "@nestjs/common";
+import { Controller, Get, Param, Query } from "@nestjs/common";
 import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { CoursesService } from "./courses.service.js";
 import { Public } from "@nestjs/authentication";
+import { type QueryCourseDto, queryCourseSchema } from "./dto/query-course.dto.js";
 
 @ApiTags('Courses')
 @Controller('courses')
@@ -16,8 +17,10 @@ export class CoursesController {
     @ApiOkResponse({
         description: 'Lấy danh sách khóa học thành công.'
     })
-    findAll() {
-        return this.coursesService.findAll();
+    findAll(
+        @Query({ schema: queryCourseSchema }) query: QueryCourseDto,
+    ) {
+        return this.coursesService.findAll(query);
     }
 
     @Public()
