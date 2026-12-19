@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from "@nestjs/common";
 import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { CoursesService } from "./courses.service.js";
 import { Roles } from "../common/decorators/role.decorator.js";
@@ -9,6 +9,7 @@ import { type CurrentAccount } from "../auth/jwt-auth.provider.js";
 import { forbidden, unauthorized } from "../common/swagger/error-responses.js";
 import { type UpdateCourseDto, updateCourseSchema } from "./dto/update-course.dto.js";
 import { type UpdateCourseStatusDto, updateCourseStatusSchema } from "./dto/update-course-status.dto.js";
+import { type QueryAdminCourseDto, queryAdminCourseSchema } from "./dto/query-course.dto.js";
 
 @ApiTags('Admin - Courses')
 @ApiBearerAuth()
@@ -47,8 +48,11 @@ export class AdminCoursesController {
     @ApiOkResponse({
         description: 'Lấy danh sách khóa học thành công.'
     })
-    findAllForAdmin() {
-        return this.coursesService.findAllForAdmin();
+    findAllForAdmin(
+        @Query({ schema: queryAdminCourseSchema })
+        query: QueryAdminCourseDto,
+    ) {
+        return this.coursesService.findAllForAdmin(query);
     }
 
     @Get(':id')

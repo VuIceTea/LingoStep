@@ -6,6 +6,7 @@ import { CourseStatus } from "../common/enums/course-status.enum.js";
 import { Prisma } from "../generated/prisma/client.js";
 import type { UpdateCourseDto } from "./dto/update-course.dto.js";
 import type { UpdateCourseStatusDto } from "./dto/update-course-status.dto.js";
+import type { QueryAdminCourseDto, QueryCourseDto } from "./dto/query-course.dto.js";
 
 @Injectable()
 export class CoursesService {
@@ -60,31 +61,43 @@ export class CoursesService {
         }
     }
 
-    async findAll() {
-        return await this.prisma.course.findMany({
-            where: {
-                status: CourseStatus.PUBLISHED,
-                exam_type: {
-                    status: ExamTypeStatus.ACTIVE,
-                }
-            },
-            select: {
-                id: true,
-                title: true,
-                slug: true,
-                description: true,
-                exam_type: {
-                    select: {
-                        id: true,
-                        code: true,
-                        name: true,
+    async findAll(query: QueryCourseDto) {
+        const { page, limit } = query;
+        const skip = (page - 1) * limit;
+        const where = this.buildPublicCourseWhere(query);
+        const [data, total] = await this.prisma.$transaction([
+            this.prisma.course.findMany({
+                where,
+                skip,
+                take: limit,
+                select: {
+                    id: true,
+                    title: true,
+                    slug: true,
+                    description: true,
+                    exam_type: {
+                        select: {
+                            id: true,
+                            code: true,
+                            name: true,
+                        }
                     }
-                }
-            },
-            orderBy: {
-                created_at: 'desc'
+                },
+                orderBy: [
+                    { created_at: 'desc' },
+                    { id: 'asc' }
+                ]
+            }),
+            this.prisma.course.count({ where })
+        ],
+            {
+                isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
             }
-        })
+        )
+        return {
+            data,
+            meta: this.buildPaginationMeta(page, limit, total),
+        }
     }
 
     async findOne(slug: string) {
@@ -118,34 +131,51 @@ export class CoursesService {
         return course;
     }
 
-    async findAllForAdmin() {
-        return this.prisma.course.findMany({
-            select: {
-                id: true,
-                title: true,
-                slug: true,
-                description: true,
-                status: true,
-                created_at: true,
-                updated_at: true,
-                exam_type: {
-                    select: {
-                        id: true,
-                        code: true,
-                        name: true,
+    async findAllForAdmin(query: QueryAdminCourseDto) {
+        const { page, limit } = query;
+        const skip = (page - 1) * limit;
+        const where = this.buildAdminCourseWhere(query);
+        const [data, total] = await this.prisma.$transaction([
+            this.prisma.course.findMany({
+                where,
+                skip,
+                take: limit,
+                select: {
+                    id: true,
+                    title: true,
+                    slug: true,
+                    description: true,
+                    status: true,
+                    created_at: true,
+                    updated_at: true,
+                    exam_type: {
+                        select: {
+                            id: true,
+                            code: true,
+                            name: true,
+                        }
+                    },
+                    owner: {
+                        select: {
+                            id: true,
+                            display_name: true,
+                        }
                     }
                 },
-                owner: {
-                    select: {
-                        id: true,
-                        display_name: true,
-                    }
-                }
-            },
-            orderBy: {
-                created_at: 'desc'
-            }
-        })
+                orderBy: [
+                    { created_at: 'desc' },
+                    { id: 'asc' },
+                ]
+            }),
+            this.prisma.course.count({ where })
+        ],
+            {
+                isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead
+            })
+        return {
+            data,
+            meta: this.buildPaginationMeta(page, limit, total)
+        }
     }
 
     async findOneForAdmin(id: string) {
@@ -278,6 +308,61 @@ export class CoursesService {
                 throw new ConflictException('Dữ liệu khóa học đã thay đổi. Vui lòng thử lại.',);
             }
             throw error;
+        }
+    }
+
+    private buildCourseWhere(query: QueryCourseDto): Prisma.CourseWhereInput {
+        const where: Prisma.CourseWhereInput = {};
+        if (query.examTypeId) {
+            where.exam_type_id = query.examTypeId;
+        }
+        if (query.search) {
+            const keyword = query.search.replace(/[\\%_]/g, '\\$&');
+            where.OR = [
+                {
+                    title: {
+                        contains: keyword,
+                        mode: 'insensitive',
+                    },
+                },
+                {
+                    slug: {
+                        contains: keyword,
+                        mode: 'insensitive',
+                    },
+                },
+            ];
+        }
+        return where;
+    }
+
+    private buildPublicCourseWhere(query: QueryCourseDto): Prisma.CourseWhereInput {
+        const where = this.buildCourseWhere(query);
+        where.status = CourseStatus.PUBLISHED;
+        where.exam_type = { status: ExamTypeStatus.ACTIVE };
+        return where;
+    }
+
+    private buildAdminCourseWhere(query: QueryAdminCourseDto): Prisma.CourseWhereInput {
+        const where = this.buildCourseWhere(query);
+        if (query.status) {
+            where.status = query.status;
+        }
+        if (query.ownerId) {
+            where.owner_id = query.ownerId;
+        }
+        return where;
+    }
+
+    private buildPaginationMeta(page: number, limit: number, total: number) {
+        const totalPages = Math.ceil(total / limit);
+        return {
+            page,
+            limit,
+            total,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1,
         }
     }
 }
