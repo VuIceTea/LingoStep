@@ -9,6 +9,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { RolesGuard } from './common/guards/roles.guard.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 import { CoursesModule } from './courses/courses.module.js';
+import { LessonsModule } from './lessons/lessons.module.js';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { CoursesModule } from './courses/courses.module.js';
     AuthModule,
     CoursesModule,
     EnrollmentsModule,
+    LessonsModule,
   ],
   controllers: [AppController],
   providers: [
