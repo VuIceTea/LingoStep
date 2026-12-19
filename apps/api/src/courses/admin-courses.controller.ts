@@ -6,10 +6,11 @@ import { Role } from "../common/enums/role.enum.js";
 import { type CreateCourseDto, createCourseSchema } from "./dto/create-course.dto.js";
 import { CurrentUser } from "@nestjs/authentication";
 import { type CurrentAccount } from "../auth/jwt-auth.provider.js";
-import { forbidden, unauthorized } from "../common/swagger/error-responses.js";
+import { badRequest, forbidden, unauthorized } from "../common/swagger/error-responses.js";
 import { type UpdateCourseDto, updateCourseSchema } from "./dto/update-course.dto.js";
 import { type UpdateCourseStatusDto, updateCourseStatusSchema } from "./dto/update-course-status.dto.js";
 import { type QueryAdminCourseDto, queryAdminCourseSchema } from "./dto/query-course.dto.js";
+import { adminCoursePage } from './dto/course.responses.js';
 
 @ApiTags('Admin - Courses')
 @ApiBearerAuth()
@@ -43,15 +44,19 @@ export class AdminCoursesController {
 
     @Get()
     @ApiOperation({
-        summary: 'Lấy danh sách khóa học dành cho Admin'
+        summary: 'Lấy danh sách khóa học dành cho Admin',
+        description: 'Hỗ trợ tìm kiếm, lọc loại kỳ thi, trạng thái, người tạo và phân trang.',
     })
     @ApiOkResponse({
-        description: 'Lấy danh sách khóa học thành công.'
+        description: 'Lấy danh sách khóa học thành công.',
+        standardSchema: adminCoursePage,
     })
-    findAllForAdmin(
-        @Query({ schema: queryAdminCourseSchema })
-        query: QueryAdminCourseDto,
-    ) {
+    @ApiBadRequestResponse(
+        badRequest('Tham số truy vấn không hợp lệ.', [
+            'page: Too small: expected number to be >=1',
+        ]),
+    )
+    findAllForAdmin(@Query({ schema: queryAdminCourseSchema }) query: QueryAdminCourseDto) {
         return this.coursesService.findAllForAdmin(query);
     }
 

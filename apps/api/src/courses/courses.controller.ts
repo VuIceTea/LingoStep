@@ -1,8 +1,10 @@
 import { Controller, Get, Param, Query } from "@nestjs/common";
-import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { CoursesService } from "./courses.service.js";
 import { Public } from "@nestjs/authentication";
 import { type QueryCourseDto, queryCourseSchema } from "./dto/query-course.dto.js";
+import { publicCoursePage } from './dto/course.responses.js';
+import { badRequest } from '../common/swagger/error-responses.js';
 
 @ApiTags('Courses')
 @Controller('courses')
@@ -13,10 +15,17 @@ export class CoursesController {
     @Get()
     @ApiOperation({
         summary: 'Lấy danh sách khóa học đã xuất bản',
+        description: 'Hỗ trợ tìm kiếm, lọc loại kỳ thi và phân trang.',
     })
     @ApiOkResponse({
-        description: 'Lấy danh sách khóa học thành công.'
+        description: 'Lấy danh sách khóa học thành công.',
+        standardSchema: publicCoursePage,
     })
+    @ApiBadRequestResponse(
+        badRequest('Tham số truy vấn không hợp lệ.', [
+            'page: Too small: expected number to be >=1',
+        ]),
+    )
     findAll(
         @Query({ schema: queryCourseSchema }) query: QueryCourseDto,
     ) {
