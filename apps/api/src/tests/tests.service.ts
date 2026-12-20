@@ -7,10 +7,81 @@ import { ExamTypeStatus } from '../common/enums/exam-type-status.enum.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateTestDto } from './dto/create-test.dto.js';
+import type { QueryAdminTestDto } from './dto/query-admin-test.dto.js';
+
+const testFields = {
+  id: true,
+  exam_type_id: true,
+  owner_id: true,
+  title: true,
+  slug: true,
+  archived_at: true,
+  created_at: true,
+  updated_at: true,
+} satisfies Prisma.TestSelect;
+
+const adminSummary = {
+  ...testFields,
+  exam_type: { select: { id: true, code: true, name: true } },
+  owner: { select: { id: true, display_name: true } },
+} satisfies Prisma.TestSelect;
 
 @Injectable()
 export class TestsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findAllForAdmin({
+    search,
+    examTypeId,
+    archived,
+    page,
+    limit,
+  }: QueryAdminTestDto) {
+    const where: Prisma.TestWhereInput = {};
+    if (examTypeId) where.exam_type_id = examTypeId;
+    if (archived !== undefined)
+      where.archived_at = archived === 'true' ? { not: null } : null;
+    if (search) {
+      // Match literal characters rather than PostgreSQL LIKE wildcards.
+      const keyword = search.replace(/[\\%_]/g, (char) => '\\' + char);
+      where.title = { contains: keyword, mode: 'insensitive' };
+    }
+    const [data, total] = await this.prisma.$transaction(
+      [
+        this.prisma.test.findMany({
+          where,
+          select: adminSummary,
+          skip: (page - 1) * limit,
+          take: limit,
+          orderBy: [{ created_at: 'desc' }, { id: 'asc' }],
+        }),
+        this.prisma.test.count({ where }),
+      ],
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+    const totalPages = Math.ceil(total / limit);
+    return {
+      data,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    };
+  }
+
+  async findOneForAdmin(id: string) {
+    const test = await this.prisma.test.findUnique({
+      where: { id },
+      select: { ...adminSummary, _count: { select: { testVersions: true } } },
+    });
+    if (!test) throw new NotFoundException('Không tìm thấy đề thi.');
+    return test;
+  }
+
   async create(dto: CreateTestDto, ownerId: string) {
     try {
       return await this.prisma.$transaction(
@@ -30,16 +101,7 @@ export class TestsService {
               title: dto.title,
               slug: dto.slug,
             },
-            select: {
-              id: true,
-              exam_type_id: true,
-              owner_id: true,
-              title: true,
-              slug: true,
-              archived_at: true,
-              created_at: true,
-              updated_at: true,
-            },
+            select: testFields,
           });
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },

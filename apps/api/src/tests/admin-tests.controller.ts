@@ -1,7 +1,17 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import {
   ApiTags,
+  ApiOkResponse,
+  ApiParam,
   ApiBearerAuth,
   ApiUnauthorizedResponse,
   ApiForbiddenResponse,
@@ -16,7 +26,15 @@ import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { unauthorized, forbidden } from '../common/swagger/error-responses.js';
 import { createTestSchema, type CreateTestDto } from './dto/create-test.dto.js';
-import { adminTest } from './dto/test.responses.js';
+import {
+  queryAdminTestSchema,
+  type QueryAdminTestDto,
+} from './dto/query-admin-test.dto.js';
+import {
+  adminTest,
+  adminTestPage,
+  adminTestDetail,
+} from './dto/test.responses.js';
 import { TestsService } from './tests.service.js';
 
 @ApiTags('Admin - Tests')
@@ -27,6 +45,36 @@ import { TestsService } from './tests.service.js';
 @Controller('admin/tests')
 export class AdminTestsController {
   constructor(private readonly tests: TestsService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: 'Lấy danh sách đề thi dành cho quản trị viên',
+    description:
+      'Sắp xếp theo ngày tạo mới nhất. Hỗ trợ tìm theo tên, lọc loại kỳ thi và trạng thái lưu trữ.',
+  })
+  @ApiOkResponse({
+    description: 'Danh sách đề thi và thông tin phân trang.',
+    standardSchema: adminTestPage,
+  })
+  @ApiBadRequestResponse({ description: 'Tham số truy vấn không hợp lệ.' })
+  findAllForAdmin(
+    @Query({ schema: queryAdminTestSchema }) query: QueryAdminTestDto,
+  ) {
+    return this.tests.findAllForAdmin(query);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Xem chi tiết đề thi và số phiên bản' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Thông tin đề thi, loại kỳ thi, người tạo và số phiên bản.',
+    standardSchema: adminTestDetail,
+  })
+  @ApiBadRequestResponse({ description: 'ID đề thi không hợp lệ.' })
+  @ApiNotFoundResponse({ description: 'Không tìm thấy đề thi.' })
+  findOneForAdmin(@Param('id', ParseUUIDPipe) id: string) {
+    return this.tests.findOneForAdmin(id);
+  }
 
   @Post()
   @ApiOperation({

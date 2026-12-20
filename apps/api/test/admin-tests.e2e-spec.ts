@@ -11,10 +11,14 @@ import { AppModule } from '../src/app.module.js';
 import { Role } from '../src/common/enums/role.enum.js';
 import { setupSwagger } from '../src/config/swagger.config.js';
 import { Prisma } from '../src/generated/prisma/client.js';
-import { adminTest } from '../src/tests/dto/test.responses.js';
+import {
+  adminTest,
+  adminTestPage,
+  adminTestDetail,
+} from '../src/tests/dto/test.responses.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
-describe('POST /api/v1/admin/tests', () => {
+describe('/api/v1/admin/tests', () => {
   let app: INestApplication<App>;
   const url = '/api/v1/admin/tests';
   const input = {
@@ -34,6 +38,7 @@ describe('POST /api/v1/admin/tests', () => {
 
   const tx = { examType: { findUnique: vi.fn() }, test: { create: vi.fn() } };
   const prisma = {
+    test: { findMany: vi.fn(), count: vi.fn(), findUnique: vi.fn() },
     user: {
       findFirst: async ({ where }: { where: { id: string; status: string } }) =>
         accounts.find((a) => a.id === where.id && a.status === where.status) ??
@@ -70,7 +75,9 @@ describe('POST /api/v1/admin/tests', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    prisma.$transaction.mockImplementation(async (work) => work(tx));
+    prisma.$transaction.mockImplementation(async (work) =>
+      Array.isArray(work) ? Promise.all(work) : work(tx),
+    );
     tx.examType.findUnique.mockImplementation(async ({ where }) => ({
       id: where.id,
     }));
@@ -159,5 +166,150 @@ describe('POST /api/v1/admin/tests', () => {
       '404',
       '409',
     ]);
+  });
+
+  describe('admin test reads', () => {
+    const id = randomUUID();
+    const row = {
+      id,
+      exam_type_id: input.examTypeId,
+      owner_id: accounts[0].id,
+      title: 'TOEIC Test 01',
+      slug: 'toeic-01',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      archived_at: null,
+      exam_type: { id: input.examTypeId, code: 'TOEIC', name: 'TOEIC' },
+      owner: { id: accounts[0].id, display_name: accounts[0].display_name },
+    };
+    const detail = url + '/' + id;
+    function get(path: string, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).get(path);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req;
+    }
+    beforeEach(() => {
+      prisma.test.findMany.mockResolvedValue([]);
+      prisma.test.count.mockResolvedValue(0);
+    });
+    it.each([url, detail])('protects %s', async (path) => {
+      await get(path, null).expect(401);
+      await get(path, Role.STUDENT).expect(403);
+      await get(path, Role.TEACHER).expect(403);
+      expect(prisma.test.findMany).not.toHaveBeenCalled();
+      expect(prisma.test.findUnique).not.toHaveBeenCalled();
+    });
+    it('lists all archive states by default with stable ordering', async () => {
+      const { body } = await get(url).expect(200);
+      expect(body).toEqual({
+        data: [],
+        meta: {
+          page: 1,
+          limit: 20,
+          total: 0,
+          totalPages: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
+      });
+      expect(prisma.test.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {},
+          skip: 0,
+          take: 20,
+          orderBy: [{ created_at: 'desc' }, { id: 'asc' }],
+        }),
+      );
+    });
+    it('filters both rows and total by title, exam type and non-archived status', async () => {
+      prisma.test.findMany.mockResolvedValue([row]);
+      prisma.test.count.mockResolvedValue(11);
+      const { body } = await get(url)
+        .query({
+          page: 2,
+          limit: 10,
+          search: ' TOEIC ',
+          examTypeId: input.examTypeId,
+          archived: 'false',
+        })
+        .expect(200);
+      expect(adminTestPage.parse(body)).toEqual(body);
+      expect(body).toEqual({
+        data: [row],
+        meta: {
+          page: 2,
+          limit: 10,
+          total: 11,
+          totalPages: 2,
+          hasPreviousPage: true,
+          hasNextPage: false,
+        },
+      });
+      const where = {
+        title: { contains: 'TOEIC', mode: 'insensitive' },
+        exam_type_id: input.examTypeId,
+        archived_at: null,
+      };
+      expect(prisma.test.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where, skip: 10, take: 10 }),
+      );
+      expect(prisma.test.count).toHaveBeenCalledWith({ where });
+    });
+    it('filters archived tests and treats wildcard characters as literal text', async () => {
+      await get(url).query({ archived: 'true', search: '50%_A' }).expect(200);
+      expect(prisma.test.count).toHaveBeenCalledWith({
+        where: {
+          archived_at: { not: null },
+          title: { contains: '50\\%\\_A', mode: 'insensitive' },
+        },
+      });
+    });
+    it.each([
+      { page: 0 },
+      { limit: 101 },
+      { limit: 1.5 },
+      { archived: 'yes' },
+      { examTypeId: 'bad' },
+      { unknown: 'x' },
+    ])('rejects invalid query %j', async (query) => {
+      await get(url).query(query).expect(400);
+      expect(prisma.test.findMany).not.toHaveBeenCalled();
+    });
+    it('reads archived details including version count and limited owner fields', async () => {
+      const saved = {
+        ...row,
+        archived_at: new Date().toISOString(),
+        _count: { testVersions: 3 },
+      };
+      prisma.test.findUnique.mockResolvedValue(saved);
+      const { body } = await get(detail).expect(200, saved);
+      expect(adminTestDetail.parse(body)).toEqual(body);
+      const args = prisma.test.findUnique.mock.calls[0][0];
+      expect(args.where).toEqual({ id });
+      expect(args.select.owner.select).toEqual({
+        id: true,
+        display_name: true,
+      });
+      expect(args.select._count.select).toEqual({ testVersions: true });
+    });
+    it('distinguishes invalid UUIDs and missing tests', async () => {
+      await get(url + '/bad').expect(400);
+      expect(prisma.test.findUnique).not.toHaveBeenCalled();
+      prisma.test.findUnique.mockResolvedValue(null);
+      await get(detail).expect(404);
+    });
+    it('documents filters and detail in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const list = body.paths[url].get;
+      expect(
+        list.parameters.map((p: { name: string }) => p.name).sort(),
+      ).toEqual(['archived', 'examTypeId', 'limit', 'page', 'search']);
+      const one = body.paths[url + '/{id}'].get;
+      expect(one.responses['404']).toBeDefined();
+      for (const op of [list, one])
+        expect(op.security).toEqual([{ bearer: [] }]);
+    });
   });
 });

@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { paginationMetaSchema } from '../../common/swagger/pagination.responses.js';
+import { publicExamType } from '../../exam-types/dto/exam-type.responses.js';
 
 export const adminTest = z.object({
   id: z.uuid(),
@@ -9,4 +11,16 @@ export const adminTest = z.object({
   archived_at: z.iso.datetime().nullable(),
   created_at: z.iso.datetime(),
   updated_at: z.iso.datetime(),
+});
+
+const adminTestSummary = adminTest.extend({
+  exam_type: publicExamType,
+  owner: z.object({ id: z.uuid(), display_name: z.string() }),
+});
+export const adminTestPage = z.object({
+  data: adminTestSummary.array(),
+  meta: paginationMetaSchema,
+});
+export const adminTestDetail = adminTestSummary.extend({
+  _count: z.object({ testVersions: z.number().int().nonnegative() }),
 });
