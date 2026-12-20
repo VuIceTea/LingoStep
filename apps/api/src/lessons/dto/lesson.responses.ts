@@ -12,3 +12,20 @@ export const createdLesson = z.object({
   created_at: z.iso.datetime(),
   updated_at: z.iso.datetime(),
 });
+
+export const lessonSummary = createdLesson.pick({
+  id: true,
+  course_id: true,
+  position: true,
+  title: true,
+  is_required: true,
+});
+export const adminLessonSummary = createdLesson.omit({
+  content_md: true,
+  media_id: true,
+  practice_test_id: true,
+});
+export const studentLessonDetail = createdLesson.omit({
+  created_at: true,
+  updated_at: true,
+});
