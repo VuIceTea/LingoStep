@@ -9,7 +9,11 @@ import { Role } from '../src/common/enums/role.enum.js';
 import { setupSwagger } from '../src/config/swagger.config.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
-import { courseProgress } from '../src/lessons/dto/course-progress.response.js';
+import {
+  courseProgress,
+  courseResume,
+  lessonView,
+} from '../src/lessons/dto/course-progress.response.js';
 
 describe('Lesson progress (e2e)', () => {
   let app: INestApplication<App>;
@@ -21,6 +25,8 @@ describe('Lesson progress (e2e)', () => {
   const progress = '/api/v1/courses/' + courseId + '/progress';
   const complete =
     '/api/v1/courses/' + courseId + '/lessons/' + lessonId + '/complete';
+  const resume = progress.replace('/progress', '/resume');
+  const view = complete.replace('/complete', '/view');
   const accounts = [Role.ADMIN, Role.STUDENT, Role.TEACHER].map((role) => ({
     id: randomUUID(),
     email: role + '@example.com',
@@ -70,7 +76,10 @@ describe('Lesson progress (e2e)', () => {
 
   function call(path: string, role: Role | null = Role.STUDENT) {
     const client = request(app.getHttpServer());
-    const req = path === progress ? client.get(path) : client.put(path);
+    const req =
+      path === progress || path === resume
+        ? client.get(path)
+        : client.put(path);
     if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
     return req;
   }
@@ -84,20 +93,54 @@ describe('Lesson progress (e2e)', () => {
         final_test_id: finalTest,
         lessions: required.map((is_required, i) => ({
           id: i ? other : lessonId,
+          title: 'Lesson ' + (i + 1),
+          position: i + 1,
           is_required,
         })),
       },
-      lessonProgresses: [] as { lesson_id: string; completed_at: Date }[],
+      lessonProgresses: [] as {
+        lesson_id: string;
+        completed_at: Date | null;
+        status: string;
+        last_viewed_at: Date;
+      }[],
     };
-    enrollment.findFirst.mockImplementation(async () => structuredClone(row));
-    lessonProgress.upsert.mockImplementation(async ({ create }) => {
-      const saved = {
-        lesson_id: create.lesson_id,
-        completed_at: create.completed_at,
-      };
-      row.lessonProgresses.push(saved);
-      return saved;
+    enrollment.findFirst.mockImplementation(async ({ select }) => {
+      const result = structuredClone(row);
+      const lessonFilter = select.course.select.lessions.where;
+      if (lessonFilter)
+        result.course.lessions = result.course.lessions.filter(
+          (l) => l.id === lessonFilter.id,
+        );
+      const history = select.lessonProgresses;
+      if (history?.where)
+        result.lessonProgresses = result.lessonProgresses.filter(
+          (l) => l.status === history.where.status,
+        );
+      if (history?.orderBy)
+        result.lessonProgresses.sort(
+          (a, b) => b.last_viewed_at.getTime() - a.last_viewed_at.getTime(),
+        );
+      return result;
     });
+    lessonProgress.upsert.mockImplementation(
+      async ({ create, update, where }) => {
+        let saved = row.lessonProgresses.find(
+          (l) => l.lesson_id === where.enrollment_id_lesson_id.lesson_id,
+        );
+        if (saved) Object.assign(saved, update);
+        else {
+          saved = {
+            lesson_id: create.lesson_id,
+            status: create.status,
+            completed_at: create.completed_at,
+            last_viewed_at: create.last_viewed_at,
+          };
+          row.lessonProgresses.push(saved);
+        }
+        return structuredClone(saved);
+      },
+    );
     enrollment.update.mockImplementation(async ({ data }) =>
       Object.assign(row, data),
     );
@@ -107,7 +150,7 @@ describe('Lesson progress (e2e)', () => {
     vi.resetAllMocks();
     fixture();
   });
-  it.each([progress, complete])('protects %s', async (path) => {
+  it.each([progress, complete, view, resume])('protects %s', async (path) => {
     await call(path, null).expect(401);
     await call(path, Role.TEACHER).expect(403);
     await call(path, Role.ADMIN).expect(403);
@@ -221,7 +264,78 @@ describe('Lesson progress (e2e)', () => {
     });
     expect(enrollment.update).not.toHaveBeenCalled();
   });
-  it('documents the two student routes', async () => {
+
+  it('starts with the first lesson and does not write on GET', async () => {
+    const { body } = await call(resume).expect(200);
+    expect(courseResume.parse(body)).toEqual(body);
+    expect(body).toMatchObject({
+      last_viewed: null,
+      resume_lesson: { id: lessonId, position: 1 },
+    });
+    expect(lessonProgress.upsert).not.toHaveBeenCalled();
+  });
+  it('records the viewed lesson without marking it complete', async () => {
+    const { body } = await call(view.replace(lessonId, other)).expect(200);
+    const seen = lessonView.parse(body);
+    expect(lessonProgress.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          enrollment_id: enrollmentId,
+          course_id: courseId,
+          lesson_id: other,
+          status: 'in_progress',
+          completed_at: null,
+        }),
+        update: { last_viewed_at: expect.any(Date) },
+      }),
+    );
+    expect((await call(resume).expect(200)).body).toMatchObject({
+      last_viewed: seen,
+      resume_lesson: { id: other },
+    });
+    expect((await call(progress).expect(200)).body.progress_percent).toBe(0);
+    await call(complete.replace(lessonId, other)).expect(200);
+    expect((await call(resume).expect(200)).body.resume_lesson.id).toBe(
+      lessonId,
+    );
+  });
+  it('resumes the most recent unfinished lesson and keeps completed work on review', async () => {
+    const row = fixture();
+    await call(view).expect(200);
+    row.lessonProgresses[0].last_viewed_at = new Date(0);
+    await call(view.replace(lessonId, other)).expect(200);
+    expect((await call(resume).expect(200)).body.resume_lesson.id).toBe(other);
+    const finished = await call(complete.replace(lessonId, other)).expect(200);
+    await call(view.replace(lessonId, other)).expect(200);
+    await call(progress).expect(200, finished.body);
+    expect((await call(resume).expect(200)).body).toMatchObject({
+      last_viewed: { lesson_id: other },
+      resume_lesson: { id: lessonId },
+    });
+  });
+  it('returns null for empty and fully finished courses', async () => {
+    fixture([]);
+    expect((await call(resume).expect(200)).body.resume_lesson).toBeNull();
+    fixture([true]);
+    await call(complete).expect(200);
+    expect((await call(resume).expect(200)).body.resume_lesson).toBeNull();
+  });
+  it('does not record malformed or foreign lesson IDs', async () => {
+    await call(view.replace(lessonId, 'bad')).expect(400);
+    await call(view.replace(lessonId, randomUUID())).expect(404);
+    expect(lessonProgress.upsert).not.toHaveBeenCalled();
+  });
+  it('documents resume and view', async () => {
+    const { body } = await request(app.getHttpServer())
+      .get('/api/docs-json')
+      .expect(200);
+    const base = '/api/v1/courses/{courseId}';
+    expect(body.paths[base + '/resume'].get.security).toEqual([{ bearer: [] }]);
+    expect(body.paths[base + '/lessons/{lessonId}/view'].put.security).toEqual([
+      { bearer: [] },
+    ]);
+  });
+  it('documents progress and completion', async () => {
     const { body } = await request(app.getHttpServer())
       .get('/api/docs-json')
       .expect(200);
