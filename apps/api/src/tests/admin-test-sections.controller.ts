@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import {
@@ -31,6 +32,12 @@ import {
   testSectionList,
   testSectionDetail,
 } from './dto/test-section.responses.js';
+import {
+  updateTestSectionSchema,
+  type UpdateTestSectionDto,
+  reorderTestSectionsSchema,
+  type ReorderTestSectionsDto,
+} from './dto/update-test-section.dto.js';
 import { TestSectionsService } from './test-sections.service.js';
 
 @ApiTags('Admin - Test Sections')
@@ -82,6 +89,63 @@ export class AdminTestSectionsController {
     @Param('sectionId', ParseUUIDPipe) sectionId: string,
   ) {
     return this.sections.findOneForAdmin(testId, versionId, sectionId);
+  }
+
+  @Patch('reorder')
+  @ApiOperation({
+    summary: 'Sắp xếp phần thi trong bản nháp',
+    description:
+      'Gửi mỗi ID đúng một lần. Vị trí được đánh lại từ 1 theo thứ tự trong sectionIds.',
+  })
+  @ApiOkResponse({
+    description: 'Danh sách theo thứ tự mới.',
+    standardSchema: testSectionList,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID không hợp lệ hoặc danh sách không khớp với phiên bản.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản thuộc đề thi này.',
+  })
+  @ApiConflictResponse({
+    description: 'Phiên bản không thể chỉnh sửa hoặc dữ liệu vừa thay đổi.',
+  })
+  reorder(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Body({ schema: reorderTestSectionsSchema }) dto: ReorderTestSectionsDto,
+  ) {
+    return this.sections.reorder(testId, versionId, dto.sectionIds);
+  }
+
+  @Patch(':sectionId')
+  @ApiParam({ name: 'sectionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOperation({
+    summary: 'Cập nhật phần thi trong bản nháp',
+    description:
+      'Bỏ qua trường để giữ nguyên. Gửi suggestedSeconds bằng null để gỡ thời gian đề xuất.',
+  })
+  @ApiOkResponse({
+    description: 'Chi tiết phần thi sau cập nhật.',
+    standardSchema: testSectionDetail,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID hoặc thông tin phần thi không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản hoặc phần thi tương ứng.',
+  })
+  @ApiConflictResponse({
+    description:
+      'Trùng mã, phiên bản không thể chỉnh sửa hoặc dữ liệu vừa thay đổi.',
+  })
+  update(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+    @Body({ schema: updateTestSectionSchema }) dto: UpdateTestSectionDto,
+  ) {
+    return this.sections.update(testId, versionId, sectionId, dto);
   }
 
   @Post()
