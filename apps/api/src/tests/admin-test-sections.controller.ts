@@ -1,4 +1,11 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -7,6 +14,7 @@ import {
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
+  ApiOkResponse,
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -19,6 +27,10 @@ import {
   createTestSectionSchema,
   type CreateTestSectionDto,
 } from './dto/create-test-section.dto.js';
+import {
+  testSectionList,
+  testSectionDetail,
+} from './dto/test-section.responses.js';
 import { TestSectionsService } from './test-sections.service.js';
 
 @ApiTags('Admin - Test Sections')
@@ -31,6 +43,47 @@ import { TestSectionsService } from './test-sections.service.js';
 @Controller('admin/tests/:testId/versions/:versionId/sections')
 export class AdminTestSectionsController {
   constructor(private readonly sections: TestSectionsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Liệt kê phần thi theo thứ tự trong phiên bản' })
+  @ApiOkResponse({
+    description: 'Danh sách phần thi và số nhóm câu hỏi của từng phần.',
+    standardSchema: testSectionList,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID đề thi hoặc phiên bản không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản thuộc đề thi này.',
+  })
+  findAllForAdmin(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+  ) {
+    return this.sections.findAllForAdmin(testId, versionId);
+  }
+
+  @Get(':sectionId')
+  @ApiParam({ name: 'sectionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOperation({ summary: 'Xem chi tiết phần thi' })
+  @ApiOkResponse({
+    description: 'Thông tin phần thi, tiêu chí chấm điểm và số nhóm câu hỏi.',
+    standardSchema: testSectionDetail,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID đề thi, phiên bản hoặc phần thi không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phần thi trong phiên bản của đề thi này.',
+  })
+  findOneForAdmin(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+  ) {
+    return this.sections.findOneForAdmin(testId, versionId, sectionId);
+  }
+
   @Post()
   @ApiOperation({
     summary: 'Tạo phần thi trong phiên bản nháp',
