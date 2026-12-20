@@ -22,6 +22,10 @@ import {
   testVersionDetail,
 } from '../src/tests/dto/test-version.responses.js';
 import { createdTestSection } from '../src/tests/dto/create-test-section.dto.js';
+import {
+  testSectionDetail,
+  testSectionList,
+} from '../src/tests/dto/test-section.responses.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -49,6 +53,7 @@ describe('/api/v1/admin/tests', () => {
     testSection: { create: vi.fn() },
   };
   const prisma = {
+    testSection: { findUnique: vi.fn() },
     testVersion: { findUnique: vi.fn(), update: vi.fn() },
     test: {
       update: vi.fn(),
@@ -1069,6 +1074,127 @@ describe('/api/v1/admin/tests', () => {
         '404',
         '409',
       ]);
+    });
+  });
+
+  describe('GET test sections', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID();
+    const list = url + '/' + testId + '/versions/' + versionId + '/sections';
+    const detail = list + '/' + sectionId;
+    const section = {
+      id: sectionId,
+      test_version_id: versionId,
+      code: 'PART_1',
+      title: 'Photographs',
+      position: 1,
+      skill: 'listening',
+      grading_mode: 'auto',
+      suggested_seconds: 300,
+      _count: { questionGroups: 6 },
+    };
+    function get(path: string, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).get(path);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req;
+    }
+    it.each([list, detail])('requires admin for %s', async (path) => {
+      await get(path, null).expect(401);
+      await get(path, Role.STUDENT).expect(403);
+      await get(path, Role.TEACHER).expect(403);
+      expect(prisma.testSection.findUnique).not.toHaveBeenCalled();
+      expect(prisma.testVersion.findUnique).not.toHaveBeenCalled();
+    });
+    it('orders sections and counts question groups without loading rubrics or questions', async () => {
+      const rows = [
+        section,
+        {
+          ...section,
+          id: randomUUID(),
+          code: 'PART_2',
+          position: 2,
+          _count: { questionGroups: 0 },
+        },
+      ];
+      prisma.testVersion.findUnique.mockResolvedValue({ testSections: rows });
+      const { body } = await get(list).expect(200, rows);
+      expect(testSectionList.parse(body)).toEqual(rows);
+      const args = prisma.testVersion.findUnique.mock.calls[0][0];
+      expect(args.where).toEqual({ id: versionId, test_id: testId });
+      expect(args.select.testSections.orderBy).toEqual({ position: 'asc' });
+      const fields = args.select.testSections.select;
+      expect(fields._count.select).toEqual({ questionGroups: true });
+      expect(Object.keys(fields).sort()).toEqual(Object.keys(section).sort());
+    });
+    it('distinguishes an empty version from a missing or unrelated one', async () => {
+      prisma.testVersion.findUnique.mockImplementation(async ({ where }) =>
+        where.id === versionId && where.test_id === testId
+          ? { testSections: [] }
+          : null,
+      );
+      await get(list).expect(200, []);
+      await get(list.replace(testId, randomUUID())).expect(404);
+      await get(list.replace(versionId, randomUUID())).expect(404);
+    });
+    it('returns the rubric and count only for a section within the requested test and version', async () => {
+      const saved = {
+        ...section,
+        grading_mode: 'manual',
+        rubric_config: { criteria: ['accuracy'] },
+      };
+      prisma.testSection.findUnique.mockImplementation(async ({ where }) =>
+        where.id === sectionId &&
+        where.test_version_id === versionId &&
+        where.testVersion.test_id === testId
+          ? saved
+          : null,
+      );
+      const { body } = await get(detail).expect(200, saved);
+      expect(testSectionDetail.parse(body)).toEqual(saved);
+      const args = prisma.testSection.findUnique.mock.calls[0][0];
+      expect(args.select).toMatchObject({
+        _count: { select: { questionGroups: true } },
+        rubric_config: true,
+      });
+      for (const id of [testId, versionId, sectionId])
+        await get(detail.replace(id, randomUUID())).expect(404);
+    });
+    it.each([list, detail])('rejects malformed UUIDs on %s', async (path) => {
+      for (const id of [testId, versionId, sectionId].filter((value) =>
+        path.includes(value),
+      ))
+        await get(path.replace(id, 'invalid')).expect(400);
+      expect(prisma.testVersion.findUnique).not.toHaveBeenCalled();
+      expect(prisma.testSection.findUnique).not.toHaveBeenCalled();
+    });
+    it('documents both routes, IDs and group counts in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const base = url + '/{testId}/versions/{versionId}/sections';
+      for (const suffix of ['', '/{sectionId}']) {
+        const op = body.paths[base + suffix].get;
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(Object.keys(op.responses)).toEqual([
+          '200',
+          '400',
+          '401',
+          '403',
+          '404',
+        ]);
+        expect(
+          op.parameters.map((p: { name: string }) => p.name).sort(),
+        ).toEqual(
+          suffix
+            ? ['sectionId', 'testId', 'versionId']
+            : ['testId', 'versionId'],
+        );
+        const schema = op.responses['200'].content['application/json'].schema;
+        const fields = (suffix ? schema : schema.items).properties;
+        expect(fields._count.properties.questionGroups).toBeDefined();
+        expect('rubric_config' in fields).toBe(Boolean(suffix));
+      }
     });
   });
 });
