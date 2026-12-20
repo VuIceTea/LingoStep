@@ -38,7 +38,12 @@ describe('/api/v1/admin/tests', () => {
 
   const tx = { examType: { findUnique: vi.fn() }, test: { create: vi.fn() } };
   const prisma = {
-    test: { findMany: vi.fn(), count: vi.fn(), findUnique: vi.fn() },
+    test: {
+      update: vi.fn(),
+      findMany: vi.fn(),
+      count: vi.fn(),
+      findUnique: vi.fn(),
+    },
     user: {
       findFirst: async ({ where }: { where: { id: string; status: string } }) =>
         accounts.find((a) => a.id === where.id && a.status === where.status) ??
@@ -310,6 +315,147 @@ describe('/api/v1/admin/tests', () => {
       expect(one.responses['404']).toBeDefined();
       for (const op of [list, one])
         expect(op.security).toEqual([{ bearer: [] }]);
+    });
+  });
+
+  describe('PATCH admin tests', () => {
+    const id = randomUUID();
+    const path = url + '/' + id;
+    const editBody = { title: ' New title ' };
+    function patch(suffix: string, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).patch(path + suffix);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return suffix ? req : req.send(editBody);
+    }
+    function dbError(code: string) {
+      return new Prisma.PrismaClientKnownRequestError('mock', {
+        code,
+        clientVersion: Prisma.prismaVersion.client,
+      });
+    }
+    beforeEach(() => {
+      prisma.test.update.mockImplementation(async ({ data }) => ({
+        id,
+        owner_id: accounts[0].id,
+        exam_type_id: input.examTypeId,
+        title: 'Old title',
+        slug: 'old-slug',
+        archived_at: null,
+        created_at: new Date(),
+        ...data,
+      }));
+    });
+    function edit(body: object) {
+      return request(app.getHttpServer())
+        .patch(path)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send(body);
+    }
+    it.each(['', '/archive', '/restore'])(
+      'protects PATCH :id%s',
+      async (suffix) => {
+        await patch(suffix, null).expect(401);
+        await patch(suffix, Role.STUDENT).expect(403);
+        await patch(suffix, Role.TEACHER).expect(403);
+        await request(app.getHttpServer())
+          .patch(url + '/bad' + suffix)
+          .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+          .send(editBody)
+          .expect(400);
+        expect(prisma.test.update).not.toHaveBeenCalled();
+      },
+    );
+    it('edits only the supplied fields on an unarchived test', async () => {
+      const { body } = await patch('').expect(200);
+      expect(adminTest.parse(body)).toEqual(body);
+      expect(body).toMatchObject({ title: 'New title', slug: 'old-slug' });
+      expect(prisma.test.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id, archived_at: null },
+          data: { title: 'New title', updated_at: expect.any(Date) },
+        }),
+      );
+      const slugEdit = await edit({ slug: ' NEW-SLUG ' }).expect(200);
+      expect(slugEdit.body.slug).toBe('new-slug');
+    });
+    it.each([
+      {},
+      { title: '  ' },
+      { slug: 'bad slug' },
+      { examTypeId: randomUUID() },
+      { owner_id: randomUUID() },
+      { archived_at: null },
+    ])('rejects invalid edits %j', async (data) => {
+      await edit(data).expect(400);
+      expect(prisma.test.update).not.toHaveBeenCalled();
+    });
+    it('returns conflict for an existing slug', async () => {
+      prisma.test.update.mockRejectedValue(dbError('P2002'));
+      await edit({ slug: 'taken' }).expect(409);
+    });
+    it('archives only when no published course uses the test', async () => {
+      const { body } = await patch('/archive').expect(200);
+      expect(body.archived_at).toEqual(expect.any(String));
+      expect(body.archived_at).toBe(body.updated_at);
+      const args = prisma.test.update.mock.calls[0][0];
+      expect(args.where).toEqual({
+        id,
+        archived_at: null,
+        final_courses: { none: { status: 'published' } },
+        practice_lessons: { none: { course: { status: 'published' } } },
+      });
+      expect(args.data).toEqual({
+        archived_at: expect.any(Date),
+        updated_at: expect.any(Date),
+      });
+    });
+    it('restores an archived test without modifying its content', async () => {
+      const { body } = await patch('/restore').expect(200);
+      expect(body.archived_at).toBeNull();
+      expect(prisma.test.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id, archived_at: { not: null } },
+          data: { archived_at: null, updated_at: expect.any(Date) },
+        }),
+      );
+    });
+    it.each(['', '/archive', '/restore'])(
+      'distinguishes missing tests from conflicting state on :id%s',
+      async (suffix) => {
+        prisma.test.update.mockRejectedValue(dbError('P2025'));
+        prisma.test.findUnique
+          .mockResolvedValueOnce(null)
+          .mockResolvedValueOnce({ id });
+        await patch(suffix).expect(404);
+        await patch(suffix).expect(409);
+        expect(prisma.test.findUnique).toHaveBeenCalledWith({
+          where: { id },
+          select: { id: true },
+        });
+      },
+    );
+    it('documents all three PATCH operations and only editable fields', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      for (const suffix of ['', '/archive', '/restore']) {
+        const op = body.paths[url + '/{id}' + suffix].patch;
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(Object.keys(op.responses)).toEqual([
+          '200',
+          '400',
+          '401',
+          '403',
+          '404',
+          '409',
+        ]);
+        if (!suffix)
+          expect(
+            Object.keys(
+              op.requestBody.content['application/json'].schema.properties,
+            ).sort(),
+          ).toEqual(['slug', 'title']);
+      }
     });
   });
 });

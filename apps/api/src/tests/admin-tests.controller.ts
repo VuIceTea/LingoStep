@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -35,6 +36,7 @@ import {
   adminTestPage,
   adminTestDetail,
 } from './dto/test.responses.js';
+import { updateTestSchema, type UpdateTestDto } from './dto/update-test.dto.js';
 import { TestsService } from './tests.service.js';
 
 @ApiTags('Admin - Tests')
@@ -99,5 +101,60 @@ export class AdminTestsController {
     @CurrentUser() user: CurrentAccount,
   ) {
     return this.tests.create(dto, user.id);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật tên hoặc slug của đề chưa lưu trữ' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Đã cập nhật đề thi.',
+    standardSchema: adminTest,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID hoặc dữ liệu cập nhật không hợp lệ.',
+  })
+  @ApiNotFoundResponse({ description: 'Không tìm thấy đề thi.' })
+  @ApiConflictResponse({
+    description: 'Đề đã lưu trữ hoặc slug bị trùng trong cùng loại kỳ thi.',
+  })
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: updateTestSchema }) dto: UpdateTestDto,
+  ) {
+    return this.tests.update(id, dto);
+  }
+
+  @Patch(':id/archive')
+  @ApiOperation({
+    summary: 'Lưu trữ đề thi',
+    description:
+      'Giữ các phiên bản và lịch sử làm bài. Đề đang dùng trong khóa đã xuất bản không thể lưu trữ.',
+  })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Đã lưu trữ đề thi.',
+    standardSchema: adminTest,
+  })
+  @ApiBadRequestResponse({ description: 'ID đề thi không hợp lệ.' })
+  @ApiNotFoundResponse({ description: 'Không tìm thấy đề thi.' })
+  @ApiConflictResponse({
+    description: 'Đề đã lưu trữ hoặc đang dùng trong khóa đã xuất bản.',
+  })
+  archive(@Param('id', ParseUUIDPipe) id: string) {
+    return this.tests.archive(id);
+  }
+
+  @Patch(':id/restore')
+  @ApiOperation({ summary: 'Khôi phục đề thi đã lưu trữ' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Đã khôi phục đề thi.',
+    standardSchema: adminTest,
+  })
+  @ApiBadRequestResponse({ description: 'ID đề thi không hợp lệ.' })
+  @ApiNotFoundResponse({ description: 'Không tìm thấy đề thi.' })
+  @ApiConflictResponse({ description: 'Đề chưa lưu trữ.' })
+  restore(@Param('id', ParseUUIDPipe) id: string) {
+    return this.tests.restore(id);
   }
 }

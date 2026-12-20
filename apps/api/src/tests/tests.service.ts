@@ -3,12 +3,16 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { CourseStatus } from '../common/enums/course-status.enum.js';
 import { ExamTypeStatus } from '../common/enums/exam-type-status.enum.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateTestDto } from './dto/create-test.dto.js';
 import type { QueryAdminTestDto } from './dto/query-admin-test.dto.js';
 
+import type { UpdateTestDto } from './dto/update-test.dto.js';
+
+const duplicateSlug = 'Slug đề thi đã tồn tại trong loại kỳ thi này.';
 const testFields = {
   id: true,
   exam_type_id: true,
@@ -108,14 +112,65 @@ export class TestsService {
       );
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === 'P2002')
-          throw new ConflictException(
-            'Slug đề thi đã tồn tại trong loại kỳ thi này.',
-          );
+        if (error.code === 'P2002') throw new ConflictException(duplicateSlug);
         if (error.code === 'P2003' || error.code === 'P2034')
           throw new ConflictException(
             'Dữ liệu liên quan vừa thay đổi. Vui lòng thử lại.',
           );
+      }
+      throw error;
+    }
+  }
+
+  update(id: string, dto: UpdateTestDto) {
+    return this.modify(
+      { id, archived_at: null },
+      { ...dto, updated_at: new Date() },
+      'Hãy khôi phục đề thi trước khi chỉnh sửa.',
+    );
+  }
+
+  archive(id: string) {
+    const now = new Date();
+    const published = { status: CourseStatus.PUBLISHED };
+    return this.modify(
+      {
+        id,
+        archived_at: null,
+        final_courses: { none: published },
+        practice_lessons: { none: { course: published } },
+      },
+      { archived_at: now, updated_at: now },
+      'Đề thi đã lưu trữ hoặc đang được sử dụng trong khóa học đã xuất bản.',
+    );
+  }
+
+  restore(id: string) {
+    return this.modify(
+      { id, archived_at: { not: null } },
+      { archived_at: null, updated_at: new Date() },
+      'Đề thi chưa được lưu trữ.',
+    );
+  }
+
+  private async modify(
+    where: Prisma.TestWhereUniqueInput & { id: string },
+    data: Prisma.TestUpdateInput,
+    conflict: string,
+  ) {
+    try {
+      return await this.prisma.test.update({ where, data, select: testFields });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2002') throw new ConflictException(duplicateSlug);
+        if (error.code === 'P2025') {
+          const existing = await this.prisma.test.findUnique({
+            where: { id: where.id },
+            select: { id: true },
+          });
+          if (!existing) throw new NotFoundException('Không tìm thấy đề thi.');
+          throw new ConflictException(conflict);
+        }
       }
       throw error;
     }
