@@ -31,6 +31,7 @@ import {
   questionGroupList,
   questionGroupDetail,
 } from '../src/tests/dto/question-group.responses.js';
+import { createdQuestion } from '../src/tests/dto/create-question.dto.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -56,7 +57,9 @@ describe('/api/v1/admin/tests', () => {
     test: { create: vi.fn(), findUnique: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
     mediaAsset: { findUnique: vi.fn() },
+    question: { create: vi.fn() },
     questionGroup: {
+      findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
@@ -1967,6 +1970,217 @@ describe('/api/v1/admin/tests', () => {
             : ['audioId', 'promptMd', 'transcript'],
         );
       }
+    });
+  });
+
+  describe('POST questions', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID(),
+      groupId = randomUUID(),
+      imageId = randomUUID();
+    const path =
+      url +
+      '/' +
+      testId +
+      '/versions/' +
+      versionId +
+      '/sections/' +
+      sectionId +
+      '/question-groups/' +
+      groupId +
+      '/questions';
+    const common = {
+      position: 1,
+      promptMd: '    She ___ to work every day.  \n',
+    };
+    const choice = { ...common, type: 'choice', choices: [' go ', 'goes'] };
+    const manual = { testSection: { grading_mode: 'manual' } };
+    function send(
+      body: object = choice,
+      role: Role | null = Role.ADMIN,
+      endpoint = path,
+    ) {
+      const req = request(app.getHttpServer()).post(endpoint);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    function failure(code: string) {
+      return new Prisma.PrismaClientKnownRequestError('mock', {
+        code,
+        clientVersion: Prisma.prismaVersion.client,
+      });
+    }
+    beforeEach(() => {
+      tx.testVersion.update.mockResolvedValue({ id: versionId });
+      tx.questionGroup.findUnique.mockResolvedValue({
+        testSection: { grading_mode: 'auto' },
+      });
+      tx.question.create.mockImplementation(async ({ data }) => ({
+        id: randomUUID(),
+        choice_config: null,
+        ...data,
+        max_points: new Prisma.Decimal(data.max_points),
+      }));
+    });
+    it('scopes new questions to the draft group, preserving Markdown and applying defaults', async () => {
+      const { body } = await send().expect(201);
+      expect(createdQuestion.parse(body)).toEqual(body);
+      expect(body).toMatchObject({
+        test_version_id: versionId,
+        section_id: sectionId,
+        group_id: groupId,
+        type: 'choice',
+        subtype: 'single',
+        prompt_md: common.promptMd,
+        choice_config: { choices: ['go', 'goes'] },
+        image_id: null,
+        max_points: 10,
+      });
+      expect(tx.testVersion.update.mock.calls[0][0].where).toEqual({
+        id: versionId,
+        test_id: testId,
+        status: 'draft',
+        test: { archived_at: null },
+      });
+      expect(tx.questionGroup.findUnique.mock.calls[0][0].where).toEqual({
+        id: groupId,
+        section_id: sectionId,
+        test_version_id: versionId,
+      });
+      expect(tx.mediaAsset.findUnique).not.toHaveBeenCalled();
+    });
+    it('accepts multiple selection, fractional points and a ready image', async () => {
+      tx.mediaAsset.findUnique.mockResolvedValue({
+        kind: 'image',
+        mime_type: 'image/png',
+        status: 'ready',
+      });
+      const { body } = await send({
+        ...choice,
+        subtype: 'multiple',
+        imageId,
+        maxPoints: 1.25,
+      }).expect(201);
+      expect(body).toMatchObject({
+        subtype: 'multiple',
+        image_id: imageId,
+        max_points: 1.25,
+      });
+      expect(tx.mediaAsset.findUnique.mock.calls[0][0].where).toEqual({
+        id: imageId,
+      });
+    });
+    it.each(['fill_blank', 'essay'])(
+      'supports %s without choices',
+      async (type) => {
+        if (type === 'essay')
+          tx.questionGroup.findUnique.mockResolvedValue(manual);
+        const { body } = await send({ ...common, type }).expect(201);
+        expect(body).toMatchObject({
+          type,
+          subtype: 'text',
+          choice_config: null,
+        });
+      },
+    );
+    it('rejects essays in auto-graded sections', async () => {
+      await send({ ...common, type: 'essay' }).expect(409);
+      expect(tx.question.create).not.toHaveBeenCalled();
+    });
+    it.each([
+      [null, 401],
+      [Role.STUDENT, 403],
+      [Role.TEACHER, 403],
+    ] as const)('rejects %s', async (role, code) => {
+      await send(choice, role).expect(code);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('checks all four path parameters', async () => {
+      for (const id of [testId, versionId, sectionId, groupId])
+        await send(choice, Role.ADMIN, path.replace(id, 'bad')).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { position: 0 },
+      { promptMd: ' ' },
+      { type: 'bad' },
+      { subtype: 'text' },
+      { choices: undefined },
+      { choices: ['A'] },
+      { choices: [' A', 'A '] },
+      { choices: ['A', ' '] },
+      { type: 'fill_blank' },
+      { type: 'essay', subtype: 'single', choices: undefined },
+      { imageId: 'bad' },
+      { maxPoints: 0 },
+      { maxPoints: 1.001 },
+      { maxPoints: 1000000 },
+      { answerKey: 'A' },
+    ])('rejects invalid question fields %j', async (fields) => {
+      await send({ ...choice, ...fields }).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('blocks missing and non-editable versions', async () => {
+      tx.testVersion.update.mockRejectedValue(failure('P2025'));
+      prisma.testVersion.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: versionId });
+      await send().expect(404);
+      await send().expect(409);
+      expect(tx.question.create).not.toHaveBeenCalled();
+    });
+    it('rejects a foreign group', async () => {
+      tx.questionGroup.findUnique.mockResolvedValue(null);
+      await send().expect(404);
+      expect(tx.question.create).not.toHaveBeenCalled();
+    });
+    it('rejects missing, unsuitable and unavailable images', async () => {
+      tx.mediaAsset.findUnique.mockResolvedValueOnce(null);
+      await send({ ...choice, imageId }).expect(404);
+      for (const fields of [
+        { kind: 'audio' },
+        { mime_type: 'video/mp4' },
+        { status: 'pending' },
+      ]) {
+        tx.mediaAsset.findUnique.mockResolvedValueOnce({
+          kind: 'image',
+          status: 'ready',
+          mime_type: 'image/png',
+          ...fields,
+        });
+        await send({ ...choice, imageId }).expect(409);
+      }
+      expect(tx.question.create).not.toHaveBeenCalled();
+    });
+    it('returns 409 for duplicate positions', async () => {
+      tx.question.create.mockRejectedValue(failure('P2002'));
+      await send().expect(409);
+    });
+    it('documents the question endpoint in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const op =
+        body.paths[
+          url +
+            '/{testId}/versions/{versionId}/sections/{sectionId}/question-groups/{groupId}/questions'
+        ].post;
+      expect(op.security).toEqual([{ bearer: [] }]);
+      expect(op.parameters.map((p: { name: string }) => p.name).sort()).toEqual(
+        ['groupId', 'sectionId', 'testId', 'versionId'],
+      );
+      expect(Object.keys(op.responses)).toEqual([
+        '201',
+        '400',
+        '401',
+        '403',
+        '404',
+        '409',
+      ]);
+      expect(
+        op.requestBody.content['application/json'].schema.required.sort(),
+      ).toEqual(['position', 'promptMd', 'type']);
     });
   });
 });
