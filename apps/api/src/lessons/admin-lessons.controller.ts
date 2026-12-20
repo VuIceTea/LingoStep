@@ -1,21 +1,10 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import {
-  ApiBadRequestResponse,
-  ApiBearerAuth,
-  ApiConflictResponse,
-  ApiCreatedResponse,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, } from '@nestjs/common';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse, } from '@nestjs/swagger';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { badRequest, errorResponse, forbidden, unauthorized, } from '../common/swagger/error-responses.js';
 import { createLessonSchema, type CreateLessonDto, } from './dto/create-lesson.dto.js';
-import { createdLesson } from './dto/lesson.responses.js';
+import { adminLessonSummary, createdLesson } from './dto/lesson.responses.js';
 import { LessonsService } from './lessons.service.js';
 
 @ApiTags('Admin - Lessons')
@@ -26,6 +15,37 @@ import { LessonsService } from './lessons.service.js';
 @Controller('admin/courses/:courseId/lessons')
 export class AdminLessonsController {
   constructor(private readonly lessonsService: LessonsService) { }
+
+  @Get()
+  @ApiOperation({ summary: 'Lấy danh sách bài học theo thứ tự trong khóa học' })
+  @ApiParam({ name: 'courseId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Danh sách bài học dành cho quản trị viên.',
+    standardSchema: adminLessonSummary.array(),
+  })
+  @ApiBadRequestResponse({ description: 'ID khóa học không hợp lệ.' })
+  @ApiNotFoundResponse({ description: 'Không tìm thấy khóa học.' })
+  findAllForAdmin(@Param('courseId', ParseUUIDPipe) courseId: string) {
+    return this.lessonsService.findAllForAdmin(courseId);
+  }
+
+  @Get(':lessonId')
+  @ApiOperation({ summary: 'Lấy chi tiết bài học dành cho quản trị viên' })
+  @ApiParam({ name: 'courseId', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'lessonId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Nội dung bài học kèm thời gian tạo và cập nhật.',
+    standardSchema: createdLesson,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID khóa học hoặc bài học không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy bài học trong khóa học này.',
+  })
+  findOneForAdmin(@Param('courseId', ParseUUIDPipe) courseId: string, @Param('lessonId', ParseUUIDPipe) lessonId: string) {
+    return this.lessonsService.findOneForAdmin(courseId, lessonId);
+  }
 
   @Post()
   @ApiOperation({
@@ -61,10 +81,7 @@ export class AdminLessonsController {
       message: 'Vị trí bài học đã tồn tại trong khóa học này.',
     }),
   )
-  create(
-    @Param('courseId', ParseUUIDPipe) courseId: string,
-    @Body({ schema: createLessonSchema }) dto: CreateLessonDto,
-  ) {
+  create(@Param('courseId', ParseUUIDPipe) courseId: string, @Body({ schema: createLessonSchema }) dto: CreateLessonDto) {
     return this.lessonsService.create(courseId, dto);
   }
 }
