@@ -1,12 +1,9 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, } from '@nestjs/common';
 import { EnrollmentsService } from '../enrollments/enrollments.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+
+import { progressPercent, resumeInfo, resumeSelect } from './course-learning.js';
 
 @Injectable()
 export class LessonProgressService {
@@ -62,9 +59,6 @@ export class LessonProgressService {
       completed: done.has(id),
       completed_at: done.get(id) ?? null,
     }));
-    const required = lessons.filter((l) => l.is_required);
-    const counted = required.length ? required : lessons;
-    const finished = counted.filter((l) => l.completed).length;
     return {
       course_id: enrollment.course_id,
       status: enrollment.status,
@@ -72,9 +66,7 @@ export class LessonProgressService {
       has_final_test: enrollment.course.final_test_id !== null,
       total_lessons: lessons.length,
       completed_lessons: done.size,
-      progress_percent: counted.length
-        ? Math.floor((finished * 100) / counted.length)
-        : 0,
+      progress_percent: progressPercent(lessons),
       lessons,
     };
   }
@@ -94,53 +86,11 @@ export class LessonProgressService {
             ...this.enrollments.accessibleBy(userId),
             course_id: courseId,
           },
-          select: {
-            course_id: true,
-            course: {
-              select: {
-                lessions: {
-                  orderBy: { position: 'asc' },
-                  select: {
-                    id: true,
-                    title: true,
-                    position: true,
-                    is_required: true,
-                  },
-                },
-              },
-            },
-            lessonProgresses: {
-              orderBy: [{ last_viewed_at: 'desc' }, { lesson_id: 'asc' }],
-              select: { lesson_id: true, last_viewed_at: true, status: true },
-            },
-          },
+          select: resumeSelect,
         });
         if (!enrollment)
           throw new ForbiddenException('Bạn không có quyền học khóa học này.');
-        const {
-          lessonProgresses: history,
-          course: { lessions: lessons },
-        } = enrollment;
-        const latest = history[0];
-        const unfinished = history.find((row) => row.status !== 'completed');
-        const completed = new Set(
-          history
-            .filter((row) => row.status === 'completed')
-            .map((row) => row.lesson_id),
-        );
-        const next = unfinished
-          ? lessons.find((l) => l.id === unfinished.lesson_id)
-          : lessons.find((l) => !completed.has(l.id));
-        return {
-          course_id: enrollment.course_id,
-          last_viewed: latest
-            ? {
-              lesson_id: latest.lesson_id,
-              last_viewed_at: latest.last_viewed_at,
-            }
-            : null,
-          resume_lesson: next ?? null,
-        };
+        return resumeInfo(enrollment);
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
