@@ -3,13 +3,77 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateQuestionGroupDto } from './dto/create-question-group.dto.js';
 import { writeDraft } from './write-draft.js';
 
+const groupSummary = {
+  id: true,
+  test_version_id: true,
+  section_id: true,
+  position: true,
+  audio_id: true,
+  _count: { select: { questions: true } },
+} satisfies Prisma.QuestionGroupSelect;
+
 @Injectable()
 export class QuestionGroupsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findAllForAdmin(testId: string, versionId: string, sectionId: string) {
+    const section = await this.prisma.testSection.findUnique({
+      where: {
+        id: sectionId,
+        test_version_id: versionId,
+        testVersion: { test_id: testId },
+      },
+      select: {
+        questionGroups: { orderBy: { position: 'asc' }, select: groupSummary },
+      },
+    });
+    if (!section)
+      throw new NotFoundException(
+        'Không tìm thấy phần thi trong phiên bản của đề thi này.',
+      );
+    return section.questionGroups;
+  }
+
+  async findOneForAdmin(
+    testId: string,
+    versionId: string,
+    sectionId: string,
+    groupId: string,
+  ) {
+    const group = await this.prisma.questionGroup.findUnique({
+      where: {
+        id: groupId,
+        section_id: sectionId,
+        test_version_id: versionId,
+        testSection: { testVersion: { test_id: testId } },
+      },
+      select: {
+        ...groupSummary,
+        prompt_md: true,
+        transcript: true,
+        mediaAsset: {
+          select: {
+            id: true,
+            mime_type: true,
+            duration_ms: true,
+            status: true,
+          },
+        },
+      },
+    });
+    if (!group)
+      throw new NotFoundException(
+        'Không tìm thấy nhóm câu hỏi trong phần thi này.',
+      );
+    const { mediaAsset, ...fields } = group;
+    return { ...fields, audio: mediaAsset };
+  }
+
   create(
     testId: string,
     versionId: string,

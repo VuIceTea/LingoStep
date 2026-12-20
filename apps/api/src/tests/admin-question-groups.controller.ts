@@ -1,4 +1,11 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -7,6 +14,7 @@ import {
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
+  ApiOkResponse,
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -19,6 +27,10 @@ import {
   createQuestionGroupSchema,
   type CreateQuestionGroupDto,
 } from './dto/create-question-group.dto.js';
+import {
+  questionGroupList,
+  questionGroupDetail,
+} from './dto/question-group.responses.js';
 import { QuestionGroupsService } from './question-groups.service.js';
 
 @ApiTags('Admin - Question Groups')
@@ -34,6 +46,48 @@ import { QuestionGroupsService } from './question-groups.service.js';
 )
 export class AdminQuestionGroupsController {
   constructor(private readonly groups: QuestionGroupsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Liệt kê nhóm câu hỏi theo thứ tự trong phần thi' })
+  @ApiOkResponse({
+    description: 'Danh sách nhóm kèm số câu hỏi của từng nhóm.',
+    standardSchema: questionGroupList,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID đề thi, phiên bản hoặc phần thi không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phần thi trong phiên bản của đề thi này.',
+  })
+  findAllForAdmin(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+  ) {
+    return this.groups.findAllForAdmin(testId, versionId, sectionId);
+  }
+
+  @Get(':groupId')
+  @ApiParam({ name: 'groupId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOperation({ summary: 'Xem chi tiết nhóm câu hỏi' })
+  @ApiOkResponse({
+    description:
+      'Nội dung Markdown, transcript, thông tin tệp audio và số câu hỏi.',
+    standardSchema: questionGroupDetail,
+  })
+  @ApiBadRequestResponse({ description: 'ID trong đường dẫn không hợp lệ.' })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy nhóm câu hỏi trong phần thi này.',
+  })
+  findOneForAdmin(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+  ) {
+    return this.groups.findOneForAdmin(testId, versionId, sectionId, groupId);
+  }
+
   @Post()
   @ApiOperation({
     summary: 'Tạo nhóm câu hỏi trong phần thi',

@@ -27,6 +27,10 @@ import {
   testSectionList,
 } from '../src/tests/dto/test-section.responses.js';
 import { createdQuestionGroup } from '../src/tests/dto/create-question-group.dto.js';
+import {
+  questionGroupList,
+  questionGroupDetail,
+} from '../src/tests/dto/question-group.responses.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -62,6 +66,7 @@ describe('/api/v1/admin/tests', () => {
     },
   };
   const prisma = {
+    questionGroup: { findUnique: vi.fn() },
     testSection: { findUnique: vi.fn() },
     testVersion: { findUnique: vi.fn(), update: vi.fn() },
     test: {
@@ -1561,6 +1566,175 @@ describe('/api/v1/admin/tests', () => {
         '404',
         '409',
       ]);
+    });
+  });
+
+  describe('GET question groups', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID(),
+      groupId = randomUUID(),
+      audioId = randomUUID();
+    const list =
+      url +
+      '/' +
+      testId +
+      '/versions/' +
+      versionId +
+      '/sections/' +
+      sectionId +
+      '/question-groups';
+    const detail = list + '/' + groupId;
+    const summary = {
+      id: groupId,
+      test_version_id: versionId,
+      section_id: sectionId,
+      position: 1,
+      audio_id: audioId,
+      _count: { questions: 3 },
+    };
+    const audio = {
+      id: audioId,
+      mime_type: 'audio/mpeg',
+      duration_ms: 4000,
+      status: 'ready',
+    };
+    function read(path: string, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).get(path);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req;
+    }
+    it.each([list, detail])('requires admin on %s', async (path) => {
+      await read(path, null).expect(401);
+      await read(path, Role.TEACHER).expect(403);
+      await read(path, Role.STUDENT).expect(403);
+      expect(prisma.testSection.findUnique).not.toHaveBeenCalled();
+      expect(prisma.questionGroup.findUnique).not.toHaveBeenCalled();
+    });
+    it.each([list, detail])('rejects malformed UUIDs on %s', async (path) => {
+      for (const id of [testId, versionId, sectionId, groupId].filter((id) =>
+        path.includes(id),
+      ))
+        await read(path.replace(id, 'bad')).expect(400);
+      expect(prisma.testSection.findUnique).not.toHaveBeenCalled();
+      expect(prisma.questionGroup.findUnique).not.toHaveBeenCalled();
+    });
+    it('orders summaries and counts questions without fetching their contents', async () => {
+      const rows = [
+        summary,
+        {
+          ...summary,
+          id: randomUUID(),
+          position: 2,
+          audio_id: null,
+          _count: { questions: 0 },
+        },
+      ];
+      prisma.testSection.findUnique.mockResolvedValue({ questionGroups: rows });
+      const { body } = await read(list).expect(200, rows);
+      expect(questionGroupList.parse(body)).toEqual(rows);
+      const { where, select } = prisma.testSection.findUnique.mock.calls[0][0];
+      expect(where).toEqual({
+        id: sectionId,
+        test_version_id: versionId,
+        testVersion: { test_id: testId },
+      });
+      expect(select.questionGroups.orderBy).toEqual({ position: 'asc' });
+      expect(Object.keys(select.questionGroups.select).sort()).toEqual(
+        Object.keys(summary).sort(),
+      );
+      expect(select.questionGroups.select._count.select).toEqual({
+        questions: true,
+      });
+    });
+    it('distinguishes an empty section and mismatched parents', async () => {
+      prisma.testSection.findUnique.mockImplementation(async ({ where }) =>
+        where.id === sectionId &&
+        where.test_version_id === versionId &&
+        where.testVersion.test_id === testId
+          ? { questionGroups: [] }
+          : null,
+      );
+      await read(list).expect(200, []);
+      for (const id of [testId, versionId, sectionId])
+        await read(list.replace(id, randomUUID())).expect(404);
+    });
+    it('returns Markdown, transcript, count and limited audio metadata', async () => {
+      const fields = {
+        ...summary,
+        prompt_md: '**Listen**',
+        transcript: 'Hello!',
+      };
+      prisma.questionGroup.findUnique.mockResolvedValue({
+        ...fields,
+        mediaAsset: audio,
+      });
+      const { body } = await read(detail).expect(200, { ...fields, audio });
+      expect(questionGroupDetail.parse(body)).toEqual(body);
+      const { select } = prisma.questionGroup.findUnique.mock.calls[0][0];
+      expect(select.mediaAsset.select).toEqual({
+        id: true,
+        mime_type: true,
+        duration_ms: true,
+        status: true,
+      });
+      expect(select._count.select).toEqual({ questions: true });
+      expect(select.questions).toBeUndefined();
+    });
+    it('supports a group without shared content', async () => {
+      const fields = {
+        ...summary,
+        audio_id: null,
+        prompt_md: null,
+        transcript: null,
+      };
+      prisma.questionGroup.findUnique.mockResolvedValue({
+        ...fields,
+        mediaAsset: null,
+      });
+      await read(detail).expect(200, { ...fields, audio: null });
+    });
+    it('scopes the group to every path ID', async () => {
+      prisma.questionGroup.findUnique.mockResolvedValue(null);
+      for (const id of [testId, versionId, sectionId, groupId]) {
+        const other = randomUUID();
+        await read(detail.replace(id, other)).expect(404);
+        const scoped = (value: string) => (value === id ? other : value);
+        expect(prisma.questionGroup.findUnique).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            where: {
+              id: scoped(groupId),
+              section_id: scoped(sectionId),
+              test_version_id: scoped(versionId),
+              testSection: { testVersion: { test_id: scoped(testId) } },
+            },
+          }),
+        );
+      }
+    });
+    it('documents both GET routes in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const prefix =
+        url +
+        '/{testId}/versions/{versionId}/sections/{sectionId}/question-groups';
+      for (const suffix of ['', '/{groupId}']) {
+        const op = body.paths[prefix + suffix].get;
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(Object.keys(op.responses)).toEqual([
+          '200',
+          '400',
+          '401',
+          '403',
+          '404',
+        ]);
+        const schema = op.responses['200'].content['application/json'].schema;
+        const fields = (suffix ? schema : schema.items).properties;
+        expect(fields._count.properties.questions).toBeDefined();
+        for (const field of ['audio', 'prompt_md', 'transcript'])
+          expect(field in fields).toBe(Boolean(suffix));
+      }
     });
   });
 });
