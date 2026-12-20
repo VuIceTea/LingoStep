@@ -50,7 +50,12 @@ describe('/api/v1/admin/tests', () => {
     examType: { findUnique: vi.fn() },
     test: { create: vi.fn(), findUnique: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
-    testSection: { create: vi.fn() },
+    testSection: {
+      create: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+      findMany: vi.fn(),
+    },
   };
   const prisma = {
     testSection: { findUnique: vi.fn() },
@@ -1194,6 +1199,194 @@ describe('/api/v1/admin/tests', () => {
         const fields = (suffix ? schema : schema.items).properties;
         expect(fields._count.properties.questionGroups).toBeDefined();
         expect('rubric_config' in fields).toBe(Boolean(suffix));
+      }
+    });
+  });
+
+  describe('PATCH test sections', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      first = randomUUID(),
+      second = randomUUID(),
+      third = randomUUID();
+    const base = url + '/' + testId + '/versions/' + versionId + '/sections/';
+    const edit = base + first,
+      reorder = base + 'reorder';
+    const change = {
+      code: ' part_a ',
+      title: ' Listening ',
+      suggestedSeconds: null,
+    };
+    const order = { sectionIds: [second, first, third] };
+    const rows = [first, second, third].map((id, index) => ({
+      id,
+      position: index + 1,
+    }));
+    const sections = tx.testSection;
+    function patch(path: string, body: object, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).patch(path);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    function failure(code: string) {
+      return new Prisma.PrismaClientKnownRequestError('mock', {
+        code,
+        clientVersion: Prisma.prismaVersion.client,
+      });
+    }
+    beforeEach(() => {
+      tx.testVersion.update.mockResolvedValue({ id: versionId });
+      sections.findMany.mockResolvedValue(rows);
+      sections.update.mockResolvedValue({ id: first });
+    });
+    it.each([
+      { path: edit, body: change },
+      { path: reorder, body: order },
+    ])('protects $path and validates IDs', async ({ path, body }) => {
+      await patch(path, body, null).expect(401);
+      await patch(path, body, Role.STUDENT).expect(403);
+      await patch(path, body, Role.TEACHER).expect(403);
+      for (const id of [testId, versionId, first].filter((id) =>
+        path.includes(id),
+      ))
+        await patch(path.replace(id, 'bad'), body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { path: edit, body: change },
+      { path: reorder, body: order },
+    ])('requires the right editable draft on $path', async ({ path, body }) => {
+      tx.testVersion.update.mockRejectedValue(failure('P2025'));
+      prisma.testVersion.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: versionId });
+      await patch(path, body).expect(404);
+      await patch(path, body).expect(409);
+      expect(tx.testVersion.update.mock.calls[0][0].where).toEqual({
+        id: versionId,
+        test_id: testId,
+        status: 'draft',
+        test: { archived_at: null },
+      });
+      expect(sections.update).not.toHaveBeenCalled();
+      expect(sections.updateMany).not.toHaveBeenCalled();
+    });
+    it('updates normalized fields only and clears suggested time', async () => {
+      await patch(edit, change).expect(200);
+      const { where, data } = sections.update.mock.calls[0][0];
+      expect(where).toEqual({ id: first, test_version_id: versionId });
+      expect(data).toEqual({
+        code: 'PART_A',
+        title: 'Listening',
+        suggested_seconds: null,
+      });
+      expect(data).not.toHaveProperty('position');
+      await patch(edit, {
+        skill: 'writing',
+        gradingMode: 'manual',
+        suggestedSeconds: 900,
+      }).expect(200);
+      expect(sections.update.mock.calls[1][0].data).toMatchObject({
+        skill: 'writing',
+        grading_mode: 'manual',
+        suggested_seconds: 900,
+      });
+    });
+    it.each([
+      {},
+      { position: 2 },
+      { code: 'A B' },
+      { suggestedSeconds: 0 },
+      { gradingMode: 'x' },
+      { title: ' ' },
+    ])('rejects invalid edit %j', async (body) => {
+      await patch(edit, body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('distinguishes a foreign section from a duplicate code', async () => {
+      sections.update
+        .mockRejectedValueOnce(failure('P2025'))
+        .mockRejectedValueOnce(failure('P2002'));
+      await patch(edit, change).expect(404);
+      await patch(edit, change).expect(409);
+    });
+    it.each([
+      { sectionIds: [] },
+      { sectionIds: ['bad'] },
+      { sectionIds: [first, first.toUpperCase(), third] },
+    ])('rejects malformed order %j', async (body) => {
+      await patch(reorder, body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { sectionIds: [first, second] },
+      { sectionIds: [first, second, randomUUID()] },
+    ])('rejects missing or foreign sections %j', async (body) => {
+      await patch(reorder, body).expect(400);
+      expect(sections.updateMany).not.toHaveBeenCalled();
+      expect(sections.update).not.toHaveBeenCalled();
+    });
+    it('swaps occupied positions atomically and leaves the third section untouched', async () => {
+      const swapped = order.sectionIds.map((id, i) => ({
+        id,
+        position: i + 1,
+      }));
+      sections.findMany
+        .mockResolvedValueOnce(rows)
+        .mockResolvedValueOnce(swapped);
+      await patch(reorder, order).expect(200, swapped);
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(sections.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { test_version_id: versionId },
+          orderBy: { position: 'asc' },
+        }),
+      );
+      expect(sections.updateMany).toHaveBeenCalledWith({
+        where: { test_version_id: versionId, id: { in: [second, first] } },
+        data: { position: { multiply: -1 } },
+      });
+      expect(sections.updateMany).toHaveBeenCalledBefore(sections.update);
+      expect(sections.update).toHaveBeenCalledTimes(2);
+      for (const { id, position } of swapped.slice(0, 2))
+        expect(sections.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { id, test_version_id: versionId },
+            data: { position },
+          }),
+        );
+    });
+    it('skips unchanged section positions', async () => {
+      await patch(reorder, { sectionIds: [first, second, third] }).expect(
+        200,
+        rows,
+      );
+      expect(sections.updateMany).not.toHaveBeenCalled();
+      expect(sections.update).not.toHaveBeenCalled();
+    });
+    it('documents both PATCH routes in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const prefix = url + '/{testId}/versions/{versionId}/sections/';
+      for (const suffix of ['reorder', '{sectionId}']) {
+        const op = body.paths[prefix + suffix].patch;
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(Object.keys(op.responses)).toEqual([
+          '200',
+          '400',
+          '401',
+          '403',
+          '404',
+          '409',
+        ]);
+        const props =
+          op.requestBody.content['application/json'].schema.properties;
+        expect(Object.keys(props).sort()).toEqual(
+          suffix === 'reorder'
+            ? ['sectionIds']
+            : ['code', 'gradingMode', 'skill', 'suggestedSeconds', 'title'],
+        );
       }
     });
   });
