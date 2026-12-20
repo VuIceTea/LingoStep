@@ -1,11 +1,77 @@
-import { ConflictException, Injectable, NotFoundException, } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateTestVersionDto } from './dto/create-test-version.dto.js';
+import type { QueryTestVersionDto } from './dto/query-test-version.dto.js';
+
+const versionSummary = {
+  id: true,
+  test_id: true,
+  version_no: true,
+  status: true,
+  title_snapshot: true,
+  duration_seconds: true,
+  published_at: true,
+  created_at: true,
+  updated_at: true,
+  _count: { select: { testSections: true } },
+} satisfies Prisma.TestVersionSelect;
 
 @Injectable()
 export class TestVersionsService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAllForAdmin(
+    testId: string,
+    { page, limit, status }: QueryTestVersionDto,
+  ) {
+    const where: Prisma.TestVersionWhereInput = status ? { status } : {};
+    const test = await this.prisma.$transaction(
+      (tx) =>
+        tx.test.findUnique({
+          where: { id: testId },
+          select: {
+            testVersions: {
+              where,
+              orderBy: { version_no: 'desc' },
+              skip: (page - 1) * limit,
+              take: limit,
+              select: versionSummary,
+            },
+            _count: { select: { testVersions: { where } } },
+          },
+        }),
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+    if (!test) throw new NotFoundException('Không tìm thấy đề thi.');
+    const total = test._count.testVersions;
+    const totalPages = Math.ceil(total / limit);
+    return {
+      data: test.testVersions,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    };
+  }
+
+  async findOneForAdmin(testId: string, versionId: string) {
+    const version = await this.prisma.testVersion.findUnique({
+      where: { id: versionId, test_id: testId },
+      select: { ...versionSummary, scoring_config: true },
+    });
+    if (!version)
+      throw new NotFoundException('Không tìm thấy phiên bản thuộc đề thi này.');
+    return version;
+  }
 
   async create(testId: string, dto: CreateTestVersionDto) {
     // Concurrent requests can read the same maximum. Retry with a fresh snapshot.
@@ -45,7 +111,9 @@ export class TestVersionsService {
     });
     if (!test) throw new NotFoundException('Không tìm thấy đề thi.');
     if (test.archived_at)
-      throw new ConflictException('Hãy khôi phục đề thi trước khi tạo phiên bản.',);
+      throw new ConflictException(
+        'Hãy khôi phục đề thi trước khi tạo phiên bản.',
+      );
     const version = (test.testVersions[0]?.version_no ?? 0) + 1;
     if (version > 2_147_483_647)
       throw new ConflictException('Đã đạt giới hạn số phiên bản của đề thi.');

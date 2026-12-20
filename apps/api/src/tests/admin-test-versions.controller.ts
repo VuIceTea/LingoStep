@@ -1,4 +1,12 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Query,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -7,6 +15,7 @@ import {
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
+  ApiOkResponse,
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -19,23 +28,73 @@ import {
   createTestVersionSchema,
   type CreateTestVersionDto,
 } from './dto/create-test-version.dto.js';
+import {
+  queryTestVersionSchema,
+  type QueryTestVersionDto,
+} from './dto/query-test-version.dto.js';
+import {
+  testVersionPage,
+  testVersionDetail,
+} from './dto/test-version.responses.js';
 import { TestVersionsService } from './test-versions.service.js';
 
 @ApiTags('Admin - Test Versions')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse(unauthorized)
 @ApiForbiddenResponse(forbidden)
+@ApiParam({ name: 'testId', schema: { type: 'string', format: 'uuid' } })
 @Roles(Role.ADMIN)
 @Controller('admin/tests/:testId/versions')
 export class AdminTestVersionsController {
   constructor(private readonly versions: TestVersionsService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: 'Liệt kê phiên bản của đề thi',
+    description:
+      'Xếp theo số phiên bản giảm dần, bao gồm cả lịch sử của đề đã lưu trữ.',
+  })
+  @ApiOkResponse({
+    description: 'Danh sách phiên bản kèm số phần thi và thông tin phân trang.',
+    standardSchema: testVersionPage,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID đề thi hoặc tham số truy vấn không hợp lệ.',
+  })
+  @ApiNotFoundResponse({ description: 'Không tìm thấy đề thi.' })
+  findAllForAdmin(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Query({ schema: queryTestVersionSchema }) query: QueryTestVersionDto,
+  ) {
+    return this.versions.findAllForAdmin(testId, query);
+  }
+
+  @Get(':versionId')
+  @ApiOperation({ summary: 'Xem chi tiết phiên bản của đề thi' })
+  @ApiParam({ name: 'versionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Phiên bản kèm cấu hình chấm điểm và số phần thi.',
+    standardSchema: testVersionDetail,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID đề thi hoặc phiên bản không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản thuộc đề thi này.',
+  })
+  findOneForAdmin(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+  ) {
+    return this.versions.findOneForAdmin(testId, versionId);
+  }
+
   @Post()
   @ApiOperation({
     summary: 'Tạo phiên bản nháp của đề thi',
     description:
       'Đánh số từ 1 theo từng đề và lưu tên đề hiện tại. Bản nháp mới chưa có câu hỏi hoặc cấu hình chấm điểm.',
   })
-  @ApiParam({ name: 'testId', schema: { type: 'string', format: 'uuid' } })
   @ApiCreatedResponse({
     description: 'Đã tạo bản nháp.',
     standardSchema: createdTestVersion,
