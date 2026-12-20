@@ -7,6 +7,7 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { Role } from '../src/common/enums/role.enum.js';
 import { setupSwagger } from '../src/config/swagger.config.js';
+import { learningDashboard } from '../src/lessons/dto/dashboard.response.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 import {
@@ -37,7 +38,7 @@ describe('Lesson progress (e2e)', () => {
   }));
   const tokens = new Map<Role, string>();
 
-  const enrollment = { findFirst: vi.fn(), update: vi.fn() };
+  const enrollment = { findMany: vi.fn(), findFirst: vi.fn(), update: vi.fn() };
   const lessonProgress = { upsert: vi.fn() };
   const prisma = {
     user: {
@@ -350,5 +351,123 @@ describe('Lesson progress (e2e)', () => {
           .progress_percent,
       ).toBeDefined();
     }
+  });
+
+  describe('GET /me/dashboard', () => {
+    const url = '/api/v1/me/dashboard';
+    function dashboard(role: Role | null = Role.STUDENT) {
+      const req = request(app.getHttpServer()).get(url);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req;
+    }
+    const where = {
+      user_id: accounts[1].id,
+      status: { in: ['active', 'completed'] },
+      course: { status: 'published', exam_type: { status: 'active' } },
+    };
+    it.each([
+      [null, 401],
+      [Role.ADMIN, 403],
+      [Role.TEACHER, 403],
+    ] as const)('denies %s', async (role, code) => {
+      await dashboard(role).expect(code);
+      expect(enrollment.findMany).not.toHaveBeenCalled();
+    });
+    it('returns zero totals without fetching lesson details for an empty account', async () => {
+      enrollment.findMany.mockResolvedValue([]);
+      await dashboard().expect(200, {
+        total_courses: 0,
+        active_courses: 0,
+        completed_courses: 0,
+        completed_lessons: 0,
+        recent_courses: [],
+      });
+      expect(enrollment.findMany).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ where }),
+      );
+    });
+    it('counts all accessible enrollments but loads only five recent courses in activity order', async () => {
+      const rows = Array.from({ length: 6 }, (_, i) => ({
+        id: randomUUID(),
+        course_id: randomUUID(),
+        status: i === 0 ? 'completed' : 'active',
+        enrolled_at: new Date(1000 + i),
+        _count: { lessonProgresses: i === 0 ? 2 : 0 },
+        lessonProgresses:
+          i === 1
+            ? [
+                {
+                  lesson_id: lessonId,
+                  status: 'in_progress',
+                  last_viewed_at: new Date(5000),
+                },
+              ]
+            : [],
+        course: {
+          title: 'Course ' + i,
+          slug: 'course-' + i,
+          lessions: [
+            { id: lessonId, title: 'Intro', position: 1, is_required: true },
+          ],
+        },
+      }));
+      const expected = [1, 5, 4, 3, 2].map((i) => rows[i]);
+      enrollment.findMany
+        .mockResolvedValueOnce(rows)
+        .mockResolvedValueOnce(rows.slice(1));
+      const { body } = await dashboard().expect(200);
+      expect(learningDashboard.parse(body)).toEqual(body);
+      expect(body).toMatchObject({
+        total_courses: 6,
+        active_courses: 5,
+        completed_courses: 1,
+        completed_lessons: 2,
+      });
+      expect(
+        body.recent_courses.map((c: { course_id: string }) => c.course_id),
+      ).toEqual(expected.map((r) => r.course_id));
+      expect(body.recent_courses[1]).toMatchObject({
+        last_viewed: null,
+        resume_lesson: { id: lessonId },
+        progress_percent: 0,
+      });
+      expect(enrollment.findMany).toHaveBeenCalledTimes(2);
+      expect(
+        enrollment.findMany.mock.calls[0][0].select._count.select
+          .lessonProgresses.where,
+      ).toEqual({ status: 'completed' });
+      expect(enrollment.findMany.mock.calls[1][0].where).toEqual({
+        ...where,
+        id: { in: expected.map((r) => r.id) },
+      });
+    });
+    it('matches progress and resume after completing a required lesson', async () => {
+      const row = fixture([true, false]);
+      await call(complete).expect(200);
+      const stats = await call(progress).expect(200);
+      const next = await call(resume).expect(200);
+      enrollment.findMany
+        .mockResolvedValueOnce([{ ...row, _count: { lessonProgresses: 1 } }])
+        .mockResolvedValueOnce([
+          { ...row, course: { ...row.course, title: 'TOEIC', slug: 'toeic' } },
+        ]);
+      const { body } = await dashboard().expect(200);
+      expect(body.recent_courses[0]).toEqual({
+        ...next.body,
+        title: 'TOEIC',
+        slug: 'toeic',
+        status: 'completed',
+        progress_percent: stats.body.progress_percent,
+      });
+      expect(body.completed_lessons).toBe(1);
+    });
+    it('documents the authenticated dashboard', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const op = body.paths[url].get;
+      expect(op.security).toEqual([{ bearer: [] }]);
+      expect(Object.keys(op.responses)).toEqual(['200', '401', '403']);
+    });
   });
 });
