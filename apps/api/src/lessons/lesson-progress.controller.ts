@@ -1,0 +1,69 @@
+import { Controller, Get, Put, Param, ParseUUIDPipe } from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
+import {
+  ApiTags,
+  ApiBearerAuth,
+  ApiParam,
+  ApiOperation,
+  ApiOkResponse,
+  ApiUnauthorizedResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiConflictResponse,
+  ApiBadRequestResponse,
+} from '@nestjs/swagger';
+import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
+import { Roles } from '../common/decorators/role.decorator.js';
+import { Role } from '../common/enums/role.enum.js';
+import { forbidden, unauthorized } from '../common/swagger/error-responses.js';
+import { courseProgress } from './dto/course-progress.response.js';
+import { LessonProgressService } from './lesson-progress.service.js';
+
+@ApiTags('Lesson Progress')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse(unauthorized)
+@ApiForbiddenResponse(forbidden)
+@ApiBadRequestResponse({
+  description: 'ID khóa học hoặc bài học không hợp lệ.',
+})
+@ApiParam({ name: 'courseId', schema: { type: 'string', format: 'uuid' } })
+@Roles(Role.STUDENT)
+@Controller('courses/:courseId')
+export class LessonProgressController {
+  constructor(private readonly progress: LessonProgressService) {}
+  @Get('progress')
+  @ApiOperation({ summary: 'Xem tiến độ học của tài khoản hiện tại' })
+  @ApiOkResponse({
+    description: 'Tiến độ và trạng thái từng bài theo thứ tự học.',
+    standardSchema: courseProgress,
+  })
+  getProgress(
+    @CurrentUser() user: CurrentAccount,
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+  ) {
+    return this.progress.getProgress(user.id, courseId);
+  }
+
+  @Put('lessons/:lessonId/complete')
+  @ApiParam({ name: 'lessonId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOperation({
+    summary: 'Đánh dấu hoàn thành bài học',
+    description:
+      'Gửi lại giữ nguyên thời điểm hoàn thành. Khóa có thi cuối kỳ cần được xét riêng sau khi thi.',
+  })
+  @ApiOkResponse({
+    description: 'Tiến độ sau khi ghi nhận bài học.',
+    standardSchema: courseProgress,
+  })
+  @ApiNotFoundResponse({ description: 'Bài học không thuộc khóa học này.' })
+  @ApiConflictResponse({
+    description: 'Tiến độ vừa thay đổi. Vui lòng thử lại.',
+  })
+  complete(
+    @CurrentUser() user: CurrentAccount,
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Param('lessonId', ParseUUIDPipe) lessonId: string,
+  ) {
+    return this.progress.complete(user.id, courseId, lessonId.toLowerCase());
+  }
+}
