@@ -82,7 +82,7 @@ export class EnrollmentsService {
     }
   }
 
-  private accessibleBy(userId: string): Prisma.EnrollmentWhereInput {
+  accessibleBy(userId: string): Prisma.EnrollmentWhereInput {
     return {
       user_id: userId,
       status: { in: ['active', 'completed'] },
