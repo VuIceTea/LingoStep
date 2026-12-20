@@ -1,0 +1,61 @@
+import { Body, Controller, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { Roles } from '../common/decorators/role.decorator.js';
+import { Role } from '../common/enums/role.enum.js';
+import { forbidden, unauthorized } from '../common/swagger/error-responses.js';
+import {
+  createdTestSection,
+  createTestSectionSchema,
+  type CreateTestSectionDto,
+} from './dto/create-test-section.dto.js';
+import { TestSectionsService } from './test-sections.service.js';
+
+@ApiTags('Admin - Test Sections')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse(unauthorized)
+@ApiForbiddenResponse(forbidden)
+@ApiParam({ name: 'testId', schema: { type: 'string', format: 'uuid' } })
+@ApiParam({ name: 'versionId', schema: { type: 'string', format: 'uuid' } })
+@Roles(Role.ADMIN)
+@Controller('admin/tests/:testId/versions/:versionId/sections')
+export class AdminTestSectionsController {
+  constructor(private readonly sections: TestSectionsService) {}
+  @Post()
+  @ApiOperation({
+    summary: 'Tạo phần thi trong phiên bản nháp',
+    description:
+      'Mã được chuyển thành chữ hoa. Mã và vị trí phải duy nhất trong phiên bản. Chọn auto để chấm tự động hoặc manual để chấm thủ công.',
+  })
+  @ApiCreatedResponse({
+    description: 'Đã tạo phần thi.',
+    standardSchema: createdTestSection,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID hoặc thông tin phần thi không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản thuộc đề thi này.',
+  })
+  @ApiConflictResponse({
+    description:
+      'Trùng mã hoặc vị trí, đề đã lưu trữ, phiên bản không còn là bản nháp hoặc dữ liệu vừa thay đổi.',
+  })
+  create(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Body({ schema: createTestSectionSchema }) dto: CreateTestSectionDto,
+  ) {
+    return this.sections.create(testId, versionId, dto);
+  }
+}

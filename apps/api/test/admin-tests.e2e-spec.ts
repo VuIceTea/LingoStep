@@ -21,6 +21,7 @@ import {
   testVersionPage,
   testVersionDetail,
 } from '../src/tests/dto/test-version.responses.js';
+import { createdTestSection } from '../src/tests/dto/create-test-section.dto.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -44,7 +45,8 @@ describe('/api/v1/admin/tests', () => {
   const tx = {
     examType: { findUnique: vi.fn() },
     test: { create: vi.fn(), findUnique: vi.fn() },
-    testVersion: { create: vi.fn() },
+    testVersion: { create: vi.fn(), update: vi.fn() },
+    testSection: { create: vi.fn() },
   };
   const prisma = {
     testVersion: { findUnique: vi.fn(), update: vi.fn() },
@@ -905,6 +907,162 @@ describe('/api/v1/admin/tests', () => {
       ).toEqual(['durationSeconds', 'titleSnapshot']);
       expect(Object.keys(op.responses)).toEqual([
         '200',
+        '400',
+        '401',
+        '403',
+        '404',
+        '409',
+      ]);
+    });
+  });
+
+  describe('POST test sections', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID();
+    const path = url + '/' + testId + '/versions/' + versionId + '/sections';
+    const input = {
+      code: ' part_1 ',
+      title: ' Photographs ',
+      skill: 'listening',
+      position: 1,
+      gradingMode: 'auto',
+    };
+    function send(
+      body: object = input,
+      role: Role | null = Role.ADMIN,
+      endpoint = path,
+    ) {
+      const req = request(app.getHttpServer()).post(endpoint);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    function dbError(code: string) {
+      return new Prisma.PrismaClientKnownRequestError('mock', {
+        code,
+        clientVersion: Prisma.prismaVersion.client,
+      });
+    }
+    beforeEach(() => {
+      tx.testVersion.update.mockResolvedValue({ id: versionId });
+      tx.testSection.create.mockImplementation(async ({ data }) => ({
+        ...data,
+        id: randomUUID(),
+        rubric_config: null,
+      }));
+    });
+    it('creates a section and updates the matching editable draft in one transaction', async () => {
+      const { body } = await send({ ...input, suggestedSeconds: 300 }).expect(
+        201,
+      );
+      expect(createdTestSection.parse(body)).toEqual(body);
+      expect(body).toMatchObject({
+        test_version_id: versionId,
+        code: 'PART_1',
+        title: 'Photographs',
+        position: 1,
+        skill: 'listening',
+        grading_mode: 'auto',
+        suggested_seconds: 300,
+        rubric_config: null,
+      });
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(tx.testVersion.update).toHaveBeenCalledWith({
+        where: {
+          id: versionId,
+          test_id: testId,
+          status: 'draft',
+          test: { archived_at: null },
+        },
+        data: { updated_at: expect.any(Date) },
+        select: { id: true },
+      });
+      expect(tx.testVersion.update).toHaveBeenCalledBefore(
+        tx.testSection.create,
+      );
+    });
+    it('accepts a manually graded section with no suggested time', async () => {
+      const { body } = await send({
+        ...input,
+        code: 'TASK-1',
+        skill: 'writing',
+        title: 'Essay',
+        gradingMode: 'manual',
+      }).expect(201);
+      expect(body).toMatchObject({
+        skill: 'writing',
+        grading_mode: 'manual',
+        suggested_seconds: null,
+      });
+    });
+    it.each([
+      [null, 401],
+      [Role.TEACHER, 403],
+      [Role.STUDENT, 403],
+    ] as const)('rejects role %s', async (role, status) => {
+      await send(input, role).expect(status);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { code: 'part 1' },
+      { title: ' ' },
+      { skill: 'bad' },
+      { position: 0 },
+      { position: 1.5 },
+      { suggestedSeconds: -1 },
+      { suggestedSeconds: 2147483648 },
+      { gradingMode: 'bad' },
+      { testVersionId: randomUUID() },
+    ])('rejects invalid data %j', async (fields) => {
+      await send({ ...input, ...fields }).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([testId, versionId])(
+      'rejects invalid or mismatched UUID %s',
+      async (id) => {
+        await send(input, Role.ADMIN, path.replace(id, 'bad')).expect(400);
+        expect(prisma.$transaction).not.toHaveBeenCalled();
+        const other = randomUUID();
+        tx.testVersion.update.mockRejectedValue(dbError('P2025'));
+        prisma.testVersion.findUnique.mockResolvedValue(null);
+        await send(input, Role.ADMIN, path.replace(id, other)).expect(404);
+        expect(prisma.testVersion.findUnique).toHaveBeenCalledWith({
+          where: {
+            id: id === versionId ? other : versionId,
+            test_id: id === testId ? other : testId,
+          },
+          select: { id: true },
+        });
+        expect(tx.testSection.create).not.toHaveBeenCalled();
+      },
+    );
+    it('prevents insertion when the version exists but is not editable', async () => {
+      tx.testVersion.update.mockRejectedValue(dbError('P2025'));
+      prisma.testVersion.findUnique.mockResolvedValue({ id: versionId });
+      await send().expect(409);
+      expect(tx.testSection.create).not.toHaveBeenCalled();
+    });
+    it.each(['P2002', 'P2034', 'P2003'])(
+      'reports a conflict for %s',
+      async (code) => {
+        tx.testSection.create.mockRejectedValue(dbError(code));
+        await send().expect(409);
+      },
+    );
+    it('documents both path parameters, fields and admin responses', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const op =
+        body.paths[url + '/{testId}/versions/{versionId}/sections'].post;
+      expect(op.security).toEqual([{ bearer: [] }]);
+      expect(op.parameters.map((p: { name: string }) => p.name).sort()).toEqual(
+        ['testId', 'versionId'],
+      );
+      expect(
+        op.requestBody.content['application/json'].schema.required.sort(),
+      ).toEqual(['code', 'gradingMode', 'position', 'skill', 'title']);
+      expect(Object.keys(op.responses)).toEqual([
+        '201',
         '400',
         '401',
         '403',
