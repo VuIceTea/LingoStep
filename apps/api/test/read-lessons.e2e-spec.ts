@@ -42,7 +42,7 @@ describe('Lesson reads (e2e)', () => {
   }));
   const tokens = new Map<Role, string>();
   const lesson = { findMany: vi.fn(), findUnique: vi.fn() };
-  const enrollment = { findFirst: vi.fn() };
+  const enrollment = { findFirst: vi.fn(), updateMany: vi.fn() };
   const course = { findUnique: vi.fn() };
   const prisma = {
     course,
@@ -53,11 +53,14 @@ describe('Lesson reads (e2e)', () => {
         accounts.find((a) => a.id === where.id && a.status === where.status) ??
         null,
     },
-    $transaction: async (work: (tx: object) => Promise<unknown>) =>
+    $transaction: vi.fn(async (work: (tx: object) => Promise<unknown>) =>
       work({
+        enrollment,
+        lesson,
         session: { upsert: async () => ({ id: randomUUID() }) },
         refreshToken: { create: async () => ({}) },
       }),
+    ),
   };
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] })
@@ -157,6 +160,74 @@ describe('Lesson reads (e2e)', () => {
       expect(lesson.findUnique).not.toHaveBeenCalled();
     },
   );
+
+  function mockAccess(status: string, courseStatus: string, examStatus: string) {
+    const row = { id: randomUUID() };
+    enrollment.findFirst.mockImplementation(async ({ where }) =>
+      where.status.in.includes(status) &&
+      where.course.status === courseStatus &&
+      where.course.exam_type.status === examStatus
+        ? row
+        : null,
+    );
+    lesson.findMany.mockResolvedValue([summary]);
+    lesson.findUnique.mockResolvedValue(detail);
+  }
+
+  it.each([
+    ['active', 'published', 'active', 200],
+    ['completed', 'published', 'active', 200],
+    ['cancelled', 'published', 'active', 403],
+    ['active', 'draft', 'active', 403],
+    ['completed', 'archived', 'active', 403],
+    ['active', 'published', 'inactive', 403],
+  ] as const)(
+    'checks enrollment %s, course %s and exam type %s on both routes',
+    async (status, courseStatus, examStatus, expected) => {
+      mockAccess(status, courseStatus, examStatus);
+      const list = await get(student, Role.STUDENT).expect(expected);
+      const item = await get(student + '/' + lessonId, Role.STUDENT).expect(expected);
+      if (expected === 200) {
+        expect(list.body).toEqual([summary]);
+        expect(item.body).toEqual(detail);
+      } else {
+        expect(lesson.findMany).not.toHaveBeenCalled();
+        expect(lesson.findUnique).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  it('rechecks access after cancellation with the same token', async () => {
+    mockAccess('active', 'published', 'active');
+    enrollment.updateMany.mockImplementation(async ({ data }) => {
+      mockAccess(data.status, 'published', 'active');
+      return { count: 1 };
+    });
+    await get(student, Role.STUDENT).expect(200);
+    await request(app.getHttpServer())
+      .delete('/api/v1/enrollments/' + courseId)
+      .set('Authorization', 'Bearer ' + tokens.get(Role.STUDENT))
+      .expect(204);
+    await get(student, Role.STUDENT).expect(403);
+    await get(student + '/' + lessonId, Role.STUDENT).expect(403);
+    expect(lesson.findMany).toHaveBeenCalledTimes(1);
+    expect(lesson.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('reads access and lesson data from the same transaction', async () => {
+    prisma.$transaction.mockImplementationOnce(async (work) =>
+      work({
+        enrollment: { findFirst: async () => ({ id: randomUUID() }) },
+        lesson: { findUnique: async () => detail },
+      }),
+    );
+    await get(student + '/' + lessonId, Role.STUDENT).expect(200, detail);
+    expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+      isolationLevel: 'RepeatableRead',
+    });
+    expect(enrollment.findFirst).not.toHaveBeenCalled();
+    expect(lesson.findUnique).not.toHaveBeenCalled();
+  });
 
   describe.each([
     { base: student, role: Role.STUDENT },

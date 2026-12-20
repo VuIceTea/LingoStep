@@ -12,7 +12,7 @@ import { LessonsService } from './lessons.service.js';
 @ApiBearerAuth()
 @ApiUnauthorizedResponse(unauthorized)
 @ApiForbiddenResponse({
-  description: 'Học viên cần có quyền truy cập khóa học.',
+  description: 'Chỉ học viên đang học hoặc đã hoàn thành được xem bài khi khóa học đã xuất bản và loại kỳ thi đang hoạt động.',
 })
 @ApiBadRequestResponse({
   description: 'ID khóa học hoặc bài học không hợp lệ.',

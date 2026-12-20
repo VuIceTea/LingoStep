@@ -32,19 +32,31 @@ export class LessonsService {
     private readonly enrollments: EnrollmentsService,
   ) { }
 
-  private async requireAccess(userId: string, courseId: string) {
-    if (!(await this.enrollments.hasAccess(userId, courseId))) {
-      throw new ForbiddenException('Bạn không có quyền học khóa học này.');
-    }
+  private withCourseAccess<T>(
+    userId: string,
+    courseId: string,
+    read: (lessons: Prisma.TransactionClient['lesson']) => Promise<T>,
+  ) {
+    // Check access and read content from the same database snapshot.
+    return this.prisma.$transaction(
+      async (tx) => {
+        if (!(await this.enrollments.hasAccess(userId, courseId, tx))) {
+          throw new ForbiddenException('Bạn không có quyền học khóa học này.');
+        }
+        return read(tx.lesson);
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   }
 
-  async findAll(userId: string, courseId: string) {
-    await this.requireAccess(userId, courseId);
-    return this.prisma.lesson.findMany({
-      where: { course_id: courseId },
-      select: summary,
-      orderBy: { position: 'asc' },
-    });
+  findAll(userId: string, courseId: string) {
+    return this.withCourseAccess(userId, courseId, (lessons) =>
+      lessons.findMany({
+        where: { course_id: courseId },
+        select: summary,
+        orderBy: { position: 'asc' },
+      }),
+    );
   }
 
   async findAllForAdmin(courseId: string) {
@@ -58,17 +70,23 @@ export class LessonsService {
     return course.lessions;
   }
 
-  async findOne(userId: string, courseId: string, lessonId: string) {
-    await this.requireAccess(userId, courseId);
-    return this.getLesson(courseId, lessonId, detail);
+  findOne(userId: string, courseId: string, lessonId: string) {
+    return this.withCourseAccess(userId, courseId, (lessons) =>
+      this.getLesson(courseId, lessonId, detail, lessons),
+    );
   }
 
   findOneForAdmin(courseId: string, lessonId: string) {
     return this.getLesson(courseId, lessonId, { ...detail, ...adminSummary });
   }
 
-  private async getLesson<T extends Prisma.LessonSelect>(courseId: string, lessonId: string, select: T) {
-    const lesson = await this.prisma.lesson.findUnique({
+  private async getLesson<T extends Prisma.LessonSelect>(
+    courseId: string,
+    lessonId: string,
+    select: T,
+    lessons: Prisma.TransactionClient['lesson'] = this.prisma.lesson,
+  ) {
+    const lesson = await lessons.findUnique({
       where: { id_course_id: { id: lessonId, course_id: courseId } },
       select,
     });
