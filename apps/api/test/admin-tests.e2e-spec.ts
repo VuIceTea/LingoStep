@@ -16,6 +16,7 @@ import {
   adminTestPage,
   adminTestDetail,
 } from '../src/tests/dto/test.responses.js';
+import { createdTestVersion } from '../src/tests/dto/create-test-version.dto.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -36,7 +37,11 @@ describe('/api/v1/admin/tests', () => {
   }));
   const tokens = new Map<Role, string>();
 
-  const tx = { examType: { findUnique: vi.fn() }, test: { create: vi.fn() } };
+  const tx = {
+    examType: { findUnique: vi.fn() },
+    test: { create: vi.fn(), findUnique: vi.fn() },
+    testVersion: { create: vi.fn() },
+  };
   const prisma = {
     test: {
       update: vi.fn(),
@@ -456,6 +461,147 @@ describe('/api/v1/admin/tests', () => {
             ).sort(),
           ).toEqual(['slug', 'title']);
       }
+    });
+  });
+
+  describe('POST :testId/versions', () => {
+    const id = randomUUID();
+    const path = url + '/' + id + '/versions';
+    const dto = { durationSeconds: 7200 };
+    const test = { title: 'TOEIC 01', archived_at: null, testVersions: [] };
+    function create(
+      body: object = dto,
+      role: Role | null = Role.ADMIN,
+      endpoint = path,
+    ) {
+      const req = request(app.getHttpServer()).post(endpoint);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    function conflict(code: string) {
+      return new Prisma.PrismaClientKnownRequestError('mock', {
+        code,
+        clientVersion: Prisma.prismaVersion.client,
+      });
+    }
+    beforeEach(() => {
+      tx.test.findUnique.mockResolvedValue(test);
+      tx.testVersion.create.mockImplementation(async ({ data }) => ({
+        ...data,
+        id: randomUUID(),
+        created_at: new Date(),
+        updated_at: new Date(),
+      }));
+    });
+    it('uses the current title and starts at version one without publishing', async () => {
+      const { body } = await create().expect(201);
+      expect(createdTestVersion.parse(body)).toEqual(body);
+      expect(body).toMatchObject({
+        test_id: id,
+        version_no: 1,
+        status: 'draft',
+        title_snapshot: test.title,
+        duration_seconds: 7200,
+        scoring_config: {},
+        published_at: null,
+      });
+      expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+        isolationLevel: 'Serializable',
+      });
+      expect(tx.test.findUnique).toHaveBeenCalledWith({
+        where: { id },
+        select: {
+          title: true,
+          archived_at: true,
+          testVersions: {
+            orderBy: { version_no: 'desc' },
+            take: 1,
+            select: { version_no: true },
+          },
+        },
+      });
+    });
+    it('uses the highest version for this test regardless of status', async () => {
+      tx.test.findUnique.mockResolvedValue({
+        ...test,
+        testVersions: [{ version_no: 7 }],
+      });
+      expect((await create().expect(201)).body.version_no).toBe(8);
+    });
+    it.each([
+      [null, 401],
+      [Role.STUDENT, 403],
+      [Role.TEACHER, 403],
+    ] as const)('blocks %s', async (role, status) => {
+      await create(dto, role).expect(status);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      {},
+      { durationSeconds: 0 },
+      { durationSeconds: 1.5 },
+      { durationSeconds: 2147483648 },
+      { durationSeconds: '7200' },
+      { ...dto, status: 'published' },
+      { ...dto, versionNo: 5 },
+      { ...dto, titleSnapshot: 'Other' },
+    ])('rejects invalid input %j', async (body) => {
+      await create(body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('distinguishes invalid, missing and archived tests', async () => {
+      await create(dto, Role.ADMIN, url + '/bad/versions').expect(400);
+      tx.test.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ ...test, archived_at: new Date() });
+      await create().expect(404);
+      await create().expect(409);
+      expect(tx.testVersion.create).not.toHaveBeenCalled();
+    });
+    it('rejects integer overflow without inserting a version', async () => {
+      tx.test.findUnique.mockResolvedValue({
+        ...test,
+        testVersions: [{ version_no: 2147483647 }],
+      });
+      await create().expect(409);
+      expect(tx.testVersion.create).not.toHaveBeenCalled();
+    });
+    it.each(['P2002', 'P2034'])(
+      're-reads the latest version after %s',
+      async (code) => {
+        tx.test.findUnique
+          .mockResolvedValueOnce(test)
+          .mockResolvedValueOnce({
+            ...test,
+            testVersions: [{ version_no: 1 }],
+          });
+        tx.testVersion.create.mockRejectedValueOnce(conflict(code));
+        expect((await create().expect(201)).body.version_no).toBe(2);
+        expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+      },
+    );
+    it('returns conflict after three unsuccessful attempts', async () => {
+      tx.testVersion.create.mockRejectedValue(conflict('P2034'));
+      await create().expect(409);
+      expect(prisma.$transaction).toHaveBeenCalledTimes(3);
+    });
+    it('documents the draft request and admin responses', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const op = body.paths[url + '/{testId}/versions'].post;
+      expect(op.security).toEqual([{ bearer: [] }]);
+      expect(
+        op.requestBody.content['application/json'].schema.required,
+      ).toEqual(['durationSeconds']);
+      expect(Object.keys(op.responses)).toEqual([
+        '201',
+        '400',
+        '401',
+        '403',
+        '404',
+        '409',
+      ]);
     });
   });
 });
