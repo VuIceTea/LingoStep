@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import {
@@ -31,6 +32,12 @@ import {
   questionGroupList,
   questionGroupDetail,
 } from './dto/question-group.responses.js';
+import {
+  updateQuestionGroupSchema,
+  type UpdateQuestionGroupDto,
+  reorderQuestionGroupsSchema,
+  type ReorderQuestionGroupsDto,
+} from './dto/update-question-group.dto.js';
 import { QuestionGroupsService } from './question-groups.service.js';
 
 @ApiTags('Admin - Question Groups')
@@ -86,6 +93,66 @@ export class AdminQuestionGroupsController {
     @Param('groupId', ParseUUIDPipe) groupId: string,
   ) {
     return this.groups.findOneForAdmin(testId, versionId, sectionId, groupId);
+  }
+
+  @Patch('reorder')
+  @ApiOperation({
+    summary: 'Sắp xếp nhóm câu hỏi trong bản nháp',
+    description:
+      'Gửi mỗi ID trong phần thi đúng một lần. Vị trí được đánh lại từ 1 theo thứ tự trong groupIds.',
+  })
+  @ApiOkResponse({
+    description: 'Danh sách nhóm theo thứ tự mới.',
+    standardSchema: questionGroupList,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID không hợp lệ hoặc danh sách không khớp với phần thi.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản hoặc phần thi tương ứng.',
+  })
+  @ApiConflictResponse({
+    description: 'Phiên bản không thể chỉnh sửa hoặc dữ liệu vừa thay đổi.',
+  })
+  reorder(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+    @Body({ schema: reorderQuestionGroupsSchema })
+    dto: ReorderQuestionGroupsDto,
+  ) {
+    return this.groups.reorder(testId, versionId, sectionId, dto.groupIds);
+  }
+
+  @Patch(':groupId')
+  @ApiParam({ name: 'groupId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOperation({
+    summary: 'Cập nhật nhóm câu hỏi trong bản nháp',
+    description:
+      'Bỏ qua trường để giữ nguyên. Gửi null để gỡ nội dung hoặc liên kết audio.',
+  })
+  @ApiOkResponse({
+    description: 'Chi tiết nhóm sau cập nhật.',
+    standardSchema: questionGroupDetail,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID hoặc nội dung cập nhật không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản, phần thi, nhóm câu hỏi hoặc audio.',
+  })
+  @ApiConflictResponse({
+    description:
+      'Phiên bản không thể chỉnh sửa hoặc tệp không phải audio sẵn sàng.',
+  })
+  update(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+    @Body({ schema: updateQuestionGroupSchema }) dto: UpdateQuestionGroupDto,
+  ) {
+    return this.groups.update(testId, versionId, sectionId, groupId, dto);
   }
 
   @Post()

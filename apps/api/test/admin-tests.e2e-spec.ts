@@ -56,7 +56,12 @@ describe('/api/v1/admin/tests', () => {
     test: { create: vi.fn(), findUnique: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
     mediaAsset: { findUnique: vi.fn() },
-    questionGroup: { create: vi.fn() },
+    questionGroup: {
+      create: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+      findMany: vi.fn(),
+    },
     testSection: {
       findUnique: vi.fn(),
       create: vi.fn(),
@@ -1734,6 +1739,233 @@ describe('/api/v1/admin/tests', () => {
         expect(fields._count.properties.questions).toBeDefined();
         for (const field of ['audio', 'prompt_md', 'transcript'])
           expect(field in fields).toBe(Boolean(suffix));
+      }
+    });
+  });
+
+  describe('PATCH question groups', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID(),
+      first = randomUUID(),
+      second = randomUUID(),
+      third = randomUUID(),
+      audioId = randomUUID();
+    const base =
+      url +
+      '/' +
+      testId +
+      '/versions/' +
+      versionId +
+      '/sections/' +
+      sectionId +
+      '/question-groups/';
+    const edit = base + first,
+      reorder = base + 'reorder';
+    const change = { promptMd: '    **Listen**  \n', audioId: null };
+    const order = { groupIds: [second, first, third] };
+    const rows = [first, second, third].map((id, i) => ({
+      id,
+      position: i + 1,
+    }));
+    const groups = tx.questionGroup;
+    const scope = { test_version_id: versionId, section_id: sectionId };
+    function patch(path: string, body: object, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).patch(path);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    function missing() {
+      return new Prisma.PrismaClientKnownRequestError('mock', {
+        code: 'P2025',
+        clientVersion: Prisma.prismaVersion.client,
+      });
+    }
+    beforeEach(() => {
+      tx.testVersion.update.mockResolvedValue({ id: versionId });
+      tx.testSection.findUnique.mockResolvedValue({ id: sectionId });
+      groups.findMany.mockResolvedValue(rows);
+      groups.update.mockResolvedValue({
+        ...scope,
+        id: first,
+        position: 1,
+        prompt_md: change.promptMd,
+        transcript: 'Old',
+        audio_id: null,
+        mediaAsset: null,
+        _count: { questions: 2 },
+      });
+    });
+    it.each([
+      { path: edit, body: change },
+      { path: reorder, body: order },
+    ])('checks roles and path IDs on $path', async ({ path, body }) => {
+      await patch(path, body, null).expect(401);
+      await patch(path, body, Role.STUDENT).expect(403);
+      await patch(path, body, Role.TEACHER).expect(403);
+      for (const id of [testId, versionId, sectionId, first].filter((id) =>
+        path.includes(id),
+      ))
+        await patch(path.replace(id, 'bad'), body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { path: edit, body: change },
+      { path: reorder, body: order },
+    ])('checks parent draft and section on $path', async ({ path, body }) => {
+      tx.testVersion.update.mockRejectedValueOnce(missing());
+      prisma.testVersion.findUnique.mockResolvedValueOnce({ id: versionId });
+      await patch(path, body).expect(409);
+      expect(tx.testVersion.update.mock.calls[0][0].where).toEqual({
+        id: versionId,
+        test_id: testId,
+        status: 'draft',
+        test: { archived_at: null },
+      });
+      tx.testSection.findUnique.mockResolvedValueOnce(null);
+      await patch(path, body).expect(404);
+      expect(tx.testSection.findUnique.mock.calls[0][0].where).toEqual({
+        id: sectionId,
+        test_version_id: versionId,
+      });
+      expect(groups.update).not.toHaveBeenCalled();
+      expect(groups.updateMany).not.toHaveBeenCalled();
+    });
+    it('preserves Markdown and clears audio without overwriting transcript', async () => {
+      const { body } = await patch(edit, change).expect(200);
+      expect(questionGroupDetail.parse(body)).toEqual(body);
+      expect(body).toMatchObject({ audio: null, transcript: 'Old' });
+      const { where, data } = groups.update.mock.calls[0][0];
+      expect(where).toEqual({ id: first, ...scope });
+      expect(data).toEqual({ prompt_md: change.promptMd, audio_id: null });
+      expect(data.transcript).toBeUndefined();
+      expect(tx.mediaAsset.findUnique).not.toHaveBeenCalled();
+    });
+    it('checks replacement audio and trims transcript', async () => {
+      const audio = {
+        id: audioId,
+        status: 'ready',
+        mime_type: 'audio/mpeg',
+        duration_ms: 3000,
+      };
+      tx.mediaAsset.findUnique.mockResolvedValue({ ...audio, kind: 'audio' });
+      groups.update.mockResolvedValue({ mediaAsset: audio, audio_id: audioId });
+      const { body } = await patch(edit, {
+        audioId,
+        transcript: ' Hello ',
+        promptMd: null,
+      }).expect(200);
+      expect(body.audio).toEqual(audio);
+      expect(tx.mediaAsset.findUnique.mock.calls[0][0].where).toEqual({
+        id: audioId,
+      });
+      expect(groups.update.mock.calls[0][0].data).toEqual({
+        audio_id: audioId,
+        transcript: 'Hello',
+        prompt_md: null,
+      });
+    });
+    it('rejects missing or unavailable audio before updating', async () => {
+      tx.mediaAsset.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
+          kind: 'audio',
+          mime_type: 'audio/mpeg',
+          status: 'pending',
+        });
+      await patch(edit, { audioId }).expect(404);
+      await patch(edit, { audioId }).expect(409);
+      expect(groups.update).not.toHaveBeenCalled();
+    });
+    it('reports missing or foreign groups', async () => {
+      groups.update.mockRejectedValueOnce(missing());
+      await patch(edit, change).expect(404);
+    });
+    it.each([
+      {},
+      { position: 2 },
+      { audioId: 'bad' },
+      { transcript: ' ' },
+      { promptMd: ' ' },
+    ])('rejects invalid changes %j', async (body) => {
+      await patch(edit, body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { groupIds: [] },
+      { groupIds: ['bad'] },
+      { groupIds: [first, first.toUpperCase(), third] },
+    ])('rejects invalid IDs %j', async (body) => {
+      await patch(reorder, body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { groupIds: [first, second] },
+      { groupIds: [first, second, randomUUID()] },
+    ])('rejects missing or unrelated groups %j', async (body) => {
+      await patch(reorder, body).expect(400);
+      expect(groups.updateMany).not.toHaveBeenCalled();
+      expect(groups.update).not.toHaveBeenCalled();
+    });
+    it('swaps only moved groups inside one draft transaction', async () => {
+      const swapped = order.groupIds.map((id, i) => ({ id, position: i + 1 }));
+      groups.findMany
+        .mockResolvedValueOnce(rows)
+        .mockResolvedValueOnce(swapped);
+      await patch(reorder, order).expect(200, swapped);
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(groups.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: scope, orderBy: { position: 'asc' } }),
+      );
+      expect(groups.updateMany).toHaveBeenCalledWith({
+        where: { ...scope, id: { in: [second, first] } },
+        data: { position: { multiply: -1 } },
+      });
+      expect(groups.updateMany).toHaveBeenCalledBefore(groups.update);
+      expect(groups.update).toHaveBeenCalledTimes(2);
+      for (const { id, position } of swapped.slice(0, 2))
+        expect(groups.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { id, ...scope },
+            data: { position },
+          }),
+        );
+    });
+    it('does not rewrite unchanged positions', async () => {
+      await patch(reorder, { groupIds: [first, second, third] }).expect(
+        200,
+        rows,
+      );
+      expect(groups.updateMany).not.toHaveBeenCalled();
+      expect(groups.update).not.toHaveBeenCalled();
+    });
+    it('documents both operations in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const prefix =
+        url +
+        '/{testId}/versions/{versionId}/sections/{sectionId}/question-groups/';
+      for (const suffix of ['reorder', '{groupId}']) {
+        const op = body.paths[prefix + suffix].patch;
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(Object.keys(op.responses)).toEqual([
+          '200',
+          '400',
+          '401',
+          '403',
+          '404',
+          '409',
+        ]);
+        expect(
+          Object.keys(
+            op.requestBody.content['application/json'].schema.properties,
+          ).sort(),
+        ).toEqual(
+          suffix === 'reorder'
+            ? ['groupIds']
+            : ['audioId', 'promptMd', 'transcript'],
+        );
       }
     });
   });
