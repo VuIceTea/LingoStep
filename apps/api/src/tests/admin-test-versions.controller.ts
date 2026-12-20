@@ -5,6 +5,7 @@ import {
   Query,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import {
@@ -36,6 +37,10 @@ import {
   testVersionPage,
   testVersionDetail,
 } from './dto/test-version.responses.js';
+import {
+  updateTestVersionSchema,
+  type UpdateTestVersionDto,
+} from './dto/update-test-version.dto.js';
 import { TestVersionsService } from './test-versions.service.js';
 
 @ApiTags('Admin - Test Versions')
@@ -87,6 +92,34 @@ export class AdminTestVersionsController {
     @Param('versionId', ParseUUIDPipe) versionId: string,
   ) {
     return this.versions.findOneForAdmin(testId, versionId);
+  }
+
+  @Patch(':versionId')
+  @ApiOperation({
+    summary: 'Cập nhật phiên bản nháp',
+    description:
+      'Chỉ sửa tên phiên bản và thời gian làm bài của bản nháp thuộc đề chưa lưu trữ. Trường bỏ qua được giữ nguyên.',
+  })
+  @ApiParam({ name: 'versionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Chi tiết phiên bản sau khi cập nhật.',
+    standardSchema: testVersionDetail,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID hoặc nội dung cập nhật không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản thuộc đề thi này.',
+  })
+  @ApiConflictResponse({
+    description: 'Phiên bản không còn là bản nháp hoặc đề thi đã lưu trữ.',
+  })
+  update(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Body({ schema: updateTestVersionSchema }) dto: UpdateTestVersionDto,
+  ) {
+    return this.versions.update(testId, versionId, dto);
   }
 
   @Post()

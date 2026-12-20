@@ -7,6 +7,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateTestVersionDto } from './dto/create-test-version.dto.js';
 import type { QueryTestVersionDto } from './dto/query-test-version.dto.js';
+import type { UpdateTestVersionDto } from './dto/update-test-version.dto.js';
 
 const versionSummary = {
   id: true,
@@ -71,6 +72,42 @@ export class TestVersionsService {
     if (!version)
       throw new NotFoundException('Không tìm thấy phiên bản thuộc đề thi này.');
     return version;
+  }
+
+  async update(testId: string, versionId: string, dto: UpdateTestVersionDto) {
+    const key = { id: versionId, test_id: testId };
+    try {
+      return await this.prisma.testVersion.update({
+        where: { ...key, status: 'draft', test: { archived_at: null } },
+        data: {
+          ...(dto.titleSnapshot !== undefined && {
+            title_snapshot: dto.titleSnapshot,
+          }),
+          ...(dto.durationSeconds !== undefined && {
+            duration_seconds: dto.durationSeconds,
+          }),
+          updated_at: new Date(),
+        },
+        select: { ...versionSummary, scoring_config: true },
+      });
+    } catch (error) {
+      if (
+        !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+        error.code !== 'P2025'
+      )
+        throw error;
+      const existing = await this.prisma.testVersion.findUnique({
+        where: key,
+        select: { id: true },
+      });
+      if (!existing)
+        throw new NotFoundException(
+          'Không tìm thấy phiên bản thuộc đề thi này.',
+        );
+      throw new ConflictException(
+        'Chỉ có thể chỉnh sửa bản nháp của đề thi chưa lưu trữ.',
+      );
+    }
   }
 
   async create(testId: string, dto: CreateTestVersionDto) {

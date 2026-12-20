@@ -47,7 +47,7 @@ describe('/api/v1/admin/tests', () => {
     testVersion: { create: vi.fn() },
   };
   const prisma = {
-    testVersion: { findUnique: vi.fn() },
+    testVersion: { findUnique: vi.fn(), update: vi.fn() },
     test: {
       update: vi.fn(),
       findMany: vi.fn(),
@@ -639,12 +639,10 @@ describe('/api/v1/admin/tests', () => {
       expect(prisma.testVersion.findUnique).not.toHaveBeenCalled();
     });
     it('distinguishes a missing test from a test with no versions', async () => {
-      tx.test.findUnique
-        .mockResolvedValueOnce(null)
-        .mockResolvedValueOnce({
-          testVersions: [],
-          _count: { testVersions: 0 },
-        });
+      tx.test.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({
+        testVersions: [],
+        _count: { testVersions: 0 },
+      });
       await read(list).expect(404);
       await read(list).expect(200, {
         data: [],
@@ -763,6 +761,156 @@ describe('/api/v1/admin/tests', () => {
           '404',
         ]);
       }
+    });
+  });
+
+  describe('PATCH :testId/versions/:versionId', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID();
+    const path = url + '/' + testId + '/versions/' + versionId;
+    const change = { titleSnapshot: '  TOEIC 02  ' };
+    const draft = {
+      id: versionId,
+      test_id: testId,
+      version_no: 2,
+      status: 'draft',
+      title_snapshot: 'TOEIC 01',
+      duration_seconds: 3600,
+      scoring_config: { bands: [1, 2] },
+      published_at: null,
+      created_at: new Date(),
+      updated_at: new Date(),
+      _count: { testSections: 7 },
+    };
+    function patch(
+      body: object,
+      role: Role | null = Role.ADMIN,
+      endpoint = path,
+    ) {
+      const req = request(app.getHttpServer()).patch(endpoint);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    function mockVersion(status: string, archivedAt: Date | null = null) {
+      const db = prisma.testVersion;
+      db.update.mockImplementation(async ({ where, data }) => {
+        if (
+          where.id !== versionId ||
+          where.test_id !== testId ||
+          where.status !== status ||
+          where.test.archived_at !== archivedAt
+        ) {
+          throw new Prisma.PrismaClientKnownRequestError('mock', {
+            code: 'P2025',
+            clientVersion: Prisma.prismaVersion.client,
+          });
+        }
+        return { ...draft, ...data };
+      });
+      db.findUnique.mockImplementation(async ({ where }) =>
+        where.id === versionId && where.test_id === testId
+          ? { id: versionId }
+          : null,
+      );
+    }
+    beforeEach(() => mockVersion('draft'));
+    it('trims the snapshot title and preserves time, scoring and section count', async () => {
+      const { body } = await patch(change).expect(200);
+      expect(testVersionDetail.parse(body)).toEqual(body);
+      expect(body).toMatchObject({
+        title_snapshot: 'TOEIC 02',
+        duration_seconds: 3600,
+        status: 'draft',
+        scoring_config: draft.scoring_config,
+        _count: draft._count,
+      });
+      const args = prisma.testVersion.update.mock.calls[0][0];
+      expect(args.where).toEqual({
+        id: versionId,
+        test_id: testId,
+        status: 'draft',
+        test: { archived_at: null },
+      });
+      expect(args.data).toEqual({
+        title_snapshot: 'TOEIC 02',
+        updated_at: expect.any(Date),
+      });
+      expect(prisma.test.update).not.toHaveBeenCalled();
+    });
+    it('updates duration independently or together with the title', async () => {
+      const timed = await patch({ durationSeconds: 5400 }).expect(200);
+      expect(timed.body).toMatchObject({
+        title_snapshot: draft.title_snapshot,
+        duration_seconds: 5400,
+      });
+      const both = await patch({ ...change, durationSeconds: 7200 }).expect(
+        200,
+      );
+      expect(both.body).toMatchObject({
+        title_snapshot: 'TOEIC 02',
+        duration_seconds: 7200,
+      });
+    });
+    it.each([
+      [null, 401],
+      [Role.STUDENT, 403],
+      [Role.TEACHER, 403],
+    ] as const)('rejects role %s', async (role, code) => {
+      await patch(change, role).expect(code);
+      expect(prisma.testVersion.update).not.toHaveBeenCalled();
+    });
+    it.each([
+      {},
+      { titleSnapshot: ' ' },
+      { titleSnapshot: 'x'.repeat(201) },
+      { durationSeconds: 0 },
+      { durationSeconds: 1.5 },
+      { durationSeconds: 2147483648 },
+      { durationSeconds: '7200' },
+      { ...change, status: 'published' },
+      { ...change, versionNo: 1 },
+      { ...change, scoringConfig: {} },
+    ])('rejects invalid data %j', async (body) => {
+      await patch(body).expect(400);
+      expect(prisma.testVersion.update).not.toHaveBeenCalled();
+    });
+    it.each(['published', 'archived'])('blocks %s versions', async (status) => {
+      mockVersion(status);
+      await patch(change).expect(409);
+    });
+    it('blocks a draft of an archived test', async () => {
+      mockVersion('draft', new Date());
+      await patch(change).expect(409);
+    });
+    it.each([testId, versionId])(
+      'rejects invalid or mismatched ID %s',
+      async (id) => {
+        await patch(change, Role.ADMIN, path.replace(id, 'bad')).expect(400);
+        expect(prisma.testVersion.update).not.toHaveBeenCalled();
+        await patch(change, Role.ADMIN, path.replace(id, randomUUID())).expect(
+          404,
+        );
+      },
+    );
+    it('documents the editable fields and response codes', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const op = body.paths[url + '/{testId}/versions/{versionId}'].patch;
+      expect(op.security).toEqual([{ bearer: [] }]);
+      expect(
+        Object.keys(
+          op.requestBody.content['application/json'].schema.properties,
+        ).sort(),
+      ).toEqual(['durationSeconds', 'titleSnapshot']);
+      expect(Object.keys(op.responses)).toEqual([
+        '200',
+        '400',
+        '401',
+        '403',
+        '404',
+        '409',
+      ]);
     });
   });
 });
