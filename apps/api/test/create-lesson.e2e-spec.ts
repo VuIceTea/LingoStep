@@ -14,7 +14,7 @@ import { Prisma } from '../src/generated/prisma/client.js';
 import { createdLesson } from '../src/lessons/dto/lesson.responses.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
-describe('POST /api/v1/admin/courses/:courseId/lessons', () => {
+describe('Admin lesson writes', () => {
   let app: INestApplication<App>;
   const courseId = randomUUID(),
     examTypeId = randomUUID(),
@@ -39,7 +39,12 @@ describe('POST /api/v1/admin/courses/:courseId/lessons', () => {
     course: { findUnique: vi.fn() },
     mediaAsset: { findUnique: vi.fn() },
     test: { findUnique: vi.fn() },
-    lesson: { create: vi.fn() },
+    lesson: {
+      create: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+      findMany: vi.fn(),
+    },
   };
   const prisma = {
     user: {
@@ -208,5 +213,152 @@ describe('POST /api/v1/admin/courses/:courseId/lessons', () => {
       '404',
       '409',
     ]);
+  });
+
+  describe('PATCH lesson and reorder', () => {
+    const first = randomUUID(),
+      second = randomUUID();
+    function patch(path: string, body: object, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).patch(
+        url(courseId) + '/' + path,
+      );
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    it.each([
+      [null, 401],
+      [Role.STUDENT, 403],
+      [Role.TEACHER, 403],
+    ] as const)('blocks %s on both routes', async (role, status) => {
+      await patch(first, { title: 'test' }, role).expect(status);
+      await patch('reorder', { lessonIds: [first] }, role).expect(status);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('scopes edits to the course, clears links and preserves omitted fields', async () => {
+      tx.lesson.update.mockResolvedValue({ id: first });
+      await patch(first, {
+        title: ' New ',
+        mediaId: null,
+        practiceTestId: null,
+        isRequired: false,
+      }).expect(200);
+      const { where, data } = tx.lesson.update.mock.calls[0][0];
+      expect(where).toEqual({
+        id_course_id: { id: first, course_id: courseId },
+      });
+      expect(data).toMatchObject({
+        title: 'New',
+        media_id: null,
+        practice_test_id: null,
+        is_required: false,
+        updated_at: expect.any(Date),
+      });
+      expect(data.content_md).toBeUndefined();
+      expect(data.position).toBeUndefined();
+      expect(tx.mediaAsset.findUnique).not.toHaveBeenCalled();
+      expect(tx.test.findUnique).not.toHaveBeenCalled();
+    });
+    it('returns 404 for a lesson outside this course', async () => {
+      tx.lesson.update.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('mock', {
+          code: 'P2025',
+          clientVersion: Prisma.prismaVersion.client,
+        }),
+      );
+      await patch(first, { title: 'New' }).expect(404);
+    });
+    it('validates new links before updating', async () => {
+      tx.mediaAsset.findUnique.mockResolvedValue(null);
+      await patch(first, { mediaId }).expect(404);
+      tx.test.findUnique.mockResolvedValue({ exam_type_id: randomUUID() });
+      await patch(first, { practiceTestId }).expect(409);
+      expect(tx.lesson.update).not.toHaveBeenCalled();
+    });
+    it.each([{}, { position: 2 }, { contentMd: ' ' }])(
+      'rejects invalid edits %j',
+      async (body) => {
+        await patch(first, body).expect(400);
+        expect(tx.lesson.update).not.toHaveBeenCalled();
+      },
+    );
+    it.each(
+      [[], [first, first.toUpperCase()], ['bad']].map((lessonIds) => ({
+        lessonIds,
+      })),
+    )('rejects malformed orders %j', async (body) => {
+      await patch('reorder', body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    const rows = [
+      { id: first, position: 1 },
+      { id: second, position: 2 },
+    ];
+    it.each([{ lessonIds: [first] }, { lessonIds: [first, randomUUID()] }])(
+      'rejects missing or foreign lessons %j',
+      async (body) => {
+        tx.lesson.findMany.mockResolvedValue(rows);
+        await patch('reorder', body).expect(400);
+        expect(tx.lesson.updateMany).not.toHaveBeenCalled();
+        expect(tx.lesson.update).not.toHaveBeenCalled();
+      },
+    );
+    it('swaps occupied positions in one transaction', async () => {
+      const swapped = [
+        { id: second, position: 1 },
+        { id: first, position: 2 },
+      ];
+      tx.lesson.findMany
+        .mockResolvedValueOnce(rows)
+        .mockResolvedValueOnce(swapped);
+      await patch('reorder', { lessonIds: [second, first] }).expect(
+        200,
+        swapped,
+      );
+      expect(prisma.$transaction).toHaveBeenCalledExactlyOnceWith(
+        expect.any(Function),
+        { isolationLevel: 'Serializable' },
+      );
+      expect(tx.lesson.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { course_id: courseId },
+          orderBy: { position: 'asc' },
+        }),
+      );
+      expect(tx.lesson.updateMany).toHaveBeenCalledWith({
+        where: { course_id: courseId, id: { in: [second, first] } },
+        data: { position: { multiply: -1 } },
+      });
+      expect(tx.lesson.updateMany).toHaveBeenCalledBefore(tx.lesson.update);
+      for (const { id, position } of swapped) {
+        expect(tx.lesson.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { id_course_id: { id, course_id: courseId } },
+            data: { position, updated_at: expect.any(Date) },
+          }),
+        );
+      }
+    });
+    it('skips unchanged positions', async () => {
+      tx.lesson.findMany.mockResolvedValue(rows);
+      await patch('reorder', { lessonIds: [first, second] }).expect(200, rows);
+      expect(tx.lesson.updateMany).not.toHaveBeenCalled();
+      expect(tx.lesson.update).not.toHaveBeenCalled();
+    });
+    it('returns 404 for a missing course', async () => {
+      tx.course.findUnique.mockResolvedValue(null);
+      await patch('reorder', { lessonIds: [first] }).expect(404);
+    });
+    it('documents both PATCH operations', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      for (const suffix of ['reorder', '{lessonId}']) {
+        const op = body.paths[url('{courseId}') + '/' + suffix].patch;
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(
+          op.requestBody.content['application/json'].schema.properties,
+        ).toHaveProperty(suffix === 'reorder' ? 'lessonIds' : 'title');
+      }
+    });
   });
 });
