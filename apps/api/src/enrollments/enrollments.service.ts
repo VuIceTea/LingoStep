@@ -119,8 +119,12 @@ export class EnrollmentsService {
     };
   }
 
-  async hasAccess(userId: string, courseId: string): Promise<boolean> {
-    const enrollment = await this.prisma.enrollment.findFirst({
+  async hasAccess(
+    userId: string,
+    courseId: string,
+    db: Pick<Prisma.TransactionClient, 'enrollment'> = this.prisma,
+  ): Promise<boolean> {
+    const enrollment = await db.enrollment.findFirst({
       where: { ...this.accessibleBy(userId), course_id: courseId },
       select: { id: true },
     });
