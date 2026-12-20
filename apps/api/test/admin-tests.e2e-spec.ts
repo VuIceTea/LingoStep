@@ -17,6 +17,10 @@ import {
   adminTestDetail,
 } from '../src/tests/dto/test.responses.js';
 import { createdTestVersion } from '../src/tests/dto/create-test-version.dto.js';
+import {
+  testVersionPage,
+  testVersionDetail,
+} from '../src/tests/dto/test-version.responses.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -43,6 +47,7 @@ describe('/api/v1/admin/tests', () => {
     testVersion: { create: vi.fn() },
   };
   const prisma = {
+    testVersion: { findUnique: vi.fn() },
     test: {
       update: vi.fn(),
       findMany: vi.fn(),
@@ -569,12 +574,10 @@ describe('/api/v1/admin/tests', () => {
     it.each(['P2002', 'P2034'])(
       're-reads the latest version after %s',
       async (code) => {
-        tx.test.findUnique
-          .mockResolvedValueOnce(test)
-          .mockResolvedValueOnce({
-            ...test,
-            testVersions: [{ version_no: 1 }],
-          });
+        tx.test.findUnique.mockResolvedValueOnce(test).mockResolvedValueOnce({
+          ...test,
+          testVersions: [{ version_no: 1 }],
+        });
         tx.testVersion.create.mockRejectedValueOnce(conflict(code));
         expect((await create().expect(201)).body.version_no).toBe(2);
         expect(prisma.$transaction).toHaveBeenCalledTimes(2);
@@ -602,6 +605,164 @@ describe('/api/v1/admin/tests', () => {
         '404',
         '409',
       ]);
+    });
+  });
+
+  describe('GET test versions', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID();
+    const list = url + '/' + testId + '/versions';
+    const detail = list + '/' + versionId;
+    const timestamp = new Date().toISOString();
+    const version = {
+      id: versionId,
+      test_id: testId,
+      version_no: 4,
+      status: 'published',
+      title_snapshot: 'IELTS 01',
+      duration_seconds: 3600,
+      published_at: timestamp,
+      created_at: timestamp,
+      updated_at: timestamp,
+      _count: { testSections: 4 },
+    };
+    function read(path: string, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).get(path);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req;
+    }
+    it.each([list, detail])('requires admin on %s', async (path) => {
+      await read(path, null).expect(401);
+      await read(path, Role.STUDENT).expect(403);
+      await read(path, Role.TEACHER).expect(403);
+      expect(tx.test.findUnique).not.toHaveBeenCalled();
+      expect(prisma.testVersion.findUnique).not.toHaveBeenCalled();
+    });
+    it('distinguishes a missing test from a test with no versions', async () => {
+      tx.test.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
+          testVersions: [],
+          _count: { testVersions: 0 },
+        });
+      await read(list).expect(404);
+      await read(list).expect(200, {
+        data: [],
+        meta: {
+          page: 1,
+          limit: 20,
+          total: 0,
+          totalPages: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
+      });
+      const args = tx.test.findUnique.mock.calls[1][0];
+      expect(args.where).toEqual({ id: testId });
+      expect(args.select.testVersions).toMatchObject({
+        where: {},
+        skip: 0,
+        take: 20,
+        orderBy: { version_no: 'desc' },
+      });
+    });
+    it.each(['draft', 'published', 'archived'])(
+      'counts and paginates only %s versions',
+      async (status) => {
+        const item = {
+          ...version,
+          status,
+          published_at: status === 'draft' ? null : timestamp,
+        };
+        tx.test.findUnique.mockResolvedValue({
+          testVersions: [item],
+          _count: { testVersions: 11 },
+        });
+        const { body } = await read(list)
+          .query({ page: 2, limit: 10, status })
+          .expect(200);
+        expect(testVersionPage.parse(body)).toEqual(body);
+        expect(body).toEqual({
+          data: [item],
+          meta: {
+            page: 2,
+            limit: 10,
+            total: 11,
+            totalPages: 2,
+            hasNextPage: false,
+            hasPreviousPage: true,
+          },
+        });
+        const { select } = tx.test.findUnique.mock.calls[0][0];
+        expect(select.testVersions).toMatchObject({
+          where: { status },
+          skip: 10,
+          take: 10,
+          orderBy: { version_no: 'desc' },
+          select: { _count: { select: { testSections: true } } },
+        });
+        expect(select.testVersions.select).not.toHaveProperty('scoring_config');
+        expect(select._count.select.testVersions.where).toEqual({ status });
+      },
+    );
+    it.each([
+      { page: 0 },
+      { limit: 101 },
+      { status: 'active' },
+      { unknown: 'x' },
+    ])('rejects invalid query %j', async (query) => {
+      await read(list).query(query).expect(400);
+      expect(tx.test.findUnique).not.toHaveBeenCalled();
+    });
+    it('rejects invalid route UUIDs', async () => {
+      await read(list.replace(testId, 'bad')).expect(400);
+      await read(detail.replace(testId, 'bad')).expect(400);
+      await read(list + '/bad').expect(400);
+      expect(tx.test.findUnique).not.toHaveBeenCalled();
+      expect(prisma.testVersion.findUnique).not.toHaveBeenCalled();
+    });
+    it('includes scoring configuration only for the matching test and version', async () => {
+      const saved = { ...version, scoring_config: { bands: [1, 2] } };
+      prisma.testVersion.findUnique.mockImplementation(async ({ where }) =>
+        where.id === versionId && where.test_id === testId ? saved : null,
+      );
+      const { body } = await read(detail).expect(200, saved);
+      expect(testVersionDetail.parse(body)).toEqual(saved);
+      expect(
+        prisma.testVersion.findUnique.mock.calls[0][0].select,
+      ).toMatchObject({
+        scoring_config: true,
+        _count: { select: { testSections: true } },
+      });
+      await read(detail.replace(testId, randomUUID())).expect(404);
+      await read(detail.replace(versionId, randomUUID())).expect(404);
+    });
+    it('documents filters, path IDs and bearer auth in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const base = url + '/{testId}/versions';
+      const all = body.paths[base].get;
+      const one = body.paths[base + '/{versionId}'].get;
+      const names = (params: { name: string }[]) =>
+        params.map((p) => p.name).sort();
+      expect(names(all.parameters)).toEqual([
+        'limit',
+        'page',
+        'status',
+        'testId',
+      ]);
+      expect(names(one.parameters)).toEqual(['testId', 'versionId']);
+      for (const op of [all, one]) {
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(Object.keys(op.responses)).toEqual([
+          '200',
+          '400',
+          '401',
+          '403',
+          '404',
+        ]);
+      }
     });
   });
 });
