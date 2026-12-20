@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module.js';
+import { AdminQuestionGroupsController } from './admin-question-groups.controller.js';
+import { QuestionGroupsService } from './question-groups.service.js';
 import { AdminTestSectionsController } from './admin-test-sections.controller.js';
 import { TestSectionsService } from './test-sections.service.js';
 import { AdminTestVersionsController } from './admin-test-versions.controller.js';
@@ -13,7 +15,13 @@ import { TestsService } from './tests.service.js';
     AdminTestsController,
     AdminTestVersionsController,
     AdminTestSectionsController,
+    AdminQuestionGroupsController,
   ],
-  providers: [TestsService, TestVersionsService, TestSectionsService],
+  providers: [
+    TestsService,
+    TestVersionsService,
+    TestSectionsService,
+    QuestionGroupsService,
+  ],
 })
 export class TestsModule {}

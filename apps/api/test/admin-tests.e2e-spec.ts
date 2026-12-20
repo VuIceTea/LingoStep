@@ -26,6 +26,7 @@ import {
   testSectionDetail,
   testSectionList,
 } from '../src/tests/dto/test-section.responses.js';
+import { createdQuestionGroup } from '../src/tests/dto/create-question-group.dto.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -50,7 +51,10 @@ describe('/api/v1/admin/tests', () => {
     examType: { findUnique: vi.fn() },
     test: { create: vi.fn(), findUnique: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
+    mediaAsset: { findUnique: vi.fn() },
+    questionGroup: { create: vi.fn() },
     testSection: {
+      findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
@@ -1388,6 +1392,175 @@ describe('/api/v1/admin/tests', () => {
             : ['code', 'gradingMode', 'skill', 'suggestedSeconds', 'title'],
         );
       }
+    });
+  });
+
+  describe('POST question groups', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID(),
+      audioId = randomUUID();
+    const path =
+      url +
+      '/' +
+      testId +
+      '/versions/' +
+      versionId +
+      '/sections/' +
+      sectionId +
+      '/question-groups';
+    const audio = { kind: 'audio', mime_type: 'audio/mpeg', status: 'ready' };
+    const input = {
+      position: 1,
+      promptMd: '    Markdown  \n',
+      audioId,
+      transcript: ' Hello! ',
+    };
+    function send(
+      body: object = input,
+      role: Role | null = Role.ADMIN,
+      endpoint = path,
+    ) {
+      const req = request(app.getHttpServer()).post(endpoint);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    function dbError(code: string) {
+      return new Prisma.PrismaClientKnownRequestError('mock', {
+        code,
+        clientVersion: Prisma.prismaVersion.client,
+      });
+    }
+    beforeEach(() => {
+      tx.testVersion.update.mockResolvedValue({ id: versionId });
+      tx.testSection.findUnique.mockResolvedValue({ id: sectionId });
+      tx.mediaAsset.findUnique.mockResolvedValue(audio);
+      tx.questionGroup.create.mockImplementation(async ({ data }) => ({
+        ...data,
+        id: randomUUID(),
+      }));
+    });
+    it('preserves Markdown and binds audio to the requested draft section', async () => {
+      const { body } = await send().expect(201);
+      expect(createdQuestionGroup.parse(body)).toEqual(body);
+      expect(body).toMatchObject({
+        position: 1,
+        test_version_id: versionId,
+        section_id: sectionId,
+        prompt_md: input.promptMd,
+        transcript: 'Hello!',
+        audio_id: audioId,
+      });
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(tx.testVersion.update.mock.calls[0][0].where).toEqual({
+        id: versionId,
+        test_id: testId,
+        status: 'draft',
+        test: { archived_at: null },
+      });
+      expect(tx.testSection.findUnique.mock.calls[0][0].where).toEqual({
+        id: sectionId,
+        test_version_id: versionId,
+      });
+      expect(tx.mediaAsset.findUnique.mock.calls[0][0].where).toEqual({
+        id: audioId,
+      });
+    });
+    it('allows a draft group without shared content', async () => {
+      const { body } = await send({ position: 2 }).expect(201);
+      expect(body).toMatchObject({
+        position: 2,
+        prompt_md: null,
+        audio_id: null,
+        transcript: null,
+      });
+      expect(tx.mediaAsset.findUnique).not.toHaveBeenCalled();
+    });
+    it.each([
+      [null, 401],
+      [Role.STUDENT, 403],
+      [Role.TEACHER, 403],
+    ] as const)('rejects %s', async (role, status) => {
+      await send(input, role).expect(status);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([testId, versionId, sectionId])(
+      'rejects malformed path ID %s',
+      async (id) => {
+        await send(input, Role.ADMIN, path.replace(id, 'bad')).expect(400);
+        expect(prisma.$transaction).not.toHaveBeenCalled();
+      },
+    );
+    it.each([
+      { position: 0 },
+      { position: 1.5 },
+      { promptMd: ' ' },
+      { transcript: '  ' },
+      { audioId: 'bad' },
+      { sectionId },
+    ])('rejects invalid input %j', async (fields) => {
+      await send({ ...input, ...fields }).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('distinguishes missing and non-editable versions', async () => {
+      tx.testVersion.update.mockRejectedValue(dbError('P2025'));
+      prisma.testVersion.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: versionId });
+      await send().expect(404);
+      await send().expect(409);
+      expect(tx.testSection.findUnique).not.toHaveBeenCalled();
+      expect(tx.questionGroup.create).not.toHaveBeenCalled();
+    });
+    it('rejects a section from another version before loading media', async () => {
+      tx.testSection.findUnique.mockResolvedValue(null);
+      await send().expect(404);
+      expect(tx.mediaAsset.findUnique).not.toHaveBeenCalled();
+      expect(tx.questionGroup.create).not.toHaveBeenCalled();
+    });
+    it('rejects missing audio', async () => {
+      tx.mediaAsset.findUnique.mockResolvedValue(null);
+      await send().expect(404);
+      expect(tx.questionGroup.create).not.toHaveBeenCalled();
+    });
+    it.each([
+      { kind: 'image' },
+      { mime_type: 'video/mp4' },
+      { status: 'pending' },
+    ])('rejects unavailable audio %j', async (fields) => {
+      tx.mediaAsset.findUnique.mockResolvedValue({ ...audio, ...fields });
+      await send().expect(409);
+      expect(tx.questionGroup.create).not.toHaveBeenCalled();
+    });
+    it('reports duplicate positions within the section', async () => {
+      tx.questionGroup.create.mockRejectedValue(dbError('P2002'));
+      const { body } = await send().expect(409);
+      expect(body.message).toContain('nhóm câu hỏi');
+    });
+    it('documents the endpoint in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const op =
+        body.paths[
+          url +
+            '/{testId}/versions/{versionId}/sections/{sectionId}/question-groups'
+        ].post;
+      expect(op.security).toEqual([{ bearer: [] }]);
+      expect(op.parameters.map((p: { name: string }) => p.name).sort()).toEqual(
+        ['sectionId', 'testId', 'versionId'],
+      );
+      expect(
+        op.requestBody.content['application/json'].schema.required,
+      ).toEqual(['position']);
+      expect(Object.keys(op.responses)).toEqual([
+        '201',
+        '400',
+        '401',
+        '403',
+        '404',
+        '409',
+      ]);
     });
   });
 });
