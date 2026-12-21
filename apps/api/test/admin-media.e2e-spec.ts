@@ -400,4 +400,64 @@ describe('AdminMedia (e2e)', () => {
       expect(existsSync(path)).toBe(false);
     });
   });
+  describe('shared upload policy', () => {
+    it('rejects extra form fields', async () => {
+      await (
+        await upload()
+      ).req
+        .field('uploader_id', randomUUID())
+        .attach('file', png, 'a.png')
+        .expect(400);
+      expect(storage.putObject).not.toHaveBeenCalled();
+    });
+    it('rejects multiple files', async () => {
+      await (
+        await upload()
+      ).req
+        .attach('file', png, 'a.png')
+        .attach('file', png, 'b.png')
+        .expect(400);
+      expect(storage.putObject).not.toHaveBeenCalled();
+    });
+    it('rejects an unsupported declared type', async () => {
+      const res = await (
+        await upload()
+      ).req
+        .attach('file', png, 'a.txt')
+        .expect(400);
+      expect(res.body.message).toBe('Loại tệp không được hỗ trợ.');
+    });
+    it('shares capacity across routes and releases slots after completion', async () => {
+      const token = await loginAs(Role.ADMIN);
+      const send = (route: string) =>
+        request(app.getHttpServer())
+          .post('/api/v1/admin/media/' + route)
+          .auth(token, { type: 'bearer' });
+      let release!: () => void;
+      const wait = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      storage.putObject.mockImplementation(() => wait);
+      mockPrisma.mediaAsset.create.mockResolvedValue({ size_bytes: 1n });
+      const pending = Promise.all(
+        ['a', 'b'].map((name) =>
+          send('images')
+            .attach('file', png, name + '.png')
+            .expect(201),
+        ),
+      );
+      try {
+        await vi.waitFor(
+          () => expect(storage.putObject).toHaveBeenCalledTimes(2),
+          { timeout: 3000 },
+        );
+        await send('videos').expect(429);
+        await send('audio').expect(429);
+      } finally {
+        release();
+        await pending;
+      }
+      await send('images').attach('file', png, 'c.png').expect(201);
+    });
+  });
 });
