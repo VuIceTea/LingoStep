@@ -153,4 +153,20 @@ export class TestAttemptsController {
   ) {
     return this.attempts.resume(user.id, id);
   }
+
+  @Get(':id/time')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Đồng bộ thời gian lượt thi với máy chủ' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description:
+      'Giờ máy chủ, hạn nộp và thời gian còn lại tính bằng mili giây.',
+  })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  time(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.time(user.id, id);
+  }
 }

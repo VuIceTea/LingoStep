@@ -1,3 +1,4 @@
+import { attemptTime } from './attempt-time.js';
 import { resumeAttempt } from './resume-attempt.js';
 import { autosave } from './autosave.js';
 import type { AutosaveDto } from './autosave.dto.js';
@@ -22,6 +23,9 @@ export class TestAttemptsService {
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
   ) {}
+  time(userId: string, id: string) {
+    return attemptTime(this.prisma, userId, id);
+  }
   save(userId: string, id: string, questionId: string, dto: AnswerDto) {
     return this.prisma.$transaction((tx) =>
       saveAnswer(tx, userId, id, questionId, dto),
