@@ -6,6 +6,14 @@ const indexes = z
   .refine((values) => new Set(values).size === values.length);
 const choiceKey = z.object({ correctIndexes: indexes });
 const choiceAnswer = z.object({ type: z.literal('choice'), indexes });
+const fillKey = z.object({
+  acceptedAnswers: z.array(z.string().trim().min(1)).min(1),
+});
+const textAnswer = z.object({ type: z.literal('text'), text: z.string() });
+// Preserve accents and punctuation while normalizing Unicode, case and whitespace.
+function normalizeText(text: string) {
+  return text.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
+}
 function validIndexes(values: number[], count: number) {
   return values.every((index) => index < count);
 }
@@ -47,6 +55,27 @@ export class GradingService {
       answer.data.indexes.length === key.data.correctIndexes.length &&
       answer.data.indexes.every((index) =>
         key.data.correctIndexes.includes(index),
+      );
+    return { isCorrect: correct, awardedPoints: correct ? input.maxPoints : 0 };
+  }
+
+  gradeFillBlank(input: { maxPoints: number; key: unknown; answer: unknown }): {
+    isCorrect: boolean;
+    awardedPoints: number;
+  } {
+    const key = fillKey.safeParse(input.key);
+    if (
+      !Number.isFinite(input.maxPoints) ||
+      input.maxPoints <= 0 ||
+      !key.success
+    )
+      throw new Error('Cấu hình chấm điền từ không hợp lệ.');
+    const answer = textAnswer.safeParse(input.answer);
+    const normalized = answer.success ? normalizeText(answer.data.text) : '';
+    const correct =
+      normalized.length > 0 &&
+      key.data.acceptedAnswers.some(
+        (value) => normalizeText(value) === normalized,
       );
     return { isCorrect: correct, awardedPoints: correct ? input.maxPoints : 0 };
   }
