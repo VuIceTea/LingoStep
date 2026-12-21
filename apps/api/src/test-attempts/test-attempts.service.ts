@@ -1,3 +1,4 @@
+import { submitAttempt } from './submit-attempt.js';
 import { attemptTime } from './attempt-time.js';
 import { resumeAttempt } from './resume-attempt.js';
 import { autosave } from './autosave.js';
@@ -23,6 +24,11 @@ export class TestAttemptsService {
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
   ) {}
+  submit(userId: string, id: string, expiredOnly = false) {
+    return this.prisma.$transaction((tx) =>
+      submitAttempt(tx, userId, id, expiredOnly),
+    );
+  }
   time(userId: string, id: string) {
     return attemptTime(this.prisma, userId, id);
   }

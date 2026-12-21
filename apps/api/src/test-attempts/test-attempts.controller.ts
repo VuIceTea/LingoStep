@@ -7,6 +7,7 @@ import { answerSchema, savedAnswer, type AnswerDto } from './answer.dto.js';
 import {
   Patch,
   Put,
+  HttpCode,
   Controller,
   Body,
   Post,
@@ -168,5 +169,31 @@ export class TestAttemptsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.attempts.time(user.id, id);
+  }
+
+  @Post(':id/submit')
+  @ApiOperation({ summary: 'Nộp lượt thi; yêu cầu lặp lại trả kết quả đã nộp' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Trạng thái lượt thi đã nộp' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  @ApiResponse({ status: 409, description: 'Trạng thái không cho phép nộp' })
+  @HttpCode(200)
+  submit(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.submit(user.id, id);
+  }
+
+  @Post(':id/expire')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Xác nhận hết giờ theo đồng hồ máy chủ' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Trạng thái lượt thi sau kiểm tra thời gian' })
+  expire(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.submit(user.id, id, true);
   }
 }
