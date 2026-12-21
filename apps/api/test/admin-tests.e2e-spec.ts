@@ -58,7 +58,7 @@ describe('/api/v1/admin/tests', () => {
   const tokens = new Map<Role, string>();
 
   const tx = {
-    answerKey: { upsert: vi.fn() },
+    answerKey: { upsert: vi.fn(), deleteMany: vi.fn() },
     examType: { findUnique: vi.fn() },
     test: { create: vi.fn(), findUnique: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
@@ -85,6 +85,7 @@ describe('/api/v1/admin/tests', () => {
     },
   };
   const prisma = {
+    answerKey: { findUnique: vi.fn() },
     question: { findUnique: vi.fn() },
     questionGroup: { findUnique: vi.fn() },
     testSection: { findUnique: vi.fn() },
@@ -2813,6 +2814,169 @@ describe('/api/v1/admin/tests', () => {
       const schema = JSON.stringify(op.requestBody);
       expect(schema).toContain('correctIndexes');
       expect(schema).toContain('acceptedAnswers');
+    });
+  });
+
+  describe('GET and DELETE answer key', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID(),
+      groupId = randomUUID(),
+      questionId = randomUUID();
+    const questionPath =
+      url +
+      '/' +
+      testId +
+      '/versions/' +
+      versionId +
+      '/sections/' +
+      sectionId +
+      '/question-groups/' +
+      groupId +
+      '/questions/' +
+      questionId;
+    const path = questionPath + '/answer-key';
+    const key = {
+      question_id: questionId,
+      key_data: { correctIndexes: [1] },
+      explanation_md: '**B**',
+    };
+    const scope = {
+      question_id: questionId,
+      question: {
+        group_id: groupId,
+        section_id: sectionId,
+        test_version_id: versionId,
+        questionGroup: { testSection: { testVersion: { test_id: testId } } },
+      },
+    };
+    function call(
+      method: 'get' | 'delete',
+      role: Role | null = Role.ADMIN,
+      endpoint = path,
+    ) {
+      const client = request(app.getHttpServer());
+      const req =
+        method === 'get' ? client.get(endpoint) : client.delete(endpoint);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req;
+    }
+    beforeEach(() => {
+      tx.testVersion.update.mockResolvedValue({ id: versionId });
+    });
+    it.each(['get', 'delete'] as const)(
+      'protects %s and validates all UUIDs',
+      async (method) => {
+        await call(method, null).expect(401);
+        await call(method, Role.STUDENT).expect(403);
+        await call(method, Role.TEACHER).expect(403);
+        for (const id of [testId, versionId, sectionId, groupId, questionId])
+          await call(method, Role.ADMIN, path.replace(id, 'bad')).expect(400);
+        expect(prisma.answerKey.findUnique).not.toHaveBeenCalled();
+        expect(prisma.$transaction).not.toHaveBeenCalled();
+      },
+    );
+    it('reads only the scoped answer and explanation with caching disabled', async () => {
+      prisma.answerKey.findUnique.mockResolvedValue(key);
+      const { body } = await call('get')
+        .expect('Cache-Control', 'private, no-store')
+        .expect(200, key);
+      expect(answerKeyResponse.parse(body)).toEqual(key);
+      expect(prisma.answerKey.findUnique).toHaveBeenCalledWith({
+        where: scope,
+        select: { question_id: true, key_data: true, explanation_md: true },
+      });
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('returns 404 for missing or mismatched keys', async () => {
+      prisma.answerKey.findUnique.mockResolvedValue(null);
+      tx.answerKey.deleteMany.mockResolvedValue({ count: 0 });
+      await call('get').expect(404);
+      await call('delete').expect(404);
+      expect(tx.answerKey.deleteMany).toHaveBeenCalledWith({ where: scope });
+    });
+    it('blocks deletion when the draft is missing, published or archived', async () => {
+      tx.testVersion.update.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('mock', {
+          code: 'P2025',
+          clientVersion: Prisma.prismaVersion.client,
+        }),
+      );
+      prisma.testVersion.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: versionId });
+      await call('delete').expect(404);
+      await call('delete').expect(409);
+      expect(tx.testVersion.update.mock.calls[0][0].where).toEqual({
+        id: versionId,
+        test_id: testId,
+        status: 'draft',
+        test: { archived_at: null },
+      });
+      expect(tx.answerKey.deleteMany).not.toHaveBeenCalled();
+    });
+    it('removes the key once and allows editing choices again', async () => {
+      let keyed = true;
+      tx.answerKey.deleteMany.mockImplementation(async () => {
+        const count = Number(keyed);
+        keyed = false;
+        return { count };
+      });
+      prisma.answerKey.findUnique.mockImplementation(async () =>
+        keyed ? key : null,
+      );
+      tx.question.findUnique.mockImplementation(async () => ({
+        type: 'choice',
+        _count: { answerKeys: Number(keyed) },
+      }));
+      tx.question.update.mockResolvedValue({
+        id: questionId,
+        mediaAsset: null,
+        max_points: new Prisma.Decimal(1),
+        _count: { answerKeys: 0 },
+      });
+      function edit() {
+        return request(app.getHttpServer())
+          .patch(questionPath)
+          .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+          .send({ choices: ['new A', 'new B'] });
+      }
+      await edit().expect(409);
+      await call('delete').expect(204, '');
+      expect(tx.answerKey.deleteMany).toHaveBeenCalledWith({ where: scope });
+      expect(tx.question.update).not.toHaveBeenCalled();
+      await call('get').expect(404);
+      await call('delete').expect(404);
+      const { body } = await edit().expect(200);
+      expect(body.has_answer_key).toBe(false);
+      expect(tx.question.update).toHaveBeenCalledTimes(1);
+    });
+    it('documents both operations and no-content deletion', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const ops =
+        body.paths[
+          url +
+            '/{testId}/versions/{versionId}/sections/{sectionId}/question-groups/{groupId}/questions/{questionId}/answer-key'
+        ];
+      for (const op of [ops.get, ops.delete])
+        expect(op.security).toEqual([{ bearer: [] }]);
+      expect(Object.keys(ops.get.responses)).toEqual([
+        '200',
+        '400',
+        '401',
+        '403',
+        '404',
+      ]);
+      expect(Object.keys(ops.delete.responses)).toEqual([
+        '204',
+        '400',
+        '401',
+        '403',
+        '404',
+        '409',
+      ]);
     });
   });
 });

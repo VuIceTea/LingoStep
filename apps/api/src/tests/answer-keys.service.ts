@@ -9,9 +9,71 @@ import { createdQuestion } from './dto/create-question.dto.js';
 import type { SetAnswerKeyDto } from './dto/set-answer-key.dto.js';
 import { writeDraft } from './write-draft.js';
 
+const answerKeyFields = {
+  question_id: true,
+  key_data: true,
+  explanation_md: true,
+} as const;
+const missingKey = 'Không tìm thấy đáp án của câu hỏi trong nhóm này.';
+
+function keyWhere(
+  testId: string,
+  versionId: string,
+  sectionId: string,
+  groupId: string,
+  questionId: string,
+) {
+  return {
+    question_id: questionId,
+    question: {
+      group_id: groupId,
+      section_id: sectionId,
+      test_version_id: versionId,
+      questionGroup: { testSection: { testVersion: { test_id: testId } } },
+    },
+  };
+}
+
 @Injectable()
 export class AnswerKeysService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findOne(
+    testId: string,
+    versionId: string,
+    sectionId: string,
+    groupId: string,
+    questionId: string,
+  ) {
+    const key = await this.prisma.answerKey.findUnique({
+      where: keyWhere(testId, versionId, sectionId, groupId, questionId),
+      select: answerKeyFields,
+    });
+    if (!key) throw new NotFoundException(missingKey);
+    return key;
+  }
+
+  remove(
+    testId: string,
+    versionId: string,
+    sectionId: string,
+    groupId: string,
+    questionId: string,
+  ) {
+    return writeDraft(
+      this.prisma,
+      testId,
+      versionId,
+      'Đáp án vừa thay đổi. Vui lòng thử lại.',
+      async (tx) => {
+        // question_id is unique. A zero count distinguishes a missing key from a locked draft.
+        const { count } = await tx.answerKey.deleteMany({
+          where: keyWhere(testId, versionId, sectionId, groupId, questionId),
+        });
+        if (!count) throw new NotFoundException(missingKey);
+      },
+    );
+  }
 
   set(
     testId: string,
@@ -46,7 +108,7 @@ export class AnswerKeysService {
           where: { question_id: questionId },
           create: { question_id: questionId, ...data },
           update: data,
-          select: { question_id: true, key_data: true, explanation_md: true },
+          select: answerKeyFields,
         });
       },
     );

@@ -41,6 +41,7 @@ import {
   updateTestVersionSchema,
   type UpdateTestVersionDto,
 } from './dto/update-test-version.dto.js';
+import { publishCheckResponse } from './dto/publish-check.response.js';
 import { TestVersionsService } from './test-versions.service.js';
 
 @ApiTags('Admin - Test Versions')
@@ -72,6 +73,28 @@ export class AdminTestVersionsController {
     @Query({ schema: queryTestVersionSchema }) query: QueryTestVersionDto,
   ) {
     return this.versions.findAllForAdmin(testId, query);
+  }
+
+  @Get(':versionId/publish-check')
+  @ApiParam({ name: 'versionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOperation({
+    summary: 'Kiểm tra điều kiện xuất bản',
+    description:
+      'Chỉ đọc dữ liệu. Nếu can_publish là false, xem issues để xác định vị trí cần sửa.',
+  })
+  @ApiOkResponse({
+    description: 'Kết quả kiểm tra và danh sách lỗi.',
+    standardSchema: publishCheckResponse,
+  })
+  @ApiBadRequestResponse({ description: 'ID không hợp lệ.' })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản thuộc đề thi này.',
+  })
+  checkPublication(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+  ) {
+    return this.versions.checkPublication(testId, versionId);
   }
 
   @Get(':versionId')

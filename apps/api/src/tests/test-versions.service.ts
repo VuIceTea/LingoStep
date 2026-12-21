@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateTestVersionDto } from './dto/create-test-version.dto.js';
 import type { QueryTestVersionDto } from './dto/query-test-version.dto.js';
 import type { UpdateTestVersionDto } from './dto/update-test-version.dto.js';
+import { checkPublication } from './publish-check.js';
 
 const versionSummary = {
   id: true,
@@ -25,6 +26,13 @@ const versionSummary = {
 @Injectable()
 export class TestVersionsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  checkPublication(testId: string, versionId: string) {
+    return this.prisma.$transaction(
+      (tx) => checkPublication(tx, testId, versionId),
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
 
   async findAllForAdmin(
     testId: string,

@@ -1,10 +1,21 @@
-import { Body, Controller, Param, ParseUUIDPipe, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Header,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Put,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -36,6 +47,53 @@ import { AnswerKeysService } from './answer-keys.service.js';
 )
 export class AdminAnswerKeysController {
   constructor(private readonly keys: AnswerKeysService) {}
+
+  @Get()
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Xem đáp án và lời giải của câu hỏi' })
+  @ApiOkResponse({
+    description: 'Đáp án và lời giải Markdown.',
+    standardSchema: answerKeyResponse,
+  })
+  @ApiBadRequestResponse({ description: 'ID trong đường dẫn không hợp lệ.' })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy đáp án của câu hỏi trong nhóm này.',
+  })
+  findOne(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+    @Param('questionId', ParseUUIDPipe) questionId: string,
+  ) {
+    return this.keys.findOne(testId, versionId, sectionId, groupId, questionId);
+  }
+
+  @Delete()
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Gỡ đáp án và lời giải trong bản nháp',
+    description:
+      'Giữ nguyên câu hỏi và các lựa chọn để quản trị viên có thể chỉnh sửa.',
+  })
+  @ApiNoContentResponse({ description: 'Đã gỡ đáp án và lời giải.' })
+  @ApiBadRequestResponse({ description: 'ID trong đường dẫn không hợp lệ.' })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản hoặc đáp án tương ứng.',
+  })
+  @ApiConflictResponse({
+    description: 'Chỉ có thể gỡ đáp án trong bản nháp của đề chưa lưu trữ.',
+  })
+  remove(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+    @Param('questionId', ParseUUIDPipe) questionId: string,
+  ) {
+    return this.keys.remove(testId, versionId, sectionId, groupId, questionId);
+  }
+
   @Put()
   @ApiOperation({
     summary: 'Tạo hoặc thay thế đáp án của câu hỏi trong bản nháp',
