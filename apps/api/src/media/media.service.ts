@@ -1,3 +1,5 @@
+import { unlink } from 'node:fs/promises';
+import { inspectVideo, type VideoFile } from './video.js';
 import { inspectAudio } from './audio.js';
 import { randomUUID } from 'node:crypto';
 import {
@@ -59,6 +61,26 @@ export class MediaService {
     );
     return this.save(uploaderId, file.buffer, mimeType, extension, durationMs);
   }
+  async uploadVideo(uploaderId: string, file?: VideoFile) {
+    if (!file?.path) throw new BadRequestException('Thiếu file video.');
+    try {
+      const durationMs = await inspectVideo(file);
+      const key = 'videos/' + randomUUID() + '.mp4';
+      await this.storage.putVideo(key, file.path, file.size);
+      return await this.record(
+        uploaderId,
+        key,
+        'video',
+        'video/mp4',
+        file.size,
+        durationMs,
+      );
+    } finally {
+      await unlink(file.path).catch(() =>
+        this.logger.warn('Không thể xóa file video tạm.'),
+      );
+    }
+  }
   private async save(
     uploaderId: string,
     body: Buffer,
@@ -69,16 +91,32 @@ export class MediaService {
     const audio = durationMs !== undefined;
     const key = (audio ? 'audio/' : 'images/') + randomUUID() + '.' + extension;
     await this.storage.putObject(key, body, mimeType);
-
+    return this.record(
+      uploaderId,
+      key,
+      audio ? 'audio' : 'image',
+      mimeType,
+      body.length,
+      durationMs,
+    );
+  }
+  private async record(
+    uploaderId: string,
+    key: string,
+    kind: 'video' | 'audio' | 'image',
+    mimeType: string,
+    size: number,
+    durationMs?: number,
+  ) {
     try {
       const asset = await this.prisma.mediaAsset.create({
         data: {
           uploader_id: uploaderId,
           object_key: key,
-          kind: audio ? 'audio' : 'image',
-          ...(audio ? { duration_ms: durationMs } : {}),
+          kind,
+          ...(durationMs !== undefined ? { duration_ms: durationMs } : {}),
           mime_type: mimeType,
-          size_bytes: BigInt(body.length),
+          size_bytes: BigInt(size),
           status: 'ready',
         },
         select: {
@@ -88,7 +126,7 @@ export class MediaService {
           size_bytes: true,
           status: true,
           created_at: true,
-          ...(audio ? { duration_ms: true } : {}),
+          ...(durationMs !== undefined ? { duration_ms: true } : {}),
         },
       });
       return { ...asset, size_bytes: Number(asset.size_bytes) };
