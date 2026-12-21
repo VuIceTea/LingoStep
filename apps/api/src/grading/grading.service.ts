@@ -119,4 +119,53 @@ export class GradingService {
       complete: pendingCount === 0,
     };
   }
+
+  summarizeAttempt(
+    sections: Array<{
+      rawPoints: number;
+      maxPoints: number;
+      pendingCount: number;
+      complete: boolean;
+    }>,
+  ) {
+    let earned = 0,
+      max = 0,
+      pendingCount = 0;
+    const cents = (value: number) => {
+      const n = Math.round(value * 100);
+      if (
+        !Number.isSafeInteger(n) ||
+        value < 0 ||
+        Math.abs(n - value * 100) > 0.000001
+      )
+        throw new Error('Điểm không hợp lệ.');
+      return n;
+    };
+    for (const section of sections) {
+      const raw = cents(section.rawPoints),
+        possible = cents(section.maxPoints);
+      if (
+        raw > possible ||
+        !Number.isSafeInteger(section.pendingCount) ||
+        section.pendingCount < 0 ||
+        section.complete !== (section.pendingCount === 0)
+      )
+        throw new Error('Điểm phần thi không hợp lệ.');
+      earned += raw;
+      max += possible;
+      pendingCount += section.pendingCount;
+      if (![earned, max, pendingCount].every(Number.isSafeInteger))
+        throw new Error('Tổng điểm vượt giới hạn.');
+    }
+    return {
+      rawPoints: earned / 100,
+      maxPoints: max / 100,
+      pendingCount,
+      complete: pendingCount === 0,
+      percentage:
+        pendingCount || max === 0
+          ? null
+          : Math.round((earned / max) * 10000) / 100,
+    };
+  }
 }
