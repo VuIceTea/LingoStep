@@ -1,10 +1,22 @@
-import { HeadBucketCommand, S3Client } from '@aws-sdk/client-s3';
-import { Injectable, Logger, type OnApplicationBootstrap, ServiceUnavailableException, type OnModuleDestroy, } from '@nestjs/common';
+import {
+  DeleteObjectCommand,
+  PutObjectCommand,
+  HeadBucketCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import {
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  ServiceUnavailableException,
+  type OnModuleDestroy,
+} from '@nestjs/common';
 import { mediaConfig } from './media.config.js';
 
 @Injectable()
 export class MediaStorageService
-  implements OnApplicationBootstrap, OnModuleDestroy {
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
   private readonly logger = new Logger(MediaStorageService.name);
   private readonly config = mediaConfig(process.env);
   private readonly client = this.config
@@ -39,6 +51,34 @@ export class MediaStorageService
       );
     }
   }
+  async putObject(key: string, body: Buffer, contentType: string) {
+    if (!this.client || !this.config)
+      throw new ServiceUnavailableException('Kho media chưa được bật.');
+    try {
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.config.bucket,
+          Key: key,
+          Body: body,
+          ContentType: contentType,
+        }),
+        { abortSignal: AbortSignal.timeout(30000) },
+      );
+    } catch {
+      throw new ServiceUnavailableException(
+        'Không thể tải file lên kho media.',
+      );
+    }
+  }
+  async deleteObject(key: string) {
+    if (!this.client || !this.config)
+      throw new ServiceUnavailableException('Kho media chưa được bật.');
+    await this.client.send(
+      new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }),
+      { abortSignal: AbortSignal.timeout(5000) },
+    );
+  }
+
   onModuleDestroy() {
     this.client?.destroy();
   }
