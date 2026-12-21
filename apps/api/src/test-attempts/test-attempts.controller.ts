@@ -1,4 +1,13 @@
 import {
+  autosaveSchema,
+  autosaveResponse,
+  type AutosaveDto,
+} from './autosave.dto.js';
+import { answerSchema, savedAnswer, type AnswerDto } from './answer.dto.js';
+import {
+  Patch,
+  Put,
+  HttpCode,
   Controller,
   Body,
   Post,
@@ -89,5 +98,102 @@ export class TestAttemptsController {
     @Param('mediaId', ParseUUIDPipe) mediaId: string,
   ) {
     return this.attempts.mediaUrl(user.id, id, mediaId);
+  }
+
+  @Put(':id/answers/:questionId')
+  @ApiOperation({ summary: 'Lưu hoặc cập nhật câu trả lời' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'questionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ standardSchema: savedAnswer })
+  @ApiResponse({
+    status: 404,
+    description: 'Không tìm thấy lượt thi hoặc câu hỏi',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Lượt thi đã kết thúc hoặc hết giờ',
+  })
+  save(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('questionId', ParseUUIDPipe) questionId: string,
+    @Body({ schema: answerSchema }) dto: AnswerDto,
+  ) {
+    return this.attempts.save(user.id, id, questionId, dto);
+  }
+
+  @Patch(':id/answers')
+  @ApiOperation({ summary: 'Lưu nhiều câu trả lời theo revision' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ standardSchema: autosaveResponse })
+  @ApiResponse({
+    status: 409,
+    description: 'Phiên bản thay đổi hoặc lượt thi đã kết thúc',
+  })
+  autosave(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: autosaveSchema }) dto: AutosaveDto,
+  ) {
+    return this.attempts.autosave(user.id, id, dto);
+  }
+
+  @Get(':id/resume')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Khôi phục nội dung và câu trả lời đã lưu' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Nội dung lượt thi và câu trả lời đã lưu' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  @ApiResponse({
+    status: 409,
+    description: 'Lượt thi đã kết thúc hoặc hết giờ',
+  })
+  resume(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.resume(user.id, id);
+  }
+
+  @Get(':id/time')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Đồng bộ thời gian lượt thi với máy chủ' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description:
+      'Giờ máy chủ, hạn nộp và thời gian còn lại tính bằng mili giây.',
+  })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  time(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.time(user.id, id);
+  }
+
+  @Post(':id/submit')
+  @ApiOperation({ summary: 'Nộp lượt thi; yêu cầu lặp lại trả kết quả đã nộp' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Trạng thái lượt thi đã nộp' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  @ApiResponse({ status: 409, description: 'Trạng thái không cho phép nộp' })
+  @HttpCode(200)
+  submit(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.submit(user.id, id);
+  }
+
+  @Post(':id/expire')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Xác nhận hết giờ theo đồng hồ máy chủ' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Trạng thái lượt thi sau kiểm tra thời gian' })
+  expire(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.submit(user.id, id, true);
   }
 }

@@ -1,3 +1,10 @@
+import { submitAttempt } from './submit-attempt.js';
+import { attemptTime } from './attempt-time.js';
+import { resumeAttempt } from './resume-attempt.js';
+import { autosave } from './autosave.js';
+import type { AutosaveDto } from './autosave.dto.js';
+import { saveAnswer } from './save-answer.js';
+import type { AnswerDto } from './answer.dto.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
 import { findAttemptMedia } from './attempt-media.js';
 import { readAttemptContent } from './attempt-content.js';
@@ -17,6 +24,22 @@ export class TestAttemptsService {
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
   ) {}
+  submit(userId: string, id: string, expiredOnly = false) {
+    return this.prisma.$transaction((tx) =>
+      submitAttempt(tx, userId, id, expiredOnly),
+    );
+  }
+  time(userId: string, id: string) {
+    return attemptTime(this.prisma, userId, id);
+  }
+  save(userId: string, id: string, questionId: string, dto: AnswerDto) {
+    return this.prisma.$transaction((tx) =>
+      saveAnswer(tx, userId, id, questionId, dto),
+    );
+  }
+  autosave(userId: string, id: string, dto: AutosaveDto) {
+    return this.prisma.$transaction((tx) => autosave(tx, userId, id, dto));
+  }
   async mediaUrl(userId: string, id: string, mediaId: string) {
     const key = await this.prisma.$transaction(
       (tx) => findAttemptMedia(tx, userId, id, mediaId),
@@ -47,6 +70,11 @@ export class TestAttemptsService {
     }
   }
 
+  resume(userId: string, id: string) {
+    return this.prisma.$transaction((tx) => resumeAttempt(tx, userId, id), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
   content(userId: string, id: string) {
     return this.prisma.$transaction(
       (tx) => readAttemptContent(tx, userId, id),
