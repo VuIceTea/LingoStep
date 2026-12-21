@@ -1551,6 +1551,7 @@ describe('/api/v1/admin/tests', () => {
     });
     it.each([
       { kind: 'image' },
+      { mime_type: 'audio/unknown' },
       { mime_type: 'video/mp4' },
       { status: 'pending' },
     ])('rejects unavailable audio %j', async (fields) => {
@@ -2153,6 +2154,7 @@ describe('/api/v1/admin/tests', () => {
       await send({ ...choice, imageId }).expect(404);
       for (const fields of [
         { kind: 'audio' },
+        { mime_type: 'image/svg+xml' },
         { mime_type: 'video/mp4' },
         { status: 'pending' },
       ]) {

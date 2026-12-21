@@ -1,3 +1,4 @@
+import { isReadyMedia, mediaSelect } from '../media/media-link.js';
 import { NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { ExamTypeStatus } from '../common/enums/exam-type-status.enum.js';
@@ -5,7 +6,6 @@ import { createdQuestion } from './dto/create-question.dto.js';
 import { answerKeyResponse } from './dto/set-answer-key.dto.js';
 import type { PublishIssue } from './dto/publish-check.response.js';
 
-const mediaSelect = { kind: true, status: true, mime_type: true } as const;
 const questionSelect = {
   id: true,
   type: true,
@@ -16,14 +16,6 @@ const questionSelect = {
   answerKeys: { select: { key_data: true } },
 } satisfies Prisma.QuestionSelect;
 type Question = Prisma.QuestionGetPayload<{ select: typeof questionSelect }>;
-
-function ready(media: Question['mediaAsset'], kind: 'audio' | 'image') {
-  return (
-    media?.status === 'ready' &&
-    media.kind === kind &&
-    media.mime_type.toLowerCase().startsWith(kind + '/')
-  );
-}
 
 function questionIssue(
   q: Question,
@@ -141,7 +133,7 @@ export async function checkPublication(
           code: 'NO_QUESTIONS',
           message: 'Nhóm chưa có câu hỏi.',
         });
-      if (group.audio_id && !ready(group.mediaAsset, 'audio'))
+      if (group.audio_id && !isReadyMedia(group.mediaAsset, 'audio'))
         issues.push({
           ...scope,
           code: 'INVALID_AUDIO',
@@ -149,7 +141,7 @@ export async function checkPublication(
         });
       for (const q of group.questions) {
         const location = { ...scope, question_id: q.id };
-        if (q.image_id && !ready(q.mediaAsset, 'image'))
+        if (q.image_id && !isReadyMedia(q.mediaAsset, 'image'))
           issues.push({
             ...location,
             code: 'INVALID_IMAGE',

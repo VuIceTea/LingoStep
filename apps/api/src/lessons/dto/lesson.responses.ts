@@ -7,6 +7,12 @@ export const createdLesson = z.object({
   title: z.string(),
   content_md: z.string(),
   media_id: z.uuid().nullable(),
+  media: z.object({
+    kind: z.string(),
+    mime_type: z.string(),
+    status: z.string(),
+    duration_ms: z.number().int().nullable(),
+  }).nullable(),
   practice_test_id: z.uuid().nullable(),
   is_required: z.boolean(),
   created_at: z.iso.datetime(),
@@ -23,6 +29,7 @@ export const lessonSummary = createdLesson.pick({
 export const adminLessonSummary = createdLesson.omit({
   content_md: true,
   media_id: true,
+  media: true,
   practice_test_id: true,
 });
 export const studentLessonDetail = createdLesson.omit({

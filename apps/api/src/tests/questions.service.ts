@@ -1,3 +1,4 @@
+import { isReadyMedia, mediaSelect } from '../media/media-link.js';
 import {
   BadRequestException,
   ConflictException,
@@ -120,14 +121,10 @@ export class QuestionsService {
     if (imageId) {
       const image = await tx.mediaAsset.findUnique({
         where: { id: imageId },
-        select: { kind: true, mime_type: true, status: true },
+        select: mediaSelect,
       });
       if (!image) throw new NotFoundException('Không tìm thấy hình ảnh.');
-      if (
-        image.kind !== 'image' ||
-        !image.mime_type.toLowerCase().startsWith('image/') ||
-        image.status !== 'ready'
-      ) {
+      if (!isReadyMedia(image, 'image')) {
         throw new ConflictException(
           'Tệp phải là hình ảnh ở trạng thái sẵn sàng.',
         );

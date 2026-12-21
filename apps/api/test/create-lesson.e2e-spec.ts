@@ -84,7 +84,9 @@ describe('Admin lesson writes', () => {
     vi.resetAllMocks();
     prisma.$transaction.mockImplementation(async (work) => work(tx));
     tx.course.findUnique.mockResolvedValue({ exam_type_id: examTypeId });
-    tx.mediaAsset.findUnique.mockResolvedValue({ id: mediaId });
+    tx.mediaAsset.findUnique.mockResolvedValue({
+      kind: 'video', status: 'ready', mime_type: 'video/mp4',
+    });
     tx.test.findUnique.mockResolvedValue({ exam_type_id: examTypeId });
     tx.lesson.create.mockImplementation(async ({ data }) => ({
       ...data,
@@ -92,6 +94,9 @@ describe('Admin lesson writes', () => {
       created_at: new Date(),
       updated_at: new Date(),
       media_id: data.media_id ?? null,
+      media: data.media_id
+        ? { kind: 'video', status: 'ready', mime_type: 'video/mp4', duration_ms: 5000 }
+        : null,
       practice_test_id: data.practice_test_id ?? null,
       is_required: data.is_required ?? false,
     }));
@@ -124,6 +129,17 @@ describe('Admin lesson writes', () => {
     );
     expect(tx.mediaAsset.findUnique).not.toHaveBeenCalled();
     expect(tx.test.findUnique).not.toHaveBeenCalled();
+  });
+  it.each([
+    { status: 'pending' },
+    { mime_type: 'image/png' },
+    { mime_type: 'video/unknown' },
+  ])('rejects unsuitable lesson media %j', async (fields) => {
+    tx.mediaAsset.findUnique.mockResolvedValue({
+      kind: 'video', status: 'ready', mime_type: 'video/mp4', ...fields,
+    });
+    await post({ ...input, mediaId }).expect(409);
+    expect(tx.lesson.create).not.toHaveBeenCalled();
   });
   it('links media and an unarchived practice test of the same exam type', async () => {
     const { body } = await post({
@@ -268,6 +284,11 @@ describe('Admin lesson writes', () => {
       await patch(first, { title: 'New' }).expect(404);
     });
     it('validates new links before updating', async () => {
+      tx.mediaAsset.findUnique.mockResolvedValue({
+        kind: 'audio', status: 'pending', mime_type: 'audio/mpeg',
+      });
+      await patch(first, { mediaId }).expect(409);
+      expect(tx.lesson.update).not.toHaveBeenCalled();
       tx.mediaAsset.findUnique.mockResolvedValue(null);
       await patch(first, { mediaId }).expect(404);
       tx.test.findUnique.mockResolvedValue({ exam_type_id: randomUUID() });

@@ -206,6 +206,17 @@ describe('Test version publication', () => {
       { ...scope, question_id: questionId, code: 'MISSING_ANSWER_KEY' },
     ]);
   });
+  it('blocks unsupported formats even when marked ready', async () => {
+    const row = withQuestion({
+      image_id: randomUUID(),
+      mediaAsset: { kind: 'image', mime_type: 'image/svg+xml', status: 'ready' },
+    });
+    Object.assign(row.testSections[0].questionGroups[0], {
+      audio_id: randomUUID(),
+      mediaAsset: { kind: 'audio', mime_type: 'audio/unknown', status: 'ready' },
+    });
+    expect(await check(row)).toEqual(['INVALID_AUDIO', 'INVALID_IMAGE']);
+  });
   it('accepts ready audio and images', async () => {
     const valid = withQuestion({
       image_id: randomUUID(),

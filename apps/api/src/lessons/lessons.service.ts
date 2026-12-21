@@ -1,3 +1,4 @@
+import { isReadyMedia, mediaSelect } from '../media/media-link.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
 import {
   BadRequestException,
@@ -30,6 +31,7 @@ const detail = {
   ...summary,
   content_md: true,
   media_id: true,
+  media: { select: { ...mediaSelect, duration_ms: true } },
   practice_test_id: true,
 } satisfies Prisma.LessonSelect;
 
@@ -94,11 +96,11 @@ export class LessonsService {
       this.getLesson(
         courseId,
         lessonId,
-        { media: { select: { status: true, object_key: true } } },
+        { media: { select: { ...mediaSelect, object_key: true } } },
         lessons,
       ),
     );
-    if (media?.status !== 'ready' || !media.object_key)
+    if (!media?.object_key || !isReadyMedia(media))
       throw new NotFoundException('Bài học chưa có media sẵn sàng.');
     return this.storage.signReadUrl(media.object_key);
   }
@@ -126,10 +128,13 @@ export class LessonsService {
     if (dto.mediaId) {
       const media = await tx.mediaAsset.findUnique({
         where: { id: dto.mediaId },
-        select: { id: true },
+        select: mediaSelect,
       });
       if (!media) {
         throw new NotFoundException('Không tìm thấy tệp media.');
+      }
+      if (!isReadyMedia(media)) {
+        throw new ConflictException('Media chưa sẵn sàng hoặc sai định dạng.');
       }
     }
 

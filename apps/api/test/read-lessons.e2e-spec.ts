@@ -27,6 +27,7 @@ describe('Lesson reads (e2e)', () => {
     ...summary,
     content_md: '## Listening',
     media_id: null,
+    media: null,
     practice_test_id: null,
   };
   const dates = {
@@ -247,6 +248,9 @@ describe('Lesson reads (e2e)', () => {
       expect(args.where).toEqual({
         id_course_id: { id: lessonId, course_id: courseId },
       });
+      expect(args.select.media.select).toEqual({
+        kind: true, mime_type: true, duration_ms: true, status: true,
+      });
       expect(Object.keys(args.select).sort()).toEqual(Object.keys(row).sort());
       if (isAdmin) expect(enrollment.findFirst).not.toHaveBeenCalled();
     });
@@ -292,7 +296,10 @@ describe('Lesson reads (e2e)', () => {
     it('signs only the file attached to this lesson', async () => {
       const result = { url: 'https://storage.example/video', expires_in: 900 };
       lesson.findUnique.mockResolvedValue({
-        media: { status: 'ready', object_key: 'videos/course.mp4' },
+        media: {
+          status: 'ready', kind: 'video', mime_type: 'video/mp4',
+          object_key: 'videos/course.mp4',
+        },
       });
       signReadUrl.mockResolvedValue(result);
       await get(path + '?key=other.mp4', Role.STUDENT)
@@ -322,6 +329,7 @@ describe('Lesson reads (e2e)', () => {
     it.each([
       null,
       { media: null },
+      { media: { status: 'ready', kind: 'audio', mime_type: 'video/mp4', object_key: 'videos/a' } },
       { media: { status: 'pending', object_key: 'videos/a' } },
     ])('does not sign unavailable media %#', async (row) => {
       lesson.findUnique.mockResolvedValue(row);

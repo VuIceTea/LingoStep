@@ -1,3 +1,4 @@
+import { isReadyMedia, mediaSelect } from '../media/media-link.js';
 import {
   BadRequestException,
   ConflictException,
@@ -196,14 +197,10 @@ export class QuestionGroupsService {
     if (audioId) {
       const audio = await tx.mediaAsset.findUnique({
         where: { id: audioId },
-        select: { kind: true, mime_type: true, status: true },
+        select: mediaSelect,
       });
       if (!audio) throw new NotFoundException('Không tìm thấy tệp audio.');
-      if (
-        audio.kind !== 'audio' ||
-        !audio.mime_type.toLowerCase().startsWith('audio/') ||
-        audio.status !== 'ready'
-      ) {
+      if (!isReadyMedia(audio, 'audio')) {
         throw new ConflictException('Tệp phải là audio ở trạng thái sẵn sàng.');
       }
     }
