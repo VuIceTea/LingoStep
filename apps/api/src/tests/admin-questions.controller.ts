@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import {
@@ -28,6 +29,12 @@ import {
   type CreateQuestionDto,
 } from './dto/create-question.dto.js';
 import { questionList, questionDetail } from './dto/question.responses.js';
+import {
+  updateQuestionSchema,
+  type UpdateQuestionDto,
+  reorderQuestionsSchema,
+  type ReorderQuestionsDto,
+} from './dto/update-question.dto.js';
 import { QuestionsService } from './questions.service.js';
 
 @ApiTags('Admin - Questions')
@@ -93,6 +100,79 @@ export class AdminQuestionsController {
       sectionId,
       groupId,
       questionId,
+    );
+  }
+
+  @Patch('reorder')
+  @ApiOperation({
+    summary: 'Sắp xếp câu hỏi trong nhóm',
+    description: 'Gửi đủ mỗi ID một lần. Vị trí mới bắt đầu từ 1.',
+  })
+  @ApiOkResponse({
+    description: 'Danh sách câu hỏi theo thứ tự mới.',
+    standardSchema: questionList,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID hoặc danh sách câu hỏi không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản hoặc nhóm tương ứng.',
+  })
+  @ApiConflictResponse({
+    description: 'Không thể chỉnh sửa phiên bản hoặc dữ liệu vừa thay đổi.',
+  })
+  reorder(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+    @Body({ schema: reorderQuestionsSchema }) dto: ReorderQuestionsDto,
+  ) {
+    return this.questions.reorder(
+      testId,
+      versionId,
+      sectionId,
+      groupId,
+      dto.questionIds,
+    );
+  }
+
+  @Patch(':questionId')
+  @ApiParam({ name: 'questionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOperation({
+    summary: 'Cập nhật câu hỏi trong bản nháp',
+    description:
+      'Gửi imageId bằng null để gỡ ảnh. Chỉ đổi lựa chọn cho câu trắc nghiệm chưa có đáp án.',
+  })
+  @ApiOkResponse({
+    description: 'Chi tiết câu hỏi sau cập nhật.',
+    standardSchema: questionDetail,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID hoặc thông tin câu hỏi không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản, câu hỏi hoặc hình ảnh.',
+  })
+  @ApiConflictResponse({
+    description:
+      'Phiên bản không thể chỉnh sửa, ảnh chưa sẵn sàng hoặc lựa chọn bị khóa do đã có đáp án.',
+  })
+  update(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+    @Param('sectionId', ParseUUIDPipe) sectionId: string,
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+    @Param('questionId', ParseUUIDPipe) questionId: string,
+    @Body({ schema: updateQuestionSchema }) dto: UpdateQuestionDto,
+  ) {
+    return this.questions.update(
+      testId,
+      versionId,
+      sectionId,
+      groupId,
+      questionId,
+      dto,
     );
   }
 
