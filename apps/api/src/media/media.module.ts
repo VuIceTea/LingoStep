@@ -1,4 +1,12 @@
 import { Module } from '@nestjs/common';
+import { PrismaModule } from '../prisma/prisma.module.js';
+import { AdminMediaController } from './admin-media.controller.js';
+import { MediaService } from './media.service.js';
 import { MediaStorageService } from './media-storage.service.js';
-@Module({ providers: [MediaStorageService], exports: [MediaStorageService] })
+@Module({
+  imports: [PrismaModule],
+  controllers: [AdminMediaController],
+  providers: [MediaStorageService, MediaService],
+  exports: [MediaStorageService],
+})
 export class MediaModule {}
