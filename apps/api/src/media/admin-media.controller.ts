@@ -1,6 +1,5 @@
-import { tmpdir } from 'node:os';
-import { maxVideoBytes, type VideoFile } from './video.js';
-import { maxAudioBytes } from './audio.js';
+import { mediaUpload, UploadCapacityInterceptor } from './upload-policy.js';
+import { type VideoFile } from './video.js';
 import {
   Controller,
   Post,
@@ -8,7 +7,6 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
-import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -21,15 +19,16 @@ import {
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
-import {
-  MediaService,
-  maxImageBytes,
-  type MediaFile,
-} from './media.service.js';
+import { MediaService, type MediaFile } from './media.service.js';
 
 @ApiTags('Admin - Media')
 @ApiBearerAuth()
 @Roles(Role.ADMIN)
+@ApiResponse({
+  status: 429,
+  description: 'Đã đạt giới hạn upload đồng thời. Hãy thử lại sau.',
+})
+@UseInterceptors(UploadCapacityInterceptor)
 @Controller('admin/media')
 export class AdminMediaController {
   constructor(private readonly media: MediaService) {}
@@ -64,11 +63,7 @@ export class AdminMediaController {
   @ApiResponse({ status: 403, description: 'Cần quyền admin' })
   @ApiResponse({ status: 413, description: 'Ảnh vượt quá 5 MiB' })
   @ApiResponse({ status: 503, description: 'Kho media không khả dụng' })
-  @UseInterceptors(
-    FileInterceptor('file', {
-      limits: { files: 1, fields: 0, fileSize: maxImageBytes + 1 },
-    }),
-  )
+  @UseInterceptors(mediaUpload('image'))
   uploadImage(
     @CurrentUser() user: CurrentAccount,
     @UploadedFile() file?: MediaFile,
@@ -109,11 +104,7 @@ export class AdminMediaController {
   @ApiResponse({ status: 403, description: 'Cần quyền admin' })
   @ApiResponse({ status: 413, description: 'Audio vượt quá 50 MiB' })
   @ApiResponse({ status: 503, description: 'Kho media không khả dụng' })
-  @UseInterceptors(
-    FileInterceptor('file', {
-      limits: { files: 1, fields: 0, fileSize: maxAudioBytes + 1 },
-    }),
-  )
+  @UseInterceptors(mediaUpload('audio'))
   uploadAudio(
     @CurrentUser() user: CurrentAccount,
     @UploadedFile() file?: MediaFile,
@@ -154,12 +145,7 @@ export class AdminMediaController {
   @ApiResponse({ status: 403, description: 'Cần quyền admin' })
   @ApiResponse({ status: 413, description: 'Video vượt quá 500 MiB' })
   @ApiResponse({ status: 503, description: 'Kho media không khả dụng' })
-  @UseInterceptors(
-    FileInterceptor('file', {
-      dest: tmpdir(),
-      limits: { files: 1, fields: 0, fileSize: maxVideoBytes + 1 },
-    }),
-  )
+  @UseInterceptors(mediaUpload('video'))
   uploadVideo(
     @CurrentUser() user: CurrentAccount,
     @UploadedFile() file?: VideoFile,
