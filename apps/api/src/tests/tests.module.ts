@@ -11,11 +11,14 @@ import { TestSectionsService } from './test-sections.service.js';
 import { AdminTestVersionsController } from './admin-test-versions.controller.js';
 import { TestVersionsService } from './test-versions.service.js';
 import { AdminTestsController } from './admin-tests.controller.js';
+import { TestsController } from './tests.controller.js';
+import { TestLibraryService } from './test-library.service.js';
 import { TestsService } from './tests.service.js';
 
 @Module({
   imports: [PrismaModule],
   controllers: [
+    TestsController,
     AdminTestsController,
     AdminTestVersionsController,
     AdminTestSectionsController,
@@ -24,6 +27,7 @@ import { TestsService } from './tests.service.js';
     AdminAnswerKeysController,
   ],
   providers: [
+    TestLibraryService,
     TestsService,
     TestVersionsService,
     TestSectionsService,
