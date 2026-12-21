@@ -36,6 +36,7 @@ import {
   questionList,
   questionDetail,
 } from '../src/tests/dto/question.responses.js';
+import { answerKeyResponse } from '../src/tests/dto/set-answer-key.dto.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -57,6 +58,7 @@ describe('/api/v1/admin/tests', () => {
   const tokens = new Map<Role, string>();
 
   const tx = {
+    answerKey: { upsert: vi.fn() },
     examType: { findUnique: vi.fn() },
     test: { create: vi.fn(), findUnique: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
@@ -2634,6 +2636,183 @@ describe('/api/v1/admin/tests', () => {
             : ['choices', 'imageId', 'maxPoints', 'promptMd'],
         );
       }
+    });
+  });
+
+  describe('PUT answer key', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID(),
+      groupId = randomUUID(),
+      questionId = randomUUID();
+    const path =
+      url +
+      '/' +
+      testId +
+      '/versions/' +
+      versionId +
+      '/sections/' +
+      sectionId +
+      '/question-groups/' +
+      groupId +
+      '/questions/' +
+      questionId +
+      '/answer-key';
+    const single = {
+      type: 'choice',
+      subtype: 'single',
+      choice_config: { choices: ['go', 'goes', 'gone'] },
+    };
+    const fill = { type: 'fill_blank', subtype: 'text', choice_config: null };
+    const input = {
+      keyData: { correctIndexes: [1] },
+      explanationMd: '    **goes**  \n',
+    };
+    function put(
+      body: object = input,
+      role: Role | null = Role.ADMIN,
+      endpoint = path,
+    ) {
+      const req = request(app.getHttpServer()).put(endpoint);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    beforeEach(() => {
+      tx.testVersion.update.mockResolvedValue({ id: versionId });
+      tx.question.findUnique.mockResolvedValue(single);
+      tx.answerKey.upsert.mockImplementation(async ({ create }) => create);
+    });
+    it('sets one scoped answer and preserves Markdown, then replaces the same key', async () => {
+      const { body } = await put().expect(200);
+      expect(answerKeyResponse.parse(body)).toEqual({
+        question_id: questionId,
+        key_data: input.keyData,
+        explanation_md: input.explanationMd,
+      });
+      expect(tx.testVersion.update.mock.calls[0][0].where).toEqual({
+        id: versionId,
+        test_id: testId,
+        status: 'draft',
+        test: { archived_at: null },
+      });
+      expect(tx.question.findUnique.mock.calls[0][0].where).toEqual({
+        id: questionId,
+        group_id: groupId,
+        section_id: sectionId,
+        test_version_id: versionId,
+      });
+      expect(tx.testVersion.update).toHaveBeenCalledBefore(tx.answerKey.upsert);
+      await put({ keyData: { correctIndexes: [0] } }).expect(200);
+      const args = tx.answerKey.upsert.mock.calls[1][0];
+      expect(args.where).toEqual({ question_id: questionId });
+      expect(args.update).toEqual({
+        key_data: { correctIndexes: [0] },
+        explanation_md: null,
+      });
+      expect(args.create).toEqual({ ...args.where, ...args.update });
+    });
+    it('normalizes multiple answers into index order', async () => {
+      tx.question.findUnique.mockResolvedValue({
+        ...single,
+        subtype: 'multiple',
+      });
+      const { body } = await put({
+        keyData: { correctIndexes: [2, 0] },
+      }).expect(200);
+      expect(body.key_data).toEqual({ correctIndexes: [0, 2] });
+    });
+    it('trims alternative fill answers', async () => {
+      tx.question.findUnique.mockResolvedValue(fill);
+      const { body } = await put({
+        keyData: { acceptedAnswers: [' colour ', 'color'] },
+        explanationMd: null,
+      }).expect(200);
+      expect(body.key_data).toEqual({ acceptedAnswers: ['colour', 'color'] });
+    });
+    it.each([
+      [null, 401],
+      [Role.STUDENT, 403],
+      [Role.TEACHER, 403],
+    ] as const)('blocks %s', async (role, status) => {
+      await put(input, role).expect(status);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('validates each path parameter', async () => {
+      for (const id of [testId, versionId, sectionId, groupId, questionId])
+        await put(input, Role.ADMIN, path.replace(id, 'bad')).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      {},
+      { correctIndexes: [] },
+      { correctIndexes: [-1] },
+      { correctIndexes: [1.2] },
+      { correctIndexes: [0, 0] },
+      { correctIndexes: [3] },
+      { correctIndexes: [0, 1] },
+      { correctIndexes: [0], acceptedAnswers: ['go'] },
+      { acceptedAnswers: ['go'] },
+      { acceptedAnswers: [' '] },
+      { acceptedAnswers: ['go', ' go '] },
+    ])('rejects invalid or mismatched keys %j', async (keyData) => {
+      await put({ keyData }).expect(400);
+      expect(tx.answerKey.upsert).not.toHaveBeenCalled();
+    });
+    it('rejects blank explanations and user-supplied question IDs', async () => {
+      await put({ ...input, explanationMd: ' ' }).expect(400);
+      await put({ ...input, questionId }).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('validates multiple, fill, malformed and manual questions against stored type', async () => {
+      tx.question.findUnique
+        .mockResolvedValueOnce({ ...single, subtype: 'multiple' })
+        .mockResolvedValueOnce(fill)
+        .mockResolvedValueOnce({ ...single, choice_config: null })
+        .mockResolvedValueOnce({ ...fill, type: 'essay' });
+      await put().expect(400);
+      await put().expect(400);
+      await put().expect(409);
+      await put().expect(409);
+      expect(tx.answerKey.upsert).not.toHaveBeenCalled();
+    });
+    it('blocks missing and locked drafts and questions outside the group', async () => {
+      const missing = new Prisma.PrismaClientKnownRequestError('mock', {
+        code: 'P2025',
+        clientVersion: Prisma.prismaVersion.client,
+      });
+      tx.testVersion.update
+        .mockRejectedValueOnce(missing)
+        .mockRejectedValueOnce(missing);
+      prisma.testVersion.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: versionId });
+      await put().expect(404);
+      await put().expect(409);
+      tx.question.findUnique.mockResolvedValueOnce(null);
+      await put().expect(404);
+      expect(tx.answerKey.upsert).not.toHaveBeenCalled();
+    });
+    it('documents both key formats and admin responses', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const op =
+        body.paths[
+          url +
+            '/{testId}/versions/{versionId}/sections/{sectionId}/question-groups/{groupId}/questions/{questionId}/answer-key'
+        ].put;
+      expect(op.security).toEqual([{ bearer: [] }]);
+      expect(Object.keys(op.responses)).toEqual([
+        '200',
+        '400',
+        '401',
+        '403',
+        '404',
+        '409',
+      ]);
+      const schema = JSON.stringify(op.requestBody);
+      expect(schema).toContain('correctIndexes');
+      expect(schema).toContain('acceptedAnswers');
     });
   });
 });
