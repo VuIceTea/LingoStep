@@ -1,3 +1,4 @@
+import {PrismaService} from '../prisma/prisma.service.js';
 import { Test } from '@nestjs/testing';
 import { GradingModule } from './grading.module.js';
 import { GradingService } from './grading.service.js';
@@ -9,7 +10,7 @@ it.each([
 ])('classifies %s', async (type, method) => {
   const mod = await Test.createTestingModule({
     imports: [GradingModule],
-  }).compile();
+  }).overrideProvider(PrismaService).useValue({}).compile();
   try {
     expect(mod.get(GradingService).methodFor(type)).toBe(method);
   } finally {

@@ -23,7 +23,7 @@ export async function submitAttempt(
     select,
   });
   if (!attempt) throw new NotFoundException('Không tìm thấy lượt thi.');
-  if (attempt.status === 'submitted') return attempt;
+  if (['submitted','graded','pending_review'].includes(attempt.status)) return attempt;
   if (attempt.status !== 'in_progress')
     throw new ConflictException('Lượt thi không thể nộp.');
   const now = new Date(),
