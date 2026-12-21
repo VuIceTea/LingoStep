@@ -60,6 +60,6 @@ it('rejects foreign and closed attempts', async () => {
   const { tx, run } = setup();
   tx.$queryRaw.mockResolvedValueOnce([]);
   await expect(run()).rejects.toBeInstanceOf(NotFoundException);
-  tx.attempt.findUnique.mockResolvedValue({ status: 'graded' });
+  tx.attempt.findUnique.mockResolvedValue({ status: 'cancelled' });
   await expect(run()).rejects.toBeInstanceOf(ConflictException);
 });

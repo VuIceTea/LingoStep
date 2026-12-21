@@ -1,3 +1,5 @@
+import { attemptResult } from './attempt-result.js';
+import { GradingRunner } from '../grading/grading-runner.service.js';
 import { submitAttempt } from './submit-attempt.js';
 import { attemptTime } from './attempt-time.js';
 import { resumeAttempt } from './resume-attempt.js';
@@ -23,11 +25,19 @@ export class TestAttemptsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
+    private readonly grading: GradingRunner,
   ) {}
-  submit(userId: string, id: string, expiredOnly = false) {
-    return this.prisma.$transaction((tx) =>
+  result(userId: string, id: string) {
+    return this.prisma.$transaction((tx) => attemptResult(tx, userId, id), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
+  async submit(userId: string, id: string, expiredOnly = false) {
+    const result = await this.prisma.$transaction((tx) =>
       submitAttempt(tx, userId, id, expiredOnly),
     );
+    if (result.status === 'submitted') await this.grading.tryGrade(id);
+    return result;
   }
   time(userId: string, id: string) {
     return attemptTime(this.prisma, userId, id);

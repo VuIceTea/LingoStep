@@ -944,7 +944,7 @@ describe('/api/v1/admin/tests', () => {
         Object.keys(
           op.requestBody.content['application/json'].schema.properties,
         ).sort(),
-      ).toEqual(['durationSeconds', 'titleSnapshot']);
+      ).toEqual(['durationSeconds', 'scoringConfig', 'titleSnapshot']);
       expect(Object.keys(op.responses)).toEqual([
         '200',
         '400',

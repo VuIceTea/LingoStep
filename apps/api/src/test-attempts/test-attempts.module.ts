@@ -1,3 +1,4 @@
+import {GradingModule} from '../grading/grading.module.js';
 import {AttemptExpiryWorker} from './attempt-expiry.worker.js';
 import {MediaModule} from '../media/media.module.js';
 import { Module } from '@nestjs/common';
@@ -6,7 +7,7 @@ import { TestAttemptsController } from './test-attempts.controller.js';
 import { TestAttemptsService } from './test-attempts.service.js';
 
 @Module({
-  imports: [PrismaModule, MediaModule],
+  imports: [PrismaModule, MediaModule, GradingModule],
   controllers: [TestAttemptsController],
   providers: [TestAttemptsService, AttemptExpiryWorker],
 })

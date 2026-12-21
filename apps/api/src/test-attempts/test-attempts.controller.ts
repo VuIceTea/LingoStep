@@ -196,4 +196,21 @@ export class TestAttemptsController {
   ) {
     return this.attempts.submit(user.id, id, true);
   }
+
+  @Get(':id/result')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Xem kết quả và điểm từng phần thi' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description:
+      'Điểm lượt thi và từng phần; điểm cuối có thể null khi chờ chấm.',
+  })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  @ApiResponse({ status: 409, description: 'Lượt thi chưa nộp' })
+  result(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.result(user.id, id);
+  }
 }
