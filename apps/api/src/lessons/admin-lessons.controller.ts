@@ -130,7 +130,7 @@ export class AdminLessonsController {
     description: 'Không tìm thấy khóa học, bài học, media hoặc đề luyện tập.',
   })
   @ApiConflictResponse({
-    description: 'Sai loại kỳ thi hoặc dữ liệu vừa thay đổi.',
+    description: 'Media không hợp lệ, sai loại kỳ thi hoặc dữ liệu vừa thay đổi.',
   })
   update(
     @Param('courseId', ParseUUIDPipe) courseId: string,
@@ -168,7 +168,7 @@ export class AdminLessonsController {
     }),
   )
   @ApiConflictResponse(
-    errorResponse('Trùng vị trí, sai loại kỳ thi hoặc dữ liệu vừa thay đổi.', {
+    errorResponse('Media không hợp lệ, trùng vị trí, sai loại kỳ thi hoặc dữ liệu vừa thay đổi.', {
       statusCode: 409,
       error: 'Conflict',
       message: 'Vị trí bài học đã tồn tại trong khóa học này.',
