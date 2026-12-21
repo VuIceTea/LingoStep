@@ -61,7 +61,12 @@ describe('/api/v1/admin/tests', () => {
     test: { create: vi.fn(), findUnique: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
     mediaAsset: { findUnique: vi.fn() },
-    question: { create: vi.fn() },
+    question: {
+      create: vi.fn(),
+      findUnique: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+    },
     questionGroup: {
       findUnique: vi.fn(),
       create: vi.fn(),
@@ -2377,6 +2382,257 @@ describe('/api/v1/admin/tests', () => {
         expect(props.has_answer_key).toBeDefined();
         expect(props).not.toHaveProperty('answerKeys');
         expect('image' in props).toBe(Boolean(suffix));
+      }
+    });
+  });
+
+  describe('PATCH questions', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID(),
+      groupId = randomUUID(),
+      first = randomUUID(),
+      second = randomUUID(),
+      third = randomUUID();
+    const base =
+      url +
+      '/' +
+      testId +
+      '/versions/' +
+      versionId +
+      '/sections/' +
+      sectionId +
+      '/question-groups/' +
+      groupId +
+      '/questions/';
+    const edit = base + first,
+      reorder = base + 'reorder';
+    const change = { promptMd: '    **Question**  \n', imageId: null };
+    const order = { questionIds: [second, first, third] };
+    const scope = {
+      test_version_id: versionId,
+      section_id: sectionId,
+      group_id: groupId,
+    };
+    const parent = {
+      id: groupId,
+      section_id: sectionId,
+      test_version_id: versionId,
+      testSection: { testVersion: { test_id: testId } },
+    };
+    const rows = [first, second, third].map((id, i) => ({
+      ...scope,
+      id,
+      position: i + 1,
+      type: 'choice',
+      subtype: 'single',
+      prompt_md: 'Old',
+      image_id: null,
+      choice_config: { choices: ['A', 'B'] },
+      max_points: new Prisma.Decimal(2.5),
+      _count: { answerKeys: i === 1 ? 1 : 0 },
+    }));
+    const q = tx.question;
+    function patch(path: string, body: object, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).patch(path);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req.send(body);
+    }
+    beforeEach(() => {
+      tx.testVersion.update.mockResolvedValue({ id: versionId });
+      tx.questionGroup.findUnique.mockResolvedValue({ questions: rows });
+      q.findUnique.mockResolvedValue(rows[0]);
+      q.update.mockImplementation(async ({ data }) => ({
+        ...rows[0],
+        ...data,
+        max_points: new Prisma.Decimal(data.max_points ?? 2.5),
+        mediaAsset: null,
+      }));
+    });
+    it.each([
+      { path: edit, body: change },
+      { path: reorder, body: order },
+    ])('checks roles and path IDs on $path', async ({ path, body }) => {
+      await patch(path, body, null).expect(401);
+      for (const role of [Role.STUDENT, Role.TEACHER])
+        await patch(path, body, role).expect(403);
+      for (const id of [testId, versionId, sectionId, groupId, first].filter(
+        (id) => path.includes(id),
+      ))
+        await patch(path.replace(id, 'bad'), body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { path: edit, body: change },
+      { path: reorder, body: order },
+    ])('locks the matching editable draft on $path', async ({ path, body }) => {
+      tx.testVersion.update.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('mock', {
+          code: 'P2025',
+          clientVersion: Prisma.prismaVersion.client,
+        }),
+      );
+      prisma.testVersion.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: versionId });
+      await patch(path, body).expect(404);
+      await patch(path, body).expect(409);
+      expect(tx.testVersion.update.mock.calls[0][0].where).toEqual({
+        id: versionId,
+        test_id: testId,
+        status: 'draft',
+        test: { archived_at: null },
+      });
+      expect(q.update).not.toHaveBeenCalled();
+      expect(q.updateMany).not.toHaveBeenCalled();
+    });
+    it('preserves Markdown and existing points while clearing the image', async () => {
+      const { body } = await patch(edit, change).expect(200);
+      expect(questionDetail.parse(body)).toEqual(body);
+      expect(body.max_points).toBe(2.5);
+      expect(q.update.mock.calls[0][0].data).toStrictEqual({
+        prompt_md: change.promptMd,
+        image_id: null,
+      });
+      expect(q.update.mock.calls[0][0].where).toEqual({
+        id: first,
+        questionGroup: parent,
+      });
+      expect(tx.mediaAsset.findUnique).not.toHaveBeenCalled();
+    });
+    it('changes choices and decimal points on an unkeyed question', async () => {
+      const { body } = await patch(edit, {
+        choices: [' C ', 'D'],
+        maxPoints: 1.25,
+      }).expect(200);
+      expect(body).toMatchObject({
+        choice_config: { choices: ['C', 'D'] },
+        max_points: 1.25,
+      });
+    });
+    it('blocks changing options on keyed or non-choice questions', async () => {
+      q.findUnique
+        .mockResolvedValueOnce(rows[1])
+        .mockResolvedValueOnce({ ...rows[0], type: 'essay' });
+      await patch(edit, { choices: ['B', 'A'] }).expect(409);
+      await patch(edit, { choices: ['A', 'B'] }).expect(400);
+      expect(q.update).not.toHaveBeenCalled();
+    });
+    it('requires a ready image for replacements', async () => {
+      const imageId = randomUUID();
+      const image = { kind: 'image', mime_type: 'image/png', status: 'ready' };
+      tx.mediaAsset.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ ...image, status: 'pending' })
+        .mockResolvedValueOnce(image);
+      await patch(edit, { imageId }).expect(404);
+      await patch(edit, { imageId }).expect(409);
+      await patch(edit, { imageId }).expect(200);
+      expect(q.update).toHaveBeenCalledTimes(1);
+      expect(q.update.mock.calls[0][0].data).toStrictEqual({
+        image_id: imageId,
+      });
+    });
+    it('rejects unknown or unrelated groups and questions', async () => {
+      tx.questionGroup.findUnique.mockResolvedValue(null);
+      q.findUnique.mockResolvedValue(null);
+      await patch(edit, change).expect(404);
+      await patch(reorder, order).expect(404);
+      expect(q.findUnique.mock.calls[0][0].where).toEqual({
+        id: first,
+        questionGroup: parent,
+      });
+      expect(tx.questionGroup.findUnique.mock.calls[0][0].where).toEqual(
+        parent,
+      );
+      expect(q.update).not.toHaveBeenCalled();
+    });
+    it.each([
+      {},
+      { position: 1 },
+      { type: 'essay' },
+      { promptMd: ' ' },
+      { maxPoints: 0 },
+      { maxPoints: 1.005 },
+      { choices: ['A', ' A'] },
+      { imageId: 'bad' },
+    ])('rejects invalid edits %j', async (body) => {
+      await patch(edit, body).expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([
+      { questionIds: [] },
+      { questionIds: ['bad'] },
+      { questionIds: [first, first.toUpperCase(), third] },
+      { questionIds: [first, second] },
+      { questionIds: [first, second, randomUUID()] },
+    ])('rejects invalid order %j', async (body) => {
+      await patch(reorder, body).expect(400);
+      expect(q.updateMany).not.toHaveBeenCalled();
+      expect(q.update).not.toHaveBeenCalled();
+    });
+    it('swaps positions in one transaction without rewriting keys or unchanged questions', async () => {
+      const swapped = [rows[1], rows[0], rows[2]].map((row, i) => ({
+        ...row,
+        position: i + 1,
+      }));
+      tx.questionGroup.findUnique
+        .mockResolvedValueOnce({ questions: rows })
+        .mockResolvedValueOnce({ questions: swapped });
+      const { body } = await patch(reorder, order).expect(200);
+      expect(questionList.parse(body)).toEqual(body);
+      expect(body[0]).toMatchObject({
+        id: second,
+        position: 1,
+        has_answer_key: true,
+      });
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(q.updateMany).toHaveBeenCalledWith({
+        where: { ...scope, id: { in: [second, first] } },
+        data: { position: { multiply: -1 } },
+      });
+      expect(q.updateMany).toHaveBeenCalledBefore(q.update);
+      expect(q.update).toHaveBeenCalledTimes(2);
+      for (const { id, position } of swapped.slice(0, 2))
+        expect(q.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { ...scope, id },
+            data: { position },
+          }),
+        );
+    });
+    it('does not rewrite unchanged positions', async () => {
+      await patch(reorder, { questionIds: [first, second, third] }).expect(200);
+      expect(q.updateMany).not.toHaveBeenCalled();
+      expect(q.update).not.toHaveBeenCalled();
+    });
+    it('documents the editable fields and order in Swagger', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const prefix =
+        url +
+        '/{testId}/versions/{versionId}/sections/{sectionId}/question-groups/{groupId}/questions/';
+      for (const suffix of ['reorder', '{questionId}']) {
+        const op = body.paths[prefix + suffix].patch;
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(Object.keys(op.responses)).toEqual([
+          '200',
+          '400',
+          '401',
+          '403',
+          '404',
+          '409',
+        ]);
+        expect(
+          Object.keys(
+            op.requestBody.content['application/json'].schema.properties,
+          ).sort(),
+        ).toEqual(
+          suffix === 'reorder'
+            ? ['questionIds']
+            : ['choices', 'imageId', 'maxPoints', 'promptMd'],
+        );
       }
     });
   });
