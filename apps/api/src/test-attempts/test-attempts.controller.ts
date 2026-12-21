@@ -1,5 +1,28 @@
-import { Controller } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  Controller,
+  Body,
+  Post,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Header,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiParam,
+  ApiOperation,
+  ApiResponse,
+} from '@nestjs/swagger';
+import { CurrentUser } from '@nestjs/authentication';
+import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
+import {
+  startAttemptSchema,
+  type StartAttemptDto,
+  attemptSummary,
+} from './start-attempt.dto.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { TestAttemptsService } from './test-attempts.service.js';
@@ -10,4 +33,37 @@ import { TestAttemptsService } from './test-attempts.service.js';
 @Controller('test-attempts')
 export class TestAttemptsController {
   constructor(private readonly attempts: TestAttemptsService) {}
+  @Post()
+  @ApiOperation({
+    summary: 'Bắt đầu lượt thi hoặc lấy lại lượt đã tạo với cùng mã yêu cầu',
+  })
+  @ApiCreatedResponse({ standardSchema: attemptSummary })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy đề hoặc phần thi' })
+  @ApiResponse({ status: 409, description: 'Xung đột lượt thi' })
+  start(
+    @CurrentUser() user: CurrentAccount,
+    @Body({ schema: startAttemptSchema }) dto: StartAttemptDto,
+  ) {
+    return this.attempts.start(user.id, dto);
+  }
+
+  @Get(':id/content')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Đọc nội dung lượt thi đang làm' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Nội dung đề không chứa đáp án đúng.' })
+  @ApiResponse({
+    status: 404,
+    description: 'Không tìm thấy lượt thi của học viên',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Lượt thi đã kết thúc hoặc hết giờ',
+  })
+  content(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.content(user.id, id);
+  }
 }
