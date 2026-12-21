@@ -1,0 +1,65 @@
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
+export async function attemptResult(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  id: string,
+) {
+  const attempt = await tx.attempt.findUnique({
+    where: { id, user_id: userId },
+    select: {
+      id: true,
+      status: true,
+      submitted_at: true,
+      graded_at: true,
+      overall_score: true,
+      completion_reason: true,
+      attemptSections: {
+        select: {
+          section_id: true,
+          grading_status: true,
+          raw_points: true,
+          scaled_points: true,
+          testSection: {
+            select: {
+              title: true,
+              position: true,
+              questionGroups: {
+                select: { questions: { select: { max_points: true } } },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!attempt) throw new NotFoundException('Không tìm thấy lượt thi.');
+  if (!['submitted', 'pending_review', 'graded'].includes(attempt.status))
+    throw new ConflictException('Lượt thi chưa được nộp.');
+  const sections = attempt.attemptSections
+    .map((s) => ({
+      section_id: s.section_id,
+      title: s.testSection.title,
+      position: s.testSection.position,
+      grading_status: s.grading_status,
+      raw_points: s.raw_points?.toNumber() ?? null,
+      scaled_points: s.scaled_points?.toNumber() ?? null,
+      max_points:
+        s.testSection.questionGroups
+          .flatMap((g) => g.questions)
+          .reduce(
+            (sum, q) => sum + Math.round(q.max_points.toNumber() * 100),
+            0,
+          ) / 100,
+    }))
+    .sort((a, b) => a.position - b.position);
+  return {
+    id: attempt.id,
+    status: attempt.status,
+    submitted_at: attempt.submitted_at,
+    graded_at: attempt.graded_at,
+    completion_reason: attempt.completion_reason,
+    overall_score: attempt.overall_score?.toNumber() ?? null,
+    sections,
+  };
+}
