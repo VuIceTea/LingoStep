@@ -1,5 +1,7 @@
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createReadStream } from 'node:fs';
 import {
+  GetObjectCommand,
   DeleteObjectCommand,
   PutObjectCommand,
   HeadBucketCommand,
@@ -34,6 +36,26 @@ export class MediaStorageService
       this.logger.warn(
         'Không truy cập được kho media. Kiểm tra dịch vụ lưu trữ, bucket và quyền truy cập. API vẫn tiếp tục chạy.',
       );
+    }
+  }
+
+  async signReadUrl(key: string) {
+    if (!this.client || !this.config)
+      throw new ServiceUnavailableException('Kho media chưa được bật.');
+    const expiresIn = 900;
+    try {
+      const url = await getSignedUrl(
+        this.client,
+        new GetObjectCommand({
+          Bucket: this.config.bucket,
+          Key: key,
+          ResponseCacheControl: 'private, no-store',
+        }),
+        { expiresIn },
+      );
+      return { url, expires_in: expiresIn };
+    } catch {
+      throw new ServiceUnavailableException('Không thể tạo liên kết media.');
     }
   }
 
