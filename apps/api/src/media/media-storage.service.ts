@@ -1,3 +1,4 @@
+import { createReadStream } from 'node:fs';
 import {
   DeleteObjectCommand,
   PutObjectCommand,
@@ -15,8 +16,7 @@ import { mediaConfig } from './media.config.js';
 
 @Injectable()
 export class MediaStorageService
-  implements OnApplicationBootstrap, OnModuleDestroy
-{
+  implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(MediaStorageService.name);
   private readonly config = mediaConfig(process.env);
   private readonly client = this.config
@@ -68,6 +68,29 @@ export class MediaStorageService
       throw new ServiceUnavailableException(
         'Không thể tải file lên kho media.',
       );
+    }
+  }
+  async putVideo(key: string, path: string, size: number) {
+    if (!this.client || !this.config)
+      throw new ServiceUnavailableException('Kho media chưa được bật.');
+    const stream = createReadStream(path, { highWaterMark: 256 * 1024 });
+    try {
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.config.bucket,
+          Key: key,
+          Body: stream,
+          ContentLength: size,
+          ContentType: 'video/mp4',
+        }),
+        { abortSignal: AbortSignal.timeout(600000) },
+      );
+    } catch {
+      throw new ServiceUnavailableException(
+        'Không thể tải video lên kho media.',
+      );
+    } finally {
+      stream.destroy();
     }
   }
   async deleteObject(key: string) {

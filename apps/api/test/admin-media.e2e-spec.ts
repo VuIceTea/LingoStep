@@ -1,7 +1,37 @@
+import {
+  Output,
+  BufferTarget,
+  Mp4OutputFormat,
+  EncodedVideoPacketSource,
+  EncodedPacket,
+} from 'mediabunny';
+import { existsSync } from 'node:fs';
+async function makeVideo() {
+  const target = new BufferTarget(),
+    output = new Output({ format: new Mp4OutputFormat(), target }),
+    src = new EncodedVideoPacketSource('avc');
+  output.addVideoTrack(src);
+  await output.start();
+  const data = Buffer.from(
+    '000000016742c00ada7b011000000300100000030020f1226a0000000168ce0fc8000000016588843a2628000902e0',
+    'hex',
+  );
+  await src.add(new EncodedPacket(data, 'key', 0, 1), {
+    decoderConfig: { codec: 'avc1.42c00a', codedWidth: 16, codedHeight: 16 },
+  });
+  await output.finalize();
+  if (!target.buffer) throw new Error('Missing test video');
+  const body = Buffer.from(target.buffer);
+  return body;
+}
 import sharp from 'sharp';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { MediaStorageService } from '../src/media/media-storage.service.js';
-const storage = { putObject: vi.fn(), deleteObject: vi.fn() };
+const storage = {
+  putVideo: vi.fn(),
+  putObject: vi.fn(),
+  deleteObject: vi.fn(),
+};
 import { randomUUID } from 'node:crypto';
 import { PasswordHasher } from '@nestjs/authentication';
 import {
@@ -194,5 +224,180 @@ describe('AdminMedia (e2e)', () => {
     expect(storage.deleteObject).toHaveBeenCalledWith(
       storage.putObject.mock.calls[0][0],
     );
+  });
+  describe('POST audio', () => {
+    const url = '/api/v1/admin/media/audio';
+    function wav() {
+      const b = Buffer.alloc(8044);
+      b.write('RIFF');
+      b.writeUInt32LE(b.length - 8, 4);
+      b.write('WAVEfmt ', 8);
+      b.writeUInt32LE(16, 16);
+      b.writeUInt16LE(1, 20);
+      b.writeUInt16LE(1, 22);
+      b.writeUInt32LE(8000, 24);
+      b.writeUInt32LE(8000, 28);
+      b.writeUInt16LE(1, 32);
+      b.writeUInt16LE(8, 34);
+      b.write('data', 36);
+      b.writeUInt32LE(8000, 40);
+      return b;
+    }
+    function mp3() {
+      const frame = Buffer.alloc(417);
+      frame.set([255, 251, 144, 0]);
+      return Buffer.concat(Array(40).fill(frame));
+    }
+    async function send(
+      body?: Buffer,
+      name = 'clip.wav',
+      role: Role.ADMIN | Role.STUDENT = Role.ADMIN,
+    ) {
+      const req = request(app.getHttpServer())
+        .post(url)
+        .auth(await loginAs(role), { type: 'bearer' });
+      if (body) req.attach('file', body, name);
+      return req;
+    }
+    it('requires authentication', async () => {
+      await request(app.getHttpServer()).post(url).expect(401);
+    });
+    it('requires admin', async () => {
+      expect((await send(wav(), 'clip.wav', Role.STUDENT)).status).toBe(403);
+    });
+    it('requires a file', async () => {
+      expect((await send()).status).toBe(400);
+    });
+    it.each([
+      [wav(), 'clip.mp3'],
+      [wav().subarray(0, 50), 'clip.wav'],
+      [Buffer.from('ID3fake'), 'clip.mp3'],
+    ] as const)('rejects invalid audio %#', async (body, name) => {
+      expect((await send(body, name)).status).toBe(400);
+      expect(storage.putObject).not.toHaveBeenCalled();
+    });
+    it.each([
+      [wav(), 'wav', 'audio/wav', 1000],
+      [mp3(), 'mp3', 'audio/mpeg', 1045],
+    ] as const)(
+      'stores audio and duration %#',
+      async (body, ext, mime, duration) => {
+        const id = randomUUID();
+        mockPrisma.mediaAsset.create.mockImplementation(({ data }) => ({
+          id,
+          size_bytes: data.size_bytes,
+          duration_ms: data.duration_ms,
+        }));
+        const result = await send(body, 'clip.' + ext);
+        expect(result.status).toBe(201);
+        expect(result.body).toEqual({
+          id,
+          size_bytes: body.length,
+          duration_ms: duration,
+        });
+        const key = storage.putObject.mock.calls[0][0];
+        expect(key).toMatch(/^audio\/[a-f0-9-]{36}\.(mp3|wav)$/);
+        expect(key.endsWith('.' + ext)).toBe(true);
+        expect(storage.putObject).toHaveBeenCalledWith(key, body, mime);
+        expect(mockPrisma.mediaAsset.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: {
+              object_key: key,
+              uploader_id: accounts[1].id,
+              kind: 'audio',
+              mime_type: mime,
+              status: 'ready',
+              duration_ms: duration,
+              size_bytes: BigInt(body.length),
+            },
+            select: expect.objectContaining({ duration_ms: true }),
+          }),
+        );
+      },
+    );
+    it('removes audio if persistence fails', async () => {
+      mockPrisma.mediaAsset.create.mockRejectedValueOnce(
+        new ServiceUnavailableException(),
+      );
+      expect((await send(wav())).status).toBe(503);
+      expect(storage.deleteObject).toHaveBeenCalledWith(
+        storage.putObject.mock.calls[0][0],
+      );
+    });
+  });
+  describe('POST videos', () => {
+    const url = '/api/v1/admin/media/videos';
+    async function send(
+      body?: Buffer,
+      name = 'clip.mp4',
+      role: Role.ADMIN | Role.STUDENT = Role.ADMIN,
+    ) {
+      const req = request(app.getHttpServer())
+        .post(url)
+        .auth(await loginAs(role), { type: 'bearer' });
+      if (body) req.attach('file', body, name);
+      return req;
+    }
+    it('requires authentication', async () => {
+      await request(app.getHttpServer()).post(url).expect(401);
+    });
+    it('blocks students', async () => {
+      expect(
+        (await send(await makeVideo(), 'clip.mp4', Role.STUDENT)).status,
+      ).toBe(403);
+    });
+    it('requires a file', async () => {
+      expect((await send()).status).toBe(400);
+    });
+    it('rejects fake MP4', async () => {
+      expect((await send(Buffer.from('fake'))).status).toBe(400);
+      expect(storage.putVideo).not.toHaveBeenCalled();
+    });
+    it('rejects mismatched MIME', async () => {
+      expect((await send(await makeVideo(), 'clip.png')).status).toBe(400);
+    });
+    it('persists duration and removes temporary file', async () => {
+      const body = await makeVideo();
+      storage.putVideo.mockImplementation(
+        async (_key: string, path: string) => {
+          expect(existsSync(path)).toBe(true);
+        },
+      );
+      mockPrisma.mediaAsset.create.mockImplementation(({ data }) => ({
+        size_bytes: data.size_bytes,
+        duration_ms: data.duration_ms,
+      }));
+      const res = await send(body);
+      expect(res.status).toBe(201);
+      const [key, path, size] = storage.putVideo.mock.calls[0];
+      expect(size).toBe(body.length);
+      expect(existsSync(path)).toBe(false);
+      expect(key).toMatch(/^videos\/[a-f0-9-]{36}\.mp4$/);
+      expect(mockPrisma.mediaAsset.create.mock.calls[0][0].data).toEqual({
+        kind: 'video',
+        mime_type: 'video/mp4',
+        duration_ms: 1000,
+        size_bytes: BigInt(body.length),
+        uploader_id: accounts[1].id,
+        status: 'ready',
+        object_key: key,
+      });
+      expect(res.body).toEqual({ size_bytes: body.length, duration_ms: 1000 });
+    });
+    it('cleans up after storage errors', async () => {
+      storage.putVideo.mockRejectedValueOnce(new ServiceUnavailableException());
+      expect((await send(await makeVideo())).status).toBe(503);
+      expect(existsSync(storage.putVideo.mock.calls[0][1])).toBe(false);
+      expect(mockPrisma.mediaAsset.create).not.toHaveBeenCalled();
+    });
+    it('deletes remote and temporary video on database error', async () => {
+      mockPrisma.mediaAsset.create.mockRejectedValueOnce(
+        new ServiceUnavailableException(),
+      );
+      expect((await send(await makeVideo())).status).toBe(503);
+      const [key, path] = storage.putVideo.mock.calls[0];
+      expect(storage.deleteObject).toHaveBeenCalledWith(key);
+      expect(existsSync(path)).toBe(false);
+    });
   });
 });
