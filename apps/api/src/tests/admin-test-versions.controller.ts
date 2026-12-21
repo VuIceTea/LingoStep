@@ -75,6 +75,33 @@ export class AdminTestVersionsController {
     return this.versions.findAllForAdmin(testId, query);
   }
 
+  @Patch(':versionId/publish')
+  @ApiParam({ name: 'versionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOperation({
+    summary: 'Xuất bản phiên bản đề thi',
+    description:
+      'Kiểm tra lại bản nháp và lưu trữ phiên bản đang xuất bản của cùng đề. Nếu chưa đạt điều kiện, xem danh sách issues trong phản hồi 409.',
+  })
+  @ApiOkResponse({
+    description: 'Phiên bản vừa xuất bản.',
+    standardSchema: testVersionDetail,
+  })
+  @ApiBadRequestResponse({
+    description: 'ID đề thi hoặc phiên bản không hợp lệ.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Không tìm thấy phiên bản thuộc đề thi này.',
+  })
+  @ApiConflictResponse({
+    description: 'Chưa đủ điều kiện xuất bản hoặc dữ liệu vừa thay đổi.',
+  })
+  publish(
+    @Param('testId', ParseUUIDPipe) testId: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+  ) {
+    return this.versions.publish(testId, versionId);
+  }
+
   @Get(':versionId/publish-check')
   @ApiParam({ name: 'versionId', schema: { type: 'string', format: 'uuid' } })
   @ApiOperation({

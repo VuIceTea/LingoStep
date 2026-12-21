@@ -34,6 +34,52 @@ export class TestVersionsService {
     );
   }
 
+  async publish(testId: string, versionId: string) {
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          const check = await checkPublication(tx, testId, versionId);
+          if (!check.can_publish) {
+            throw new ConflictException({
+              statusCode: 409,
+              error: 'Conflict',
+              message: 'Phiên bản chưa đủ điều kiện xuất bản.',
+              ...check,
+            });
+          }
+          const now = new Date();
+          // Concurrent publications for the same test must contend on the same row,
+          // even when there is no previously published version.
+          await tx.test.update({
+            where: { id: testId, archived_at: null },
+            data: { updated_at: now },
+            select: { id: true },
+          });
+          await tx.testVersion.updateMany({
+            where: { test_id: testId, status: 'published' },
+            data: { status: 'archived', updated_at: now },
+          });
+          return tx.testVersion.update({
+            where: { id: versionId, test_id: testId, status: 'draft' },
+            data: { status: 'published', published_at: now, updated_at: now },
+            select: { ...versionSummary, scoring_config: true },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        ['P2034', 'P2025', 'P2002'].includes(error.code)
+      ) {
+        throw new ConflictException(
+          'Dữ liệu đề thi vừa thay đổi. Hãy kiểm tra lại trước khi xuất bản.',
+        );
+      }
+      throw error;
+    }
+  }
+
   async findAllForAdmin(
     testId: string,
     { page, limit, status }: QueryTestVersionDto,

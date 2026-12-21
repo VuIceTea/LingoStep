@@ -11,9 +11,11 @@ import { AppModule } from '../src/app.module.js';
 import { Role } from '../src/common/enums/role.enum.js';
 import { setupSwagger } from '../src/config/swagger.config.js';
 
+import { Prisma } from '../src/generated/prisma/client.js';
+import { testVersionDetail } from '../src/tests/dto/test-version.responses.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { publishCheckResponse } from '../src/tests/dto/publish-check.response.js';
-describe('GET publish-check', () => {
+describe('Test version publication', () => {
   let app: INestApplication<App>;
   const testId = randomUUID(),
     versionId = randomUUID(),
@@ -283,5 +285,163 @@ describe('GET publish-check', () => {
       '403',
       '404',
     ]);
+  });
+
+  describe('PATCH publish', () => {
+    const endpoint = path.replace('publish-check', 'publish');
+    const touch = vi.fn(),
+      archive = vi.fn(),
+      update = vi.fn();
+    const tx = {
+      test: { update: touch },
+      testVersion: { findUnique, updateMany: archive, update },
+    };
+    function publish(role: Role | null = Role.ADMIN, route = endpoint) {
+      const req = request(app.getHttpServer()).patch(route);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req;
+    }
+    beforeEach(() => {
+      prisma.$transaction.mockImplementation(async (work) => work(tx));
+      update.mockImplementation(async ({ data }) => ({
+        id: versionId,
+        test_id: testId,
+        version_no: 2,
+        title_snapshot: 'TOEIC',
+        duration_seconds: 7200,
+        scoring_config: {},
+        created_at: new Date(),
+        _count: { testSections: 1 },
+        ...data,
+      }));
+    });
+    it.each([0, 1])(
+      'publishes atomically with %i previous live versions',
+      async (count) => {
+        archive.mockResolvedValue({ count });
+        const { body } = await publish().expect(200);
+        expect(testVersionDetail.parse(body)).toEqual(body);
+        expect(body).toMatchObject({
+          id: versionId,
+          test_id: testId,
+          status: 'published',
+          published_at: expect.any(String),
+        });
+        expect(body.published_at).toBe(body.updated_at);
+        expect(prisma.$transaction).toHaveBeenCalledExactlyOnceWith(
+          expect.any(Function),
+          { isolationLevel: 'Serializable' },
+        );
+        expect(findUnique).toHaveBeenCalledBefore(touch);
+        expect(touch).toHaveBeenCalledBefore(archive);
+        expect(archive).toHaveBeenCalledBefore(update);
+        const time = new Date(body.published_at);
+        expect(touch.mock.calls[0][0]).toMatchObject({
+          where: { id: testId, archived_at: null },
+          data: { updated_at: time },
+        });
+        expect(archive).toHaveBeenCalledExactlyOnceWith({
+          where: { test_id: testId, status: 'published' },
+          data: { status: 'archived', updated_at: time },
+        });
+        expect(update.mock.calls[0][0].where).toEqual({
+          id: versionId,
+          test_id: testId,
+          status: 'draft',
+        });
+        expect(update.mock.calls[0][0].data).toEqual({
+          status: 'published',
+          published_at: time,
+          updated_at: time,
+        });
+      },
+    );
+    it('rechecks the current draft even after a successful preview', async () => {
+      await read().expect(200);
+      findUnique.mockResolvedValueOnce(withQuestion({ answerKeys: [] }));
+      const { body } = await publish().expect(409);
+      expect(body).toMatchObject({
+        statusCode: 409,
+        can_publish: false,
+        issues: [{ code: 'MISSING_ANSWER_KEY', question_id: questionId }],
+      });
+      expect(touch).not.toHaveBeenCalled();
+      expect(archive).not.toHaveBeenCalled();
+      expect(update).not.toHaveBeenCalled();
+    });
+    it.each(['published', 'archived'])(
+      'refuses %s versions before archiving anything',
+      async (status) => {
+        findUnique.mockResolvedValue({ ...draft, status });
+        const { body } = await publish().expect(409);
+        expect(body.issues[0].code).toBe('NOT_DRAFT');
+        expect(archive).not.toHaveBeenCalled();
+      },
+    );
+    it('refuses archived tests and inactive exam types', async () => {
+      findUnique.mockResolvedValue({
+        ...draft,
+        test: { archived_at: new Date(), exam_type: { status: 'inactive' } },
+      });
+      const { body } = await publish().expect(409);
+      expect(body.issues).toMatchObject([
+        { code: 'TEST_ARCHIVED' },
+        { code: 'EXAM_TYPE_INACTIVE' },
+      ]);
+      expect(touch).not.toHaveBeenCalled();
+    });
+    it.each([
+      [null, 401],
+      [Role.STUDENT, 403],
+      [Role.TEACHER, 403],
+    ] as const)('blocks %s', async (role, status) => {
+      await publish(role).expect(status);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it('rejects invalid UUIDs or a version outside the requested test', async () => {
+      for (const id of [testId, versionId])
+        await publish(Role.ADMIN, endpoint.replace(id, 'bad')).expect(400);
+      expect(findUnique).not.toHaveBeenCalled();
+      findUnique.mockResolvedValue(null);
+      await publish().expect(404);
+      expect(findUnique.mock.calls[0][0].where).toEqual({
+        id: versionId,
+        test_id: testId,
+      });
+      expect(touch).not.toHaveBeenCalled();
+    });
+    it.each(['P2034', 'P2025', 'P2002'])(
+      'aborts the transaction on %s',
+      async (code) => {
+        const failure = new Prisma.PrismaClientKnownRequestError('mock', {
+          code,
+          clientVersion: Prisma.prismaVersion.client,
+        });
+        update.mockRejectedValue(failure);
+        await publish().expect(409);
+        await expect(prisma.$transaction.mock.results[0].value).rejects.toBe(
+          failure,
+        );
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      },
+    );
+    it('documents the admin endpoint without a request body', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const op =
+        body.paths['/api/v1/admin/tests/{testId}/versions/{versionId}/publish']
+          .patch;
+      expect(op.security).toEqual([{ bearer: [] }]);
+      expect(op.requestBody).toBeUndefined();
+      expect(Object.keys(op.responses)).toEqual([
+        '200',
+        '400',
+        '401',
+        '403',
+        '404',
+        '409',
+      ]);
+    });
   });
 });
