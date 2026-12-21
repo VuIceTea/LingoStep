@@ -1,3 +1,4 @@
+import { parseScoringConfig, convertScore } from '../grading/scoring-scale.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 export async function attemptResult(
@@ -13,6 +14,7 @@ export async function attemptResult(
       submitted_at: true,
       graded_at: true,
       overall_score: true,
+      testVersion: { select: { scoring_config: true } },
       completion_reason: true,
       attemptSections: {
         select: {
@@ -22,6 +24,7 @@ export async function attemptResult(
           scaled_points: true,
           testSection: {
             select: {
+              code: true,
               title: true,
               position: true,
               questionGroups: {
@@ -36,6 +39,7 @@ export async function attemptResult(
   if (!attempt) throw new NotFoundException('Không tìm thấy lượt thi.');
   if (!['submitted', 'pending_review', 'graded'].includes(attempt.status))
     throw new ConflictException('Lượt thi chưa được nộp.');
+  const config = parseScoringConfig(attempt.testVersion?.scoring_config ?? {});
   const sections = attempt.attemptSections
     .map((s) => ({
       section_id: s.section_id,
@@ -43,7 +47,15 @@ export async function attemptResult(
       position: s.testSection.position,
       grading_status: s.grading_status,
       raw_points: s.raw_points?.toNumber() ?? null,
-      scaled_points: s.scaled_points?.toNumber() ?? null,
+      scaled_points:
+        s.grading_status === 'graded' &&
+        s.raw_points &&
+        config?.sections[s.testSection.code]
+          ? convertScore(
+              s.raw_points.toNumber(),
+              config.sections[s.testSection.code],
+            )
+          : (s.scaled_points?.toNumber() ?? null),
       max_points:
         s.testSection.questionGroups
           .flatMap((g) => g.questions)
@@ -60,6 +72,11 @@ export async function attemptResult(
     graded_at: attempt.graded_at,
     completion_reason: attempt.completion_reason,
     overall_score: attempt.overall_score?.toNumber() ?? null,
+    scale: config?.scale ?? null,
+    scaled_score:
+      attempt.overall_score && config?.overall
+        ? convertScore(attempt.overall_score.toNumber(), config.overall)
+        : null,
     sections,
   };
 }

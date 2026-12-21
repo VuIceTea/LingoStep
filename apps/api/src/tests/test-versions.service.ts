@@ -140,6 +140,7 @@ export class TestVersionsService {
           ...(dto.durationSeconds !== undefined && {
             duration_seconds: dto.durationSeconds,
           }),
+          ...(dto.scoringConfig !== undefined && {scoring_config:dto.scoringConfig}),
           updated_at: new Date(),
         },
         select: { ...versionSummary, scoring_config: true },
