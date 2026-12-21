@@ -1,5 +1,11 @@
+import {
+  autosaveSchema,
+  autosaveResponse,
+  type AutosaveDto,
+} from './autosave.dto.js';
 import { answerSchema, savedAnswer, type AnswerDto } from './answer.dto.js';
 import {
+  Patch,
   Put,
   Controller,
   Body,
@@ -113,5 +119,21 @@ export class TestAttemptsController {
     @Body({ schema: answerSchema }) dto: AnswerDto,
   ) {
     return this.attempts.save(user.id, id, questionId, dto);
+  }
+
+  @Patch(':id/answers')
+  @ApiOperation({ summary: 'Lưu nhiều câu trả lời theo revision' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ standardSchema: autosaveResponse })
+  @ApiResponse({
+    status: 409,
+    description: 'Phiên bản thay đổi hoặc lượt thi đã kết thúc',
+  })
+  autosave(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: autosaveSchema }) dto: AutosaveDto,
+  ) {
+    return this.attempts.autosave(user.id, id, dto);
   }
 }

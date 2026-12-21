@@ -13,6 +13,7 @@ export async function saveAnswer(
   id: string,
   questionId: string,
   dto: AnswerDto,
+  bumpRevision = true,
 ) {
   const locked = await tx.$queryRaw<
     { id: string }[]
@@ -85,6 +86,8 @@ export async function saveAnswer(
       awarded_points: 0,
     },
   });
+  if (!bumpRevision)
+    return { question_id: questionId, saved_at: now, revision: 0 };
   const updated = await tx.attempt.update({
     where: { id },
     data: { revision: { increment: 1 } },

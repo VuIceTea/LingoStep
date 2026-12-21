@@ -1,3 +1,5 @@
+import { autosave } from './autosave.js';
+import type { AutosaveDto } from './autosave.dto.js';
 import { saveAnswer } from './save-answer.js';
 import type { AnswerDto } from './answer.dto.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
@@ -23,6 +25,9 @@ export class TestAttemptsService {
     return this.prisma.$transaction((tx) =>
       saveAnswer(tx, userId, id, questionId, dto),
     );
+  }
+  autosave(userId: string, id: string, dto: AutosaveDto) {
+    return this.prisma.$transaction((tx) => autosave(tx, userId, id, dto));
   }
   async mediaUrl(userId: string, id: string, mediaId: string) {
     const key = await this.prisma.$transaction(
