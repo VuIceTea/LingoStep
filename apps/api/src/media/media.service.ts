@@ -1,3 +1,4 @@
+import { inspectAudio } from './audio.js';
 import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
@@ -10,9 +11,9 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { MediaStorageService } from './media-storage.service.js';
 
 export const maxImageBytes = 5 * 1024 * 1024;
-export type ImageFile = { buffer: Buffer; mimetype: string };
+export type MediaFile = { buffer: Buffer; mimetype: string };
 
-async function normalizeImage(file: ImageFile) {
+async function normalizeImage(file: MediaFile) {
   try {
     const image = sharp(file.buffer, {
       limitInputPixels: 20000000,
@@ -41,21 +42,42 @@ export class MediaService {
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
   ) {}
-  async uploadImage(uploaderId: string, file?: ImageFile) {
+  async uploadImage(uploaderId: string, file?: MediaFile) {
     if (!file?.buffer?.length) throw new BadRequestException('Thiếu file ảnh.');
     if (file.buffer.length > maxImageBytes)
       throw new PayloadTooLargeException();
     const { body, extension } = await normalizeImage(file);
     if (body.length > maxImageBytes) throw new PayloadTooLargeException();
-    const key = 'images/' + randomUUID() + '.' + extension;
-    await this.storage.putObject(key, body, file.mimetype);
+    return this.save(uploaderId, body, file.mimetype, extension);
+  }
+  async uploadAudio(uploaderId: string, file?: MediaFile) {
+    if (!file?.buffer?.length)
+      throw new BadRequestException('Thiếu file audio.');
+    const { extension, mimeType, durationMs } = await inspectAudio(
+      file.buffer,
+      file.mimetype,
+    );
+    return this.save(uploaderId, file.buffer, mimeType, extension, durationMs);
+  }
+  private async save(
+    uploaderId: string,
+    body: Buffer,
+    mimeType: string,
+    extension: string,
+    durationMs?: number,
+  ) {
+    const audio = durationMs !== undefined;
+    const key = (audio ? 'audio/' : 'images/') + randomUUID() + '.' + extension;
+    await this.storage.putObject(key, body, mimeType);
+
     try {
       const asset = await this.prisma.mediaAsset.create({
         data: {
           uploader_id: uploaderId,
           object_key: key,
-          kind: 'image',
-          mime_type: file.mimetype,
+          kind: audio ? 'audio' : 'image',
+          ...(audio ? { duration_ms: durationMs } : {}),
+          mime_type: mimeType,
           size_bytes: BigInt(body.length),
           status: 'ready',
         },
@@ -66,6 +88,7 @@ export class MediaService {
           size_bytes: true,
           status: true,
           created_at: true,
+          ...(audio ? { duration_ms: true } : {}),
         },
       });
       return { ...asset, size_bytes: Number(asset.size_bytes) };

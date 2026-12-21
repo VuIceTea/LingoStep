@@ -195,4 +195,104 @@ describe('AdminMedia (e2e)', () => {
       storage.putObject.mock.calls[0][0],
     );
   });
+  describe('POST audio', () => {
+    const url = '/api/v1/admin/media/audio';
+    function wav() {
+      const b = Buffer.alloc(8044);
+      b.write('RIFF');
+      b.writeUInt32LE(b.length - 8, 4);
+      b.write('WAVEfmt ', 8);
+      b.writeUInt32LE(16, 16);
+      b.writeUInt16LE(1, 20);
+      b.writeUInt16LE(1, 22);
+      b.writeUInt32LE(8000, 24);
+      b.writeUInt32LE(8000, 28);
+      b.writeUInt16LE(1, 32);
+      b.writeUInt16LE(8, 34);
+      b.write('data', 36);
+      b.writeUInt32LE(8000, 40);
+      return b;
+    }
+    function mp3() {
+      const frame = Buffer.alloc(417);
+      frame.set([255, 251, 144, 0]);
+      return Buffer.concat(Array(40).fill(frame));
+    }
+    async function send(
+      body?: Buffer,
+      name = 'clip.wav',
+      role: Role.ADMIN | Role.STUDENT = Role.ADMIN,
+    ) {
+      const req = request(app.getHttpServer())
+        .post(url)
+        .auth(await loginAs(role), { type: 'bearer' });
+      if (body) req.attach('file', body, name);
+      return req;
+    }
+    it('requires authentication', async () => {
+      await request(app.getHttpServer()).post(url).expect(401);
+    });
+    it('requires admin', async () => {
+      expect((await send(wav(), 'clip.wav', Role.STUDENT)).status).toBe(403);
+    });
+    it('requires a file', async () => {
+      expect((await send()).status).toBe(400);
+    });
+    it.each([
+      [wav(), 'clip.mp3'],
+      [wav().subarray(0, 50), 'clip.wav'],
+      [Buffer.from('ID3fake'), 'clip.mp3'],
+    ] as const)('rejects invalid audio %#', async (body, name) => {
+      expect((await send(body, name)).status).toBe(400);
+      expect(storage.putObject).not.toHaveBeenCalled();
+    });
+    it.each([
+      [wav(), 'wav', 'audio/wav', 1000],
+      [mp3(), 'mp3', 'audio/mpeg', 1045],
+    ] as const)(
+      'stores audio and duration %#',
+      async (body, ext, mime, duration) => {
+        const id = randomUUID();
+        mockPrisma.mediaAsset.create.mockImplementation(({ data }) => ({
+          id,
+          size_bytes: data.size_bytes,
+          duration_ms: data.duration_ms,
+        }));
+        const result = await send(body, 'clip.' + ext);
+        expect(result.status).toBe(201);
+        expect(result.body).toEqual({
+          id,
+          size_bytes: body.length,
+          duration_ms: duration,
+        });
+        const key = storage.putObject.mock.calls[0][0];
+        expect(key).toMatch(/^audio\/[a-f0-9-]{36}\.(mp3|wav)$/);
+        expect(key.endsWith('.' + ext)).toBe(true);
+        expect(storage.putObject).toHaveBeenCalledWith(key, body, mime);
+        expect(mockPrisma.mediaAsset.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: {
+              object_key: key,
+              uploader_id: accounts[1].id,
+              kind: 'audio',
+              mime_type: mime,
+              status: 'ready',
+              duration_ms: duration,
+              size_bytes: BigInt(body.length),
+            },
+            select: expect.objectContaining({ duration_ms: true }),
+          }),
+        );
+      },
+    );
+    it('removes audio if persistence fails', async () => {
+      mockPrisma.mediaAsset.create.mockRejectedValueOnce(
+        new ServiceUnavailableException(),
+      );
+      expect((await send(wav())).status).toBe(503);
+      expect(storage.deleteObject).toHaveBeenCalledWith(
+        storage.putObject.mock.calls[0][0],
+      );
+    });
+  });
 });
