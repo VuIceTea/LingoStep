@@ -1,10 +1,46 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { readAttemptContent } from './attempt-content.js';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client.js';
+import { startAttempt } from './start-attempt.js';
+import type { StartAttemptDto } from './start-attempt.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class TestAttemptsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async start(userId: string, dto: StartAttemptDto) {
+    for (let retry = 0; ; retry++) {
+      try {
+        return await this.prisma.$transaction(
+          (tx) => startAttempt(tx, userId, dto),
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          ['P2002', 'P2034'].includes(error.code)
+        ) {
+          if (retry < 2) continue;
+          throw new ConflictException(
+            'Lượt thi vừa thay đổi. Vui lòng thử lại.',
+          );
+        }
+        throw error;
+      }
+    }
+  }
+
+  content(userId: string, id: string) {
+    return this.prisma.$transaction(
+      (tx) => readAttemptContent(tx, userId, id),
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
   async findOwned(userId: string, attemptId: string) {
     const attempt = await this.prisma.attempt.findUnique({
       where: { id: attemptId, user_id: userId },
