@@ -136,4 +136,21 @@ export class TestAttemptsController {
   ) {
     return this.attempts.autosave(user.id, id, dto);
   }
+
+  @Get(':id/resume')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Khôi phục nội dung và câu trả lời đã lưu' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Nội dung lượt thi và câu trả lời đã lưu' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  @ApiResponse({
+    status: 409,
+    description: 'Lượt thi đã kết thúc hoặc hết giờ',
+  })
+  resume(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.resume(user.id, id);
+  }
 }

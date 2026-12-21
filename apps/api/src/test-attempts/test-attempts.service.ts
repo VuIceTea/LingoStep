@@ -1,3 +1,4 @@
+import { resumeAttempt } from './resume-attempt.js';
 import { autosave } from './autosave.js';
 import type { AutosaveDto } from './autosave.dto.js';
 import { saveAnswer } from './save-answer.js';
@@ -59,6 +60,11 @@ export class TestAttemptsService {
     }
   }
 
+  resume(userId: string, id: string) {
+    return this.prisma.$transaction((tx) => resumeAttempt(tx, userId, id), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
   content(userId: string, id: string) {
     return this.prisma.$transaction(
       (tx) => readAttemptContent(tx, userId, id),
