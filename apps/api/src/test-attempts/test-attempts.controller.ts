@@ -66,4 +66,28 @@ export class TestAttemptsController {
   ) {
     return this.attempts.content(user.id, id);
   }
+
+  @Get(':id/media/:mediaId/url')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Cấp link tạm cho ảnh hoặc audio trong lượt thi' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'mediaId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'URL có thời hạn và expires_in tính bằng giây.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Không tìm thấy lượt thi hoặc media',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Lượt thi đã kết thúc hoặc hết giờ',
+  })
+  mediaUrl(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('mediaId', ParseUUIDPipe) mediaId: string,
+  ) {
+    return this.attempts.mediaUrl(user.id, id, mediaId);
+  }
 }

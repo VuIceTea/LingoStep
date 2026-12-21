@@ -1,3 +1,5 @@
+import { MediaStorageService } from '../media/media-storage.service.js';
+import { findAttemptMedia } from './attempt-media.js';
 import { readAttemptContent } from './attempt-content.js';
 import {
   ConflictException,
@@ -11,7 +13,17 @@ import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class TestAttemptsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: MediaStorageService,
+  ) {}
+  async mediaUrl(userId: string, id: string, mediaId: string) {
+    const key = await this.prisma.$transaction(
+      (tx) => findAttemptMedia(tx, userId, id, mediaId),
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+    return this.storage.signReadUrl(key);
+  }
 
   async start(userId: string, dto: StartAttemptDto) {
     for (let retry = 0; ; retry++) {
