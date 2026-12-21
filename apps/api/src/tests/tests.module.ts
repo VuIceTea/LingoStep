@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module.js';
+import { AdminAnswerKeysController } from './admin-answer-keys.controller.js';
+import { AnswerKeysService } from './answer-keys.service.js';
 import { AdminQuestionsController } from './admin-questions.controller.js';
 import { QuestionsService } from './questions.service.js';
 import { AdminQuestionGroupsController } from './admin-question-groups.controller.js';
@@ -19,6 +21,7 @@ import { TestsService } from './tests.service.js';
     AdminTestSectionsController,
     AdminQuestionGroupsController,
     AdminQuestionsController,
+    AdminAnswerKeysController,
   ],
   providers: [
     TestsService,
@@ -26,6 +29,7 @@ import { TestsService } from './tests.service.js';
     TestSectionsService,
     QuestionGroupsService,
     QuestionsService,
+    AnswerKeysService,
   ],
 })
 export class TestsModule {}
