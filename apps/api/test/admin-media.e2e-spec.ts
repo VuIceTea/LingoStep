@@ -28,6 +28,7 @@ import sharp from 'sharp';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { MediaStorageService } from '../src/media/media-storage.service.js';
 const storage = {
+  signReadUrl: vi.fn(),
   putVideo: vi.fn(),
   putObject: vi.fn(),
   deleteObject: vi.fn(),
@@ -63,7 +64,16 @@ describe('AdminMedia (e2e)', () => {
     roles: [{ role }],
   }));
 
+  const mediaAsset = {
+    create: vi.fn(),
+    findMany: vi.fn(),
+    count: vi.fn(),
+    findUnique: vi.fn(),
+    delete: vi.fn(),
+  };
   const tx = {
+    mediaAsset,
+    $queryRaw: vi.fn(),
     session: { upsert: vi.fn() },
     refreshToken: { create: vi.fn() },
   };
@@ -73,7 +83,7 @@ describe('AdminMedia (e2e)', () => {
       findUnique: vi.fn(),
       findFirst: vi.fn(),
     },
-    mediaAsset: { create: vi.fn() },
+    mediaAsset,
     $transaction: vi.fn(),
   };
 
@@ -458,6 +468,158 @@ describe('AdminMedia (e2e)', () => {
         await pending;
       }
       await send('images').attach('file', png, 'c.png').expect(201);
+    });
+  });
+  describe('media library', () => {
+    const base = '/api/v1/admin/media',
+      id = randomUUID(),
+      path = base + '/' + id;
+    const usage = {
+      lessons: 0,
+      questionGroups: 0,
+      questions: 0,
+      attemptAnswers: 0,
+    };
+    const row = {
+      id,
+      object_key: 'audio/clip.mp3',
+      size_bytes: 123n,
+      status: 'ready',
+    };
+    const admin = async () => loginAs(Role.ADMIN);
+    const db = mockPrisma.mediaAsset;
+    const http = () => request(app.getHttpServer());
+    beforeEach(() => {
+      tx.$queryRaw.mockResolvedValue([{ id }]);
+      db.findUnique.mockResolvedValue({ ...row, _count: usage });
+    });
+    it('denies anonymous and student requests', async () => {
+      const token = await loginAs(Role.STUDENT);
+      for (const url of [base, path, path + '/preview']) {
+        await http().get(url).expect(401);
+        await http().get(url).auth(token, { type: 'bearer' }).expect(403);
+      }
+      await http().delete(path).expect(401);
+      await http().delete(path).auth(token, { type: 'bearer' }).expect(403);
+      expect(storage.deleteObject).not.toHaveBeenCalled();
+    });
+    it('filters and paginates with matching counts', async () => {
+      db.findMany.mockResolvedValue([row]);
+      db.count.mockResolvedValue(3);
+      const res = await http()
+        .get(base)
+        .query({
+          kind: 'audio',
+          page: 2,
+          limit: 2,
+          search: ' clip ',
+          status: 'ready',
+        })
+        .auth(await admin(), { type: 'bearer' })
+        .expect(200);
+      expect(res.body.data[0].size_bytes).toBe(123);
+      expect(res.body.meta).toEqual({
+        page: 2,
+        limit: 2,
+        total: 3,
+        totalPages: 2,
+        hasPreviousPage: true,
+        hasNextPage: false,
+      });
+      const args = db.findMany.mock.calls[0][0];
+      expect(args).toMatchObject({
+        skip: 2,
+        take: 2,
+        where: {
+          kind: 'audio',
+          status: 'ready',
+          OR: [
+            { object_key: { contains: 'clip' } },
+            { mime_type: { contains: 'clip' } },
+          ],
+        },
+      });
+      expect(db.count).toHaveBeenCalledWith({ where: args.where });
+    });
+    it('validates filters and IDs', async () => {
+      const token = await admin();
+      for (const suffix of [
+        '?limit=101',
+        '?page=0',
+        '?kind=bad',
+        '?unknown=x',
+        '/bad',
+      ])
+        await http()
+          .get(base + suffix)
+          .auth(token, { type: 'bearer' })
+          .expect(400);
+    });
+    it('returns reference counts and JSON size', async () => {
+      const res = await http()
+        .get(path)
+        .auth(await admin(), { type: 'bearer' })
+        .expect(200);
+      expect(res.body).toEqual({ ...row, size_bytes: 123, usage });
+    });
+    it('previews only ready media', async () => {
+      const token = await admin();
+      storage.signReadUrl.mockResolvedValue({
+        url: 'https://example.com/test',
+        expires_in: 900,
+      });
+      await http()
+        .get(path + '/preview')
+        .auth(token, { type: 'bearer' })
+        .expect('Cache-Control', 'private, no-store')
+        .expect(200);
+      expect(storage.signReadUrl).toHaveBeenCalledWith(row.object_key);
+      db.findUnique.mockResolvedValue({ status: 'pending' });
+      await http()
+        .get(path + '/preview')
+        .auth(token, { type: 'bearer' })
+        .expect(409);
+      expect(storage.signReadUrl).toHaveBeenCalledTimes(1);
+    });
+    it('handles missing media', async () => {
+      const token = await admin();
+      db.findUnique.mockResolvedValue(null);
+      tx.$queryRaw.mockResolvedValue([]);
+      for (const url of [path, path + '/preview'])
+        await http().get(url).auth(token, { type: 'bearer' }).expect(404);
+      await http().delete(path).auth(token, { type: 'bearer' }).expect(404);
+      expect(storage.deleteObject).not.toHaveBeenCalled();
+    });
+    it.each(Object.keys(usage))(
+      'blocks references from %s',
+      async (relation) => {
+        db.findUnique.mockResolvedValue({
+          ...row,
+          _count: { ...usage, [relation]: 1 },
+        });
+        await http()
+          .delete(path)
+          .auth(await admin(), { type: 'bearer' })
+          .expect(409);
+        expect(db.delete).not.toHaveBeenCalled();
+        expect(storage.deleteObject).not.toHaveBeenCalled();
+      },
+    );
+    it('locks before checking and deletes only the stored key', async () => {
+      await http()
+        .delete(path)
+        .auth(await admin(), { type: 'bearer' })
+        .expect(204);
+      expect(tx.$queryRaw).toHaveBeenCalledBefore(db.findUnique);
+      expect(db.delete).toHaveBeenCalledWith({ where: { id } });
+      expect(storage.deleteObject).toHaveBeenCalledWith(row.object_key);
+    });
+    it('fails the transaction if storage is unavailable', async () => {
+      storage.deleteObject.mockRejectedValue(new Error('offline'));
+      await http()
+        .delete(path)
+        .auth(await admin(), { type: 'bearer' })
+        .expect(503);
     });
   });
 });
