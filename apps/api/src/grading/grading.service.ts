@@ -79,4 +79,44 @@ export class GradingService {
       );
     return { isCorrect: correct, awardedPoints: correct ? input.maxPoints : 0 };
   }
+
+  summarizeSection(
+    rows: Array<{
+      maxPoints: number;
+      awardedPoints: number | null;
+      pending: boolean;
+    }>,
+  ) {
+    let maxCents = 0,
+      earnedCents = 0,
+      pendingCount = 0;
+    for (const row of rows) {
+      const cents = (n: number) => {
+        const value = Math.round(n * 100);
+        if (
+          !Number.isFinite(n) ||
+          n < 0 ||
+          Math.abs(value - n * 100) > 0.000001 ||
+          !Number.isSafeInteger(value)
+        )
+          throw new Error('Điểm không hợp lệ.');
+        return value;
+      };
+      const max = cents(row.maxPoints),
+        earned = cents(row.awardedPoints ?? 0);
+      if (max === 0 || earned > max || (row.pending && earned !== 0))
+        throw new Error('Điểm câu hỏi không hợp lệ.');
+      maxCents += max;
+      earnedCents += earned;
+      if (!Number.isSafeInteger(maxCents) || !Number.isSafeInteger(earnedCents))
+        throw new Error('Tổng điểm vượt giới hạn.');
+      if (row.pending) pendingCount++;
+    }
+    return {
+      rawPoints: earnedCents / 100,
+      maxPoints: maxCents / 100,
+      pendingCount,
+      complete: pendingCount === 0,
+    };
+  }
 }
