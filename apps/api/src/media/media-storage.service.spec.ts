@@ -115,3 +115,33 @@ describe('media startup', () => {
     },
   );
 });
+
+it('signs a private read URL locally for 15 minutes', async () => {
+  for (const [k, v] of Object.entries({
+    ...base,
+    ...keys,
+    MEDIA_ENDPOINT: 'http://127.0.0.1:9000',
+    MEDIA_FORCE_PATH_STYLE: 'true',
+  }))
+    vi.stubEnv(k, v);
+  const storage = new MediaStorageService();
+  try {
+    const result = await storage.signReadUrl('videos/lesson.mp4');
+    const url = new URL(result.url);
+    expect(url.pathname).toBe('/lingostep-media/videos/lesson.mp4');
+    expect(result.expires_in).toBe(900);
+    expect(url.searchParams.get('X-Amz-Expires')).toBe('900');
+    expect(url.searchParams.has('X-Amz-Signature')).toBe(true);
+    expect(url.searchParams.get('response-cache-control')).toBe(
+      'private, no-store',
+    );
+  } finally {
+    storage.onModuleDestroy();
+  }
+});
+it('cannot sign when storage is disabled', async () => {
+  vi.stubEnv('MEDIA_ENABLED', 'false');
+  await expect(
+    new MediaStorageService().signReadUrl('videos/test.mp4'),
+  ).rejects.toBeInstanceOf(ServiceUnavailableException);
+});

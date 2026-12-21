@@ -1,9 +1,9 @@
-import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Header, Param, ParseUUIDPipe } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { unauthorized } from '../common/swagger/error-responses.js';
 import { lessonSummary, studentLessonDetail } from './dto/lesson.responses.js';
-import { ApiBearerAuth, ApiTags, ApiBadRequestResponse, ApiForbiddenResponse, ApiUnauthorizedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiServiceUnavailableResponse, ApiTags, ApiBadRequestResponse, ApiForbiddenResponse, ApiUnauthorizedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { LessonsService } from './lessons.service.js';
@@ -47,5 +47,38 @@ export class LessonsController {
   })
   findOne(@CurrentUser() user: CurrentAccount, @Param('courseId', ParseUUIDPipe) courseId: string, @Param('lessonId', ParseUUIDPipe) lessonId: string,) {
     return this.lessonsService.findOne(user.id, courseId, lessonId);
+  }
+
+  @Get(':lessonId/media-url')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Lấy liên kết đọc media của bài học trong 15 phút' })
+  @ApiParam({ name: 'courseId', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'lessonId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    schema: {
+      type: 'object',
+      required: ['url', 'expires_in'],
+      properties: {
+        url: { type: 'string', format: 'uri' },
+        expires_in: {
+          type: 'integer',
+          example: 900,
+          description: 'Thời hạn tính bằng giây',
+        },
+      },
+    },
+  })
+  @ApiNotFoundResponse({
+    description: 'Không có bài học hoặc media chưa sẵn sàng.',
+  })
+  @ApiServiceUnavailableResponse({
+    description: 'Không thể cấp liên kết media.',
+  })
+  getMediaUrl(
+    @CurrentUser() user: CurrentAccount,
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Param('lessonId', ParseUUIDPipe) lessonId: string,
+  ) {
+    return this.lessonsService.getMediaUrl(user.id, courseId, lessonId);
   }
 }

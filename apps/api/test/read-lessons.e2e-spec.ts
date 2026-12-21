@@ -1,3 +1,4 @@
+import { MediaStorageService } from '../src/media/media-storage.service.js';
 import { randomUUID } from 'node:crypto';
 import { TokenService } from '@nestjs/authentication';
 import type { INestApplication } from '@nestjs/common';
@@ -41,6 +42,7 @@ describe('Lesson reads (e2e)', () => {
     email_verified_at: null,
   }));
   const tokens = new Map<Role, string>();
+  const signReadUrl = vi.fn();
   const lesson = { findMany: vi.fn(), findUnique: vi.fn() };
   const enrollment = { findFirst: vi.fn(), updateMany: vi.fn() };
   const course = { findUnique: vi.fn() };
@@ -66,6 +68,8 @@ describe('Lesson reads (e2e)', () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue(prisma)
+      .overrideProvider(MediaStorageService)
+      .useValue({ signReadUrl })
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api/v1');
@@ -281,6 +285,48 @@ describe('Lesson reads (e2e)', () => {
         expect('updated_at' in props).toBe(role === Role.ADMIN);
         expect(op.parameters).toHaveLength(suffix ? 2 : 1);
       }
+    });
+  });
+  describe('lesson media URL', () => {
+    const path = student + '/' + lessonId + '/media-url';
+    it('signs only the file attached to this lesson', async () => {
+      const result = { url: 'https://storage.example/video', expires_in: 900 };
+      lesson.findUnique.mockResolvedValue({
+        media: { status: 'ready', object_key: 'videos/course.mp4' },
+      });
+      signReadUrl.mockResolvedValue(result);
+      await get(path + '?key=other.mp4', Role.STUDENT)
+        .expect('Cache-Control', 'private, no-store')
+        .expect(200, result);
+      expect(lesson.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id_course_id: { id: lessonId, course_id: courseId } },
+        }),
+      );
+      expect(signReadUrl).toHaveBeenCalledExactlyOnceWith('videos/course.mp4');
+    });
+    it('requires a student session', async () => {
+      await get(path).expect(401);
+      await get(path, Role.TEACHER).expect(403);
+      expect(signReadUrl).not.toHaveBeenCalled();
+    });
+    it('rejects invalid IDs', async () => {
+      await get(student + '/bad/media-url', Role.STUDENT).expect(400);
+    });
+    it('denies access without enrollment', async () => {
+      enrollment.findFirst.mockResolvedValue(null);
+      await get(path, Role.STUDENT).expect(403);
+      expect(lesson.findUnique).not.toHaveBeenCalled();
+      expect(signReadUrl).not.toHaveBeenCalled();
+    });
+    it.each([
+      null,
+      { media: null },
+      { media: { status: 'pending', object_key: 'videos/a' } },
+    ])('does not sign unavailable media %#', async (row) => {
+      lesson.findUnique.mockResolvedValue(row);
+      await get(path, Role.STUDENT).expect(404);
+      expect(signReadUrl).not.toHaveBeenCalled();
     });
   });
 });

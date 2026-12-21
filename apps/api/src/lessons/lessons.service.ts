@@ -1,3 +1,4 @@
+import { MediaStorageService } from '../media/media-storage.service.js';
 import {
   BadRequestException,
   ConflictException,
@@ -36,6 +37,7 @@ const detail = {
 export class LessonsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly storage: MediaStorageService,
     private readonly enrollments: EnrollmentsService,
   ) { }
 
@@ -85,6 +87,20 @@ export class LessonsService {
 
   findOneForAdmin(courseId: string, lessonId: string) {
     return this.getLesson(courseId, lessonId, { ...detail, ...adminSummary });
+  }
+
+  async getMediaUrl(userId: string, courseId: string, lessonId: string) {
+    const { media } = await this.withCourseAccess(userId, courseId, (lessons) =>
+      this.getLesson(
+        courseId,
+        lessonId,
+        { media: { select: { status: true, object_key: true } } },
+        lessons,
+      ),
+    );
+    if (media?.status !== 'ready' || !media.object_key)
+      throw new NotFoundException('Bài học chưa có media sẵn sàng.');
+    return this.storage.signReadUrl(media.object_key);
   }
 
   private async getLesson<T extends Prisma.LessonSelect>(
