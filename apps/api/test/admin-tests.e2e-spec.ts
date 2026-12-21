@@ -32,6 +32,10 @@ import {
   questionGroupDetail,
 } from '../src/tests/dto/question-group.responses.js';
 import { createdQuestion } from '../src/tests/dto/create-question.dto.js';
+import {
+  questionList,
+  questionDetail,
+} from '../src/tests/dto/question.responses.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('/api/v1/admin/tests', () => {
@@ -74,6 +78,7 @@ describe('/api/v1/admin/tests', () => {
     },
   };
   const prisma = {
+    question: { findUnique: vi.fn() },
     questionGroup: { findUnique: vi.fn() },
     testSection: { findUnique: vi.fn() },
     testVersion: { findUnique: vi.fn(), update: vi.fn() },
@@ -2181,6 +2186,198 @@ describe('/api/v1/admin/tests', () => {
       expect(
         op.requestBody.content['application/json'].schema.required.sort(),
       ).toEqual(['position', 'promptMd', 'type']);
+    });
+  });
+
+  describe('GET admin questions', () => {
+    const testId = randomUUID(),
+      versionId = randomUUID(),
+      sectionId = randomUUID(),
+      groupId = randomUUID(),
+      questionId = randomUUID();
+    const list =
+      url +
+      '/' +
+      testId +
+      '/versions/' +
+      versionId +
+      '/sections/' +
+      sectionId +
+      '/question-groups/' +
+      groupId +
+      '/questions';
+    const detail = list + '/' + questionId;
+    const scope = {
+      id: groupId,
+      section_id: sectionId,
+      test_version_id: versionId,
+      testSection: { testVersion: { test_id: testId } },
+    };
+    const image = { id: randomUUID(), mime_type: 'image/png', status: 'ready' };
+    const fields = {
+      id: questionId,
+      test_version_id: versionId,
+      section_id: sectionId,
+      group_id: groupId,
+      position: 1,
+      type: 'choice',
+      subtype: 'single',
+      prompt_md: '**Choose**',
+      image_id: image.id,
+      choice_config: { choices: ['go', 'goes'] },
+    };
+    const row = {
+      ...fields,
+      max_points: new Prisma.Decimal('1.25'),
+      _count: { answerKeys: 1 },
+    };
+    function get(path: string, role: Role | null = Role.ADMIN) {
+      const req = request(app.getHttpServer()).get(path);
+      if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
+      return req;
+    }
+    it.each([list, detail])('requires admin for %s', async (path) => {
+      await get(path, null).expect(401);
+      await get(path, Role.STUDENT).expect(403);
+      await get(path, Role.TEACHER).expect(403);
+      expect(prisma.questionGroup.findUnique).not.toHaveBeenCalled();
+      expect(prisma.question.findUnique).not.toHaveBeenCalled();
+    });
+    it.each([list, detail])('validates every UUID for %s', async (path) => {
+      for (const id of [
+        testId,
+        versionId,
+        sectionId,
+        groupId,
+        questionId,
+      ].filter((id) => path.includes(id)))
+        await get(path.replace(id, 'bad')).expect(400);
+      expect(prisma.questionGroup.findUnique).not.toHaveBeenCalled();
+      expect(prisma.question.findUnique).not.toHaveBeenCalled();
+    });
+    it('orders the group and reports answer presence without fetching answer records', async () => {
+      const second = {
+        ...row,
+        id: randomUUID(),
+        position: 2,
+        type: 'fill_blank',
+        subtype: 'text',
+        choice_config: null,
+        image_id: null,
+        _count: { answerKeys: 0 },
+      };
+      prisma.questionGroup.findUnique.mockResolvedValue({
+        questions: [row, second],
+      });
+      const { body } = await get(list).expect(200);
+      expect(questionList.parse(body)).toEqual(body);
+      expect(body[0]).toEqual({
+        ...fields,
+        max_points: 1.25,
+        has_answer_key: true,
+      });
+      expect(body[1]).toMatchObject({
+        position: 2,
+        choice_config: null,
+        has_answer_key: false,
+      });
+      const { where, select } =
+        prisma.questionGroup.findUnique.mock.calls[0][0];
+      expect(where).toEqual(scope);
+      expect(select.questions.orderBy).toEqual({ position: 'asc' });
+      expect(select.questions.select._count.select).toEqual({
+        answerKeys: true,
+      });
+      expect(select.questions.select).not.toHaveProperty('answerKeys');
+    });
+    it('distinguishes an empty group from an unrelated one', async () => {
+      prisma.questionGroup.findUnique
+        .mockResolvedValueOnce({ questions: [] })
+        .mockResolvedValueOnce(null);
+      await get(list).expect(200, []);
+      await get(list.replace(sectionId, randomUUID())).expect(404);
+    });
+    it('returns limited image metadata and numeric points in detail', async () => {
+      prisma.question.findUnique.mockResolvedValue({
+        ...row,
+        mediaAsset: image,
+      });
+      const { body } = await get(detail).expect(200);
+      expect(questionDetail.parse(body)).toEqual(body);
+      expect(body).toEqual({
+        ...fields,
+        max_points: 1.25,
+        has_answer_key: true,
+        image,
+      });
+      const { where, select } = prisma.question.findUnique.mock.calls[0][0];
+      expect(where).toEqual({ id: questionId, questionGroup: scope });
+      expect(select.mediaAsset.select).toEqual({
+        id: true,
+        mime_type: true,
+        status: true,
+      });
+      expect(select._count.select).toEqual({ answerKeys: true });
+      expect(select).not.toHaveProperty('answerKeys');
+    });
+    it('supports missing image and answer key', async () => {
+      prisma.question.findUnique.mockResolvedValue({
+        ...row,
+        image_id: null,
+        mediaAsset: null,
+        _count: { answerKeys: 0 },
+      });
+      const { body } = await get(detail).expect(200);
+      expect(body).toMatchObject({
+        image: null,
+        image_id: null,
+        has_answer_key: false,
+      });
+    });
+    it('scopes question detail to every parent', async () => {
+      prisma.question.findUnique.mockResolvedValue(null);
+      for (const id of [testId, versionId, sectionId, groupId, questionId]) {
+        const other = randomUUID();
+        const scoped = (value: string) => (value === id ? other : value);
+        await get(detail.replace(id, other)).expect(404);
+        expect(prisma.question.findUnique).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            where: {
+              id: scoped(questionId),
+              questionGroup: {
+                id: scoped(groupId),
+                section_id: scoped(sectionId),
+                test_version_id: scoped(versionId),
+                testSection: { testVersion: { test_id: scoped(testId) } },
+              },
+            },
+          }),
+        );
+      }
+    });
+    it('documents both reads without exposing answer keys', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+      const prefix =
+        url +
+        '/{testId}/versions/{versionId}/sections/{sectionId}/question-groups/{groupId}/questions';
+      for (const suffix of ['', '/{questionId}']) {
+        const op = body.paths[prefix + suffix].get;
+        expect(op.security).toEqual([{ bearer: [] }]);
+        expect(Object.keys(op.responses)).toEqual([
+          '200',
+          '400',
+          '401',
+          '403',
+          '404',
+        ]);
+        const schema = op.responses['200'].content['application/json'].schema;
+        const props = (suffix ? schema : schema.items).properties;
+        expect(props.has_answer_key).toBeDefined();
+        expect(props).not.toHaveProperty('answerKeys');
+        expect('image' in props).toBe(Boolean(suffix));
+      }
     });
   });
 });
