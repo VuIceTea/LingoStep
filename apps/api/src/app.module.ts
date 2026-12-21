@@ -10,6 +10,7 @@ import { RolesGuard } from './common/guards/roles.guard.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 import { CoursesModule } from './courses/courses.module.js';
 import { LessonsModule } from './lessons/lessons.module.js';
+import { MediaModule } from './media/media.module.js';
 import { TestsModule } from './tests/tests.module.js';
 
 @Module({
@@ -37,6 +38,7 @@ import { TestsModule } from './tests/tests.module.js';
     EnrollmentsModule,
     LessonsModule,
     TestsModule,
+    MediaModule,
   ],
   controllers: [AppController],
   providers: [
