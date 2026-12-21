@@ -1,10 +1,14 @@
+import { GradingModule } from './grading/grading.module.js';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ExamTypesModule } from './exam-types/exam-types.module.js';
 import { AuthModule } from './auth/auth.module.js';
-import { AuthenticationGuard, AuthenticationModule } from '@nestjs/authentication';
+import {
+  AuthenticationGuard,
+  AuthenticationModule,
+} from '@nestjs/authentication';
 import { APP_GUARD } from '@nestjs/core';
 import { RolesGuard } from './common/guards/roles.guard.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
@@ -28,9 +32,9 @@ import { TestsModule } from './tests/tests.module.js';
           refreshToken: {
             ttl: '7d',
             absoluteTtl: '30d',
-          }
-        }
-      }
+          },
+        };
+      },
     }),
     PrismaModule,
     ExamTypesModule,
@@ -40,6 +44,7 @@ import { TestsModule } from './tests/tests.module.js';
     LessonsModule,
     TestsModule,
     TestAttemptsModule,
+    GradingModule,
     MediaModule,
   ],
   controllers: [AppController],
@@ -52,7 +57,7 @@ import { TestsModule } from './tests/tests.module.js';
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
-    }
+    },
   ],
 })
-export class AppModule { }
+export class AppModule {}
