@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { mediaConfig } from './media.config.js';
 import { MediaStorageService } from './media-storage.service.js';
 
@@ -80,4 +80,38 @@ it('sends a signed HEAD request to a local path-style bucket', async () => {
   } finally {
     server.close();
   }
+});
+
+describe('media startup', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each(['disabled', 'ready', 'offline'])(
+    'handles %s storage',
+    async (state) => {
+      for (const [key, value] of Object.entries({ ...base, ...keys }))
+        vi.stubEnv(key, value);
+      if (state === 'disabled') vi.stubEnv('MEDIA_ENABLED', 'false');
+
+      const storage = new MediaStorageService();
+      const check = vi
+        .spyOn(storage, 'checkBucket')
+        .mockResolvedValue(undefined);
+      if (state === 'offline')
+        check.mockRejectedValue(new ServiceUnavailableException());
+      const log = vi
+        .spyOn(Logger.prototype, 'log')
+        .mockImplementation(() => {});
+      const warn = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => {});
+      try {
+        await storage.onApplicationBootstrap();
+        expect(check).toHaveBeenCalledTimes(state === 'disabled' ? 0 : 1);
+        expect(log).toHaveBeenCalledTimes(state === 'ready' ? 1 : 0);
+        expect(warn).toHaveBeenCalledTimes(state === 'offline' ? 1 : 0);
+      } finally {
+        storage.onModuleDestroy();
+      }
+    },
+  );
 });
