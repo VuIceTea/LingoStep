@@ -1,3 +1,5 @@
+import { saveAnswer } from './save-answer.js';
+import type { AnswerDto } from './answer.dto.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
 import { findAttemptMedia } from './attempt-media.js';
 import { readAttemptContent } from './attempt-content.js';
@@ -17,6 +19,11 @@ export class TestAttemptsService {
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
   ) {}
+  save(userId: string, id: string, questionId: string, dto: AnswerDto) {
+    return this.prisma.$transaction((tx) =>
+      saveAnswer(tx, userId, id, questionId, dto),
+    );
+  }
   async mediaUrl(userId: string, id: string, mediaId: string) {
     const key = await this.prisma.$transaction(
       (tx) => findAttemptMedia(tx, userId, id, mediaId),

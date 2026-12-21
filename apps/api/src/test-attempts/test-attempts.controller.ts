@@ -1,4 +1,6 @@
+import { answerSchema, savedAnswer, type AnswerDto } from './answer.dto.js';
 import {
+  Put,
   Controller,
   Body,
   Post,
@@ -89,5 +91,27 @@ export class TestAttemptsController {
     @Param('mediaId', ParseUUIDPipe) mediaId: string,
   ) {
     return this.attempts.mediaUrl(user.id, id, mediaId);
+  }
+
+  @Put(':id/answers/:questionId')
+  @ApiOperation({ summary: 'Lưu hoặc cập nhật câu trả lời' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'questionId', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ standardSchema: savedAnswer })
+  @ApiResponse({
+    status: 404,
+    description: 'Không tìm thấy lượt thi hoặc câu hỏi',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Lượt thi đã kết thúc hoặc hết giờ',
+  })
+  save(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('questionId', ParseUUIDPipe) questionId: string,
+    @Body({ schema: answerSchema }) dto: AnswerDto,
+  ) {
+    return this.attempts.save(user.id, id, questionId, dto);
   }
 }
