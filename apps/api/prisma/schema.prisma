@@ -29,6 +29,7 @@ model User {
   enrollments       Enrollment[]
   flashCards        FlashCard[]
   flashcardDecks    FlashcardDeck[]
+  notifications     Notification[]
   attempts          Attempt[]
   teacherReviews    TeacherReview[]
   retryReviews      RetryReview[]
@@ -513,4 +514,21 @@ model FlashcardDeck {
   @@unique([id, user_id])
   @@index([user_id, updated_at])
   @@map("flashcard_decks")
+}
+
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  type String
+  day_key String
+  title String
+  body String
+  data Json
+  read_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([user_id, type, day_key])
+  @@index([user_id, created_at])
+  @@index([user_id, read_at])
+  @@map("notifications")
 }
