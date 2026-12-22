@@ -1,3 +1,4 @@
+import { reviewAttempt } from './review-attempt.js';
 import { attemptResult } from './attempt-result.js';
 import { GradingRunner } from '../grading/grading-runner.service.js';
 import { submitAttempt } from './submit-attempt.js';
@@ -27,6 +28,11 @@ export class TestAttemptsService {
     private readonly storage: MediaStorageService,
     private readonly grading: GradingRunner,
   ) {}
+  review(userId: string, id: string) {
+    return this.prisma.$transaction((tx) => reviewAttempt(tx, userId, id), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
   result(userId: string, id: string) {
     return this.prisma.$transaction((tx) => attemptResult(tx, userId, id), {
       isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
