@@ -77,5 +77,9 @@ export async function readRetrySession(
       group: q.questionGroup,
     };
   });
-  return { ...formatRetry(session), questions: ordered };
+  const answers = await tx.retryAnswer.findMany({
+    where: { retry_session_id: retryId },
+    select: { question_id: true, answer: true, saved_at: true },
+  });
+  return { ...formatRetry(session), status: session.status, questions: ordered, answers };
 }

@@ -1,3 +1,4 @@
+import { retryHistorySchema, type RetryHistoryQuery } from './retry-history.dto.js';
 import { retrySessionSchema, type RetrySessionDto } from './retry-session.dto.js';
 import { reviewQuerySchema, type ReviewQuery } from './review-query.dto.js';
 import {
@@ -235,6 +236,54 @@ export class TestAttemptsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.attempts.review(user.id, id, query.filter);
+  }
+
+  @Get(':id/retries')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Lịch sử lượt ôn của lượt thi' })
+  retryHistory(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query({ schema: retryHistorySchema }) query: RetryHistoryQuery,
+  ) {
+    return this.attempts.retryHistory(user.id, id, query);
+  }
+
+  @Put(':id/retry/:retryId/answers/:questionId')
+  @ApiOperation({ summary: 'Lưu câu trả lời của lượt ôn' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'retryId', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'questionId', schema: { type: 'string', format: 'uuid' } })
+  saveRetry(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('retryId', ParseUUIDPipe) retryId: string,
+    @Param('questionId', ParseUUIDPipe) questionId: string,
+    @Body({ schema: answerSchema }) dto: AnswerDto,
+  ) {
+    return this.attempts.saveRetry(user.id, id, retryId, questionId, dto);
+  }
+
+  @Post(':id/retry/:retryId/submit')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Nộp và chấm lượt ôn' })
+  submitRetry(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('retryId', ParseUUIDPipe) retryId: string,
+  ) {
+    return this.attempts.submitRetry(user.id, id, retryId);
+  }
+
+  @Get(':id/retry/:retryId/result')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Xem kết quả lượt ôn đã nộp' })
+  retryResult(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('retryId', ParseUUIDPipe) retryId: string,
+  ) {
+    return this.attempts.retryResult(user.id, id, retryId);
   }
 
   @Get(':id/retry/:retryId')

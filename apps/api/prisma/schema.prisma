@@ -30,6 +30,7 @@ model User {
   flashCards        FlashCard[]
   attempts          Attempt[]
   teacherReviews    TeacherReview[]
+  retryReviews      RetryReview[]
 
   @@map("users")
 }
@@ -279,6 +280,7 @@ model Question {
   answerKeys      AnswerKey[]
   flashCards      FlashCard[]
   attemptAnswers  AttemptAnswer[]
+  retryAnswers    RetryAnswer[]
 
   @@unique([group_id, position])
   @@unique([id, section_id, test_version_id])
@@ -439,8 +441,40 @@ model RetrySession {
   source_attempt_id String @db.Uuid
   client_request_id String @db.Uuid
   question_ids String[] @db.Uuid
+  status String @default("in_progress")
+  submitted_at DateTime? @db.Timestamptz(3)
+  result Json?
   created_at DateTime @default(now()) @db.Timestamptz(3)
   sourceAttempt Attempt @relation(fields: [source_attempt_id], references: [id], onDelete: Cascade)
+  answers RetryAnswer[]
   @@unique([source_attempt_id, client_request_id])
   @@map("retry_sessions")
+}
+
+model RetryAnswer {
+  retry_session_id String @db.Uuid
+  question_id String @db.Uuid
+  answer Json
+  is_correct Boolean?
+  awarded_points Decimal? @db.Decimal(8, 2)
+  saved_at DateTime @default(now()) @db.Timestamptz(3)
+  retrySession RetrySession @relation(fields: [retry_session_id], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [question_id], references: [id])
+  review RetryReview?
+  @@id([retry_session_id, question_id])
+  @@map("retry_answers")
+}
+
+model RetryReview {
+  id String @id @default(uuid()) @db.Uuid
+  retry_session_id String @db.Uuid
+  question_id String @db.Uuid
+  reviewer_id String @db.Uuid
+  awarded_points Decimal @db.Decimal(8, 2)
+  feedback String
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  answer RetryAnswer @relation(fields: [retry_session_id, question_id], references: [retry_session_id, question_id], onDelete: Cascade)
+  reviewer User @relation(fields: [reviewer_id], references: [id])
+  @@unique([retry_session_id, question_id])
+  @@map("retry_reviews")
 }

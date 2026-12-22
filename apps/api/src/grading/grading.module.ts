@@ -1,3 +1,4 @@
+import { RetryReviewController } from './retry-review.controller.js';
 import { TeacherReviewService } from './teacher-review.service.js';
 import { TeacherReviewController } from './teacher-review.controller.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
@@ -6,7 +7,7 @@ import { Module } from '@nestjs/common';
 import { GradingService } from './grading.service.js';
 @Module({
   imports: [PrismaModule],
-  controllers: [TeacherReviewController],
+  controllers: [TeacherReviewController, RetryReviewController],
   providers: [GradingService, GradingRunner, TeacherReviewService],
   exports: [GradingService, GradingRunner],
 })
