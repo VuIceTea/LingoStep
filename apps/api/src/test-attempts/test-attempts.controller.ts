@@ -1,3 +1,4 @@
+import { retryDashboardSchema, type RetryDashboardQuery } from './retry-dashboard.dto.js';
 import { retryProgressQuerySchema, type RetryProgressQuery } from './retry-progress-query.dto.js';
 import { retryHistorySchema, type RetryHistoryQuery } from './retry-history.dto.js';
 import { retrySessionSchema, type RetrySessionDto } from './retry-session.dto.js';
@@ -237,6 +238,13 @@ export class TestAttemptsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.attempts.review(user.id, id, query.filter);
+  }
+
+  @Get('retries/dashboard')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Tổng quan luyện lại của học viên' })
+  retryDashboard(@CurrentUser() user: CurrentAccount, @Query({ schema: retryDashboardSchema }) query: RetryDashboardQuery) {
+    return this.attempts.retryDashboard(user.id, query);
   }
 
   @Get(':id/retries/progress')
