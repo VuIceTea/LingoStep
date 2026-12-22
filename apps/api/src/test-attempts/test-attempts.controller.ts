@@ -1,3 +1,4 @@
+import { reviewQuerySchema, type ReviewQuery } from './review-query.dto.js';
 import {
   autosaveSchema,
   autosaveResponse,
@@ -13,6 +14,7 @@ import {
   Post,
   Get,
   Param,
+  Query,
   ParseUUIDPipe,
   Header,
 } from '@nestjs/common';
@@ -227,9 +229,10 @@ export class TestAttemptsController {
   })
   @ApiResponse({ status: 409, description: 'Kết quả chưa chấm xong' })
   review(
+    @Query({ schema: reviewQuerySchema }) query: ReviewQuery,
     @CurrentUser() user: CurrentAccount,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.attempts.review(user.id, id);
+    return this.attempts.review(user.id, id, query.filter);
   }
 }

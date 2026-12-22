@@ -1,10 +1,12 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import type { ReviewQuery } from './review-query.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 export async function reviewAttempt(
   tx: Prisma.TransactionClient,
   userId: string,
   id: string,
+  filter: ReviewQuery['filter'] = 'all',
 ) {
   const attempt = await tx.attempt.findUnique({
     where: { id, user_id: userId },
@@ -54,12 +56,13 @@ export async function reviewAttempt(
     select: {
       question_id: true,
       answer_date: true,
+      media_id: true,
       is_correct: true,
       awarded_points: true,
     },
   });
   const byId = new Map(answers.map((a) => [a.question_id, a]));
-  return {
+  const result = {
     id,
     sections: attempt.attemptSections
       .map((s) => ({
@@ -91,4 +94,25 @@ export async function reviewAttempt(
       }))
       .sort((a, b) => a.position - b.position),
   };
+  if (filter === 'all') return result;
+  const sections = result.sections
+    .map((section) => ({
+      ...section,
+      groups: section.groups
+        .map((group) => ({
+          ...group,
+          questions: group.questions.filter((question) => {
+            const answer = byId.get(question.id);
+            const unanswered =
+              !answer ||
+              (answer.answer_date == null && answer.media_id == null);
+            return filter === 'unanswered'
+              ? unanswered
+              : !unanswered && question.is_correct === false;
+          }),
+        }))
+        .filter((group) => group.questions.length > 0),
+    }))
+    .filter((section) => section.groups.length > 0);
+  return { id, sections };
 }
