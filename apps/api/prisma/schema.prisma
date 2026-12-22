@@ -29,6 +29,10 @@ model User {
   enrollments       Enrollment[]
   flashCards        FlashCard[]
   flashcardDecks    FlashcardDeck[]
+  notifications     Notification[]
+  notificationPreference NotificationPreference?
+  pushDevices PushDevice[]
+  pushDeliveryRetries PushDeliveryRetry[]
   attempts          Attempt[]
   teacherReviews    TeacherReview[]
   retryReviews      RetryReview[]
@@ -513,4 +517,87 @@ model FlashcardDeck {
   @@unique([id, user_id])
   @@index([user_id, updated_at])
   @@map("flashcard_decks")
+}
+
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  type String
+  day_key String
+  title String
+  body String
+  data Json
+  push_enqueued_at DateTime? @db.Timestamptz(3)
+  deliveries PushDelivery[]
+  read_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([user_id, type, day_key])
+  @@index([user_id, created_at])
+  @@index([user_id, read_at])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  user_id String @id @db.Uuid
+  flashcard_reminders Boolean @default(true)
+  time_zone String @default("UTC")
+  reminder_time String @default("09:00")
+  updated_at DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@map("notification_preferences")
+}
+
+model PushDevice {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  installation_id String @db.Uuid
+  platform String
+  provider String
+  destination Json
+  destination_hash String @unique
+  disabled_at DateTime? @db.Timestamptz(3)
+  deliveries PushDelivery[]
+  last_seen_at DateTime @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([user_id, installation_id])
+  @@index([user_id, updated_at])
+  @@map("push_devices")
+}
+
+model PushDelivery {
+  id String @id @default(uuid()) @db.Uuid
+  notification_id String @db.Uuid
+  device_id String @db.Uuid
+  status String @default("pending")
+  attempts Int @default(0)
+  next_attempt_at DateTime @default(now()) @db.Timestamptz(3)
+  lease_until DateTime? @db.Timestamptz(3)
+  lease_token String? @db.Uuid
+  expo_receipt_id String?
+  last_error_code String?
+  sent_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  notification Notification @relation(fields: [notification_id], references: [id], onDelete: Cascade)
+  device PushDevice @relation(fields: [device_id], references: [id], onDelete: Cascade)
+  manual_retries PushDeliveryRetry[]
+  @@unique([notification_id, device_id])
+  @@index([status, next_attempt_at])
+  @@map("push_deliveries")
+}
+
+model PushDeliveryRetry {
+  id String @id @default(uuid()) @db.Uuid
+  delivery_id String @db.Uuid
+  actor_id String @db.Uuid
+  reason String
+  previous_attempts Int
+  previous_error String?
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  delivery PushDelivery @relation(fields: [delivery_id], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actor_id], references: [id])
+  @@index([delivery_id, created_at])
+  @@map("push_delivery_retries")
 }
