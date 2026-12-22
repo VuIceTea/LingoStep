@@ -8,7 +8,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { unauthorized } from '../common/swagger/error-responses.js';
+import { unauthorized } from '../common/dto/error-responses.js';
 import { currentAccount } from './dto/auth.responses.js';
 
 @ApiTags('Users')

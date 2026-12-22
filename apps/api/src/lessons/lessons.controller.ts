@@ -1,7 +1,7 @@
 import { Controller, Get, Header, Param, ParseUUIDPipe } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
-import { unauthorized } from '../common/swagger/error-responses.js';
+import { unauthorized } from '../common/dto/error-responses.js';
 import { lessonSummary, studentLessonDetail } from './dto/lesson.responses.js';
 import { ApiBearerAuth, ApiServiceUnavailableResponse, ApiTags, ApiBadRequestResponse, ApiForbiddenResponse, ApiUnauthorizedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { Roles } from '../common/decorators/role.decorator.js';

@@ -45,7 +45,7 @@ import {
   badRequest,
   unauthorized,
   forbidden,
-} from '../common/swagger/error-responses.js';
+} from '../common/dto/error-responses.js';
 import {
   createdExamType,
   adminExamType,

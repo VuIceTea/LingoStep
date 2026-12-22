@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ExamTypeStatus } from '../../common/enums/exam-type-status.enum.js';
-import { errorResponse } from '../../common/swagger/error-responses.js';
+import { errorResponse } from '../../common/dto/error-responses.js';
 
 export const publicExamType = z.object({
   id: z.uuid().meta({ example: '401511bf-9ab1-4149-9a4a-cacaa9325a0e' }),

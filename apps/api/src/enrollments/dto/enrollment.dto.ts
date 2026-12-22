@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paginationMetaSchema } from '../../common/swagger/pagination.responses.js';
+import { paginationMetaSchema } from '../../common/dto/pagination.responses.js';
 
 export const enrollSchema = z.strictObject({
   courseId: z.uuid().meta({ description: 'ID khóa học cần đăng ký' }),

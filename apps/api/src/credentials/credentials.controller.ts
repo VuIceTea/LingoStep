@@ -1,13 +1,12 @@
 import { Controller, Get, Header, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { z } from 'zod';
+import { credentialCodeSchema } from './dto/verify-credential.dto.js';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { CredentialsService } from './credentials.service.js';
 
-const codeSchema = z.string().regex(/^[A-Za-z0-9_-]{32}$/);
 @ApiTags('Credentials')
 @Controller('credentials')
 export class CredentialsController {
@@ -28,5 +27,5 @@ export class CredentialsController {
   @Get('verify/:code')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Xác minh chữ ký và trạng thái chứng chỉ' })
-  verify(@Param('code', { schema: codeSchema }) code: string) { return this.credentials.verify(code); }
+  verify(@Param('code', { schema: credentialCodeSchema }) code: string) { return this.credentials.verify(code); }
 }

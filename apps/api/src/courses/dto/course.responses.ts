@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CourseStatus } from '../../common/enums/course-status.enum.js';
-import { paginationMetaSchema } from '../../common/swagger/pagination.responses.js';
+import { paginationMetaSchema } from '../../common/dto/pagination.responses.js';
 import { publicExamType } from '../../exam-types/dto/exam-type.responses.js';
 
 export const publicCourse = z.object({

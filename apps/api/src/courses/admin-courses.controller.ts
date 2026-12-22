@@ -6,7 +6,7 @@ import { Role } from "../common/enums/role.enum.js";
 import { type CreateCourseDto, createCourseSchema } from "./dto/create-course.dto.js";
 import { CurrentUser } from "@nestjs/authentication";
 import { type CurrentAccount } from "../auth/jwt-auth.provider.js";
-import { badRequest, forbidden, unauthorized } from "../common/swagger/error-responses.js";
+import { badRequest, forbidden, unauthorized } from "../common/dto/error-responses.js";
 import { type UpdateCourseDto, updateCourseSchema } from "./dto/update-course.dto.js";
 import { type UpdateCourseStatusDto, updateCourseStatusSchema } from "./dto/update-course-status.dto.js";
 import { type QueryAdminCourseDto, queryAdminCourseSchema } from "./dto/query-course.dto.js";

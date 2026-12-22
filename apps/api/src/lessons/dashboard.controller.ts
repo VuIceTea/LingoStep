@@ -4,7 +4,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation, ApiOkResponse, ApiUnauthorizedRes
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
-import { forbidden, unauthorized } from '../common/swagger/error-responses.js';
+import { forbidden, unauthorized } from '../common/dto/error-responses.js';
 import { learningDashboard } from './dto/dashboard.response.js';
 import { DashboardService } from './dashboard.service.js';
 
