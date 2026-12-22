@@ -28,6 +28,7 @@ model User {
   media_assets      MediaAsset[]
   enrollments       Enrollment[]
   flashCards        FlashCard[]
+  flashcardDecks    FlashcardDeck[]
   attempts          Attempt[]
   teacherReviews    TeacherReview[]
   retryReviews      RetryReview[]
@@ -425,6 +426,7 @@ model FlashCard {
   front              String
   back               String
   source_question_id String?   @db.Uuid
+  deck_id           String?   @db.Uuid
   due_at             DateTime  @db.Timestamptz(3)
   interval_days      Int
   last_reviewed_at   DateTime? @db.Timestamptz(3)
@@ -433,9 +435,11 @@ model FlashCard {
   user               User      @relation(fields: [user_id], references: [id])
   question           Question? @relation(fields: [source_question_id], references: [id])
 
+  deck FlashcardDeck? @relation(fields: [deck_id, user_id], references: [id, user_id], onDelete: Restrict, onUpdate: Restrict)
   reviews FlashCardReview[]
   @@unique([user_id, source_question_id])
   @@index([user_id, due_at])
+  @@index([deck_id, user_id])
   @@map("flashcards")
 }
 
@@ -495,4 +499,18 @@ model FlashCardReview {
   @@unique([flashcard_id, client_request_id])
   @@index([flashcard_id, reviewed_at])
   @@map("flashcard_reviews")
+}
+
+model FlashcardDeck {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  name String
+  description String?
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id])
+  cards FlashCard[]
+  @@unique([id, user_id])
+  @@index([user_id, updated_at])
+  @@map("flashcard_decks")
 }

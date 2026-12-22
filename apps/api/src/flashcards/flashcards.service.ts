@@ -4,11 +4,34 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { reviewAttempt } from '../test-attempts/review-attempt.js';
 import { reviewFlashcard, flashcardReviews } from './review-flashcard.js';
 import type { FlashcardReviewDto } from './flashcard-review.dto.js';
+import { createFlashcard, getFlashcard, listFlashcards, updateFlashcard, deleteFlashcard } from './manage-flashcards.js';
+import type { CreateFlashcardDto, UpdateFlashcardDto, FlashcardListQuery } from './manage-flashcards.dto.js';
+import { flashcardStats } from './flashcard-stats.js';
 import { cardFromQuestion } from './card-from-question.js';
 
 @Injectable()
 export class FlashcardsService {
   constructor(private readonly prisma: PrismaService) {}
+  stats(userId: string, days: number) {
+    return this.prisma.$transaction(tx => flashcardStats(tx, userId, days), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
+  create(userId: string, dto: CreateFlashcardDto) {
+    return createFlashcard(this.prisma, userId, dto);
+  }
+  get(userId: string, id: string) { return getFlashcard(this.prisma, userId, id); }
+  list(userId: string, query: FlashcardListQuery) {
+    return this.prisma.$transaction(tx => listFlashcards(tx, userId, query), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
+  update(userId: string, id: string, dto: UpdateFlashcardDto) {
+    return this.prisma.$transaction(tx => updateFlashcard(tx, userId, id, dto));
+  }
+  delete(userId: string, id: string) {
+    return deleteFlashcard(this.prisma, userId, id);
+  }
   createFromAttempt(userId: string, attemptId: string) {
     return this.prisma.$transaction(async tx => {
       const review = await reviewAttempt(tx, userId, attemptId);
