@@ -237,6 +237,43 @@ export class TestAttemptsController {
     return this.attempts.review(user.id, id, query.filter);
   }
 
+  @Put(':id/retry/:retryId/answers/:questionId')
+  @ApiOperation({ summary: 'Lưu câu trả lời của lượt ôn' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'retryId', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'questionId', schema: { type: 'string', format: 'uuid' } })
+  saveRetry(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('retryId', ParseUUIDPipe) retryId: string,
+    @Param('questionId', ParseUUIDPipe) questionId: string,
+    @Body({ schema: answerSchema }) dto: AnswerDto,
+  ) {
+    return this.attempts.saveRetry(user.id, id, retryId, questionId, dto);
+  }
+
+  @Post(':id/retry/:retryId/submit')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Nộp và chấm lượt ôn' })
+  submitRetry(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('retryId', ParseUUIDPipe) retryId: string,
+  ) {
+    return this.attempts.submitRetry(user.id, id, retryId);
+  }
+
+  @Get(':id/retry/:retryId/result')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Xem kết quả lượt ôn đã nộp' })
+  retryResult(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('retryId', ParseUUIDPipe) retryId: string,
+  ) {
+    return this.attempts.retryResult(user.id, id, retryId);
+  }
+
   @Get(':id/retry/:retryId')
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Đọc câu hỏi của lượt ôn' })

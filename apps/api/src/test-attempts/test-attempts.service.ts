@@ -1,3 +1,5 @@
+import { saveRetryAnswer, submitRetry, retryResult } from './retry-progress.js';
+import { GradingService } from '../grading/grading.service.js';
 import { createRetrySession, readRetrySession } from './retry-session.js';
 import { reviewSummary } from './review-summary.js';
 import type { ReviewQuery } from './review-query.dto.js';
@@ -30,7 +32,17 @@ export class TestAttemptsService {
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
     private readonly grading: GradingRunner,
+    private readonly retryGrading: GradingService,
   ) {}
+  saveRetry(userId: string, id: string, retryId: string, questionId: string, dto: AnswerDto) {
+    return this.prisma.$transaction(tx => saveRetryAnswer(tx, userId, id, retryId, questionId, dto));
+  }
+  submitRetry(userId: string, id: string, retryId: string) {
+    return this.prisma.$transaction(tx => submitRetry(tx, this.retryGrading, userId, id, retryId), { timeout: 15000 });
+  }
+  retryResult(userId: string, id: string, retryId: string) {
+    return retryResult(this.prisma, userId, id, retryId);
+  }
   readRetry(userId: string, id: string, retryId: string) {
     return this.prisma.$transaction((tx) => readRetrySession(tx, userId, id, retryId), {
       isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,

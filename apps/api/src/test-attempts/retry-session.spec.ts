@@ -26,6 +26,7 @@ function setup() {
       findFirst: vi.fn().mockResolvedValue(null),
     },
     question: { findMany: vi.fn() },
+    retryAnswer: { findMany: vi.fn().mockResolvedValue([]) },
   };
   return { tx, db: tx as unknown as Prisma.TransactionClient };
 }
