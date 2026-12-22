@@ -83,6 +83,9 @@ export async function reviewAttempt(
               prompt_md: q.prompt_md,
               choices: q.choice_config,
               max_points: q.max_points.toNumber(),
+              answered:
+                !!answer &&
+                (answer.answer_date != null || answer.media_id != null),
               answer: answer?.answer_date ?? null,
               is_correct: answer?.is_correct ?? null,
               awarded_points: answer?.awarded_points.toNumber() ?? 0,

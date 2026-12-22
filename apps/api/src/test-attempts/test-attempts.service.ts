@@ -1,3 +1,4 @@
+import { reviewSummary } from './review-summary.js';
 import type { ReviewQuery } from './review-query.dto.js';
 import { reviewAttempt } from './review-attempt.js';
 import { attemptResult } from './attempt-result.js';
@@ -29,6 +30,11 @@ export class TestAttemptsService {
     private readonly storage: MediaStorageService,
     private readonly grading: GradingRunner,
   ) {}
+  reviewSummary(userId: string, id: string) {
+    return this.prisma.$transaction((tx) => reviewSummary(tx, userId, id), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
   review(userId: string, id: string, filter: ReviewQuery['filter'] = 'all') {
     return this.prisma.$transaction(
       (tx) => reviewAttempt(tx, userId, id, filter),

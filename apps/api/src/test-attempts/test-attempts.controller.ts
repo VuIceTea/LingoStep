@@ -235,4 +235,18 @@ export class TestAttemptsController {
   ) {
     return this.attempts.review(user.id, id, query.filter);
   }
+
+  @Get(':id/review/summary')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Thống kê câu đúng, sai và bỏ trống theo phần thi' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Thống kê toàn bài và từng phần.' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  @ApiResponse({ status: 409, description: 'Kết quả chưa chấm xong' })
+  summary(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.reviewSummary(user.id, id);
+  }
 }
