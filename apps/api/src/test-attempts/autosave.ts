@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { AutosaveDto } from './autosave.dto.js';
+import type { AutosaveDto } from './dto/autosave.dto.js';
 import { saveAnswer } from './save-answer.js';
 export async function autosave(
   tx: Prisma.TransactionClient,

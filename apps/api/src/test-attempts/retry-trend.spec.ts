@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { retryTrend } from './retry-trend.js';
-import { retryProgressQuerySchema } from './retry-progress-query.dto.js';
+import { retryProgressQuerySchema } from './dto/retry-progress-query.dto.js';
 
 function score(percentage: number) {
   return { total: 4, correct: percentage / 25, incorrect: 4 - percentage / 25,

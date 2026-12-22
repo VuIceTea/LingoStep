@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, NotFoundException } from '@nest
 import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { GradingService } from '../grading/grading.service.js';
-import type { AnswerDto } from './answer.dto.js';
+import type { AnswerDto } from './dto/answer.dto.js';
 
 const choices = z.object({ choices: z.array(z.string()) });
 

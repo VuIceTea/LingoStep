@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { RetryHistoryQuery } from './retry-history.dto.js';
+import type { RetryHistoryQuery } from './dto/retry-history.dto.js';
 
 export async function retryHistory(tx: Prisma.TransactionClient, userId: string, sourceId: string, query: RetryHistoryQuery) {
   const attempt = await tx.attempt.findUnique({ where: { id: sourceId, user_id: userId }, select: { id: true } });

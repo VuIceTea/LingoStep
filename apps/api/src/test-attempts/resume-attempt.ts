@@ -1,6 +1,6 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { readAttemptContent } from './attempt-content.js';
-import { answerSchema } from './answer.dto.js';
+import { answerSchema } from './dto/answer.dto.js';
 export async function resumeAttempt(
   tx: Prisma.TransactionClient,
   userId: string,

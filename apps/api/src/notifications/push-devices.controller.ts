@@ -4,7 +4,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
-import { registerPushDeviceSchema, type RegisterPushDeviceDto } from './push-device.dto.js';
+import { registerPushDeviceSchema, type RegisterPushDeviceDto } from './dto/push-device.dto.js';
 import { PushDevicesService } from './push-devices.service.js';
 
 @ApiTags('Push Devices')

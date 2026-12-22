@@ -5,9 +5,9 @@ import { z } from 'zod';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
-import { flashcardReviewSchema, type FlashcardReviewDto } from './flashcard-review.dto.js';
-import { createFlashcardSchema, updateFlashcardSchema, flashcardListSchema, type CreateFlashcardDto, type UpdateFlashcardDto, type FlashcardListQuery } from './manage-flashcards.dto.js';
-import { flashcardStatsQuerySchema, type FlashcardStatsQuery } from './flashcard-stats.dto.js';
+import { flashcardReviewSchema, type FlashcardReviewDto } from './dto/flashcard-review.dto.js';
+import { createFlashcardSchema, updateFlashcardSchema, flashcardListSchema, type CreateFlashcardDto, type UpdateFlashcardDto, type FlashcardListQuery } from './dto/manage-flashcards.dto.js';
+import { flashcardStatsQuerySchema, type FlashcardStatsQuery } from './dto/flashcard-stats.dto.js';
 import { FlashcardsService } from './flashcards.service.js';
 
 const dueQuery = z.strictObject({ limit: z.coerce.number().int().min(1).max(100).default(20) });

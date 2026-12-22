@@ -25,7 +25,7 @@ import {
   assetDetail,
   assetPage,
   previewSchema,
-} from './media-library.dto.js';
+} from './dto/media-library.dto.js';
 
 @ApiTags('Admin - Media')
 @ApiBearerAuth()

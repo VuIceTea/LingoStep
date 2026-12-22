@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { DeliveryQuery, RetryDeliveryDto } from './admin-push-deliveries.dto.js';
+import type { DeliveryQuery, RetryDeliveryDto } from './dto/admin-push-deliveries.dto.js';
 
 const fields = {
   id: true, status: true, attempts: true, next_attempt_at: true, last_error_code: true,

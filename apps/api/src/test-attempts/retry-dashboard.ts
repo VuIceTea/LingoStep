@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { RetryDashboardQuery } from './retry-dashboard.dto.js';
+import type { RetryDashboardQuery } from './dto/retry-dashboard.dto.js';
 
 const scoreSchema = z.object({ percentage: z.number().finite().min(0).max(100) });
 const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;

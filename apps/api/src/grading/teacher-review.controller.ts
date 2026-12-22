@@ -12,7 +12,7 @@ import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { TeacherReviewService } from './teacher-review.service.js';
-import { reviewSchema, type ReviewDto } from './teacher-review.dto.js';
+import { reviewSchema, type ReviewDto } from './dto/teacher-review.dto.js';
 @ApiTags('Teacher Reviews')
 @ApiBearerAuth()
 @Roles(Role.TEACHER, Role.ADMIN)

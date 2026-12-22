@@ -3,9 +3,9 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { reviewAttempt } from '../test-attempts/review-attempt.js';
 import { reviewFlashcard, flashcardReviews } from './review-flashcard.js';
-import type { FlashcardReviewDto } from './flashcard-review.dto.js';
+import type { FlashcardReviewDto } from './dto/flashcard-review.dto.js';
 import { createFlashcard, getFlashcard, listFlashcards, updateFlashcard, deleteFlashcard } from './manage-flashcards.js';
-import type { CreateFlashcardDto, UpdateFlashcardDto, FlashcardListQuery } from './manage-flashcards.dto.js';
+import type { CreateFlashcardDto, UpdateFlashcardDto, FlashcardListQuery } from './dto/manage-flashcards.dto.js';
 import { flashcardStats } from './flashcard-stats.js';
 import { cardFromQuestion } from './card-from-question.js';
 

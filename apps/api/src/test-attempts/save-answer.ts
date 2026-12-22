@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { z } from 'zod';
-import type { AnswerDto } from './answer.dto.js';
+import type { AnswerDto } from './dto/answer.dto.js';
 const choices = z.object({ choices: z.array(z.string()) });
 export async function saveAnswer(
   tx: Prisma.TransactionClient,

@@ -1,14 +1,14 @@
-import { retryDashboardSchema, type RetryDashboardQuery } from './retry-dashboard.dto.js';
-import { retryProgressQuerySchema, type RetryProgressQuery } from './retry-progress-query.dto.js';
-import { retryHistorySchema, type RetryHistoryQuery } from './retry-history.dto.js';
-import { retrySessionSchema, type RetrySessionDto } from './retry-session.dto.js';
-import { reviewQuerySchema, type ReviewQuery } from './review-query.dto.js';
+import { retryDashboardSchema, type RetryDashboardQuery } from './dto/retry-dashboard.dto.js';
+import { retryProgressQuerySchema, type RetryProgressQuery } from './dto/retry-progress-query.dto.js';
+import { retryHistorySchema, type RetryHistoryQuery } from './dto/retry-history.dto.js';
+import { retrySessionSchema, type RetrySessionDto } from './dto/retry-session.dto.js';
+import { reviewQuerySchema, type ReviewQuery } from './dto/review-query.dto.js';
 import {
   autosaveSchema,
   autosaveResponse,
   type AutosaveDto,
-} from './autosave.dto.js';
-import { answerSchema, savedAnswer, type AnswerDto } from './answer.dto.js';
+} from './dto/autosave.dto.js';
+import { answerSchema, savedAnswer, type AnswerDto } from './dto/answer.dto.js';
 import {
   Patch,
   Put,
@@ -37,7 +37,7 @@ import {
   startAttemptSchema,
   type StartAttemptDto,
   attemptSummary,
-} from './start-attempt.dto.js';
+} from './dto/start-attempt.dto.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { TestAttemptsService } from './test-attempts.service.js';

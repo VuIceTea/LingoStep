@@ -3,6 +3,7 @@ export const startAttemptSchema = z.discriminatedUnion('mode', [
   z.strictObject({
     mode: z.literal('full'),
     testId: z.uuid(),
+    enrollmentId: z.uuid().optional(),
     clientRequestId: z.uuid(),
   }),
   z.strictObject({

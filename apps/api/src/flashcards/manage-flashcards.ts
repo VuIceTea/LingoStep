@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { CreateFlashcardDto, UpdateFlashcardDto, FlashcardListQuery } from './manage-flashcards.dto.js';
+import type { CreateFlashcardDto, UpdateFlashcardDto, FlashcardListQuery } from './dto/manage-flashcards.dto.js';
 
 const fields = {
   id: true, front: true, back: true, source_question_id: true, due_at: true,

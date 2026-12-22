@@ -1,3 +1,4 @@
+import { CredentialsModule } from './credentials/credentials.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { FlashcardsModule } from './flashcards/flashcards.module.js';
 import { GradingModule } from './grading/grading.module.js';
@@ -49,6 +50,7 @@ import { TestsModule } from './tests/tests.module.js';
     GradingModule,
     FlashcardsModule,
     NotificationsModule,
+    CredentialsModule,
     MediaModule,
   ],
   controllers: [AppController],

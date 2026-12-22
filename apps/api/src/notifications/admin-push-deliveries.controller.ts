@@ -5,7 +5,7 @@ import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { AdminPushDeliveriesService } from './admin-push-deliveries.service.js';
-import { deliveryQuerySchema, retryDeliverySchema, type DeliveryQuery, type RetryDeliveryDto } from './admin-push-deliveries.dto.js';
+import { deliveryQuerySchema, retryDeliverySchema, type DeliveryQuery, type RetryDeliveryDto } from './dto/admin-push-deliveries.dto.js';
 
 @ApiTags('Admin Push Deliveries')
 @ApiBearerAuth()

@@ -1,4 +1,4 @@
-import type { FlashcardRating } from './flashcard-review.dto.js';
+import type { FlashcardRating } from './dto/flashcard-review.dto.js';
 const DAY = 86400000;
 export function scheduleFlashcard(rating: FlashcardRating, previousDays: number, now: Date) {
   const previous = Math.max(0, Math.min(365, Math.floor(previousDays)));
