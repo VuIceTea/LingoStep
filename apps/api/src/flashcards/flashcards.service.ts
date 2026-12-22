@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { reviewAttempt } from '../test-attempts/review-attempt.js';
+import { reviewFlashcard, flashcardReviews } from './review-flashcard.js';
+import type { FlashcardReviewDto } from './flashcard-review.dto.js';
 import { cardFromQuestion } from './card-from-question.js';
 
 @Injectable()
@@ -25,6 +27,14 @@ export class FlashcardsService {
       const created = eligible.length ? await tx.flashCard.createMany({ data: eligible, skipDuplicates: true }) : { count: 0 };
       return { created: created.count, eligible: eligible.length, already_exists: eligible.length - created.count };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 15000 });
+  }
+  review(userId: string, id: string, dto: FlashcardReviewDto) {
+    return this.prisma.$transaction(tx => reviewFlashcard(tx, userId, id, dto));
+  }
+  reviews(userId: string, id: string, limit: number) {
+    return this.prisma.$transaction(tx => flashcardReviews(tx, userId, id, limit), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
   }
   due(userId: string, limit: number) {
     return this.prisma.flashCard.findMany({
