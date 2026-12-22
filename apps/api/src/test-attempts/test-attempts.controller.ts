@@ -213,4 +213,23 @@ export class TestAttemptsController {
   ) {
     return this.attempts.result(user.id, id);
   }
+
+  @Get(':id/review')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Xem đáp án và lời giải sau khi chấm xong' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({
+    description: 'Câu trả lời, đáp án đúng và lời giải của lượt thi.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Không tìm thấy lượt thi của học viên',
+  })
+  @ApiResponse({ status: 409, description: 'Kết quả chưa chấm xong' })
+  review(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.review(user.id, id);
+  }
 }
