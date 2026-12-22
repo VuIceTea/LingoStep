@@ -392,8 +392,8 @@ model Credential {
   signed_payload        Bytes
   content_hash          Bytes     @unique
   signing_key_id        String
-  chain_id              BigInt
-  contract_address      String
+  chain_id              BigInt?
+  contract_address      String?
   issued_at             DateTime?
   revoked_at            DateTime?
   created_at            DateTime  @default(now()) @db.Timestamptz(3)
@@ -404,6 +404,7 @@ model Credential {
 
   credentialJobs CredentialJob[]
 
+  @@unique([enrollment_id])
   @@map("credentials")
 }
 

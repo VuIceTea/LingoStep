@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paginationMetaSchema } from '../../common/swagger/pagination.responses.js';
+import { paginationMetaSchema } from '../../common/dto/pagination.responses.js';
 import { createdTestVersion } from './create-test-version.dto.js';
 import { versionStatus } from './query-test-version.dto.js';
 

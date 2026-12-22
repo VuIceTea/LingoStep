@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
-import type { StartAttemptDto } from './start-attempt.dto.js';
+import type { StartAttemptDto } from './dto/start-attempt.dto.js';
 export const attemptFields = {
   id: true,
   test_version_id: true,
@@ -24,6 +24,7 @@ export async function startAttempt(
     },
     select: {
       ...attemptFields,
+      enrollment_id: true,
       testVersion: { select: { test_id: true } },
       attemptSections: { select: { section_id: true } },
     },
@@ -32,6 +33,7 @@ export async function startAttempt(
     if (
       previous.testVersion.test_id !== dto.testId ||
       previous.mode !== dto.mode ||
+      (previous.enrollment_id ?? null) !== (dto.mode === 'full' ? (dto.enrollmentId ?? null) : null) ||
       (dto.mode === 'practice' &&
         (previous.attemptSections.length !== 1 ||
           previous.attemptSections[0].section_id !== dto.sectionId))
@@ -46,6 +48,14 @@ export async function startAttempt(
       deadline_at: previous.deadline_at,
       revision: previous.revision,
     };
+  }
+  if (dto.mode === 'full' && dto.enrollmentId) {
+    const enrollment = await tx.enrollment.findFirst({
+      where: { id: dto.enrollmentId, user_id: userId, status: { in: ['active', 'completed'] },
+        course: { final_test_id: dto.testId } },
+      select: { id: true },
+    });
+    if (!enrollment) throw new NotFoundException('Không tìm thấy đăng ký có bài thi cuối khóa này.');
   }
   const version = await tx.testVersion.findFirst({
     where: {
@@ -80,6 +90,7 @@ export async function startAttempt(
   return tx.attempt.create({
     data: {
       user_id: userId,
+      enrollment_id: dto.mode === 'full' ? (dto.enrollmentId ?? null) : null,
       test_version_id: version.id,
       client_request_id: dto.clientRequestId,
       mode: dto.mode,

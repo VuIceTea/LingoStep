@@ -6,7 +6,7 @@ import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { createDeckSchema, updateDeckSchema, moveCardSchema, deckListSchema, deckDueSchema,
-  type CreateDeckDto, type UpdateDeckDto, type MoveCardDto, type DeckListQuery } from './flashcard-deck.dto.js';
+  type CreateDeckDto, type UpdateDeckDto, type MoveCardDto, type DeckListQuery } from './dto/flashcard-deck.dto.js';
 import { FlashcardDecksService } from './flashcard-decks.service.js';
 
 @ApiTags('Flashcard Decks')

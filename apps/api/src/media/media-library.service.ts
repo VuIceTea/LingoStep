@@ -7,7 +7,7 @@ import {
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MediaStorageService } from './media-storage.service.js';
-import type { LibraryQuery } from './media-library.dto.js';
+import type { LibraryQuery } from './dto/media-library.dto.js';
 
 const fields = {
   id: true,

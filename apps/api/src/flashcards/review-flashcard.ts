@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { FlashcardReviewDto } from './flashcard-review.dto.js';
+import type { FlashcardReviewDto } from './dto/flashcard-review.dto.js';
 import { scheduleFlashcard } from './flashcard-schedule.js';
 
 export async function reviewFlashcard(

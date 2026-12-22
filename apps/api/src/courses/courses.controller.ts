@@ -4,7 +4,7 @@ import { CoursesService } from "./courses.service.js";
 import { Public } from "@nestjs/authentication";
 import { type QueryCourseDto, queryCourseSchema } from "./dto/query-course.dto.js";
 import { publicCoursePage } from './dto/course.responses.js';
-import { badRequest } from '../common/swagger/error-responses.js';
+import { badRequest } from '../common/dto/error-responses.js';
 
 @ApiTags('Courses')
 @Controller('courses')

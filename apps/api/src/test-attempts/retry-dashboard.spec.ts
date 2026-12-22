@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Prisma } from '../generated/prisma/client.js';
 import { retryDashboard } from './retry-dashboard.js';
-import { retryDashboardSchema } from './retry-dashboard.dto.js';
+import { retryDashboardSchema } from './dto/retry-dashboard.dto.js';
 
 const exam = { id: 'e', code: 'IELTS', name: 'IELTS' };
 const now = new Date('2026-12-22T12:00:00Z');

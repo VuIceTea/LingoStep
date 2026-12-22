@@ -1,5 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import type { ReviewQuery } from './review-query.dto.js';
+import type { ReviewQuery } from './dto/review-query.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 export async function reviewAttempt(

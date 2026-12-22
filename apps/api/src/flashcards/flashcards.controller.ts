@@ -1,16 +1,15 @@
 import { Body, Delete, HttpCode, Patch, Controller, Get, Header, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { z } from 'zod';
+import { flashcardDueQuerySchema, type FlashcardDueQuery } from './dto/flashcard-due-query.dto.js';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
-import { flashcardReviewSchema, type FlashcardReviewDto } from './flashcard-review.dto.js';
-import { createFlashcardSchema, updateFlashcardSchema, flashcardListSchema, type CreateFlashcardDto, type UpdateFlashcardDto, type FlashcardListQuery } from './manage-flashcards.dto.js';
-import { flashcardStatsQuerySchema, type FlashcardStatsQuery } from './flashcard-stats.dto.js';
+import { flashcardReviewSchema, type FlashcardReviewDto } from './dto/flashcard-review.dto.js';
+import { createFlashcardSchema, updateFlashcardSchema, flashcardListSchema, type CreateFlashcardDto, type UpdateFlashcardDto, type FlashcardListQuery } from './dto/manage-flashcards.dto.js';
+import { flashcardStatsQuerySchema, type FlashcardStatsQuery } from './dto/flashcard-stats.dto.js';
 import { FlashcardsService } from './flashcards.service.js';
 
-const dueQuery = z.strictObject({ limit: z.coerce.number().int().min(1).max(100).default(20) });
 @ApiTags('Flashcards')
 @ApiBearerAuth()
 @Roles(Role.STUDENT)
@@ -60,7 +59,7 @@ export class FlashcardsController {
   reviews(
     @CurrentUser() user: CurrentAccount,
     @Param('id', ParseUUIDPipe) id: string,
-    @Query({ schema: dueQuery }) query: z.infer<typeof dueQuery>,
+    @Query({ schema: flashcardDueQuerySchema }) query: FlashcardDueQuery,
   ) {
     return this.cards.reviews(user.id, id, query.limit);
   }
@@ -73,7 +72,7 @@ export class FlashcardsController {
   @Get('due')
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Danh sách thẻ đến hạn ôn' })
-  due(@CurrentUser() user: CurrentAccount, @Query({ schema: dueQuery }) query: z.infer<typeof dueQuery>) {
+  due(@CurrentUser() user: CurrentAccount, @Query({ schema: flashcardDueQuerySchema }) query: FlashcardDueQuery) {
     return this.cards.due(user.id, query.limit);
   }
   @Get(':id')

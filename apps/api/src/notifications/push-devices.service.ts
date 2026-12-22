@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { RegisterPushDeviceDto } from './push-device.dto.js';
+import type { RegisterPushDeviceDto } from './dto/push-device.dto.js';
 
 const publicFields = {
   id: true, installation_id: true, platform: true, provider: true,

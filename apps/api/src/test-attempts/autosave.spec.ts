@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { autosave } from './autosave.js';
-import { autosaveSchema } from './autosave.dto.js';
+import { autosaveSchema } from './dto/autosave.dto.js';
 vi.mock('./save-answer.js', () => ({
   saveAnswer: vi.fn().mockResolvedValue({ saved_at: new Date() }),
 }));

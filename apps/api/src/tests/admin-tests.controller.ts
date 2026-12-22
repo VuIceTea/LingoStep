@@ -25,7 +25,7 @@ import {
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
-import { unauthorized, forbidden } from '../common/swagger/error-responses.js';
+import { unauthorized, forbidden } from '../common/dto/error-responses.js';
 import { createTestSchema, type CreateTestDto } from './dto/create-test.dto.js';
 import {
   queryAdminTestSchema,

@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { DEFAULT_NOTIFICATION_SETTINGS, type UpdateNotificationSettingsDto } from './notification-settings.dto.js';
+import { DEFAULT_NOTIFICATION_SETTINGS, type UpdateNotificationSettingsDto } from './dto/notification-settings.dto.js';
 import { reminderLocalTime } from './reminder-local-time.js';
-import type { NotificationQuery } from './notifications.dto.js';
+import type { NotificationQuery } from './dto/notifications.dto.js';
 
 @Injectable()
 export class NotificationsService {

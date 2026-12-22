@@ -1,13 +1,13 @@
 import { retryDashboard } from './retry-dashboard.js';
-import type { RetryDashboardQuery } from './retry-dashboard.dto.js';
+import type { RetryDashboardQuery } from './dto/retry-dashboard.dto.js';
 import { retryTrend } from './retry-trend.js';
 import { retryHistory } from './retry-history.js';
-import type { RetryHistoryQuery } from './retry-history.dto.js';
+import type { RetryHistoryQuery } from './dto/retry-history.dto.js';
 import { saveRetryAnswer, submitRetry, retryResult } from './retry-progress.js';
 import { GradingService } from '../grading/grading.service.js';
 import { createRetrySession, readRetrySession } from './retry-session.js';
 import { reviewSummary } from './review-summary.js';
-import type { ReviewQuery } from './review-query.dto.js';
+import type { ReviewQuery } from './dto/review-query.dto.js';
 import { reviewAttempt } from './review-attempt.js';
 import { attemptResult } from './attempt-result.js';
 import { GradingRunner } from '../grading/grading-runner.service.js';
@@ -15,9 +15,9 @@ import { submitAttempt } from './submit-attempt.js';
 import { attemptTime } from './attempt-time.js';
 import { resumeAttempt } from './resume-attempt.js';
 import { autosave } from './autosave.js';
-import type { AutosaveDto } from './autosave.dto.js';
+import type { AutosaveDto } from './dto/autosave.dto.js';
 import { saveAnswer } from './save-answer.js';
-import type { AnswerDto } from './answer.dto.js';
+import type { AnswerDto } from './dto/answer.dto.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
 import { findAttemptMedia } from './attempt-media.js';
 import { readAttemptContent } from './attempt-content.js';
@@ -28,7 +28,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { startAttempt } from './start-attempt.js';
-import type { StartAttemptDto } from './start-attempt.dto.js';
+import type { StartAttemptDto } from './dto/start-attempt.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()

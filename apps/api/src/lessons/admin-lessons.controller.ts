@@ -27,7 +27,7 @@ import {
   errorResponse,
   forbidden,
   unauthorized,
-} from '../common/swagger/error-responses.js';
+} from '../common/dto/error-responses.js';
 import {
   createLessonSchema,
   type CreateLessonDto,

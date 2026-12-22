@@ -24,7 +24,7 @@ import {
   badRequest,
   errorResponse,
   unauthorized,
-} from '../common/swagger/error-responses.js';
+} from '../common/dto/error-responses.js';
 import { registeredAccount, tokens, sessions } from './dto/auth.responses.js';
 const invalidRefreshBody = badRequest('Cần truyền refreshToken hợp lệ.', [
   'refreshToken: Too small: expected string to have >=1 characters',

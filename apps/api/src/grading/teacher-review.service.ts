@@ -6,8 +6,8 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { reviewRetryAnswer } from './retry-review.js';
-import type { RetryReviewDto } from './retry-review.dto.js';
-import type { ReviewDto } from './teacher-review.dto.js';
+import type { RetryReviewDto } from './dto/retry-review.dto.js';
+import type { ReviewDto } from './dto/teacher-review.dto.js';
 @Injectable()
 export class TeacherReviewService {
   constructor(private readonly prisma: PrismaService) {}

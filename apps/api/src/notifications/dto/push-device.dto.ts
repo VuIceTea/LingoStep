@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { allowedPushEndpoint } from './push-config.js';
+import { allowedPushEndpoint } from '../push-config.js';
 const endpoint = z.string().max(2048).refine(value => {
   try {
     const url = new URL(value);

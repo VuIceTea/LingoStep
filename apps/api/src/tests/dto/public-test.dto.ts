@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paginationMetaSchema } from '../../common/swagger/pagination.responses.js';
+import { paginationMetaSchema } from '../../common/dto/pagination.responses.js';
 import { createExamTypeSchema } from '../../exam-types/dto/create-exam-type.dto.js';
 import { publicExamType } from '../../exam-types/dto/exam-type.responses.js';
 import { queryAdminTestSchema } from './query-admin-test.dto.js';

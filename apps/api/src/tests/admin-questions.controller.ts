@@ -22,7 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
-import { forbidden, unauthorized } from '../common/swagger/error-responses.js';
+import { forbidden, unauthorized } from '../common/dto/error-responses.js';
 import {
   createdQuestion,
   createQuestionSchema,

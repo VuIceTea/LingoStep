@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { CreateDeckDto, UpdateDeckDto, DeckListQuery } from './flashcard-deck.dto.js';
+import type { CreateDeckDto, UpdateDeckDto, DeckListQuery } from './dto/flashcard-deck.dto.js';
 
 async function ownedDeck(tx: Prisma.TransactionClient, userId: string, id: string) {
   const deck = await tx.flashcardDeck.findFirst({ where: { id, user_id: userId } });

@@ -9,7 +9,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { invalidId } from '../common/swagger/error-responses.js';
+import { invalidId } from '../common/dto/error-responses.js';
 import { publicExamType, notFound } from './dto/exam-type.responses.js';
 
 @ApiTags('Exam Types')
