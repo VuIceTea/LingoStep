@@ -32,6 +32,7 @@ model User {
   notifications     Notification[]
   notificationPreference NotificationPreference?
   pushDevices PushDevice[]
+  pushDeliveryRetries PushDeliveryRetry[]
   attempts          Attempt[]
   teacherReviews    TeacherReview[]
   retryReviews      RetryReview[]
@@ -581,7 +582,22 @@ model PushDelivery {
   created_at DateTime @default(now()) @db.Timestamptz(3)
   notification Notification @relation(fields: [notification_id], references: [id], onDelete: Cascade)
   device PushDevice @relation(fields: [device_id], references: [id], onDelete: Cascade)
+  manual_retries PushDeliveryRetry[]
   @@unique([notification_id, device_id])
   @@index([status, next_attempt_at])
   @@map("push_deliveries")
+}
+
+model PushDeliveryRetry {
+  id String @id @default(uuid()) @db.Uuid
+  delivery_id String @db.Uuid
+  actor_id String @db.Uuid
+  reason String
+  previous_attempts Int
+  previous_error String?
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  delivery PushDelivery @relation(fields: [delivery_id], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actor_id], references: [id])
+  @@index([delivery_id, created_at])
+  @@map("push_delivery_retries")
 }
