@@ -6,7 +6,7 @@ import type { RegisterPushDeviceDto } from './push-device.dto.js';
 
 const publicFields = {
   id: true, installation_id: true, platform: true, provider: true,
-  last_seen_at: true, created_at: true, updated_at: true,
+  last_seen_at: true, created_at: true, updated_at: true, disabled_at: true,
 } as const;
 @Injectable()
 export class PushDevicesService {
@@ -19,7 +19,7 @@ export class PushDevicesService {
     const address = 'endpoint' in destination ? destination.endpoint : destination.token;
     const hash = createHash('sha256').update(provider + ':' + address).digest('hex');
     const now = new Date();
-    const data = { platform: dto.platform, provider, destination, destination_hash: hash, last_seen_at: now, updated_at: now };
+    const data = { platform: dto.platform, provider, destination, destination_hash: hash, last_seen_at: now, updated_at: now, disabled_at: null };
     try {
       return await this.prisma.pushDevice.upsert({
         where: { user_id_installation_id: { user_id: userId, installation_id: dto.installationId } },

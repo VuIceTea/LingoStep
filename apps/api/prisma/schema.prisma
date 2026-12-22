@@ -526,6 +526,8 @@ model Notification {
   title String
   body String
   data Json
+  push_enqueued_at DateTime? @db.Timestamptz(3)
+  deliveries PushDelivery[]
   read_at DateTime? @db.Timestamptz(3)
   created_at DateTime @default(now()) @db.Timestamptz(3)
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -553,6 +555,8 @@ model PushDevice {
   provider String
   destination Json
   destination_hash String @unique
+  disabled_at DateTime? @db.Timestamptz(3)
+  deliveries PushDelivery[]
   last_seen_at DateTime @db.Timestamptz(3)
   created_at DateTime @default(now()) @db.Timestamptz(3)
   updated_at DateTime @default(now()) @db.Timestamptz(3)
@@ -560,4 +564,24 @@ model PushDevice {
   @@unique([user_id, installation_id])
   @@index([user_id, updated_at])
   @@map("push_devices")
+}
+
+model PushDelivery {
+  id String @id @default(uuid()) @db.Uuid
+  notification_id String @db.Uuid
+  device_id String @db.Uuid
+  status String @default("pending")
+  attempts Int @default(0)
+  next_attempt_at DateTime @default(now()) @db.Timestamptz(3)
+  lease_until DateTime? @db.Timestamptz(3)
+  lease_token String? @db.Uuid
+  expo_receipt_id String?
+  last_error_code String?
+  sent_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  notification Notification @relation(fields: [notification_id], references: [id], onDelete: Cascade)
+  device PushDevice @relation(fields: [device_id], references: [id], onDelete: Cascade)
+  @@unique([notification_id, device_id])
+  @@index([status, next_attempt_at])
+  @@map("push_deliveries")
 }

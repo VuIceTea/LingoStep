@@ -6,6 +6,7 @@ import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { updateNotificationSettingsSchema, type UpdateNotificationSettingsDto } from './notification-settings.dto.js';
 import { notificationQuerySchema, type NotificationQuery } from './notifications.dto.js';
+import { pushEnabled, vapidConfig } from './push-config.js';
 import { NotificationsService } from './notifications.service.js';
 
 @ApiTags('Notifications')
@@ -19,6 +20,11 @@ export class NotificationsController {
   @ApiOperation({ summary: 'Danh sách thông báo cá nhân' })
   list(@CurrentUser() user: CurrentAccount, @Query({ schema: notificationQuerySchema }) query: NotificationQuery) {
     return this.notifications.list(user.id, query);
+  }
+  @Get('push-config')
+  @Header('Cache-Control', 'private, no-store')
+  pushConfig() {
+    return { enabled: pushEnabled(), vapidPublicKey: vapidConfig()?.publicKey ?? null };
   }
   @Get('settings')
   @Header('Cache-Control', 'private, no-store')
