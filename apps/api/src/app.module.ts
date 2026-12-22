@@ -1,3 +1,4 @@
+import { FlashcardsModule } from './flashcards/flashcards.module.js';
 import { GradingModule } from './grading/grading.module.js';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
@@ -45,6 +46,7 @@ import { TestsModule } from './tests/tests.module.js';
     TestsModule,
     TestAttemptsModule,
     GradingModule,
+    FlashcardsModule,
     MediaModule,
   ],
   controllers: [AppController],

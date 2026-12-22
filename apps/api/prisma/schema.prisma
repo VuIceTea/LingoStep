@@ -433,6 +433,9 @@ model FlashCard {
   user               User      @relation(fields: [user_id], references: [id])
   question           Question? @relation(fields: [source_question_id], references: [id])
 
+  reviews FlashCardReview[]
+  @@unique([user_id, source_question_id])
+  @@index([user_id, due_at])
   @@map("flashcards")
 }
 
@@ -477,4 +480,19 @@ model RetryReview {
   reviewer User @relation(fields: [reviewer_id], references: [id])
   @@unique([retry_session_id, question_id])
   @@map("retry_reviews")
+}
+
+model FlashCardReview {
+  id String @id @default(uuid()) @db.Uuid
+  flashcard_id String @db.Uuid
+  client_request_id String @db.Uuid
+  rating String
+  previous_interval_days Int
+  interval_days Int
+  reviewed_at DateTime @db.Timestamptz(3)
+  due_at DateTime @db.Timestamptz(3)
+  flashcard FlashCard @relation(fields: [flashcard_id], references: [id], onDelete: Cascade)
+  @@unique([flashcard_id, client_request_id])
+  @@index([flashcard_id, reviewed_at])
+  @@map("flashcard_reviews")
 }
