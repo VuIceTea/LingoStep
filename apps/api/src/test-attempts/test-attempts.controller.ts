@@ -1,3 +1,4 @@
+import { retryProgressQuerySchema, type RetryProgressQuery } from './retry-progress-query.dto.js';
 import { retryHistorySchema, type RetryHistoryQuery } from './retry-history.dto.js';
 import { retrySessionSchema, type RetrySessionDto } from './retry-session.dto.js';
 import { reviewQuerySchema, type ReviewQuery } from './review-query.dto.js';
@@ -236,6 +237,18 @@ export class TestAttemptsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.attempts.review(user.id, id, query.filter);
+  }
+
+  @Get(':id/retries/progress')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Thống kê tiến bộ qua các lượt ôn đã chấm' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  retryTrend(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query({ schema: retryProgressQuerySchema }) query: RetryProgressQuery,
+  ) {
+    return this.attempts.retryTrend(user.id, id, query.limit);
   }
 
   @Get(':id/retries')

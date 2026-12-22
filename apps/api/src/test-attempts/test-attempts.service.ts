@@ -1,3 +1,4 @@
+import { retryTrend } from './retry-trend.js';
 import { retryHistory } from './retry-history.js';
 import type { RetryHistoryQuery } from './retry-history.dto.js';
 import { saveRetryAnswer, submitRetry, retryResult } from './retry-progress.js';
@@ -36,6 +37,11 @@ export class TestAttemptsService {
     private readonly grading: GradingRunner,
     private readonly retryGrading: GradingService,
   ) {}
+  retryTrend(userId: string, id: string, limit: number) {
+    return this.prisma.$transaction(tx => retryTrend(tx, userId, id, limit), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
   retryHistory(userId: string, id: string, query: RetryHistoryQuery) {
     return this.prisma.$transaction(tx => retryHistory(tx, userId, id, query), {
       isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
