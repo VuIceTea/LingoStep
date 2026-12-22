@@ -433,6 +433,8 @@ model FlashCard {
   user               User      @relation(fields: [user_id], references: [id])
   question           Question? @relation(fields: [source_question_id], references: [id])
 
+  @@unique([user_id, source_question_id])
+  @@index([user_id, due_at])
   @@map("flashcards")
 }
 

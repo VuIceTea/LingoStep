@@ -1,0 +1,36 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { reviewAttempt } from '../test-attempts/review-attempt.js';
+import { cardFromQuestion } from './card-from-question.js';
+
+@Injectable()
+export class FlashcardsService {
+  constructor(private readonly prisma: PrismaService) {}
+  createFromAttempt(userId: string, attemptId: string) {
+    return this.prisma.$transaction(async tx => {
+      const review = await reviewAttempt(tx, userId, attemptId);
+      const cards = review.sections.flatMap(s => s.groups.flatMap(g => g.questions.flatMap(q => {
+        if (q.answered && q.is_correct !== false) return [];
+        const card = cardFromQuestion(q, g.prompt_md);
+        return card ? [{ user_id: userId, source_question_id: q.id, ...card, due_at: new Date(), interval_days: 0 }] : [];
+      })));
+      // Text cards cannot reproduce audio or images.
+      const textQuestions = cards.length ? await tx.question.findMany({
+        where: { id: { in: cards.map(c => c.source_question_id) }, image_id: null, questionGroup: { audio_id: null } },
+        select: { id: true },
+      }) : [];
+      const textIds = new Set(textQuestions.map(q => q.id));
+      const eligible = cards.filter(c => textIds.has(c.source_question_id));
+      const created = eligible.length ? await tx.flashCard.createMany({ data: eligible, skipDuplicates: true }) : { count: 0 };
+      return { created: created.count, eligible: eligible.length, already_exists: eligible.length - created.count };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 15000 });
+  }
+  due(userId: string, limit: number) {
+    return this.prisma.flashCard.findMany({
+      where: { user_id: userId, due_at: { lte: new Date() } },
+      orderBy: [{ due_at: 'asc' }, { id: 'asc' }], take: limit,
+      select: { id: true, front: true, back: true, source_question_id: true, due_at: true, interval_days: true },
+    });
+  }
+}
