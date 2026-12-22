@@ -315,6 +315,7 @@ model Attempt {
   enrollment        Enrollment?      @relation(fields: [enrollment_id, user_id], references: [id, user_id])
   attemptSections   AttemptSection[]
   credentials       Credential[]
+  retrySessions     RetrySession[]
 
   @@unique([user_id, client_request_id])
   @@unique([id, test_version_id])
@@ -431,4 +432,15 @@ model FlashCard {
   question           Question? @relation(fields: [source_question_id], references: [id])
 
   @@map("flashcards")
+}
+
+model RetrySession {
+  id String @id @default(uuid()) @db.Uuid
+  source_attempt_id String @db.Uuid
+  client_request_id String @db.Uuid
+  question_ids String[] @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  sourceAttempt Attempt @relation(fields: [source_attempt_id], references: [id], onDelete: Cascade)
+  @@unique([source_attempt_id, client_request_id])
+  @@map("retry_sessions")
 }

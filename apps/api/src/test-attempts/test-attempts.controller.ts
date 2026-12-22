@@ -1,3 +1,4 @@
+import { retrySessionSchema, type RetrySessionDto } from './retry-session.dto.js';
 import { reviewQuerySchema, type ReviewQuery } from './review-query.dto.js';
 import {
   autosaveSchema,
@@ -234,5 +235,46 @@ export class TestAttemptsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.attempts.review(user.id, id, query.filter);
+  }
+
+  @Get(':id/retry/:retryId')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Đọc câu hỏi của lượt ôn' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiParam({ name: 'retryId', schema: { type: 'string', format: 'uuid' } })
+  readRetry(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('retryId', ParseUUIDPipe) retryId: string,
+  ) {
+    return this.attempts.readRetry(user.id, id, retryId);
+  }
+
+  @Post(':id/retry')
+  @ApiOperation({ summary: 'Tạo lượt ôn câu sai và bỏ trống' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiCreatedResponse({ description: 'Lượt ôn và danh sách ID câu hỏi.' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi.' })
+  @ApiResponse({ status: 409, description: 'Chưa chấm xong hoặc không có câu cần ôn.' })
+  retry(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: retrySessionSchema }) dto: RetrySessionDto,
+  ) {
+    return this.attempts.retry(user.id, id, dto.clientRequestId);
+  }
+
+  @Get(':id/review/summary')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Thống kê câu đúng, sai và bỏ trống theo phần thi' })
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ description: 'Thống kê toàn bài và từng phần.' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lượt thi' })
+  @ApiResponse({ status: 409, description: 'Kết quả chưa chấm xong' })
+  summary(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.attempts.reviewSummary(user.id, id);
   }
 }

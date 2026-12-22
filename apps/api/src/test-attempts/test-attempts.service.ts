@@ -1,3 +1,5 @@
+import { createRetrySession, readRetrySession } from './retry-session.js';
+import { reviewSummary } from './review-summary.js';
 import type { ReviewQuery } from './review-query.dto.js';
 import { reviewAttempt } from './review-attempt.js';
 import { attemptResult } from './attempt-result.js';
@@ -29,6 +31,30 @@ export class TestAttemptsService {
     private readonly storage: MediaStorageService,
     private readonly grading: GradingRunner,
   ) {}
+  readRetry(userId: string, id: string, retryId: string) {
+    return this.prisma.$transaction((tx) => readRetrySession(tx, userId, id, retryId), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
+  retry(userId: string, id: string, clientRequestId: string) {
+    return this.prisma.$transaction(
+      (tx) => createRetrySession(tx, userId, id, clientRequestId),
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    ).catch(async (error: unknown) => {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2034'].includes(error.code)) {
+        return this.prisma.$transaction(
+          (tx) => createRetrySession(tx, userId, id, clientRequestId),
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+      }
+      throw error;
+    });
+  }
+  reviewSummary(userId: string, id: string) {
+    return this.prisma.$transaction((tx) => reviewSummary(tx, userId, id), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
   review(userId: string, id: string, filter: ReviewQuery['filter'] = 'all') {
     return this.prisma.$transaction(
       (tx) => reviewAttempt(tx, userId, id, filter),
