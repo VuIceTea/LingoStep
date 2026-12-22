@@ -30,6 +30,7 @@ model User {
   flashCards        FlashCard[]
   attempts          Attempt[]
   teacherReviews    TeacherReview[]
+  retryReviews      RetryReview[]
 
   @@map("users")
 }
@@ -459,6 +460,21 @@ model RetryAnswer {
   saved_at DateTime @default(now()) @db.Timestamptz(3)
   retrySession RetrySession @relation(fields: [retry_session_id], references: [id], onDelete: Cascade)
   question Question @relation(fields: [question_id], references: [id])
+  review RetryReview?
   @@id([retry_session_id, question_id])
   @@map("retry_answers")
+}
+
+model RetryReview {
+  id String @id @default(uuid()) @db.Uuid
+  retry_session_id String @db.Uuid
+  question_id String @db.Uuid
+  reviewer_id String @db.Uuid
+  awarded_points Decimal @db.Decimal(8, 2)
+  feedback String
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  answer RetryAnswer @relation(fields: [retry_session_id, question_id], references: [retry_session_id, question_id], onDelete: Cascade)
+  reviewer User @relation(fields: [reviewer_id], references: [id])
+  @@unique([retry_session_id, question_id])
+  @@map("retry_reviews")
 }

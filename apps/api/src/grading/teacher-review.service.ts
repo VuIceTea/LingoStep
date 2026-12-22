@@ -5,10 +5,15 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { reviewRetryAnswer } from './retry-review.js';
+import type { RetryReviewDto } from './retry-review.dto.js';
 import type { ReviewDto } from './teacher-review.dto.js';
 @Injectable()
 export class TeacherReviewService {
   constructor(private readonly prisma: PrismaService) {}
+  reviewRetry(reviewerId: string, retryId: string, questionId: string, dto: RetryReviewDto, admin: boolean) {
+    return this.prisma.$transaction(tx => reviewRetryAnswer(tx, reviewerId, retryId, questionId, dto, admin), { timeout: 15000 });
+  }
   async review(
     teacherId: string,
     id: string,

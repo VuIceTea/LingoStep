@@ -1,3 +1,4 @@
+import { retryHistorySchema, type RetryHistoryQuery } from './retry-history.dto.js';
 import { retrySessionSchema, type RetrySessionDto } from './retry-session.dto.js';
 import { reviewQuerySchema, type ReviewQuery } from './review-query.dto.js';
 import {
@@ -235,6 +236,17 @@ export class TestAttemptsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.attempts.review(user.id, id, query.filter);
+  }
+
+  @Get(':id/retries')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Lịch sử lượt ôn của lượt thi' })
+  retryHistory(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query({ schema: retryHistorySchema }) query: RetryHistoryQuery,
+  ) {
+    return this.attempts.retryHistory(user.id, id, query);
   }
 
   @Put(':id/retry/:retryId/answers/:questionId')
