@@ -1,25 +1,61 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { DEFAULT_NOTIFICATION_SETTINGS, type UpdateNotificationSettingsDto } from './notification-settings.dto.js';
+import { reminderLocalTime } from './reminder-local-time.js';
 import type { NotificationQuery } from './notifications.dto.js';
 
 @Injectable()
 export class NotificationsService {
   constructor(private readonly prisma: PrismaService) {}
+  async settings(userId: string) {
+    const p = await this.prisma.notificationPreference.findUnique({ where: { user_id: userId } });
+    return p ? { enabled: p.flashcard_reminders, timeZone: p.time_zone, reminderTime: p.reminder_time }
+      : { ...DEFAULT_NOTIFICATION_SETTINGS };
+  }
+  async updateSettings(userId: string, dto: UpdateNotificationSettingsDto) {
+    const data = {
+      ...(dto.enabled !== undefined && { flashcard_reminders: dto.enabled }),
+      ...(dto.timeZone !== undefined && { time_zone: dto.timeZone }),
+      ...(dto.reminderTime !== undefined && { reminder_time: dto.reminderTime }),
+      updated_at: new Date(),
+    };
+    const p = await this.prisma.notificationPreference.upsert({
+      where: { user_id: userId }, create: { user_id: userId, ...data }, update: data,
+    });
+    return { enabled: p.flashcard_reminders, timeZone: p.time_zone, reminderTime: p.reminder_time };
+  }
   async generateFlashcardReminders(now = new Date()) {
-    const day = now.toISOString().slice(0, 10);
     const due = await this.prisma.flashCard.groupBy({
       by: ['user_id'], where: { due_at: { lte: now } }, _count: { _all: true },
     });
     let created = 0;
     for (let i = 0; i < due.length; i += 500) {
-      const batch = due.slice(i, i + 500).map(row => ({
-        user_id: row.user_id, type: 'flashcards_due', day_key: day,
-        title: 'Đến hạn ôn flashcard', body: 'Bạn có thẻ ghi nhớ cần ôn hôm nay.',
-        data: { due_count_at_creation: row._count._all }, created_at: now,
-      }));
-      const result = await this.prisma.notification.createMany({ data: batch, skipDuplicates: true });
-      created += result.count;
+      const rows = due.slice(i, i + 500);
+      const prefs = await this.prisma.notificationPreference.findMany({
+        where: { user_id: { in: rows.map(r => r.user_id) } },
+      });
+      const byUser = new Map(prefs.map(p => [p.user_id, p]));
+      const batch = [];
+      for (const row of rows) {
+        const pref = byUser.get(row.user_id);
+        if (pref && !pref.flashcard_reminders) continue;
+        const zone = pref?.time_zone ?? DEFAULT_NOTIFICATION_SETTINGS.timeZone;
+        const time = pref?.reminder_time ?? DEFAULT_NOTIFICATION_SETTINGS.reminderTime;
+        let local;
+        try { local = reminderLocalTime(now, zone); }
+        catch { continue; } // Ignore invalid legacy settings.
+        if (local.time < time) continue;
+        batch.push({
+          user_id: row.user_id, type: 'flashcards_due', day_key: local.day,
+          title: 'Đến hạn ôn flashcard', body: 'Bạn có thẻ ghi nhớ cần ôn hôm nay.',
+          data: { due_count_at_creation: row._count._all, time_zone: zone }, created_at: now,
+        });
+      }
+      if (batch.length) {
+        const result = await this.prisma.notification.createMany({ data: batch, skipDuplicates: true });
+        created += result.count;
+      }
     }
     return created;
   }

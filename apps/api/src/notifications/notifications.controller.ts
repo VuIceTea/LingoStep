@@ -1,9 +1,10 @@
-import { Controller, Get, Header, Param, ParseUUIDPipe, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Patch, Query } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
+import { updateNotificationSettingsSchema, type UpdateNotificationSettingsDto } from './notification-settings.dto.js';
 import { notificationQuerySchema, type NotificationQuery } from './notifications.dto.js';
 import { NotificationsService } from './notifications.service.js';
 
@@ -18,6 +19,14 @@ export class NotificationsController {
   @ApiOperation({ summary: 'Danh sách thông báo cá nhân' })
   list(@CurrentUser() user: CurrentAccount, @Query({ schema: notificationQuerySchema }) query: NotificationQuery) {
     return this.notifications.list(user.id, query);
+  }
+  @Get('settings')
+  @Header('Cache-Control', 'private, no-store')
+  settings(@CurrentUser() user: CurrentAccount) { return this.notifications.settings(user.id); }
+  @Patch('settings')
+  updateSettings(@CurrentUser() user: CurrentAccount,
+    @Body({ schema: updateNotificationSettingsSchema }) dto: UpdateNotificationSettingsDto) {
+    return this.notifications.updateSettings(user.id, dto);
   }
   @Patch('read-all')
   @ApiOperation({ summary: 'Đánh dấu tất cả thông báo đã đọc' })
