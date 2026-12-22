@@ -31,6 +31,7 @@ model User {
   flashcardDecks    FlashcardDeck[]
   notifications     Notification[]
   notificationPreference NotificationPreference?
+  pushDevices PushDevice[]
   attempts          Attempt[]
   teacherReviews    TeacherReview[]
   retryReviews      RetryReview[]
@@ -542,4 +543,21 @@ model NotificationPreference {
   updated_at DateTime @default(now()) @db.Timestamptz(3)
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@map("notification_preferences")
+}
+
+model PushDevice {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  installation_id String @db.Uuid
+  platform String
+  provider String
+  destination Json
+  destination_hash String @unique
+  last_seen_at DateTime @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([user_id, installation_id])
+  @@index([user_id, updated_at])
+  @@map("push_devices")
 }
