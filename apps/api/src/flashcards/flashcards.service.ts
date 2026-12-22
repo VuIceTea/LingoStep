@@ -6,11 +6,17 @@ import { reviewFlashcard, flashcardReviews } from './review-flashcard.js';
 import type { FlashcardReviewDto } from './flashcard-review.dto.js';
 import { createFlashcard, getFlashcard, listFlashcards, updateFlashcard, deleteFlashcard } from './manage-flashcards.js';
 import type { CreateFlashcardDto, UpdateFlashcardDto, FlashcardListQuery } from './manage-flashcards.dto.js';
+import { flashcardStats } from './flashcard-stats.js';
 import { cardFromQuestion } from './card-from-question.js';
 
 @Injectable()
 export class FlashcardsService {
   constructor(private readonly prisma: PrismaService) {}
+  stats(userId: string, days: number) {
+    return this.prisma.$transaction(tx => flashcardStats(tx, userId, days), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
   create(userId: string, dto: CreateFlashcardDto) {
     return createFlashcard(this.prisma, userId, dto);
   }

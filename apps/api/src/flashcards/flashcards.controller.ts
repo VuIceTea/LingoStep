@@ -7,6 +7,7 @@ import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { flashcardReviewSchema, type FlashcardReviewDto } from './flashcard-review.dto.js';
 import { createFlashcardSchema, updateFlashcardSchema, flashcardListSchema, type CreateFlashcardDto, type UpdateFlashcardDto, type FlashcardListQuery } from './manage-flashcards.dto.js';
+import { flashcardStatsQuerySchema, type FlashcardStatsQuery } from './flashcard-stats.dto.js';
 import { FlashcardsService } from './flashcards.service.js';
 
 const dueQuery = z.strictObject({ limit: z.coerce.number().int().min(1).max(100).default(20) });
@@ -62,6 +63,12 @@ export class FlashcardsController {
     @Query({ schema: dueQuery }) query: z.infer<typeof dueQuery>,
   ) {
     return this.cards.reviews(user.id, id, query.limit);
+  }
+  @Get('stats')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Thống kê thẻ và lịch ôn theo ngày UTC' })
+  stats(@CurrentUser() user: CurrentAccount, @Query({ schema: flashcardStatsQuerySchema }) query: FlashcardStatsQuery) {
+    return this.cards.stats(user.id, query.days);
   }
   @Get('due')
   @Header('Cache-Control', 'private, no-store')
