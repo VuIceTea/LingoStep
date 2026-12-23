@@ -1,3 +1,4 @@
+import { runEmailSmoke } from './email-verification-smoke.mjs';
 import { runHttpSecuritySmoke } from './http-security-smoke.mjs';
 import 'dotenv/config';
 import assert from 'node:assert/strict';
@@ -28,6 +29,8 @@ try {
   if (migration.status !== 0) throw new Error('Smoke database migration failed: ' + migration.stderr);
   if (process.argv.includes('--http-only')) {
     await runHttpSecuritySmoke(url.toString());
+  } else if (process.argv.includes('--email-only')) {
+    await runEmailSmoke(url.toString());
   } else {
   const server = createServer();
   await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
