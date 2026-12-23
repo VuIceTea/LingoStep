@@ -21,7 +21,10 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "chain:local": "node scripts/chain-local.mjs",
+    "chain:deploy": "node scripts/chain-deploy.mjs",
+    "chain:smoke": "node --import tsx scripts/credential-local-smoke.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",
@@ -56,13 +59,22 @@
     "dotenv": "^18.0.10",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
+    "pg": "^8.23.1",
     "prettier": "^3.4.2",
     "prisma": "^7.10.1",
+    "solc": "0.8.24",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
     "tsx": "^4.23.16",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.2"
+  },
+  "optionalDependencies": {
+    "@foundry-rs/anvil-darwin-amd64": "1.7.1",
+    "@foundry-rs/anvil-darwin-arm64": "1.7.1",
+    "@foundry-rs/anvil-linux-amd64": "1.7.1",
+    "@foundry-rs/anvil-linux-arm64": "1.7.1",
+    "@foundry-rs/anvil-win32-amd64": "1.7.1"
   }
 }
