@@ -16,12 +16,13 @@ export class CredentialAnchorService {
       if (!lock?.locked) return null;
       const now = new Date();
       if (await tx.credentialJob.findFirst({ where: {
-        action: 'anchor', status: 'processing', next_retry_at: { gt: now },
+        action: { in: ['anchor', 'revoke'] }, status: 'processing', next_retry_at: { gt: now },
       }, select: { id: true } })) return null;
       const job = await tx.credentialJob.findFirst({
-        where: { action: 'anchor', status: { in: ['pending', 'submitted', 'processing'] },
-          credential: { status: 'pending_anchor' },
-          OR: [{ next_retry_at: null }, { next_retry_at: { lte: now } }] },
+        where: { status: { in: ['pending', 'submitted', 'processing'] },
+          OR: [{ action: 'anchor', credential: { status: 'pending_anchor' } },
+            { action: 'revoke', credential: { status: 'revoked' } }],
+          AND: [{ OR: [{ next_retry_at: null }, { next_retry_at: { lte: now } }] }] },
         orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
         select: { id: true },
       });
@@ -50,14 +51,17 @@ export class CredentialAnchorService {
       const hash = ('0x' + Buffer.from(credential.content_hash).toString('hex')) as Hex;
       if (hash.length !== 66) throw new Error('invalid_content_hash');
 
+      const action = job.action === 'revoke' ? 'revoke' : 'anchor';
       if (!job.tx_hash) {
         // Persist the destination before broadcasting so retries cannot switch chains.
-        const pinned = await this.prisma.credential.updateMany({
-          where: { id: credential.id, status: 'pending_anchor' },
-          data: { chain_id: chainId, contract_address: address },
-        });
-        if (!pinned.count) throw new Error('credential_not_pending');
-        const txHash = await chain.send(hash);
+        if (action === 'anchor') {
+          const pinned = await this.prisma.credential.updateMany({
+            where: { id: credential.id, status: 'pending_anchor' },
+            data: { chain_id: chainId, contract_address: address },
+          });
+          if (!pinned.count) throw new Error('credential_not_pending');
+        }
+        const txHash = await chain.send(action, hash);
         await this.prisma.credentialJob.updateMany({ where: lease, data: {
           tx_hash: txHash, status: 'submitted', next_retry_at: new Date(Date.now() + 15000),
           last_error: null,
@@ -66,7 +70,7 @@ export class CredentialAnchorService {
       }
 
       let confirmed = false;
-      try { confirmed = await chain.confirmed(job.tx_hash as Hex, hash); }
+      try { confirmed = await chain.confirmed(job.tx_hash as Hex, hash, action); }
       catch (error) {
         if (!(error instanceof TransactionReceiptNotFoundError)) throw error;
       }
@@ -81,8 +85,8 @@ export class CredentialAnchorService {
           status: 'confirmed', confirmed_at: new Date(), next_retry_at: null, last_error: null,
         } });
         if (!owned.count) return;
-        await tx.credential.updateMany({ where: { id: credential.id, status: 'pending_anchor' },
-          data: { status: 'anchored' } });
+        if (action === 'anchor') await tx.credential.updateMany({ where: { id: credential.id, status: 'pending_anchor' },
+          data: { status: 'anchored', updated_at: new Date() } });
       });
     } catch (error) {
       const code = error instanceof Error && ['chain_mismatch', 'chain_configuration_changed',

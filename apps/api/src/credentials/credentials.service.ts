@@ -4,6 +4,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { progressPercent } from '../lessons/course-learning.js';
 import { signCredential, verifyCredential } from './credential-signing.js';
+import { verifyCredentialOnChain } from './credential-chain.js';
 
 const publicFields = { id: true, public_code: true, status: true, issued_at: true, revoked_at: true,
   chain_id: true, contract_address: true, enrollment_id: true } as const;
@@ -70,6 +71,34 @@ export class CredentialsService {
       }
     }
   }
+
+  async revoke(id: string, adminId: string, reason: string) {
+    return this.prisma.$transaction(async tx => {
+      // Serialize revocation with the worker's update that pins the destination.
+      await tx.$queryRaw`SELECT id FROM credentials WHERE id = ${id}::uuid FOR UPDATE`;
+      const row = await tx.credential.findUnique({ where: { id } });
+      if (!row) throw new NotFoundException('Không tìm thấy giấy xác nhận.');
+      const select = { id: true, status: true, revoked_at: true, revoked_by_id: true, revocation_reason: true } as const;
+      if (row.status === 'revoked') return tx.credential.findUniqueOrThrow({ where: { id }, select });
+      if (!['pending_anchor', 'anchored'].includes(row.status))
+        throw new ConflictException('Không thể thu hồi giấy xác nhận ở trạng thái này.');
+      const result = await tx.credential.update({ where: { id }, select, data: {
+        status: 'revoked', revoked_at: new Date(), revoked_by_id: adminId,
+        revocation_reason: reason, updated_at: new Date(),
+      } });
+      await tx.credentialJob.updateMany({ where: { credential_id: id, action: 'anchor',
+        status: { in: ['pending', 'processing', 'submitted'] } },
+        data: { status: 'cancelled', next_retry_at: null } });
+      if (row.chain_id !== null && row.contract_address) {
+        await tx.credentialJob.upsert({ where: { credential_id_action: { credential_id: id, action: 'revoke' } },
+          create: { credential_id: id, action: 'revoke', status: 'pending', retry_count: 0, confirmed_at: null },
+          update: {},
+        });
+      }
+      return result;
+    });
+  }
+
   async mine(userId: string) {
     const rows = await this.prisma.credential.findMany({
       where: { enrollment: { user_id: userId } }, select: publicFields,
@@ -85,9 +114,11 @@ export class CredentialsService {
     if (!row) throw new NotFoundException('Không tìm thấy chứng chỉ.');
     const payload = verifyCredential(row.signed_payload, row.content_hash, row.signing_key_id);
     const valid = !!payload && payload.credentialId === row.id && payload.publicCode === code;
-    if (!valid || !payload) return { public_code: code, signature_valid: false, status: 'unverifiable' };
+    if (!valid || !payload) return { public_code: code, signature_valid: false, valid: false, chain_status: 'not_checked', status: 'unverifiable' };
+    const chainStatus = await verifyCredentialOnChain(row.chain_id, row.contract_address, row.content_hash);
     return {
       public_code: code, signature_valid: true, status: row.status, revoked: !!row.revoked_at,
+      chain_status: chainStatus, valid: row.status === 'anchored' && !row.revoked_at && chainStatus === 'anchored',
       recipient_name: payload.recipientName, course_title: payload.courseTitle, issued_at: payload.issuedAt,
       content_hash: Buffer.from(row.content_hash).toString('hex'),
       chain_id: row.chain_id?.toString() ?? null, contract_address: row.contract_address,

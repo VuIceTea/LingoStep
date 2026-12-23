@@ -37,6 +37,8 @@ model User {
   teacherReviews    TeacherReview[]
   retryReviews      RetryReview[]
 
+  revokedCredentials Credential[] @relation("CredentialRevoker")
+
   @@map("users")
 }
 
@@ -395,6 +397,8 @@ model Credential {
   chain_id              BigInt?
   contract_address      String?
   issued_at             DateTime?
+  revoked_by_id         String?   @db.Uuid
+  revocation_reason     String?
   revoked_at            DateTime?
   created_at            DateTime  @default(now()) @db.Timestamptz(3)
   updated_at            DateTime  @default(now()) @db.Timestamptz(3)
@@ -402,6 +406,7 @@ model Credential {
   enrollment        Enrollment @relation(fields: [enrollment_id], references: [id])
   qualifyingAttempt Attempt?   @relation(fields: [qualifying_attempt_id, enrollment_id], references: [id, enrollment_id])
 
+  revoker User? @relation("CredentialRevoker", fields: [revoked_by_id], references: [id], onDelete: SetNull)
   credentialJobs CredentialJob[]
 
   @@unique([enrollment_id])
