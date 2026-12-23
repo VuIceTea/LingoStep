@@ -13,6 +13,8 @@ import {
   AuthenticationModule,
 } from '@nestjs/authentication';
 import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { requireJwtSecret } from './config/http-security.config.js';
 import { RolesGuard } from './common/guards/roles.guard.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 import { CoursesModule } from './courses/courses.module.js';
@@ -26,10 +28,7 @@ import { TestsModule } from './tests/tests.module.js';
     AuthenticationModule.forRootAsync({
       globalGuard: false,
       useFactory: () => {
-        const key = process.env.JWT_SECRET;
-        if (!key) {
-          throw new Error('JWT is required');
-        }
+        const key = requireJwtSecret(process.env.JWT_SECRET, process.env.NODE_ENV === 'production');
         return {
           accessToken: { key, ttl: '15m' },
           refreshToken: {
@@ -39,6 +38,10 @@ import { TestsModule } from './tests/tests.module.js';
         };
       },
     }),
+    ThrottlerModule.forRoot([{
+      ttl: 60000, limit: 120,
+      skipIf: () => process.env.NODE_ENV === 'test' || !!process.env.VITEST,
+    }]),
     PrismaModule,
     ExamTypesModule,
     AuthModule,
@@ -56,6 +59,7 @@ import { TestsModule } from './tests/tests.module.js';
   controllers: [AppController],
   providers: [
     AppService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     {
       provide: APP_GUARD,
       useExisting: AuthenticationGuard,

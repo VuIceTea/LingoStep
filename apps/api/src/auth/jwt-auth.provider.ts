@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from "@nestjs/authentication";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { z } from 'zod';
 
 export type CurrentAccount = {
     id: string,
@@ -20,11 +21,13 @@ export class JwtAuthProvider extends JwtBearerProvider<CurrentAccount> {
         registry.registerProvider(this)
     }
 
-    async validate({ sub }: JwtClaims): Promise<CurrentAccount | null> {
-        if (!sub) return null;
+    async validate({ sub, sessionKey }: JwtClaims): Promise<CurrentAccount | null> {
+        if (!z.uuid().safeParse(sub).success || !z.uuid().safeParse(sessionKey).success) return null;
 
         const user = await this.prisma.user.findFirst({
-            where: { id: sub, status: 'active' },
+            where: { id: sub, status: 'active', sessions: { some: {
+                session_key: sessionKey as string, revoked_at: null, expires_at: { gt: new Date() },
+            } } },
             select: {
                 id: true,
                 email: true,

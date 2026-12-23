@@ -1,4 +1,6 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { RegisterDto } from './dto/register.dto.js';
@@ -61,12 +63,15 @@ export class AuthService {
 
         return this.tokenService.issue(user.id, {
             method: 'password',
+            claims: { sessionKey: randomUUID() },
         });
     }
 
     async refresh(dto: RefreshTokenDto) {
         return this.tokenService.refresh(dto.refreshToken, {
             claims: async (claims, userId) => {
+                if (!z.uuid().safeParse(claims?.sessionKey).success)
+                    throw new UnauthorizedException('Phiên đăng nhập cần được tạo lại.');
                 const user = await this.prisma.user.findFirst({
                     where: {
                         id: userId,

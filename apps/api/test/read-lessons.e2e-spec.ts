@@ -79,7 +79,7 @@ describe('Lesson reads (e2e)', () => {
     for (const account of accounts) {
       const token = await app
         .get(TokenService)
-        .issue(account.id, { method: 'password' });
+        .issue(account.id, { method: 'password', claims: { sessionKey: randomUUID() } });
       tokens.set(account.roles[0].role, token.accessToken);
     }
   });

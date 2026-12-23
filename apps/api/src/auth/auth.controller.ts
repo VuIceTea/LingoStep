@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service.js';
 import type { RegisterDto } from './dto/register.dto.js';
 import { registerSchema } from './dto/register.dto.js';
@@ -31,11 +32,13 @@ const invalidRefreshBody = badRequest('Cần truyền refreshToken hợp lệ.',
 ]);
 
 @ApiTags('Authentication')
+@Throttle({ default: { limit: 30, ttl: 60000 } })
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('register')
   @ApiOperation({
     summary: 'Đăng ký tài khoản',
@@ -61,6 +64,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('login')
   @HttpCode(200)
   @ApiOperation({

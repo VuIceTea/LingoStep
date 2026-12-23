@@ -73,7 +73,7 @@ describe('Admin lesson writes', () => {
     for (const account of accounts) {
       const { accessToken } = await app
         .get(TokenService)
-        .issue(account.id, { method: 'password' });
+        .issue(account.id, { method: 'password', claims: { sessionKey: randomUUID() } });
       tokens.set(account.roles[0].role, accessToken);
     }
   });

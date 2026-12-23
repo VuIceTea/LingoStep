@@ -55,6 +55,7 @@ model UserRole {
 model Session {
   id             String         @id @default(uuid()) @db.Uuid
   family_id      String         @unique
+  session_key    String?        @unique @db.Uuid
   user_id        String         @db.Uuid
   expires_at     DateTime       @db.Timestamptz(3)
   revoked_at     DateTime?      @db.Timestamptz(3)
