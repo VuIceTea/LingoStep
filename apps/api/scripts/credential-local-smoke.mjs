@@ -1,3 +1,4 @@
+import { runHttpSecuritySmoke } from './http-security-smoke.mjs';
 import 'dotenv/config';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -25,6 +26,9 @@ try {
     cwd: new URL('..', import.meta.url), env: { ...process.env, DATABASE_URL: url.toString() }, encoding: 'utf8',
   });
   if (migration.status !== 0) throw new Error('Smoke database migration failed: ' + migration.stderr);
+  if (process.argv.includes('--http-only')) {
+    await runHttpSecuritySmoke(url.toString());
+  } else {
   const server = createServer();
   await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
   const port = server.address().port;
@@ -84,6 +88,7 @@ try {
   assert.equal(verified.chain_status, 'revoked');
   assert.equal(verified.valid, false);
   console.log('PASS: deploy, issue, anchor, verify, revoke and on-chain verification');
+  }
 } finally {
   if (prisma) await prisma.$disconnect();
   if (child && child.exitCode === null) child.kill();

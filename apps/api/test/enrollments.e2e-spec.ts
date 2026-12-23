@@ -77,7 +77,7 @@ describe('Enrollments (e2e)', () => {
       accounts.map(
         async (a) =>
           'Bearer ' +
-          (await tokens.issue(a.id, { method: 'password' })).accessToken,
+          (await tokens.issue(a.id, { method: 'password', claims: { sessionKey: randomUUID() } })).accessToken,
       ),
     );
   });

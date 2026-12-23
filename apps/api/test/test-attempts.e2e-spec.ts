@@ -149,8 +149,8 @@ describe('Attempt lifecycle (e2e)', () => {
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
     const tokens = app.get(TokenService);
-    token = (await tokens.issue(owner, { method: 'password' })).accessToken;
-    otherToken = (await tokens.issue(other, { method: 'password' }))
+    token = (await tokens.issue(owner, { method: 'password', claims: { sessionKey: randomUUID() } })).accessToken;
+    otherToken = (await tokens.issue(other, { method: 'password', claims: { sessionKey: randomUUID() } }))
       .accessToken;
   });
   afterAll(async () => app?.close());

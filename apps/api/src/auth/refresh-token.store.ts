@@ -6,6 +6,7 @@ import {
 } from '@nestjs/authentication';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { z } from 'zod';
 
 @Injectable()
 export class PrismaRefreshTokenStore implements RefreshTokenStore {
@@ -51,6 +52,7 @@ export class PrismaRefreshTokenStore implements RefreshTokenStore {
                 create: {
                     family_id: record.familyId,
                     user_id: record.userId,
+                    session_key: z.uuid().safeParse(record.claims?.sessionKey).success ? record.claims!.sessionKey as string : null,
                     expires_at: record.familyExpiresAt,
                     created_at: record.createdAt,
                 },

@@ -63,11 +63,11 @@ describe('Course management (e2e)', () => {
     await app.init();
 
     const tokens = app.get(TokenService);
-    adminToken = (await tokens.issue(accounts[0].id, { method: 'password' }))
+    adminToken = (await tokens.issue(accounts[0].id, { method: 'password', claims: { sessionKey: randomUUID() } }))
       .accessToken;
-    teacherToken = (await tokens.issue(accounts[2].id, { method: 'password' }))
+    teacherToken = (await tokens.issue(accounts[2].id, { method: 'password', claims: { sessionKey: randomUUID() } }))
       .accessToken;
-    studentToken = (await tokens.issue(accounts[1].id, { method: 'password' }))
+    studentToken = (await tokens.issue(accounts[1].id, { method: 'password', claims: { sessionKey: randomUUID() } }))
       .accessToken;
   });
 

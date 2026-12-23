@@ -1,4 +1,5 @@
 import { Controller, Get, Header, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { credentialCodeSchema } from './dto/verify-credential.dto.js';
@@ -24,6 +25,7 @@ export class CredentialsController {
   @Header('Cache-Control', 'private, no-store')
   mine(@CurrentUser() user: CurrentAccount) { return this.credentials.mine(user.id); }
   @Public()
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Get('verify/:code')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Xác minh chữ ký và trạng thái chứng chỉ' })
