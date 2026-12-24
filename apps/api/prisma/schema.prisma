@@ -12,7 +12,30 @@ datasource db {
   provider = "postgresql"
 }
 
+model SocialIdentity {
+  provider String
+  subject String
+  user_id String @db.Uuid
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([provider, subject])
+  @@unique([user_id, provider])
+  @@map("social_identities")
+}
+
+model PasswordReset {
+  user_id String @id @db.Uuid
+  token_hash String @unique
+  email String
+  expires_at DateTime @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
+}
+
 model User {
+  passwordReset PasswordReset?
+  socialIdentities SocialIdentity[]
   id                String          @id @default(uuid()) @db.Uuid
   email             String          @unique
   password_hash     String

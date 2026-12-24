@@ -2,7 +2,15 @@ import { useState, useEffect, useRef } from 'react';
 import type { OpenPanel } from './catalog';
 import { catalog, words } from './catalog';
 import { policies } from './policies';
-export function Panel({ name, open }: { name: string; open: OpenPanel }) {
+export function Panel({
+  name,
+  open,
+  signedIn = false,
+}: {
+  signedIn?: boolean;
+  name: string;
+  open: OpenPanel;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0),
     [back, flip] = useState(false),
@@ -11,8 +19,7 @@ export function Panel({ name, open }: { name: string; open: OpenPanel }) {
     ref.current?.showModal();
   }, []);
   const policy = policies[name as keyof typeof policies],
-    item = catalog[Number(name)],
-    register = name === 'register';
+    item = catalog[Number(name)];
   const close = () => ref.current?.close();
   let title, body;
   if (policy) {
@@ -43,9 +50,11 @@ export function Panel({ name, open }: { name: string; open: OpenPanel }) {
         <p>{item.summary}</p>
         <p>{item.description}</p>
         <small>Minh họa · Chưa mở bán hoặc thu phí</small>
-        <button className="cta" onClick={() => open('login')}>
-          {item.cover ? 'Đăng nhập để ghi danh' : 'Đăng nhập để làm bài'}
-        </button>
+        {!signedIn && (
+          <button className="cta" onClick={() => open('login')}>
+            {item.cover ? 'Đăng nhập để ghi danh' : 'Đăng nhập để làm bài'}
+          </button>
+        )}
       </>
     );
   } else if (name === 'flash') {
@@ -89,40 +98,7 @@ export function Panel({ name, open }: { name: string; open: OpenPanel }) {
         <p role="status">{message}</p>
       </>
     );
-  } else if (name === 'done') {
-    title = 'Hoàn tất xem thử';
-    body = (
-      <>
-        <p>
-          Khi kết nối backend, bạn sẽ được chuyển đến khu vực học tập sau khi
-          đăng nhập.
-        </p>
-        <button className="cta" onClick={close}>
-          Về trang chủ
-        </button>
-      </>
-    );
-  } else {
-    title = register ? 'Đăng ký' : 'Đăng nhập';
-    body = (
-      <>
-        <p>Đây là màn hình minh họa. Hãy dùng thông tin mẫu.</p>
-        {register && (
-          <input aria-label="Tên hiển thị" value="Mai Phạm" readOnly />
-        )}
-        <input aria-label="Email" value="mai@example.com" readOnly />
-        <input aria-label="Mật khẩu" value="••••••••" readOnly />
-        <button className="cta" onClick={() => open('done')}>
-          {title}
-        </button>
-        <button onClick={() => open(register ? 'login' : 'register')}>
-          {register
-            ? 'Đã có tài khoản? Đăng nhập'
-            : 'Chưa có tài khoản? Đăng ký'}
-        </button>
-      </>
-    );
-  }
+  } else return null;
   return (
     <dialog
       ref={ref}

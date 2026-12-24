@@ -1,3 +1,4 @@
+import './home.css';
 import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'LingoStep • Học tiếng Anh và luyện thi',

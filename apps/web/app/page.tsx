@@ -1,5 +1,5 @@
 'use client';
-import './home.css';
+import { useEffect } from 'react';
 import { useState } from 'react';
 import { Header } from './home/header';
 import { Banner } from './home/banner';
@@ -7,7 +7,32 @@ import { Footer } from './home/footer';
 import { Panel } from './home/panel';
 import { catalog } from './home/catalog';
 export default function Home() {
-  const [panel, open] = useState(''),
+  const [account, setAccount] = useState<{ displayName: string } | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    })
+      .then(async (res) => {
+        if (res.ok) {
+          const user = await res.json();
+          if (active) setAccount(user);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+  function open(name: string) {
+    if (name === 'login' || name === 'register') {
+      location.assign('/' + name);
+      return;
+    }
+    setPanel(name);
+  }
+  const [panel, setPanel] = useState(''),
     [filter, setFilter] = useState('Tất cả');
   function choose(type: string) {
     setFilter(type);
@@ -15,7 +40,7 @@ export default function Home() {
   }
   return (
     <>
-      <Header open={open} />
+      <Header open={open} user={account} />
       <main>
         <Banner open={open} blocked={!!panel} />
         <section className="wrap section">
@@ -46,7 +71,9 @@ export default function Home() {
         <section className="wrap section" id="courses">
           <div className="line">
             <h2>Khám phá khóa học</h2>
-            <button onClick={() => open('register')}>Tạo tài khoản</button>
+            {!account && (
+              <button onClick={() => open('register')}>Tạo tài khoản</button>
+            )}
           </div>
           <div className="filters">
             {['Tất cả', 'IELTS', 'TOEIC'].map((type) => (
@@ -230,18 +257,20 @@ export default function Home() {
             </article>
           </div>
         </section>
-        <div className="wrap end">
-          <div>
-            <h2>Sẵn sàng cho bài học đầu tiên?</h2>
-            <p>Tạo tài khoản để lưu tiến độ học và xem lại câu sai.</p>
+        {!account && (
+          <div className="wrap end">
+            <div>
+              <h2>Sẵn sàng cho bài học đầu tiên?</h2>
+              <p>Tạo tài khoản để lưu tiến độ học và xem lại câu sai.</p>
+            </div>
+            <button className="cta" onClick={() => open('register')}>
+              Đăng ký học →
+            </button>
           </div>
-          <button className="cta" onClick={() => open('register')}>
-            Đăng ký học →
-          </button>
-        </div>
+        )}
       </main>
       <Footer open={open} />
-      {panel && <Panel name={panel} open={open} />}
+      {panel && <Panel signedIn={!!account} name={panel} open={open} />}
     </>
   );
 }
