@@ -1,0 +1,75 @@
+export type Account = {
+  displayName: string;
+  email: string;
+  emailVerified: boolean;
+  roles: string[];
+};
+export type Lesson = {
+  id: string;
+  title: string;
+  position: number;
+  is_required: boolean;
+};
+export type Course = {
+  course_id: string;
+  title: string;
+  exam: string;
+  progress_percent: number;
+  total: number;
+  completed: number;
+  resume_lesson: Lesson | null;
+  duration: number | null;
+  last_viewed: unknown;
+};
+export type Attempt = {
+  id: string;
+  title: string;
+  date: string;
+  seconds: number;
+  score: string | null;
+};
+export type HomeData = {
+  today: string;
+  days: string[];
+  minutes: number;
+  goal: number;
+  streak: number;
+  due: number;
+  history: Attempt[];
+  recent_courses: Course[];
+  total_courses: number;
+};
+export type News = {
+  unread: number;
+  items: { id: string; title: string; body: string; read_at: string | null }[];
+};
+export async function request<T = unknown>(
+  path: string,
+  method = 'GET',
+  body?: unknown,
+): Promise<T> {
+  const r = await fetch('/api/auth/student', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path, method, body }),
+  });
+  if (r.status === 401) {
+    location.replace('/login');
+    throw new Error('Phiên đăng nhập đã hết hạn.');
+  }
+  if (!r.ok)
+    throw new Error(
+      r.status === 429
+        ? 'Bạn thao tác quá nhanh. Vui lòng thử lại sau.'
+        : r.status === 409
+          ? 'Dữ liệu đã thay đổi hoặc bạn đã đăng ký khóa học này.'
+          : r.status === 404
+            ? 'Không tìm thấy nội dung.'
+            : r.status === 403
+              ? 'Bạn chưa có quyền truy cập nội dung này.'
+              : r.status === 400
+                ? 'Thông tin chưa hợp lệ hoặc liên kết đã hết hạn.'
+                : 'Không kết nối được dịch vụ. Vui lòng thử lại.',
+    );
+  return r.json();
+}

@@ -1,0 +1,149 @@
+import { useState, useEffect, useRef } from 'react';
+import { Icon } from './icons';
+import { request, type Account, type News } from './client';
+export function Tools({
+  account,
+  open,
+  logout,
+}: {
+  account: Account;
+  open: (s: string) => void;
+  logout: () => void;
+}) {
+  const [popup, set] = useState(''),
+    [news, update] = useState<News>(),
+    [error, warn] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  async function load() {
+    try {
+      update(await request<News>('notifications'));
+      warn(false);
+    } catch {
+      warn(true);
+    }
+  }
+  useEffect(() => {
+    void load();
+    function outside(e: Event) {
+      if (!root.current?.contains(e.target as Node)) set('');
+    }
+    function key(e: KeyboardEvent) {
+      if (e.key === 'Escape') set('');
+    }
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', key);
+    };
+  }, []);
+  const name = account.displayName;
+  return (
+    <div className="tools" ref={root}>
+      <button
+        className="bell"
+        aria-label="Thông báo"
+        aria-expanded={popup === 'news'}
+        onClick={() => {
+          if (popup !== 'news') void load();
+          set(popup === 'news' ? '' : 'news');
+        }}
+      >
+        <Icon name="bell" size={24} />
+        {!!news?.unread && <i />}
+      </button>
+      <button
+        className="avatar"
+        aria-label="Menu tài khoản"
+        aria-expanded={popup === 'profile'}
+        onClick={() => set(popup === 'profile' ? '' : 'profile')}
+      >
+        <b className="initials">
+          {name
+            .trim()
+            .split(/\s+/)
+            .slice(-2)
+            .map((n) => n[0])
+            .join('')
+            .toUpperCase()}
+        </b>
+        <span>{name.split(' ').slice(-2).join(' ').slice(0, 15)}</span>
+        <Icon name="down" size={16} />
+      </button>
+      {popup === 'profile' && (
+        <div id="profile" className="popup" onClick={() => set('')}>
+          <strong>{name}</strong>
+          <small>Học viên</small>
+          <button onClick={() => open('settings')}>
+            <Icon name="user" />
+            Cài đặt tài khoản
+          </button>
+          <a href="#history">
+            <Icon name="chart" /> Lịch sử luyện thi
+          </a>
+          <button onClick={logout}>
+            <Icon name="out" /> Đăng xuất
+          </button>
+        </div>
+      )}
+      {popup === 'news' && (
+        <div id="news" className="popup">
+          <strong>Thông báo</strong>
+          {!account.emailVerified && (
+            <button
+              onClick={() => {
+                open('settings');
+                set('');
+              }}
+            >
+              <Icon name="mail" />
+              Xác minh địa chỉ email
+            </button>
+          )}
+          {error ? (
+            <button onClick={load}>Tải lại thông báo</button>
+          ) : !news ? (
+            <small>Đang tải…</small>
+          ) : !news.items.length ? (
+            <small>Chưa có thông báo mới.</small>
+          ) : (
+            news.items.map((n) => (
+              <button
+                key={n.id}
+                onClick={async () => {
+                  try {
+                    await request('notifications/' + n.id + '/read', 'PATCH');
+                    await load();
+                  } catch {
+                    warn(true);
+                  }
+                }}
+              >
+                <span>
+                  {!n.read_at && '● '}
+                  {n.title}
+                  <small>{n.body}</small>
+                </span>
+              </button>
+            ))
+          )}
+          {!!news?.unread && (
+            <button
+              id="read"
+              onClick={async () => {
+                try {
+                  await request('notifications/read-all', 'PATCH');
+                  await load();
+                } catch {
+                  warn(true);
+                }
+              }}
+            >
+              Đánh dấu tất cả đã đọc
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

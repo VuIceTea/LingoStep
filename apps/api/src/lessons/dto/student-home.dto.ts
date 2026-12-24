@@ -1,0 +1,41 @@
+import { z } from 'zod';
+import { learningDashboard } from './dashboard.response.js';
+export const goalSchema = z.strictObject({
+  minutes: z.union([
+    z.literal(15),
+    z.literal(30),
+    z.literal(45),
+    z.literal(60),
+  ]),
+});
+export type GoalDto = z.infer<typeof goalSchema>;
+export const minuteSchema = z.union([
+  z.strictObject({ lessonId: z.uuid() }),
+  z.strictObject({ cardId: z.uuid() }),
+]);
+export type MinuteDto = z.infer<typeof minuteSchema>;
+export const studentHome = learningDashboard.extend({
+  recent_courses: learningDashboard.shape.recent_courses.element
+    .extend({
+      exam: z.string(),
+      total: z.number(),
+      completed: z.number(),
+      duration: z.number().nullable(),
+    })
+    .array(),
+  due: z.number(),
+  goal: z.number(),
+  minutes: z.number(),
+  streak: z.number(),
+  today: z.iso.date(),
+  days: z.array(z.iso.date()),
+  history: z.array(
+    z.object({
+      id: z.uuid(),
+      title: z.string(),
+      date: z.iso.datetime(),
+      seconds: z.number(),
+      score: z.string().nullable(),
+    }),
+  ),
+});

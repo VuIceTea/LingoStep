@@ -1,0 +1,50 @@
+import { Body, Controller, Get, Post, Put, HttpCode } from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiOkResponse,
+  ApiOperation,
+} from '@nestjs/swagger';
+import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
+import { Roles } from '../common/decorators/role.decorator.js';
+import { Role } from '../common/enums/role.enum.js';
+import {
+  goalSchema,
+  minuteSchema,
+  studentHome,
+  type GoalDto,
+  type MinuteDto,
+} from './dto/student-home.dto.js';
+import { StudentHomeService } from './student-home.service.js';
+
+@ApiBearerAuth()
+@ApiTags('Learning Dashboard')
+@Roles(Role.STUDENT)
+@Controller('me/dashboard')
+export class StudentHomeController {
+  constructor(private readonly home: StudentHomeService) {}
+  @Get('home')
+  @ApiOkResponse({ standardSchema: studentHome })
+  @ApiOperation({ summary: 'Trang chủ học viên theo giờ Việt Nam' })
+  read(@CurrentUser() u: CurrentAccount) {
+    return this.home.read(u.id);
+  }
+  @Put('goal')
+  @ApiOperation({ summary: 'Đặt mục tiêu số phút học mỗi ngày' })
+  goal(
+    @CurrentUser() u: CurrentAccount,
+    @Body({ schema: goalSchema }) dto: GoalDto,
+  ) {
+    return this.home.goal(u.id, dto.minutes);
+  }
+  @Post('minute')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Ghi nhận một phút xem bài hoặc ôn thẻ' })
+  minute(
+    @CurrentUser() u: CurrentAccount,
+    @Body({ schema: minuteSchema }) dto: MinuteDto,
+  ) {
+    return this.home.minute(u.id, dto);
+  }
+}

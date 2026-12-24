@@ -33,7 +33,20 @@ model PasswordReset {
   @@map("password_resets")
 }
 
+model StudyDay {
+  user_id String @db.Uuid
+  day DateTime @db.Date
+  minutes Int @default(0)
+  last_tick DateTime @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, day])
+  @@map("study_days")
+}
+
 model User {
+  goal_minutes Int @default(30)
+  studyDays StudyDay[]
   passwordReset PasswordReset?
   socialIdentities SocialIdentity[]
   id                String          @id @default(uuid()) @db.Uuid
