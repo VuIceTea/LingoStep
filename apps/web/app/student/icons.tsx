@@ -1,0 +1,61 @@
+const paths = {
+  bell: 'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 2v1',
+  down: 'm6 9 6 6 6-6',
+  arrow: 'M3 12h17m-6-6 6 6-6 6',
+  date: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  check: 'm5 12 4 4L19 6',
+  head: 'M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H5q-2 0-2-2zm18 0h-4v7h2q2 0 2-2Z',
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  mail: 'M3 5h18v14H3ZM3 6l9 7 9-7',
+  next: 'm9 6 6 6-6 6',
+  edit: 'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
+  book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
+  user: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 6 0 0 1 16 0v2',
+  out: 'M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5',
+  chart: 'M5 20v-7m7 7V4m7 16V9',
+  close: 'M5 5l14 14M19 5 5 19',
+};
+export function Fire() {
+  return (
+    <svg viewBox="0 0 70 82" width="62" aria-hidden="true">
+      <defs>
+        <linearGradient id="hot" x2=".3" y2="1">
+          <stop stop-color="#ffac31" />
+          <stop offset="1" stop-color="#ff5424" />
+        </linearGradient>
+      </defs>
+      <path
+        fill="url(#hot)"
+        d="M31 1Q49 11 51 32Q57 29 58 20C87 63 54 81 34 81 6 81-11 50 13 25Q12 35 19 38C30 26 36 16 31 1"
+      />
+      <path
+        fill="#ffda52"
+        d="M34 36C38 50 53 52 49 67 46 82 22 82 19 66Q16 58 25 48L26 56Q36 46 34 36"
+      />
+    </svg>
+  );
+}
+export function Icon({
+  name,
+  size = 19,
+}: {
+  name: keyof typeof paths;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}

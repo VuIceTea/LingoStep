@@ -1,3 +1,5 @@
+import { StudentHomeController } from './student-home.controller.js';
+import { StudentHomeService } from './student-home.service.js';
 import { MediaModule } from '../media/media.module.js';
 import { Module } from '@nestjs/common';
 import { EnrollmentsModule } from '../enrollments/enrollments.module.js';
@@ -13,11 +15,17 @@ import { LessonsService } from './lessons.service.js';
 @Module({
   imports: [PrismaModule, EnrollmentsModule, MediaModule],
   controllers: [
+    StudentHomeController,
     LessonsController,
     AdminLessonsController,
     LessonProgressController,
     DashboardController,
   ],
-  providers: [LessonsService, LessonProgressService, DashboardService],
+  providers: [
+    StudentHomeService,
+    LessonsService,
+    LessonProgressService,
+    DashboardService,
+  ],
 })
 export class LessonsModule {}

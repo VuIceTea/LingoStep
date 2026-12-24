@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
+import { Tools } from '../student/tools';
+import type { Account } from '../student/client';
 import type { OpenPanel } from './catalog';
 export function Header({
   open,
   user,
 }: {
   open: OpenPanel;
-  user: { displayName: string } | null;
+  user: Account | null;
 }) {
   async function logout() {
     try {
@@ -75,16 +77,20 @@ export function Header({
           >
             Khóa học
           </a>
-          <a
-            className={active === 'tests' ? 'active' : ''}
-            aria-current={active === 'tests' ? 'location' : undefined}
-            href="#tests"
-          >
-            Luyện thi
-          </a>
+          {user?.roles.includes('student') ? (
+            <button onClick={() => open('exam')}>Luyện thi</button>
+          ) : (
+            <a
+              className={active === 'tests' ? 'active' : ''}
+              aria-current={active === 'tests' ? 'location' : undefined}
+              href="#tests"
+            >
+              Luyện thi
+            </a>
+          )}
           <button onClick={() => open('flash')}>Flashcard</button>
           <button onClick={() => open('verify')}>Tra cứu</button>
-          {user ? (
+          {user?.roles.includes('student') ? null : user ? (
             <button className="mobile-login" onClick={logout}>
               Đăng xuất
             </button>
@@ -95,7 +101,10 @@ export function Header({
           )}
         </nav>
         <div className="actions">
-          {user ? (
+          {user?.roles.includes('student') && (
+            <Tools account={user} open={open} logout={logout} />
+          )}
+          {user?.roles.includes('student') ? null : user ? (
             <>
               <span className="user-name">{user.displayName}</span>
               <button className="cta" onClick={logout}>

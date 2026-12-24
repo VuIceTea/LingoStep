@@ -1,5 +1,11 @@
 import type { OpenPanel } from './catalog';
-export function Footer({ open }: { open: OpenPanel }) {
+export function Footer({
+  open,
+  student = false,
+}: {
+  open: OpenPanel;
+  student?: boolean;
+}) {
   return (
     <footer id="footer">
       <div className="wrap footgrid">
@@ -33,7 +39,11 @@ export function Footer({ open }: { open: OpenPanel }) {
         <section>
           <h3>Khám phá</h3>
           <a href="#courses">Khóa học</a>
-          <a href="#tests">Thư viện đề thi</a>
+          {student ? (
+            <button onClick={() => open('exam')}>Thư viện đề thi</button>
+          ) : (
+            <a href="#tests">Thư viện đề thi</a>
+          )}
           <button onClick={() => open('flash')}>Flashcard</button>
           <button onClick={() => open('verify')}>Tra cứu giấy xác nhận</button>
         </section>

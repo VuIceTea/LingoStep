@@ -1,0 +1,78 @@
+import type { NextRequest } from 'next/server';
+import { api, origin, json, authenticated } from '../session';
+const routes: Record<string, string[]> = {
+  GET: [
+    'me/dashboard/home',
+    'notifications',
+    'courses?limit=50',
+    'tests?limit=50',
+    'flashcards/due',
+    'tests/:id',
+    'courses/:id/lessons',
+    'courses/:id/lessons/:id',
+    'courses/:id/lessons/:id/media-url',
+  ],
+  POST: [
+    'me/dashboard/minute',
+    'enrollments',
+    'flashcards',
+    'flashcards/:id/review',
+    'me/email-verification',
+    'auth/verify-email',
+  ],
+  PUT: [
+    'me/dashboard/goal',
+    'courses/:id/lessons/:id/view',
+    'courses/:id/lessons/:id/complete',
+  ],
+  PATCH: ['notifications/read-all', 'notifications/:id/read'],
+};
+export async function POST(req: NextRequest) {
+  if (
+    req.headers.get('origin') !== origin ||
+    !req.headers.get('content-type')?.startsWith('application/json')
+  )
+    return json({}, 403);
+  const {
+    path,
+    method = 'GET',
+    body,
+  } = (await req.json().catch(() => null)) ?? {};
+  if (
+    typeof path !== 'string' ||
+    typeof method !== 'string' ||
+    !Object.hasOwn(routes, method) ||
+    path.includes(':')
+  )
+    return json({}, 400);
+  const key = path.replace(
+    /\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}(?=\/|$)/gi,
+    '/:id',
+  );
+  if (
+    !routes[method].includes(key) &&
+    !(
+      method === 'GET' &&
+      /^enrollments\?limit=20&page=[1-9][0-9]{0,4}$/.test(path)
+    ) &&
+    !(
+      method === 'GET' &&
+      /^credentials\/verify\/[a-zA-Z0-9_-]{1,150}$/.test(path)
+    )
+  )
+    return json({}, 400);
+  try {
+    if (path === 'auth/verify-email') {
+      const r = await api('/' + path, body ?? {}, undefined, method);
+      return json({ ok: r.ok }, r.ok ? 200 : r.status);
+    }
+    return await authenticated(
+      req,
+      (token) =>
+        api('/' + path, method === 'GET' ? undefined : body, token, method),
+      true,
+    );
+  } catch {
+    return json({}, 503);
+  }
+}

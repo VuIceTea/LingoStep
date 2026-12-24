@@ -6,11 +6,16 @@ export const cookie = {
   sameSite: 'lax' as const,
   path: '/api/auth',
 };
-export function api(path: string, body?: unknown, token?: string) {
+export function api(
+  path: string,
+  body?: unknown,
+  token?: string,
+  method = body ? 'POST' : 'GET',
+) {
   return fetch(
     (process.env.LINGOSTEP_API_URL || 'http://127.0.0.1:3000/api/v1') + path,
     {
-      method: body ? 'POST' : 'GET',
+      method,
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: 'Bearer ' + token } : {}),
@@ -52,14 +57,26 @@ async function renew(token: string): Promise<Tokens | null> {
   if (!result.ok) throw new Error('Refresh unavailable');
   return result.json();
 }
-export async function session(req: NextRequest) {
+export function session(req: NextRequest) {
+  return authenticated(req, (token) => api('/me', undefined, token));
+}
+export async function authenticated(
+  req: NextRequest,
+  run: (token: string) => Promise<Response>,
+  required = false,
+) {
   const access = req.cookies.get('ls_access')?.value,
     refresh = req.cookies.get('ls_refresh')?.value;
-  if (!refresh) return json(null);
+  const empty = () => json(null, required ? 401 : 200);
+  if (!refresh) return empty();
+  async function forward(res: Response) {
+    if (!res.ok) return json({}, res.status);
+    const data = await res.text();
+    return json(data ? JSON.parse(data) : {});
+  }
   if (access) {
-    const me = await api('/me', undefined, access);
-    if (me.ok) return json(await me.json());
-    if (me.status !== 401) return json(null, me.status);
+    const result = await run(access);
+    if (result.status !== 401) return forward(result);
   }
   let pending = refreshing.get(refresh);
   if (!pending) {
@@ -67,10 +84,11 @@ export async function session(req: NextRequest) {
     refreshing.set(refresh, pending);
   }
   const tokens = await pending;
-  if (!tokens) return clear(json(null));
-  const me = await api('/me', undefined, tokens.accessToken);
+  if (!tokens) return clear(empty());
+  const result = await run(tokens.accessToken);
+  if (result.status === 401) return clear(empty());
   return save(
-    me.ok ? json(await me.json()) : json(null, me.status),
+    await forward(result),
     tokens,
     req.cookies.get('ls_remember')?.value === '1',
   );

@@ -1,13 +1,14 @@
 'use client';
-import { useEffect } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Dashboard } from './student/dashboard';
+import type { Account } from './student/client';
 import { Header } from './home/header';
 import { Banner } from './home/banner';
 import { Footer } from './home/footer';
 import { Panel } from './home/panel';
 import { catalog } from './home/catalog';
 export default function Home() {
-  const [account, setAccount] = useState<{ displayName: string } | null>(null);
+  const [account, setAccount] = useState<Account | null>(null);
   useEffect(() => {
     let active = true;
     fetch('/api/auth/session', {
@@ -15,12 +16,13 @@ export default function Home() {
       headers: { 'Content-Type': 'application/json' },
     })
       .then(async (res) => {
-        if (res.ok) {
-          const user = await res.json();
-          if (active) setAccount(user);
-        }
+        if (!res.ok) throw new Error();
+        const user = await res.json();
+        if (active) setAccount(user);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setAccount(null);
+      });
     return () => {
       active = false;
     };
@@ -34,6 +36,9 @@ export default function Home() {
   }
   const [panel, setPanel] = useState(''),
     [filter, setFilter] = useState('Tất cả');
+
+  if (account?.roles.includes('student'))
+    return <Dashboard account={account} />;
   function choose(type: string) {
     setFilter(type);
     document.getElementById('courses')?.scrollIntoView();

@@ -1,0 +1,823 @@
+#student {
+  & {
+    background: #f8faf6;
+  }
+  header {
+    z-index: 12;
+    background: white;
+  }
+  .tools,
+  .welcome,
+  .tools button,
+  .welcome > span,
+  .meta,
+  .fire,
+  .headline,
+  .headline button,
+  .goal,
+  .goaltext,
+  .stat,
+  .result,
+  .notice,
+  .notice button,
+  .popup a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .tools {
+    gap: 22px;
+    position: relative;
+  }
+  .tools button {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .avatar img {
+    width: 41px;
+    height: 41px;
+    object-fit: cover;
+    object-position: 83% center;
+    border-radius: 50%;
+  }
+  .bell {
+    position: relative;
+    padding: 6px;
+  }
+  .bell i {
+    width: 9px;
+    height: 9px;
+    background: #fa6b31;
+    border-radius: 50%;
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    box-shadow: 0 0 0 2px white;
+  }
+  .tools .menu {
+    display: none;
+  }
+  .popup {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 12px 44px #12392e24;
+    width: min(312px, 91vw);
+  }
+  .popup strong,
+  .popup small {
+    display: block;
+    margin: 0 6px 6px;
+  }
+  .popup small {
+    color: #56716a;
+  }
+  .popup button,
+  .popup a {
+    width: 100%;
+    padding: 11px 6px;
+    font-size: 14px;
+    text-align: left;
+    font-weight: 500;
+  }
+  .popup :is(a, button):hover {
+    background: #eff9f4;
+    border-radius: 10px;
+  }
+  #read {
+    color: #008064;
+    justify-content: center;
+    background: #edf9f5;
+    border-radius: 10px;
+  }
+  .welcome,
+  .headline,
+  .goal,
+  .goaltext,
+  .stat {
+    justify-content: space-between;
+  }
+  .welcome {
+    margin: 36px 0 24px;
+  }
+  .welcome h1 {
+    font-size: clamp(25px, 2.35vw, 36px);
+    letter-spacing: -0.047em;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .welcome h1 span:first-child {
+    color: #008566;
+  }
+  .wave {
+    font-size: 0.88em;
+  }
+  .welcome > span {
+    font-size: 14px;
+    color: #516964;
+    font-weight: 500;
+  }
+  .duo {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+  }
+  .box,
+  .continue,
+  .revise {
+    border-radius: 26px;
+    background: white;
+    box-shadow:
+      0 5px 22px #12352c0a,
+      0 2px 5px #153e3005;
+    padding: 26px 28px;
+  }
+  .continue,
+  .revise {
+    position: relative;
+    overflow: hidden;
+  }
+  .continue {
+    background: #dff6ea;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+    padding: 32px 5%;
+  }
+  .student {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 60%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 35%;
+    mask-image: linear-gradient(90deg, transparent, black 42%);
+    z-index: -1;
+  }
+
+  .study h2 {
+    font-size: clamp(30px, 2.95vw, 46px);
+    letter-spacing: -0.055em;
+    margin: 17px 0;
+    line-height: 1.2;
+  }
+  .study em {
+    font-style: normal;
+    color: #007659;
+    position: relative;
+  }
+  .study em svg {
+    width: 100%;
+    height: 11px;
+    position: absolute;
+    top: 96%;
+    left: 0;
+  }
+  .study p {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 20px 0 7px;
+  }
+  .meta {
+    color: #40655b;
+    font-size: 14px;
+    font-weight: 500;
+    gap: 7px;
+  }
+  .meta i {
+    margin: 0 5px;
+    background: #799e8f;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+  }
+  .study .cta,
+  .revise .cta {
+    margin-top: 26px;
+    gap: 10px;
+    padding: 13px 25px;
+    font-size: 16px;
+  }
+  .fire {
+    gap: 16px;
+  }
+  .fire svg {
+    width: 52px;
+    filter: drop-shadow(0 5px 7px #ff932434);
+  }
+  .fire h2,
+  .bottom h2 {
+    font-size: 24px;
+    letter-spacing: -1px;
+  }
+  .fire p,
+  .goaltext {
+    font-weight: 500;
+    color: #59736c;
+    font-size: 14px;
+    margin: 3px 0;
+  }
+  .week {
+    display: flex;
+    justify-content: space-between;
+    margin: 25px 0;
+    gap: 3px;
+  }
+  .week div {
+    text-align: center;
+    font-size: 13px;
+    color: #59706a;
+    font-weight: 500;
+  }
+  .week span {
+    margin-top: 9px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f1f5f1;
+    width: clamp(28px, 2.5vw, 36px);
+    aspect-ratio: 1;
+  }
+  .week .past span {
+    color: white;
+    background: #00a37b;
+  }
+  .week .now {
+    color: #008264;
+    font-weight: 700;
+  }
+  .week .now span {
+    box-shadow:
+      0 0 0 3px white,
+      0 0 0 5px #8bddbf;
+  }
+  .goal button {
+    color: #007e61;
+    background: #eaf7f1;
+    padding: 6px;
+    border-radius: 9px;
+    display: grid;
+  }
+  .meter {
+    display: block;
+    background: #ecf2ed;
+    height: 9px;
+    border-radius: 20px;
+    margin: 13px 0 8px;
+    overflow: hidden;
+  }
+  .meter i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #009876, #22c08f);
+    border-radius: inherit;
+    transition: 0.3s;
+  }
+  .goaltext b,
+  .stat b {
+    color: #007b5b;
+  }
+  .headline {
+    margin: 38px 0 19px;
+  }
+  .headline h2 {
+    font-size: 29px;
+    letter-spacing: -1.2px;
+  }
+  .headline button,
+  .notice button {
+    color: #007c5e;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  #list {
+    gap: 24px;
+  }
+  .course .photo {
+    position: relative;
+    display: block;
+  }
+  .course .chip {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: #ffffffed;
+    color: #114536;
+    border-radius: 10px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .course .caption {
+    padding: 20px 22px;
+  }
+  .course .caption strong {
+    font-size: 20px;
+    letter-spacing: -0.7px;
+  }
+  .course .caption small {
+    font-size: 14px;
+    font-weight: 400;
+    margin-top: 6px;
+  }
+  .stat {
+    margin-top: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #557069;
+  }
+  .course .stat b {
+    margin: 0;
+    font-size: 14px;
+  }
+  .stat b:after {
+    display: none;
+  }
+  .course .meter {
+    margin: 8px 0 2px;
+    height: 7px;
+  }
+  .bottom {
+    margin: 34px 0 24px;
+  }
+  .bottom .headline {
+    margin: 0 0 12px;
+  }
+  .bottom .headline h2 {
+    font-size: 24px;
+  }
+  .result {
+    text-align: left;
+    width: 100%;
+    padding: 13px 0;
+    gap: 14px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .result small {
+    display: block;
+    color: #59706a;
+    font-size: 13px;
+    font-weight: 400;
+    margin-top: 4px;
+  }
+  .result b {
+    margin-left: auto;
+    color: #007b5b;
+  }
+  .result i {
+    display: grid;
+    place-items: center;
+    background: #eeeaff;
+    color: #7650bd;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+  .result:nth-child(3) i {
+    background: #ffecdb;
+    color: #ac541f;
+  }
+  .revise {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    background: linear-gradient(125deg, #e2f4ff, #c7e6ff);
+    color: #164779;
+  }
+  .revise img {
+    width: 39%;
+    position: absolute;
+    right: 3%;
+    top: 19%;
+    transform: rotate(10deg);
+  }
+  .revise p {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+  .revise .cta {
+    background: #1968ac;
+    align-self: flex-start;
+  }
+  .notice {
+    padding: 20px 26px;
+    background: #fff2d7;
+    border-radius: 18px;
+    margin-bottom: 50px;
+    color: #69401a;
+    font-size: 15px;
+    font-weight: 500;
+    gap: 14px;
+  }
+  .notice button {
+    color: #88420b;
+    margin-left: auto;
+  }
+  dialog .cta {
+    justify-content: center;
+  }
+  dialog .choice {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    background: white;
+    box-shadow: 0 3px 15px #103c3510;
+    padding: 16px;
+    border-radius: 14px;
+    margin: 10px 0;
+    justify-content: space-between;
+    font-size: 15px;
+  }
+  dialog .choice:hover {
+    color: #00795e;
+    background: #e0f8ee;
+  }
+  dialog .choice.selected {
+    background: #dbf5e9;
+    color: #00795e;
+  }
+  @media (max-width: 1150px) {
+    .duo {
+      grid-template-columns: 1.8fr 1fr;
+      gap: 18px;
+    }
+    .tools {
+      gap: 10px;
+    }
+    .tools .avatar span {
+      display: none;
+    }
+    .box {
+      padding: 22px 18px;
+    }
+    .fire h2 {
+      font-size: 21px;
+    }
+    .study h2 {
+      font-size: 30px;
+    }
+    .course .caption {
+      padding: 16px;
+    }
+    .course .caption strong {
+      font-size: 17px;
+    }
+    #list {
+      gap: 16px;
+    }
+    .revise img {
+      width: 34%;
+      right: 0;
+    }
+  }
+  @media (max-width: 960px) {
+    .tools .menu {
+      display: flex;
+    }
+    .duo {
+      grid-template-columns: 1.5fr 1fr;
+    }
+    .fire svg {
+      width: 40px;
+    }
+    .fire {
+      gap: 9px;
+    }
+    .fire p {
+      font-size: 12px;
+    }
+    .fire h2 {
+      font-size: 19px;
+    }
+    .study h2 {
+      font-size: 26px;
+    }
+    .study p {
+      font-size: 15px;
+    }
+    .student {
+      width: 54%;
+      mask-image: linear-gradient(90deg, transparent, black 45%);
+    }
+    .week span {
+      width: 26px;
+    }
+    .welcome h1 {
+      font-size: 25px;
+    }
+    .course .caption strong {
+      font-size: 16px;
+    }
+    .course .caption small {
+      font-size: 12px;
+    }
+    .result {
+      font-size: 14px;
+    }
+    .bottom .headline h2,
+    .revise h2 {
+      font-size: 20px;
+    }
+    .revise {
+      padding: 20px;
+    }
+    .revise img {
+      width: 32%;
+    }
+    .headline h2 {
+      font-size: 24px;
+    }
+  }
+  @media (max-width: 780px) {
+    .duo {
+      grid-template-columns: 1fr;
+    }
+    .welcome > span {
+      display: none;
+    }
+    .welcome {
+      margin: 26px 0 18px;
+    }
+    .welcome h1 {
+      font-size: clamp(18px, 5.6vw, 27px);
+    }
+    .continue {
+      padding: 24px 5%;
+    }
+    .study h2 {
+      font-size: clamp(22px, 5.7vw, 32px);
+    }
+    .study .cta {
+      margin-top: 19px;
+      padding: 11px 18px;
+      font-size: 14px;
+    }
+    .study p {
+      font-size: 14px;
+    }
+    .meta {
+      font-size: 12px;
+      gap: 5px;
+    }
+    .meta svg {
+      width: 15px;
+    }
+    .week {
+      margin: 18px 0;
+    }
+    .week span {
+      width: 32px;
+    }
+    .streak {
+      padding: 20px 23px;
+    }
+    .fire h2 {
+      font-size: 21px;
+    }
+    .fire p {
+      font-size: 13px;
+    }
+    .goal {
+      font-size: 15px;
+    }
+    .goaltext {
+      font-size: 13px;
+    }
+    .headline {
+      margin: 27px 0 15px;
+    }
+    .headline h2 {
+      font-size: 20px;
+    }
+    .headline button {
+      font-size: 13px;
+      gap: 4px;
+    }
+    #list {
+      display: flex;
+      overflow: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding: 4px 0 12px;
+    }
+    .course {
+      flex: none;
+      width: min(84%, 355px);
+      scroll-snap-align: start;
+    }
+    .bottom {
+      margin: 17px 0;
+    }
+    .revise img {
+      width: 115px;
+      right: 5%;
+      top: 12%;
+    }
+    .notice {
+      flex-wrap: wrap;
+      padding: 18px;
+      font-size: 13px;
+      gap: 9px;
+    }
+    .notice span {
+      flex: 1;
+    }
+    .notice button {
+      width: 100%;
+      padding-left: 32px;
+      font-size: 13px;
+    }
+    .result {
+      gap: 9px;
+      font-size: 13px;
+    }
+    .result i {
+      width: 33px;
+      height: 38px;
+      flex: none;
+    }
+    .result small {
+      font-size: 11px;
+    }
+    .tools .avatar img {
+      width: 34px;
+      height: 34px;
+    }
+    .tools .avatar svg {
+      display: none;
+    }
+    .tools {
+      gap: 12px;
+    }
+    .result > svg {
+      display: none;
+    }
+    .box,
+    .continue,
+    .revise {
+      border-radius: 21px;
+    }
+  }
+  @media (max-width: 480px) {
+    .study h2 em {
+      display: block;
+      width: max-content;
+    }
+    .student {
+      width: 50%;
+      mask-image: linear-gradient(90deg, transparent, black 34%);
+      object-position: 53% center;
+    }
+    .study p {
+      font-size: 13px;
+    }
+    .study h2 {
+      margin: 12px 0;
+    }
+    .study p {
+      margin-top: 16px;
+    }
+    .headline h2,
+    .bottom .headline h2 {
+      font-size: 18px;
+    }
+    .headline button {
+      font-size: 12px;
+    }
+    .week span {
+      width: 28px;
+    }
+    .meta i {
+      margin: 0;
+    }
+    .box {
+      padding: 18px 16px;
+    }
+  }
+  @media (max-width: 360px) {
+    .week span {
+      width: 24px;
+    }
+    .meta {
+      font-size: 11px;
+    }
+    .headline button svg {
+      display: none;
+    }
+    .study p {
+      font-size: 12px;
+    }
+    .revise img {
+      width: 82px;
+    }
+    .tools {
+      gap: 6px;
+    }
+    .headline h2 {
+      font-size: 16px;
+    }
+  }
+  .initials {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #d6f2e6;
+    color: #006c51;
+    font-weight: 700;
+  }
+  .study {
+    max-width: 57%;
+    overflow-wrap: anywhere;
+  }
+  .study h2 {
+    margin-top: 0;
+    text-wrap: balance;
+  }
+  .study em {
+    display: inline-block;
+    max-width: 100%;
+  }
+  .welcome h1,
+  .caption strong,
+  .result span,
+  .popup {
+    overflow-wrap: anywhere;
+  }
+  .popup {
+    max-height: 70vh;
+    overflow: auto;
+  }
+  .empty {
+    font-weight: 400;
+    color: #506f67;
+    padding: 16px 0;
+  }
+  .tools .popup button {
+    flex-shrink: 0;
+  }
+  #list:has(.empty) {
+    display: block;
+  }
+  .box .result i {
+    flex: none;
+  }
+  .result b {
+    white-space: nowrap;
+  }
+  @media (max-width: 780px) {
+    .study {
+      max-width: 56%;
+    }
+    .initials {
+      width: 34px;
+      height: 34px;
+    }
+  }
+}
+.student-dialog {
+  max-height: 85dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.student-dialog .choice {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 14px #113d3312;
+  padding: 14px;
+  margin: 9px 0;
+  font-size: 15px;
+}
+.student-dialog .choice:hover,
+.student-dialog .selected {
+  color: #00795e;
+  background: #e0f8ee;
+}
+.student-dialog .cta {
+  justify-content: center;
+}
+.reader {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  font-weight: 400;
+}
+.student-dialog :is(audio, img, video) {
+  width: 100%;
+  max-height: 40vh;
+}
+.student-dialog .flash {
+  height: auto;
+  min-height: 140px;
+  overflow-wrap: anywhere;
+}
