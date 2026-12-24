@@ -39,6 +39,8 @@ model User {
 
   revokedCredentials Credential[] @relation("CredentialRevoker")
 
+  emailVerificationToken EmailVerificationToken?
+
   @@map("users")
 }
 
@@ -607,4 +609,14 @@ model PushDeliveryRetry {
   actor User @relation(fields: [actor_id], references: [id])
   @@index([delivery_id, created_at])
   @@map("push_delivery_retries")
+}
+
+model EmailVerificationToken {
+  user_id String @id @db.Uuid
+  email String
+  token_hash String @unique
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  expires_at DateTime @db.Timestamptz(3)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@map("email_verification_tokens")
 }
