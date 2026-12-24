@@ -1,6 +1,25 @@
 import { useState, useEffect } from 'react';
 import type { OpenPanel } from './catalog';
-export function Header({ open }: { open: OpenPanel }) {
+export function Header({
+  open,
+  user,
+}: {
+  open: OpenPanel;
+  user: { displayName: string } | null;
+}) {
+  async function logout() {
+    try {
+      const r = await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (r.ok) {
+        location.replace('/');
+        return;
+      }
+    } catch {}
+    window.alert('Chưa đăng xuất được. Vui lòng thử lại.');
+  }
   const [menu, setMenu] = useState(false),
     [active, setActive] = useState('top');
   useEffect(() => {
@@ -65,15 +84,32 @@ export function Header({ open }: { open: OpenPanel }) {
           </a>
           <button onClick={() => open('flash')}>Flashcard</button>
           <button onClick={() => open('verify')}>Tra cứu</button>
-          <button className="mobile-login" onClick={() => open('login')}>
-            Đăng nhập
-          </button>
+          {user ? (
+            <button className="mobile-login" onClick={logout}>
+              Đăng xuất
+            </button>
+          ) : (
+            <button className="mobile-login" onClick={() => open('login')}>
+              Đăng nhập
+            </button>
+          )}
         </nav>
         <div className="actions">
-          <button onClick={() => open('login')}>Đăng nhập</button>
-          <button className="cta" onClick={() => open('register')}>
-            Đăng ký
-          </button>
+          {user ? (
+            <>
+              <span className="user-name">{user.displayName}</span>
+              <button className="cta" onClick={logout}>
+                Đăng xuất
+              </button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => open('login')}>Đăng nhập</button>
+              <button className="cta" onClick={() => open('register')}>
+                Đăng ký
+              </button>
+            </>
+          )}
           <button
             className="menu"
             aria-label="Mở menu"

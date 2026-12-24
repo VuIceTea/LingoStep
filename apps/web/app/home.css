@@ -1663,3 +1663,21 @@ body:has(dialog[open]) {
     width: 15px;
   }
 }
+
+.user-name {
+  max-width: 130px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .user-name {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .user-name + .cta {
+    display: none;
+  }
+}

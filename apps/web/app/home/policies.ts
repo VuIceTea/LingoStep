@@ -4,7 +4,7 @@ export const policies = {
     parts: [
       'LingoStep là đồ án học tiếng Anh trực tuyến. Bạn có thể khám phá khóa IELTS, TOEIC, luyện đề và lật thử thẻ từ vựng.',
       'Giấy xác nhận do LingoStep cấp chỉ thể hiện việc hoàn thành khóa học trên nền tảng. Giấy này không có giá trị thay thế chứng chỉ IELTS hay TOEIC chính thức.',
-      'Bản mẫu chưa mở đăng ký thật, chưa thu tiền và chưa kết nối với hệ thống xác minh.',
+      'Hệ thống cho phép đăng ký tài khoản, chưa thu tiền và chưa kết nối với hệ thống xác minh.',
     ],
   },
   terms: {
@@ -43,7 +43,7 @@ export const policies = {
   privacy: {
     title: 'Bảo vệ dữ liệu cá nhân',
     parts: [
-      'Dữ liệu và mục đích|Mẫu chạy trên máy, không gửi dữ liệu biểu mẫu. Hệ thống dự kiến dùng tên, email và phiên đăng nhập để xác thực, tiến độ, đáp án và điểm để hỗ trợ học tập, thông tin thiết bị để gửi nhắc học khi bật.',
+      'Dữ liệu và mục đích|Khi đăng nhập qua Google hoặc Facebook, hệ thống nhận mã tài khoản, tên và email để tạo hoặc nhận diện tài khoản. Hệ thống dùng tên, email và phiên đăng nhập để xác thực, tiến độ, đáp án và điểm để hỗ trợ học tập, thông tin thiết bị để gửi nhắc học khi bật.',
       'Phạm vi truy cập|Cần xác định người phụ trách, giáo viên được phân quyền, nhà cung cấp lưu trữ, email và thông báo thực tế. Khi dùng tra cứu công khai, cần thông báo rõ tên, khóa học và ngày cấp có thể hiển thị cho người có mã. Không ghi dữ liệu nhận dạng trực tiếp lên blockchain.',
       'Bảo vệ và lưu trữ|Mật khẩu được băm và quyền truy cập được phân theo vai trò trong backend. Trước khi vận hành cần xác nhận thời hạn lưu hoặc tiêu chí lưu theo từng nhóm dữ liệu, bản sao lưu và phạm vi chia sẻ.',
       'Quyền của bạn|Xem hồ sơ trong Cài đặt. Để yêu cầu truy cập, sửa, xóa, hạn chế xử lý hoặc khiếu nại, gửi yêu cầu đến đầu mối dữ liệu đã công bố. Đơn vị phụ trách xác minh danh tính, xử lý và phản hồi qua kênh đã đăng ký. Kênh thật và thời hạn xử lý đang chờ xác nhận.',
