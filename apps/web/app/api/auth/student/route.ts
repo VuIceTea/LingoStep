@@ -9,6 +9,7 @@ const routes: Record<string, string[]> = {
     'tests?limit=50',
     'flashcards/due',
     'tests/:id',
+    'enrollments/:id/access',
     'courses/:id/lessons',
     'courses/:id/lessons/:id',
     'courses/:id/lessons/:id/media-url',

@@ -310,6 +310,10 @@ describe('Course management (e2e)', () => {
       };
       course.findUnique.mockResolvedValue(result);
       await client().get(url).expect(200, result);
+      expect(course.findUnique.mock.calls[0][0].select.lessions).toEqual({
+        orderBy: { position: 'asc' },
+        select: { id: true, title: true, position: true },
+      });
       expect(course.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
@@ -441,7 +445,7 @@ describe('Course management (e2e)', () => {
       ).toEqual(['description', 'examTypeId', 'slug', 'title']);
       expect(
         Object.keys(edit.requestBody.content[content].schema.properties).sort(),
-      ).toEqual(['cover', 'description', 'level', 'price', 'skills', 'slug', 'title']);
+      ).toEqual(['cover', 'description', 'level', 'overview', 'price', 'skills', 'slug', 'title']);
       expect(
         status.requestBody.content[content].schema.properties.status.enum,
       ).toEqual(expect.arrayContaining(['draft', 'published', 'archived']));

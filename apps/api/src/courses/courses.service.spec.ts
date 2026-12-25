@@ -95,6 +95,11 @@ describe('CoursesService', () => {
       title: true,
       slug: true,
       description: true,
+      overview: true, price: true, level: true, cover: true, skills: true,
+      lessions: {
+        orderBy: { position: "asc" },
+        select: { id: true, title: true, position: true },
+      },
       created_at: true,
       updated_at: true,
       exam_type: { select: { id: true, code: true, name: true } },

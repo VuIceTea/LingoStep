@@ -1,0 +1,1 @@
+ALTER TABLE "courses" ADD COLUMN "overview" JSONB NOT NULL DEFAULT '{}';

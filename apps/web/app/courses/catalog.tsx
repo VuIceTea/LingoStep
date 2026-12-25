@@ -11,6 +11,7 @@ import './courses.css';
 
 export type Card = {
   id: string;
+  slug: string;
   title: string;
   description: string;
   exam_type: { name: string; code: string };
@@ -139,7 +140,6 @@ function Tile({ card: c, show }: { card: Card; show: () => void }) {
 export default function Catalog({ cards }: { cards: Card[] | null }) {
   const [user, setUser] = useState<Account | null>(null),
     [panel, setPanel] = useState(''),
-    [selected, select] = useState<Card>(),
     [search, query] = useState(''),
     [type, choose] = useState(''),
     [order, sort] = useState(0),
@@ -154,7 +154,6 @@ export default function Catalog({ cards }: { cards: Card[] | null }) {
   const [lo, low] = useState(0),
     [hi, high] = useState(max);
   const details = useRef<HTMLDetailsElement>(null),
-    dialog = useRef<HTMLDialogElement>(null),
     elapsed = useRef(0);
   useEffect(() => {
     fetch('/api/auth/session', {
@@ -398,10 +397,9 @@ export default function Catalog({ cards }: { cards: Card[] | null }) {
                 <Tile
                   key={c.id}
                   card={c}
-                  show={() => {
-                    select(c);
-                    dialog.current?.showModal();
-                  }}
+                  show={() =>
+                    location.assign('/courses/' + encodeURIComponent(c.slug))
+                  }
                 />
               ))}
             </div>
@@ -428,24 +426,6 @@ export default function Catalog({ cards }: { cards: Card[] | null }) {
             </div>
           </div>
         </div>
-        <dialog id="info6" ref={dialog}>
-          {selected && (
-            <>
-              <h2>{selected.title}</h2>
-              <p>{selected.description}</p>
-              <p>
-                {selected._count.lessions} bài học ·{' '}
-                <Price value={selected.price} />
-              </p>
-              <button
-                className="green6"
-                onClick={() => dialog.current?.close()}
-              >
-                Quay lại
-              </button>
-            </>
-          )}
-        </dialog>
       </main>
       <Footer student={student} open={open} />
       {panel &&
