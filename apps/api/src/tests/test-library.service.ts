@@ -68,17 +68,66 @@ function summary(
 export class TestLibraryService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll(query: PublicTestQuery) {
+  async mine(userId: string) {
+    const [saved, attempts] = await this.prisma.$transaction([
+      this.prisma.savedTest.findMany({
+        where: { user_id: userId },
+        select: { test_id: true },
+      }),
+      this.prisma.attempt.findMany({
+        where: { user_id: userId },
+        orderBy: [{ started_at: 'desc' }, { id: 'desc' }],
+        select: {
+          id: true,
+          status: true,
+          mode: true,
+          started_at: true,
+          deadline_at: true,
+          testVersion: { select: { test_id: true, title_snapshot: true } },
+        },
+      }),
+    ]);
+    return { saved: saved.map((row) => row.test_id), attempts };
+  }
+
+  async bookmark(user_id: string, test_id: string, saved: boolean) {
+    const key = { user_id, test_id };
+    if (saved) {
+      const available = await this.prisma.testVersion.findFirst({
+        where: { ...visibleVersions(), test_id },
+        select: { id: true },
+      });
+      if (!available) throw new NotFoundException('Đề thi không khả dụng.');
+      await this.prisma.savedTest.upsert({
+        where: { user_id_test_id: key },
+        create: key,
+        update: {},
+      });
+    } else await this.prisma.savedTest.deleteMany({ where: key });
+    return { saved };
+  }
+
+  findAll(query: PublicTestQuery, cards = false) {
     const { page, limit } = query;
     const where = visibleVersions(query);
     return this.prisma.$transaction(
       async (tx) => {
-        const rows = await tx.testVersion.findMany({
+        const options = {
           where,
           orderBy,
           skip: (page - 1) * limit,
           take: limit,
-          select: fields,
+        };
+        const rows = await tx.testVersion.findMany({
+          ...options,
+          select: {
+            ...fields,
+            _count: { select: { testSections: true, attempts: true } },
+            testSections: {
+              orderBy: { position: 'asc' },
+              select: { id: true, title: true, skill: true },
+            },
+          },
         });
         const total = await tx.testVersion.count({ where });
         const totalPages = Math.ceil(total / limit);
@@ -93,7 +142,18 @@ export class TestLibraryService {
             counts.set(row.test_version_id, row._count._all);
         }
         return {
-          data: rows.map((row) => summary(row, counts.get(row.id) ?? 0)),
+          data: rows.map((row) => {
+            const base = summary(row, counts.get(row.id) ?? 0);
+            if (!cards) return base;
+            return {
+              ...base,
+              sections: row.testSections,
+              skills: [
+                ...new Set(row.testSections.map((section) => section.skill)),
+              ],
+              attempts: row._count.attempts,
+            };
+          }),
           meta: {
             page,
             limit,

@@ -52,7 +52,9 @@ function Media({
 export function Practice({
   test,
   active,
+  library,
 }: {
+  library?: { id: string; resume?: string; finished: () => void };
   test?: PracticeTest | null;
   active: (v: boolean) => void;
 }) {
@@ -88,6 +90,37 @@ export function Practice({
       wait(false);
     }
   }
+  async function launch() {
+    if (!library) return;
+    const id =
+      library.resume ??
+      (
+        await request<{ id: string }>('test-attempts', 'POST', {
+          mode: 'full',
+          testId: library.id,
+          clientRequestId: crypto.randomUUID(),
+        })
+      ).id;
+    const data = await request<
+      Attempt & {
+        answers: {
+          question_id: string;
+          answer: { indexes?: number[]; text?: string };
+        }[];
+      }
+    >('test-attempts/' + id + '/resume');
+    change(
+      Object.fromEntries(
+        data.answers.map((a) => [
+          a.question_id,
+          a.answer.indexes ?? a.answer.text ?? '',
+        ]),
+      ),
+    );
+    set(data);
+    active(true);
+    score('');
+  }
   async function start(sectionId: string) {
     const a = await request<{ id: string }>('test-attempts', 'POST', {
       testId: test!.id,
@@ -119,6 +152,7 @@ export function Practice({
     );
     set(undefined);
     active(false);
+    library?.finished();
   }
   function save(q: Question, value: number[] | string) {
     return run(async () => {
@@ -136,10 +170,24 @@ export function Practice({
   const sections = test?.testVersions[0]?.testSections;
   return (
     <div className="practice8">
-      <h3>Luyện tập</h3>
+      {!library && <h3>Luyện tập</h3>}
       {result && <p>{result}</p>}
       {!attempt ? (
-        sections?.length ? (
+        library ? (
+          !result && (
+            <button
+              className="green6"
+              disabled={busy}
+              onClick={() => run(launch)}
+            >
+              {busy
+                ? 'Đang tải…'
+                : library.resume
+                  ? 'Tiếp tục làm bài'
+                  : 'Bắt đầu làm bài'}
+            </button>
+          )
+        ) : sections?.length ? (
           <>
             <p>Chọn phần để bắt đầu tính giờ.</p>
             {sections.map((s) => (
