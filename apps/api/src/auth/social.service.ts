@@ -20,7 +20,7 @@ export class SocialService {
     private readonly hasher: PasswordHasher,
     private readonly tokens: TokenService,
   ) {}
-  private async profile({ provider, code, verifier }: ExchangeDto) {
+  async profile({ provider, code, verifier }: ExchangeDto) {
     const google = provider === 'google';
     const prefix = provider.toUpperCase();
     const id = process.env[prefix + '_CLIENT_ID']?.trim(),
@@ -103,7 +103,7 @@ export class SocialService {
           data: {
             email,
             display_name: name || email.split('@')[0].slice(0, 80),
-            password_hash: await this.hasher.hash(randomUUID()),
+            has_password:false,password_hash: await this.hasher.hash(randomUUID()),
             status: 'active',
             email_verified_at: verified ? new Date() : null,
             roles: { create: { role: Role.STUDENT } },

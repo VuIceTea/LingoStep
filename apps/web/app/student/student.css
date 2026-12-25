@@ -821,3 +821,45 @@
   min-height: 140px;
   overflow-wrap: anywhere;
 }
+#student .tools .popup {
+  padding: 14px;
+  box-shadow:
+    0 15px 48px #0b352925,
+    0 3px 9px #134e3910;
+}
+#student .tools .popup :is(button, a) {
+  gap: 12px;
+  padding: 10px 11px;
+  border-radius: 14px;
+}
+#student .tools .popup :is(button, a) > svg {
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: 11px;
+  background: #def6ec;
+  color: #007c62;
+  flex: none;
+}
+#student #profile a svg {
+  background: #ebe8ff;
+  color: #6a4fd5;
+}
+#student #profile button:last-child svg {
+  background: #ffebe3;
+  color: #cb452d;
+}
+#student #profile button:last-child {
+  color: #b23d28;
+}
+#student #profile strong {
+  margin: 5px 10px;
+}
+#student #profile small {
+  margin: 0 10px 12px;
+}
+@media (max-width: 960px) {
+  #student .tools .popup {
+    right: -30px;
+  }
+}

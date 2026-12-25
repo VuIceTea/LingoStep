@@ -313,7 +313,7 @@ export function Dashboard({ account }: { account: Account }) {
               <div className="notice">
                 <Icon name="mail" size={23} />
                 <span>Xác minh email để bảo vệ tài khoản của bạn.</span>
-                <button onClick={() => open('settings')}>
+                <button onClick={() => location.assign('/settings')}>
                   Xác minh ngay <Icon name="arrow" />
                 </button>
               </div>

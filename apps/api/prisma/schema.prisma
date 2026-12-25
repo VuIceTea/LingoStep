@@ -45,6 +45,10 @@ model StudyDay {
 }
 
 model User {
+  birthday DateTime? @db.Date
+  gender String?
+  avatar String?
+  has_password Boolean @default(true)
   goal_minutes Int @default(30)
   studyDays StudyDay[]
   passwordReset PasswordReset?
@@ -91,6 +95,7 @@ model UserRole {
 }
 
 model Session {
+  device String?
   id             String         @id @default(uuid()) @db.Uuid
   family_id      String         @unique
   session_key    String?        @unique @db.Uuid

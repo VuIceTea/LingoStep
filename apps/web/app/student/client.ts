@@ -1,5 +1,6 @@
 export type Account = {
   displayName: string;
+  avatar?: string | null;
   email: string;
   emailVerified: boolean;
   roles: string[];

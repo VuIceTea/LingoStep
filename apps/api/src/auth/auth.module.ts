@@ -1,3 +1,5 @@
+import { SettingsService } from './settings.service.js';
+import { SettingsController } from './settings.controller.js';
 import { PasswordResetController } from './password-reset.controller.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { SocialController } from './social.controller.js';
@@ -15,9 +17,26 @@ import { JwtAuthProvider } from './jwt-auth.provider.js';
 import { PrismaRefreshTokenStore } from './refresh-token.store.js';
 
 @Module({
-  imports: [PrismaModule, MailModule.forRootAsync({ useFactory: () => verificationMailOptions() })],
-  controllers: [PasswordResetController, SocialController, AuthController, MeController, EmailVerificationController],
-  providers: [PasswordResetService, SocialService, AuthService, JwtAuthProvider, PrismaRefreshTokenStore, EmailVerificationService],
+  imports: [
+    PrismaModule,
+    MailModule.forRootAsync({ useFactory: () => verificationMailOptions() }),
+  ],
+  controllers: [
+    SettingsController,
+    PasswordResetController,
+    SocialController,
+    AuthController,
+    MeController,
+    EmailVerificationController,
+  ],
+  providers: [
+    SettingsService,
+    PasswordResetService,
+    SocialService,
+    AuthService,
+    JwtAuthProvider,
+    PrismaRefreshTokenStore,
+    EmailVerificationService,
+  ],
 })
-
-export class AuthModule { }
+export class AuthModule {}

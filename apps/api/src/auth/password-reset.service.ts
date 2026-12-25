@@ -24,7 +24,7 @@ export class PasswordResetService {
     if (emailVerificationConfig().mode === 'disabled')
       throw new ServiceUnavailableException();
     const user = await this.db.user.findFirst({
-      where: { email, status: 'active', socialIdentities: { none: {} } },
+      where: { email, status: 'active', has_password:true },
       select: { id: true },
     });
     // Respond before delivery and use the same response for unknown email addresses.

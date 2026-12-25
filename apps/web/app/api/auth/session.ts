@@ -11,12 +11,14 @@ export function api(
   body?: unknown,
   token?: string,
   method = body ? 'POST' : 'GET',
+  agent?: string,
 ) {
   return fetch(
     (process.env.LINGOSTEP_API_URL || 'http://127.0.0.1:3000/api/v1') + path,
     {
       method,
       headers: {
+        ...(agent ? { 'User-Agent': agent } : {}),
         'Content-Type': 'application/json',
         ...(token ? { Authorization: 'Bearer ' + token } : {}),
       },
@@ -58,7 +60,15 @@ async function renew(token: string): Promise<Tokens | null> {
   return result.json();
 }
 export function session(req: NextRequest) {
-  return authenticated(req, (token) => api('/me', undefined, token));
+  return authenticated(req, (token) =>
+    api(
+      '/me',
+      undefined,
+      token,
+      'GET',
+      req.headers.get('user-agent') || undefined,
+    ),
+  );
 }
 export async function authenticated(
   req: NextRequest,

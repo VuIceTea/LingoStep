@@ -10,7 +10,7 @@ export function Footer({
     <footer id="footer">
       <div className="wrap footgrid">
         <section>
-          <a className="logo" href="#top">
+          <a className="logo" href="/#top">
             <svg viewBox="0 0 52 48" aria-hidden="true">
               <path
                 d="M4 23Q0 0 6 3L19 10Q26 8 33 10L46 3Q52 0 48 23Q55 38 26 46Q-3 37 4 23"
@@ -38,7 +38,7 @@ export function Footer({
         </section>
         <section>
           <h3>Khám phá</h3>
-          <a href="#courses">Khóa học</a>
+          <a href="/#courses">Khóa học</a>
           {student ? (
             <button onClick={() => open('exam')}>Thư viện đề thi</button>
           ) : (
@@ -89,7 +89,7 @@ export function Footer({
       </div>
       <div className="wrap base">
         <span>© 2026 LingoStep · Đồ án minh họa, chưa mở bán</span>
-        <a href="#top">Về đầu trang ↑</a>
+        <a href="/#top">Về đầu trang ↑</a>
       </div>
     </footer>
   );

@@ -5,9 +5,11 @@ import type { OpenPanel } from './catalog';
 export function Header({
   open,
   user,
+  settings = false,
 }: {
   open: OpenPanel;
   user: Account | null;
+  settings?: boolean;
 }) {
   async function logout() {
     try {
@@ -26,6 +28,10 @@ export function Header({
     [active, setActive] = useState('top');
   useEffect(() => {
     function track() {
+      if (settings) {
+        setActive('');
+        return;
+      }
       setActive(
         ['tests', 'courses'].find(
           (id) =>
@@ -37,11 +43,11 @@ export function Header({
     track();
     window.addEventListener('scroll', track);
     return () => window.removeEventListener('scroll', track);
-  }, []);
+  }, [settings]);
   return (
     <header>
       <div className="wrap">
-        <a className="logo" href="#top">
+        <a className="logo" href="/#top">
           <svg viewBox="0 0 52 48" aria-hidden="true">
             <path
               d="M4 23Q0 0 6 3L19 10Q26 8 33 10L46 3Q52 0 48 23Q55 38 26 46Q-3 37 4 23"
@@ -66,18 +72,18 @@ export function Header({
           <a
             className={active === 'top' ? 'active' : ''}
             aria-current={active === 'top' ? 'location' : undefined}
-            href="#top"
+            href="/#top"
           >
             Trang chủ
           </a>
           <a
             className={active === 'courses' ? 'active' : ''}
             aria-current={active === 'courses' ? 'location' : undefined}
-            href="#courses"
+            href="/#courses"
           >
             Khóa học
           </a>
-          {user?.roles.includes('student') ? (
+          {settings || user?.roles.includes('student') ? (
             <button onClick={() => open('exam')}>Luyện thi</button>
           ) : (
             <a
@@ -90,7 +96,7 @@ export function Header({
           )}
           <button onClick={() => open('flash')}>Flashcard</button>
           <button onClick={() => open('verify')}>Tra cứu</button>
-          {user?.roles.includes('student') ? null : user ? (
+          {settings || user?.roles.includes('student') ? null : user ? (
             <button className="mobile-login" onClick={logout}>
               Đăng xuất
             </button>
@@ -101,10 +107,10 @@ export function Header({
           )}
         </nav>
         <div className="actions">
-          {user?.roles.includes('student') && (
-            <Tools account={user} open={open} logout={logout} />
+          {(settings || user?.roles.includes('student')) && (
+            <Tools account={user!} open={open} logout={logout} />
           )}
-          {user?.roles.includes('student') ? null : user ? (
+          {settings || user?.roles.includes('student') ? null : user ? (
             <>
               <span className="user-name">{user.displayName}</span>
               <button className="cta" onClick={logout}>

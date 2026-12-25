@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { api, origin, json, authenticated } from '../session';
 const routes: Record<string, string[]> = {
   GET: [
+    'me/settings',
     'me/dashboard/home',
     'notifications',
     'courses?limit=50',
@@ -13,6 +14,10 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id/media-url',
   ],
   POST: [
+    'me/settings/profile',
+    'me/settings/password',
+    'me/settings/revoke',
+    'me/settings/unlink',
     'me/dashboard/minute',
     'enrollments',
     'flashcards',
