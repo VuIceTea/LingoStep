@@ -12,6 +12,51 @@ export class LessonProgressService {
     private readonly enrollments: EnrollmentsService,
   ) { }
 
+  async room(userId: string, courseId: string) {
+    const row = await this.prisma.enrollment.findFirst({
+      where: { ...this.enrollments.accessibleBy(userId), course_id: courseId },
+      select: {
+        course: { select: {
+          slug: true, title: true, cover: true, overview: true,
+          exam_type: { select: { code: true } },
+          lessions: { orderBy: { position: 'asc' }, select: {
+            id: true, title: true, is_required: true,
+            media: { select: { duration_ms: true, kind: true } },
+            practice_test: { select: {
+              id: true, testVersions: {
+                take: 1,
+                where: { status: 'published', published_at: { not: null },
+                  test: { archived_at: null, exam_type: { status: 'active' } } },
+                select: { testSections: { orderBy: { position: 'asc' },
+                  select: { id: true, title: true } } },
+              },
+            } },
+          } },
+        } },
+        lessonProgresses: { where: { note: { not: '' } }, select: { lesson_id: true, note: true } },
+      },
+    });
+    if (!row) throw new ForbiddenException();
+    const { lessions, ...course } = row.course;
+    return { ...course, lessons: lessions, notes: Object.fromEntries(row.lessonProgresses.map(p => [p.lesson_id, p.note])) };
+  }
+
+  async saveNote(userId: string, courseId: string, lessonId: string, note: string) {
+    return this.writeProgress(async tx => {
+      const enrollment = await tx.enrollment.findFirst({
+        where: { ...this.enrollments.accessibleBy(userId), course_id: courseId },
+        select: { id: true },
+      });
+      if (!enrollment) throw new ForbiddenException();
+      const result = await tx.lessonProgress.updateMany({
+        where: { enrollment_id: enrollment.id, course_id: courseId, lesson_id: lessonId },
+        data: { note },
+      });
+      if (!result.count) throw new NotFoundException('Hãy mở bài học trước khi lưu ghi chú.');
+      return { note };
+    });
+  }
+
   private async load(
     tx: Prisma.TransactionClient,
     userId: string,

@@ -74,3 +74,14 @@ export async function request<T = unknown>(
     );
   return r.json();
 }
+
+export function enterRoom(action: string) {
+  const [mode, course, lesson] = action.split(':');
+  if ((mode !== 'course' && mode !== 'lesson') || !course) return false;
+  location.assign(
+    '/learn/' +
+      encodeURIComponent(course) +
+      (lesson ? '?lesson=' + encodeURIComponent(lesson) : ''),
+  );
+  return true;
+}

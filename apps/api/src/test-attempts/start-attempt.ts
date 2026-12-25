@@ -101,7 +101,6 @@ export async function startAttempt(
       attemptSections: {
         create: sections.map((s) => ({
           section_id: s.id,
-          test_version_id: version.id,
           grading_status: 'pending',
         })),
       },

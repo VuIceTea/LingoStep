@@ -207,6 +207,7 @@ model Enrollment {
 }
 
 model LessonProgress {
+  note String @default("")
   enrollment_id  String     @db.Uuid
   lesson_id      String     @db.Uuid
   course_id      String     @db.Uuid

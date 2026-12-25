@@ -1,3 +1,4 @@
+import { enterRoom } from './client';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { Header } from '../home/header';
 import { Footer } from '../home/footer';
@@ -72,8 +73,11 @@ function cover(c: Course) {
 export function Dashboard({ account }: { account: Account }) {
   const elapsed = useRef(0);
   const [data, set] = useState<HomeData>(),
-    [panel, open] = useState(''),
+    [panel, setPanel] = useState(''),
     [error, warn] = useState(false);
+  function open(n: string) {
+    if (!enterRoom(n)) setPanel(n);
+  }
   const load = useCallback(async () => {
     try {
       set(await request<HomeData>('me/dashboard/home'));
