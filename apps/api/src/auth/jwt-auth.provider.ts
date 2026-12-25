@@ -8,7 +8,7 @@ export type CurrentAccount = {
     email: string,
     displayName: string,
     roles: string[],
-    emailVerified: boolean
+    sessionKey?:string;avatar?:string|null; emailVerified: boolean
 };
 
 @Injectable()
@@ -31,7 +31,7 @@ export class JwtAuthProvider extends JwtBearerProvider<CurrentAccount> {
             select: {
                 id: true,
                 email: true,
-                display_name: true,
+                display_name: true,avatar:true,
                 email_verified_at: true,
                 roles: { select: { role: true } },
             },
@@ -39,12 +39,12 @@ export class JwtAuthProvider extends JwtBearerProvider<CurrentAccount> {
 
         if (!user) return null;
 
-        return {
+        return Object.defineProperty({...(user.avatar?{avatar:user.avatar}:{}),
             id: user.id,
             email: user.email,
             displayName: user.display_name,
             roles: user.roles.map(({ role }) => role),
             emailVerified: user.email_verified_at !== null,
-        };
+        },'sessionKey',{value:sessionKey,enumerable:false});
     }
 }

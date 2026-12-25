@@ -1,0 +1,509 @@
+#student .settings {
+  & {
+    padding: 32px 0 64px;
+  }
+  .crumb {
+    font-size: 14px;
+    color: #58736c;
+    margin-bottom: 15px;
+  }
+  .crumb a {
+    font-weight: 500;
+  }
+  & h1 {
+    font-size: 36px;
+    letter-spacing: -1.6px;
+    margin: 0 0 27px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 27% 1fr;
+    align-items: start;
+    gap: 26px;
+  }
+  .side {
+    padding: 14px;
+    display: grid;
+    gap: 6px;
+  }
+  .side button,
+  .inline,
+  .socialRow,
+  .pic,
+  .savebar,
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .side button {
+    padding: 16px;
+    text-align: left;
+    font-size: 15px;
+    font-weight: 600;
+    color: #456159;
+    border-radius: 14px;
+    white-space: nowrap;
+  }
+  .side button.on,
+  .side button:hover {
+    background: #e1f6ed;
+    color: #007c5e;
+  }
+  .side svg {
+    width: 21px;
+    height: 21px;
+  }
+  .side button.on:after {
+    content: '›';
+    margin-left: auto;
+    font-size: 21px;
+    line-height: 16px;
+  }
+  .side button:last-child {
+    color: #ba4435;
+    margin-top: 9px;
+  }
+  .sheet {
+    padding: 32px 36px;
+  }
+  .sheet h2 {
+    font-size: 25px;
+    letter-spacing: -0.9px;
+    margin-bottom: 5px;
+  }
+  .sheet p,
+  .socialRow small,
+  .savebar span {
+    font-size: 14px;
+    color: #59726d;
+    font-weight: 400;
+  }
+  .pic {
+    padding: 20px 25px;
+    background: linear-gradient(105deg, #e2f8ef, #f0f9e9);
+    margin: 23px 0;
+    gap: 24px;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pic:after {
+    content: '';
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    right: -68px;
+    top: -94px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 25px #fff6,
+      0 0 0 50px #fff5,
+      0 0 0 75px #fff4;
+    pointer-events: none;
+  }
+  .pic img {
+    width: 94px;
+    height: 94px;
+    object-fit: cover;
+    object-position: 80% center;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4px white,
+      0 4px 18px #1242;
+  }
+  .pic button,
+  .status button,
+  .socialRow button {
+    font-size: 14px;
+    color: #00785d;
+    font-weight: 700;
+  }
+  .pic button:first-child,
+  .socialRow button {
+    background: white;
+    box-shadow: 0 3px 12px #143b3210;
+    padding: 10px 15px;
+    border-radius: 12px;
+  }
+  .pic button:last-child {
+    color: #81504a;
+  }
+  .pic p {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 21px;
+  }
+  .fields label,
+  .sheet label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .fields label:nth-last-child(2),
+  .fields .wide,
+  .status {
+    grid-column: 1/-1;
+  }
+  .sheet input,
+  .sheet select {
+    display: block;
+    width: 100%;
+    border: none;
+    background: #f4f7f5;
+    border-radius: 13px;
+    padding: 14px 16px;
+    margin-top: 8px;
+    font: inherit;
+    font-weight: 400;
+    font-size: 15px;
+    outline-color: #009674;
+    color: #143d35;
+  }
+  .status {
+    background: #fff4dc;
+    color: #865017;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 13px;
+    margin-top: -8px;
+  }
+  .status button {
+    color: #8c4b00;
+    margin-left: auto;
+  }
+  .savebar {
+    justify-content: flex-end;
+    margin-top: 28px;
+  }
+  .savebar span {
+    margin-right: auto;
+    color: #008264;
+  }
+  .savebar button {
+    font-size: 15px;
+  }
+  .savebar button:not(.cta) {
+    padding: 12px 15px;
+    color: #526d63;
+    font-weight: 600;
+  }
+  .socialRow {
+    margin-top: 20px;
+    padding: 20px;
+    background: #f5f8f6;
+    border-radius: 16px;
+  }
+  .socialRow small {
+    display: block;
+    margin-top: 4px;
+  }
+  .socialRow button {
+    margin-left: auto;
+  }
+  .socialRow svg {
+    width: 26px;
+    height: 26px;
+  }
+  .sheet section[hidden] {
+    display: none;
+  }
+  .password label {
+    margin-top: 18px;
+  }
+  .sheet .preview {
+    margin-top: 18px;
+    text-align: right;
+    font-size: 12px;
+  }
+  .sheet section {
+    animation: appear 0.24s ease-out;
+  }
+
+  @media (max-width: 1020px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .side {
+      display: flex;
+      overflow: auto;
+      scrollbar-width: none;
+      padding: 8px;
+    }
+    .side button {
+      padding: 11px;
+      font-size: 14px;
+    }
+    .side button.on:after {
+      display: none;
+    }
+    .side button:last-child {
+      margin: 0;
+    }
+  }
+  @media (max-width: 620px) {
+    & {
+      padding-top: 21px;
+    }
+    & h1 {
+      font-size: 26px;
+      margin-bottom: 18px;
+    }
+    .sheet {
+      padding: 21px 17px;
+    }
+    .sheet h2 {
+      font-size: 21px;
+    }
+    .fields {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+    .pic {
+      padding: 18px 12px;
+      gap: 14px;
+    }
+    .pic img {
+      width: 66px;
+      height: 66px;
+    }
+    .pic button:first-child {
+      padding: 8px;
+    }
+    .pic button,
+    .pic p {
+      font-size: 12px;
+    }
+    .pic:after {
+      display: none;
+    }
+    .sheet p {
+      font-size: 13px;
+    }
+    .status,
+    .socialRow,
+    .savebar {
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+    }
+    .status button {
+      margin-left: 0;
+    }
+    .savebar {
+      padding: 0;
+    }
+    .savebar span {
+      width: 100%;
+    }
+    .socialRow button {
+      margin-left: 0;
+    }
+    .socialRow div {
+      max-width: 80%;
+      overflow-wrap: anywhere;
+    }
+    .savebar .cta {
+      padding: 12px 16px;
+    }
+    .side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+    .side button {
+      font-size: 12px;
+      padding: 9px 5px;
+      gap: 5px;
+    }
+    .side button:last-child {
+      display: none;
+    }
+    .side svg {
+      width: 17px;
+    }
+    .sheet input {
+      font-size: 16px;
+    }
+  }
+  .side button svg,
+  .socialRow > svg {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+    border-radius: 11px;
+    background: var(--tint, #e3f5ee);
+    color: var(--ink, #008263);
+  }
+  .side button {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  .side button:last-child {
+    --tint: #ffede9;
+    --ink: #cf4a32;
+  }
+  .side .on svg {
+    background: white;
+    box-shadow: 0 2px 6px #00826410;
+  }
+  .pic img {
+    object-position: center;
+  }
+  .portrait {
+    display: grid;
+    place-items: center;
+    width: 90px;
+    aspect-ratio: 1;
+    border-radius: 100%;
+    background: white;
+    color: #008264;
+    font-size: 26px;
+    font-weight: 800;
+  }
+  .gender {
+    position: relative;
+    font-size: 14px;
+  }
+  .gender summary,
+  .gender button {
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 13px;
+    cursor: pointer;
+  }
+  .gender summary {
+    margin-top: 8px;
+    background: #f4f7f5;
+  }
+  .gender summary::-webkit-details-marker {
+    display: none;
+  }
+  .gender[open] summary {
+    box-shadow: 0 0 0 2px #16aa84;
+  }
+  .gender[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .optionsList {
+    position: absolute;
+    top: calc(100% + 6px);
+    background: white;
+    width: 100%;
+    z-index: 4;
+    box-shadow: 0 12px 35px #143d3524;
+    border-radius: 16px;
+    padding: 6px;
+  }
+  .optionsList button {
+    padding: 10px 14px;
+  }
+  .optionsList button:hover,
+  .optionsList .activeChoice {
+    background: #e4f8ed;
+    color: #00795e;
+  }
+  .socialRow button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .socialRow div {
+    flex: 1;
+    min-width: 120px;
+  }
+  .sheet [role='status'] {
+    margin-top: 15px;
+    font-weight: 600;
+    color: #00765d;
+  }
+  .sheet [role='alert'] {
+    margin-top: 15px;
+    color: #ac321a;
+  }
+  .sheet .cta:disabled {
+    opacity: 0.6;
+  }
+  @media (max-width: 620px) {
+    .side button {
+      white-space: normal;
+      gap: 5px;
+      padding: 6px;
+    }
+    .side button svg {
+      width: 26px;
+      height: 26px;
+      padding: 5px;
+    }
+    .portrait {
+      width: 60px;
+      flex: none;
+    }
+    .sheet {
+      min-width: 0;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .socialRow button {
+      margin-left: auto;
+    }
+  }
+}
+#student .side button:nth-child(2) {
+  --tint: #ede9ff;
+  --ink: #7255c9;
+}
+#student .side button:nth-child(3) {
+  --tint: #fff0d9;
+  --ink: #bd6711;
+}
+#student .side button:nth-child(4) {
+  --tint: #e2f2ff;
+  --ink: #1476ba;
+}
+#student .settings .fields > div:not(.status) {
+  font-size: 14px;
+}
+#student .settings .brand {
+  font-size: 24px;
+  width: 36px;
+  height: 36px;
+  text-align: center;
+  color: white;
+  background: #176bf5;
+  border-radius: 50%;
+}
+#student .settings .brand0 {
+  background: white;
+  color: #2877eb;
+}
+#student .settings .gender[open] {
+  z-index: 5;
+}
+#student .settings .sheet {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  #student .settings .side button:last-child {
+    display: flex;
+    grid-column: 1/-1;
+  }
+}
+
+  @keyframes appear {
+    from {
+      opacity: 0.2;
+      transform: translateY(5px);
+    }
+  }

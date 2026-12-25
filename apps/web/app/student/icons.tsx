@@ -1,4 +1,7 @@
 const paths = {
+  sliders: 'M3 7h4m6 0h8M3 17h8m6 0h4M13 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M17 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  history: 'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2',
+  power: 'M12 2v10M6 5a9 9 0 1 0 12 0',
   bell: 'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 2v1',
   down: 'm6 9 6 6 6-6',
   arrow: 'M3 12h17m-6-6 6 6-6 6',
@@ -21,8 +24,8 @@ export function Fire() {
     <svg viewBox="0 0 70 82" width="62" aria-hidden="true">
       <defs>
         <linearGradient id="hot" x2=".3" y2="1">
-          <stop stop-color="#ffac31" />
-          <stop offset="1" stop-color="#ff5424" />
+          <stop stopColor="#ffac31" />
+          <stop offset="1" stopColor="#ff5424" />
         </linearGradient>
       </defs>
       <path

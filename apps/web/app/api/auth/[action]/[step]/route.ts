@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes, createHash } from 'node:crypto';
-import { api, cookie, origin, save } from '../../session';
+import { api, cookie, origin, save, authenticated } from '../../session';
 const random = () => randomBytes(32).toString('base64url');
-export async function GET(
-  req: NextRequest,
-  ctx: RouteContext<'/api/auth/[action]/[step]'>,
-) {
+type Context = RouteContext<'/api/auth/[action]/[step]'>;
+export async function POST(req: NextRequest, ctx: Context) {
+  if (
+    req.headers.get('origin') !== origin ||
+    (await ctx.params).step !== 'start' ||
+    !req.cookies.has('ls_refresh')
+  )
+    return new Response(null, { status: 403 });
+  return flow(req, ctx, true);
+}
+export async function GET(req: NextRequest, ctx: Context) {
+  return flow(req, ctx, false);
+}
+async function flow(req: NextRequest, ctx: Context, linking: boolean) {
   const { action: provider, step } = await ctx.params;
   if (
     !['google', 'facebook'].includes(provider) ||
@@ -13,14 +23,22 @@ export async function GET(
   )
     return new Response(null, { status: 404 });
   const name = 'ls_oauth_' + provider;
+  const binding = createHash('sha256')
+    .update(req.cookies.get('ls_refresh')?.value || '')
+    .digest('base64url');
+  const [expected, verifier, owner] = (
+    req.cookies.get(name)?.value || ''
+  ).split('.');
+  if (step === 'callback') linking = !!owner;
   function redirect(url: string) {
-    const result = NextResponse.redirect(new URL(url, origin));
+    const result = NextResponse.redirect(new URL(url, origin), 303);
     result.headers.set('Cache-Control', 'no-store');
     result.headers.set('Referrer-Policy', 'no-referrer');
     result.cookies.set(name, '', { ...cookie, maxAge: 0 });
     return result;
   }
-  const fail = (reason: string) => redirect('/login?error=' + reason);
+  const fail = (reason: string) =>
+    redirect((linking ? '/settings?tab=2&error=' : '/login?error=') + reason);
   try {
     if (step === 'start') {
       const state = random(),
@@ -49,17 +67,32 @@ export async function GET(
           : {}),
       }).toString();
       const res = redirect(url.href);
-      res.cookies.set(name, state + '.' + verifier, { ...cookie, maxAge: 600 });
+      res.cookies.set(
+        name,
+        state + '.' + verifier + (linking ? '.' + binding : ''),
+        { ...cookie, maxAge: 600 },
+      );
       return res;
     }
     const params = req.nextUrl.searchParams;
-    const [expected, verifier] = (req.cookies.get(name)?.value || '').split(
-      '.',
-    );
+
     if (!expected || !verifier || params.get('state') !== expected)
       return fail('state');
     const code = params.get('code');
     if (!code) return fail('cancel');
+    if (linking) {
+      if (!owner || binding !== owner) return fail('state');
+      const result = await authenticated(
+        req,
+        (t) => api('/me/settings/link', { provider, code, verifier }, t),
+        true,
+      );
+      const response = result.ok
+        ? redirect('/settings?tab=2&linked=1')
+        : fail(result.status === 409 ? 'exists' : 'provider');
+      for (const c of result.cookies.getAll()) response.cookies.set(c);
+      return response;
+    }
     const r = await api('/auth/social', { provider, code, verifier });
     if (!r.ok)
       return fail(

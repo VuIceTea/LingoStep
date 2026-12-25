@@ -58,15 +58,23 @@ export function Tools({
         aria-expanded={popup === 'profile'}
         onClick={() => set(popup === 'profile' ? '' : 'profile')}
       >
-        <b className="initials">
-          {name
-            .trim()
-            .split(/\s+/)
-            .slice(-2)
-            .map((n) => n[0])
-            .join('')
-            .toUpperCase()}
-        </b>
+        {account.avatar ? (
+          <img
+            src={account.avatar}
+            alt=""
+            style={{ objectPosition: 'center' }}
+          />
+        ) : (
+          <b className="initials">
+            {name
+              .trim()
+              .split(/\s+/)
+              .slice(-2)
+              .map((n) => n[0])
+              .join('')
+              .toUpperCase()}
+          </b>
+        )}
         <span>{name.split(' ').slice(-2).join(' ').slice(0, 15)}</span>
         <Icon name="down" size={16} />
       </button>
@@ -74,15 +82,15 @@ export function Tools({
         <div id="profile" className="popup" onClick={() => set('')}>
           <strong>{name}</strong>
           <small>Học viên</small>
-          <button onClick={() => open('settings')}>
-            <Icon name="user" />
+          <button onClick={() => location.assign('/settings')}>
+            <Icon name="sliders" />
             Cài đặt tài khoản
           </button>
-          <a href="#history">
-            <Icon name="chart" /> Lịch sử luyện thi
+          <a href="/#history">
+            <Icon name="history" /> Lịch sử luyện thi
           </a>
           <button onClick={logout}>
-            <Icon name="out" /> Đăng xuất
+            <Icon name="power" /> Đăng xuất
           </button>
         </div>
       )}
@@ -92,7 +100,7 @@ export function Tools({
           {!account.emailVerified && (
             <button
               onClick={() => {
-                open('settings');
+                location.assign('/settings');
                 set('');
               }}
             >
