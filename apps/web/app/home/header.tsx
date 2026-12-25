@@ -7,11 +7,13 @@ export function Header({
   user,
   settings = false,
   catalog = false,
+  exams = false,
 }: {
   open: OpenPanel;
   user: Account | null;
   settings?: boolean;
   catalog?: boolean;
+  exams?: boolean;
 }) {
   async function logout() {
     try {
@@ -27,9 +29,15 @@ export function Header({
     window.alert('Chưa đăng xuất được. Vui lòng thử lại.');
   }
   const [menu, setMenu] = useState(false),
-    [active, setActive] = useState('top');
+    [active, setActive] = useState(
+      exams ? 'tests' : catalog ? 'courses' : settings ? '' : 'top',
+    );
   useEffect(() => {
     function track() {
+      if (exams) {
+        setActive('tests');
+        return;
+      }
       if (catalog) {
         setActive('courses');
         return;
@@ -49,7 +57,7 @@ export function Header({
     track();
     window.addEventListener('scroll', track);
     return () => window.removeEventListener('scroll', track);
-  }, [settings, catalog]);
+  }, [settings, catalog, exams]);
   return (
     <header>
       <div className="wrap">
@@ -89,17 +97,13 @@ export function Header({
           >
             Khóa học
           </a>
-          {settings || user?.roles.includes('student') ? (
-            <button onClick={() => open('exam')}>Luyện thi</button>
-          ) : (
-            <a
-              className={active === 'tests' ? 'active' : ''}
-              aria-current={active === 'tests' ? 'location' : undefined}
-              href="/#tests"
-            >
-              Luyện thi
-            </a>
-          )}
+          <a
+            className={active === 'tests' ? 'active' : ''}
+            aria-current={active === 'tests' ? 'page' : undefined}
+            href="/tests"
+          >
+            Luyện thi
+          </a>
           <button onClick={() => open('flash')}>Flashcard</button>
           <button onClick={() => open('verify')}>Tra cứu</button>
           {settings || user?.roles.includes('student') ? null : user ? (

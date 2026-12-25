@@ -1,3 +1,15 @@
+import { Body, Put } from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
+import { Roles } from '../common/decorators/role.decorator.js';
+import { Role } from '../common/enums/role.enum.js';
+import {
+  bookmarkSchema,
+  type BookmarkDto,
+  libraryPage,
+  libraryState,
+} from './dto/library.dto.js';
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
 import {
@@ -37,6 +49,33 @@ export class TestsController {
   })
   findAll(@Query({ schema: publicTestQuery }) query: PublicTestQuery) {
     return this.library.findAll(query);
+  }
+
+  @Public()
+  @Get('library/cards')
+  @ApiOkResponse({ standardSchema: libraryPage })
+  cards(@Query({ schema: publicTestQuery }) query: PublicTestQuery) {
+    return this.library.findAll(query, true);
+  }
+
+  @Get('library/mine')
+  @Roles(Role.STUDENT)
+  @ApiBearerAuth()
+  @ApiOkResponse({ standardSchema: libraryState })
+  mine(@CurrentUser() user: CurrentAccount) {
+    return this.library.mine(user.id);
+  }
+
+  @Put(':id/bookmark')
+  @Roles(Role.STUDENT)
+  @ApiBearerAuth()
+  @ApiOkResponse({ standardSchema: bookmarkSchema })
+  bookmark(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: bookmarkSchema }) body: BookmarkDto,
+  ) {
+    return this.library.bookmark(user.id, id, body.saved);
   }
 
   @Public()

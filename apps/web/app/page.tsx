@@ -116,6 +116,7 @@ export default function Home() {
         <section className="wrap section" id="tests">
           <div className="line">
             <h2>Thư viện đề thi</h2>
+            <a href="/tests">Xem tất cả →</a>
           </div>
           <div id="exam">
             <article className="paper p3">
@@ -168,7 +169,7 @@ export default function Home() {
                   30 phút
                 </span>
                 <button
-                  onClick={() => open('3')}
+                  onClick={() => location.assign('/tests')}
                   aria-label="Xem đề TOEIC Mini Test 01"
                 >
                   Xem đề{' '}
@@ -238,7 +239,7 @@ export default function Home() {
                   60 phút
                 </span>
                 <button
-                  onClick={() => open('4')}
+                  onClick={() => location.assign('/tests')}
                   aria-label="Xem đề IELTS Academic Reading 01"
                 >
                   Xem đề{' '}
