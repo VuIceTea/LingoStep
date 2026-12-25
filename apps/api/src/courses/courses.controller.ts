@@ -3,7 +3,7 @@ import { ApiBadRequestResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation
 import { CoursesService } from "./courses.service.js";
 import { Public } from "@nestjs/authentication";
 import { type QueryCourseDto, queryCourseSchema } from "./dto/query-course.dto.js";
-import { publicCoursePage } from './dto/course.responses.js';
+import { catalogPage, publicCoursePage } from './dto/course.responses.js';
 import { badRequest } from '../common/dto/error-responses.js';
 
 @ApiTags('Courses')
@@ -30,6 +30,14 @@ export class CoursesController {
         @Query({ schema: queryCourseSchema }) query: QueryCourseDto,
     ) {
         return this.coursesService.findAll(query);
+    }
+
+    @Public()
+    @Get('catalog/cards')
+    @ApiOperation({ summary: 'Danh sách khóa học kèm học phí (VND), trình độ và số bài học' })
+    @ApiOkResponse({ standardSchema: catalogPage })
+    cards(@Query({ schema: queryCourseSchema }) query: QueryCourseDto) {
+        return this.coursesService.findAll(query, true);
     }
 
     @Public()

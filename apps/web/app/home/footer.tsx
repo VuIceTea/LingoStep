@@ -38,7 +38,7 @@ export function Footer({
         </section>
         <section>
           <h3>Khám phá</h3>
-          <a href="/#courses">Khóa học</a>
+          <a href="/courses">Khóa học</a>
           {student ? (
             <button onClick={() => open('exam')}>Thư viện đề thi</button>
           ) : (

@@ -441,7 +441,7 @@ describe('Course management (e2e)', () => {
       ).toEqual(['description', 'examTypeId', 'slug', 'title']);
       expect(
         Object.keys(edit.requestBody.content[content].schema.properties).sort(),
-      ).toEqual(['description', 'slug', 'title']);
+      ).toEqual(['cover', 'description', 'level', 'price', 'skills', 'slug', 'title']);
       expect(
         status.requestBody.content[content].schema.properties.status.enum,
       ).toEqual(expect.arrayContaining(['draft', 'published', 'archived']));

@@ -1,0 +1,5 @@
+ALTER TABLE "courses"
+  ADD COLUMN "price" INTEGER CHECK ("price" >= 0),
+  ADD COLUMN "level" INTEGER CHECK ("level" BETWEEN 1 AND 3),
+  ADD COLUMN "skills" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+  ADD COLUMN "cover" TEXT;

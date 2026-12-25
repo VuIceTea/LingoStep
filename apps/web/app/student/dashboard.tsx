@@ -215,7 +215,7 @@ export function Dashboard({ account }: { account: Account }) {
             <section id="courses">
               <div className="headline">
                 <h2>Khóa học của tôi</h2>
-                <button onClick={() => open('explore')}>
+                <button onClick={() => location.assign('/courses')}>
                   Khám phá thêm <Icon name="arrow" />
                 </button>
               </div>

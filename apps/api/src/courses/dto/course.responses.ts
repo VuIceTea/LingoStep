@@ -56,3 +56,12 @@ export const adminCoursePage = z.object({
     data: z.array(adminCourse),
     meta: paginationMetaSchema,
 });
+export const catalogPage = publicCoursePage.extend({
+    data: z.array(publicCourse.extend({
+        price: z.number().nullable(),
+        level: z.number().nullable(),
+        skills: z.array(z.string()),
+        cover: z.string().nullable(),
+        _count: z.object({ lessions: z.number() }),
+    })),
+});

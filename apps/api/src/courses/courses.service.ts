@@ -39,6 +39,7 @@ export class CoursesService {
                     title: dto.title,
                     slug: dto.slug,
                     description: dto.description,
+                    price: dto.price, level: dto.level, skills: dto.skills, cover: dto.cover,
                     status: CourseStatus.DRAFT,
                 },
                 select: {
@@ -61,7 +62,7 @@ export class CoursesService {
         }
     }
 
-    async findAll(query: QueryCourseDto) {
+    async findAll(query: QueryCourseDto, catalog = false) {
         const { page, limit } = query;
         const skip = (page - 1) * limit;
         const where = this.buildPublicCourseWhere(query);
@@ -75,6 +76,10 @@ export class CoursesService {
                     title: true,
                     slug: true,
                     description: true,
+                    ...(catalog ? {
+                        price: true, level: true, skills: true, cover: true,
+                        _count: { select: { lessions: true } },
+                    } : {}),
                     exam_type: {
                         select: {
                             id: true,
@@ -221,6 +226,7 @@ export class CoursesService {
                     title: dto.title,
                     slug: dto.slug,
                     description: dto.description,
+                    price: dto.price, level: dto.level, skills: dto.skills, cover: dto.cover,
                     updated_at: new Date(),
                 },
                 select: {

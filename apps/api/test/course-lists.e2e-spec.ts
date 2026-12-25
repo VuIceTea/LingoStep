@@ -93,6 +93,15 @@ describe('Course lists (e2e)', () => {
     });
   }
 
+  it('selects catalog fields only for visible courses', async () => {
+    await list(publicUrl + '/catalog/cards?limit=100').expect(200);
+    expectQuery(visible, 0, 100);
+    expect(course.findMany.mock.calls[0][0].select).toMatchObject({
+      price: true, level: true, skills: true, cover: true,
+      _count: { select: { lessions: true } },
+    });
+  });
+
   function expectNoQuery() {
     expect(course.findMany).not.toHaveBeenCalled();
     expect(course.count).not.toHaveBeenCalled();
