@@ -31,10 +31,10 @@ it('creates full attempt and sections with server deadline', async () => {
   await expect(run()).resolves.toEqual({ id: 'attempt' });
   const data = tx.attempt.create.mock.calls[0][0].data;
   expect(data.user_id).toBe('user');
+  expect(data.test_version_id).toBe('version');
   expect(data.attemptSections.create).toEqual([
     {
       section_id: 'section',
-      test_version_id: 'version',
       grading_status: 'pending',
     },
   ]);

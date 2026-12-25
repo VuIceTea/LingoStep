@@ -1,4 +1,5 @@
-import { Controller, Get, Put, Param, ParseUUIDPipe } from '@nestjs/common';
+import { noteSchema, type NoteDto } from './dto/lesson-note.dto.js';
+import { Body, Controller, Get, Put, Param, ParseUUIDPipe } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { ApiTags, ApiBearerAuth, ApiParam, ApiOperation, ApiOkResponse, ApiUnauthorizedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiConflictResponse, ApiBadRequestResponse, } from '@nestjs/swagger';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
@@ -20,6 +21,19 @@ import { LessonProgressService } from './lesson-progress.service.js';
 @Controller('courses/:courseId')
 export class LessonProgressController {
   constructor(private readonly progress: LessonProgressService) { }
+  @Get('room')
+  @ApiOperation({ summary: 'Phòng học và ghi chú của học viên đã ghi danh' })
+  room(@CurrentUser() user: CurrentAccount, @Param('courseId', ParseUUIDPipe) courseId: string) {
+    return this.progress.room(user.id, courseId);
+  }
+
+  @Put('lessons/:lessonId/note')
+  @ApiOperation({ summary: 'Lưu ghi chú riêng cho bài học' })
+  note(@CurrentUser() user: CurrentAccount, @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Param('lessonId', ParseUUIDPipe) lessonId: string, @Body({ schema: noteSchema }) body: NoteDto) {
+    return this.progress.saveNote(user.id, courseId, lessonId, body.note);
+  }
+
   @Get('resume')
   @ApiOperation({
     summary: 'Tìm bài học để tiếp tục',

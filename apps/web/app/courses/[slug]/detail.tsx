@@ -1,4 +1,5 @@
 'use client';
+import { enterRoom } from '../../student/client';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import { Header } from '../../home/header';
 import { Footer } from '../../home/footer';
@@ -91,6 +92,7 @@ export default function Detail({ course: c }: { course: Course }) {
     };
   }, [c.id]);
   function open(n: string) {
+    if (enterRoom(n)) return;
     if (['login', 'register', 'settings'].includes(n)) location.assign('/' + n);
     else setPanel(n);
   }

@@ -1,4 +1,9 @@
 const paths = {
+  pause: 'M8 5v14M16 5v14',
+  full: 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+  note: 'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',
+  back: 'M21 12H4m6-6-6 6 6 6',
+  list: 'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',
   case: 'M3 8h18v12H3zM8 8V4h8v4M3 12q9 4 18 0M12 12v4',
   book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
   head: 'M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H5q-2 0-2-2zm18 0h-4v7h2q2 0 2-2Z',
