@@ -6,10 +6,12 @@ export function Header({
   open,
   user,
   settings = false,
+  catalog = false,
 }: {
   open: OpenPanel;
   user: Account | null;
   settings?: boolean;
+  catalog?: boolean;
 }) {
   async function logout() {
     try {
@@ -28,6 +30,10 @@ export function Header({
     [active, setActive] = useState('top');
   useEffect(() => {
     function track() {
+      if (catalog) {
+        setActive('courses');
+        return;
+      }
       if (settings) {
         setActive('');
         return;
@@ -43,7 +49,7 @@ export function Header({
     track();
     window.addEventListener('scroll', track);
     return () => window.removeEventListener('scroll', track);
-  }, [settings]);
+  }, [settings, catalog]);
   return (
     <header>
       <div className="wrap">
@@ -79,7 +85,7 @@ export function Header({
           <a
             className={active === 'courses' ? 'active' : ''}
             aria-current={active === 'courses' ? 'location' : undefined}
-            href="/#courses"
+            href="/courses"
           >
             Khóa học
           </a>
@@ -89,7 +95,7 @@ export function Header({
             <a
               className={active === 'tests' ? 'active' : ''}
               aria-current={active === 'tests' ? 'location' : undefined}
-              href="#tests"
+              href="/#tests"
             >
               Luyện thi
             </a>

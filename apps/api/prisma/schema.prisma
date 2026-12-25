@@ -145,6 +145,10 @@ model Course {
   slug            String   @unique
   title           String
   description     String
+  price           Int?
+  level           Int?
+  skills          String[] @default([])
+  cover           String?
   status          String
   final_test_id   String?  @db.Uuid
   min_final_score Decimal? @db.Decimal(8, 2)

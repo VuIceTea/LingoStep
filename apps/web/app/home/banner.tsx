@@ -112,7 +112,7 @@ export function Banner({
                 Chọn bài học phù hợp với mục tiêu của bạn.
               </p>
               <div className="buttons">
-                <a className="cta" href="#courses">
+                <a className="cta" href="/courses">
                   Khám phá khóa học{' '}
                   <svg
                     viewBox="0 0 24 24"

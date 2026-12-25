@@ -76,9 +76,7 @@ export default function Home() {
         <section className="wrap section" id="courses">
           <div className="line">
             <h2>Khám phá khóa học</h2>
-            {!account && (
-              <button onClick={() => open('register')}>Tạo tài khoản</button>
-            )}
+            <a href="/courses">Xem tất cả →</a>
           </div>
           <div className="filters">
             {['Tất cả', 'IELTS', 'TOEIC'].map((type) => (
