@@ -1,3 +1,4 @@
+import { overviewSchema } from './course-overview.dto.js';
 import { z } from 'zod';
 import { CourseStatus } from '../../common/enums/course-status.enum.js';
 import { paginationMetaSchema } from '../../common/dto/pagination.responses.js';
@@ -64,4 +65,12 @@ export const catalogPage = publicCoursePage.extend({
         cover: z.string().nullable(),
         _count: z.object({ lessions: z.number() }),
     })),
+});
+
+export const courseDetails = publicCourse.extend({
+    overview: overviewSchema,
+    price: z.number().nullable(), level: z.number().nullable(),
+    cover: z.string().nullable(), skills: z.array(z.string()),
+    lessions: z.array(z.object({ id: z.uuid(), title: z.string(), position: z.number() })),
+    created_at: z.iso.datetime(), updated_at: z.iso.datetime(),
 });

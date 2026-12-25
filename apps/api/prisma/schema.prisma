@@ -149,6 +149,7 @@ model Course {
   level           Int?
   skills          String[] @default([])
   cover           String?
+  overview        Json @default("{}")
   status          String
   final_test_id   String?  @db.Uuid
   min_final_score Decimal? @db.Decimal(8, 2)

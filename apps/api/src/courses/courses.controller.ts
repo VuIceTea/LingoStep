@@ -3,7 +3,7 @@ import { ApiBadRequestResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation
 import { CoursesService } from "./courses.service.js";
 import { Public } from "@nestjs/authentication";
 import { type QueryCourseDto, queryCourseSchema } from "./dto/query-course.dto.js";
-import { catalogPage, publicCoursePage } from './dto/course.responses.js';
+import { courseDetails, catalogPage, publicCoursePage } from './dto/course.responses.js';
 import { badRequest } from '../common/dto/error-responses.js';
 
 @ApiTags('Courses')
@@ -51,6 +51,7 @@ export class CoursesController {
         example: 'khoa-hoc-toeic-650-plus'
     })
     @ApiOkResponse({
+        standardSchema: courseDetails,
         description: 'Lấy chi tiết khóa học thành công.'
     })
     @ApiNotFoundResponse({
