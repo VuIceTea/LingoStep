@@ -47,3 +47,41 @@ it('scopes history and saved ids to the authenticated account', async () => {
   for (const fn of [db.attempt.findMany, db.savedTest.findMany])
     expect(fn.mock.calls[0][0].where).toEqual({ user_id: 'student' });
 });
+
+it('limits personal results to the current version and account, scaling full scores only', async () => {
+  const findMany = vi.fn().mockResolvedValue(
+    ['practice', 'full'].map((mode) => ({
+      mode,
+      status: 'graded',
+      attemptSections: [{ section_id: 'part' }],
+      overall_score: { toNumber: () => 8 },
+    })),
+  );
+  const tx = {
+    savedTest: { findUnique: vi.fn().mockResolvedValue(null) },
+    testVersion: {
+      findFirst: vi.fn().mockResolvedValue({
+        id: 'v1',
+        scoring_config: {
+          scale: 'custom',
+          sections: {},
+          overall: [
+            { minRaw: 0, score: 0 },
+            { minRaw: 8, score: 80 },
+          ],
+        },
+      }),
+    },
+    attempt: { findMany },
+  };
+  const service = new TestLibraryService({
+    $transaction: (fn: (t: typeof tx) => unknown) => fn(tx),
+  } as never);
+  const data = await service.personal('user', 'test');
+  expect(findMany.mock.calls[0][0].where).toEqual({
+    user_id: 'user',
+    test_version_id: 'v1',
+  });
+  expect(data.attempts.map((a) => a.score)).toEqual([8, 80]);
+  expect(data.attempts.map((a) => a.sectionId)).toEqual(['part', null]);
+});

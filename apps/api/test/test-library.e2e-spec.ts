@@ -28,7 +28,7 @@ describe('Public test library', () => {
     duration_seconds: 7200,
     published_at: new Date().toISOString(),
     test: { id: testId, slug: 'toeic-01', exam_type },
-    _count: { testSections: 2 },
+    _count: { testSections: 2, attempts: 7 },
   };
   const visible = {
     status: 'published',
@@ -175,9 +175,10 @@ describe('Public test library', () => {
     const { body } = await get(url + '/' + testId).expect(200);
     expect(publicTestDetail.parse(body)).toEqual(body);
     expect(body.total_questions).toBe(30);
+    expect(body.attempts).toBe(7);
     expect(body.sections).toEqual([
-      { ...part, position: 1, total_questions: 10 },
-      { ...part, code: 'PART_2', position: 2, total_questions: 20 },
+      { ...part, id: first, position: 1, total_questions: 10 },
+      { ...part, id: second, code: 'PART_2', position: 2, total_questions: 20 },
     ]);
     const args = testVersion.findFirst.mock.calls[0][0];
     expect(args.where).toEqual({ ...visible, test_id: testId });

@@ -28,14 +28,33 @@ export const publicTestPage = z.object({
   meta: paginationMetaSchema,
 });
 export const publicTestDetail = summary.extend({
+  attempts: count,
   sections: z.array(
     z.object({
+      id: z.uuid(),
       code: z.string(),
       title: z.string(),
       skill: z.string(),
       position: z.number().int().positive(),
       suggested_seconds: z.number().int().positive().nullable(),
       total_questions: count,
+    }),
+  ),
+});
+
+export const personalTest = z.object({
+  saved: z.boolean(),
+  scale: z.string().nullable(),
+  maximum: z.number().nullable(),
+  attempts: z.array(
+    z.object({
+      id: z.uuid(),
+      mode: z.string(),
+      status: z.string(),
+      started_at: z.iso.datetime(),
+      deadline_at: z.iso.datetime().nullable(),
+      sectionId: z.uuid().nullable(),
+      score: z.number().nullable(),
     }),
   ),
 });

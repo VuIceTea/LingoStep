@@ -54,7 +54,12 @@ export function Practice({
   active,
   library,
 }: {
-  library?: { id: string; resume?: string; finished: () => void };
+  library?: {
+    id: string;
+    sectionId?: string;
+    resume?: string;
+    finished: () => void;
+  };
   test?: PracticeTest | null;
   active: (v: boolean) => void;
 }) {
@@ -96,7 +101,9 @@ export function Practice({
       library.resume ??
       (
         await request<{ id: string }>('test-attempts', 'POST', {
-          mode: 'full',
+          ...(library.sectionId
+            ? { mode: 'practice', sectionId: library.sectionId }
+            : { mode: 'full' }),
           testId: library.id,
           clientRequestId: crypto.randomUUID(),
         })
@@ -144,11 +151,17 @@ export function Practice({
       }
       await request(path + '/submit', 'POST', {});
     } else await request(path + '/expire', 'POST', {});
-    const r = await request<{ overall_score: number | null }>(path + '/result');
+    const r = await request<{
+      overall_score: number | null;
+      scaled_score: number | null;
+    }>(path + '/result');
     score(
       r.overall_score == null
         ? 'Đã nộp bài · Đang chấm điểm'
-        : 'Kết quả: ' + r.overall_score + ' điểm',
+        : 'Kết quả: ' +
+            ((library && !library.sectionId ? r.scaled_score : null) ??
+              r.overall_score) +
+            ' điểm',
     );
     set(undefined);
     active(false);

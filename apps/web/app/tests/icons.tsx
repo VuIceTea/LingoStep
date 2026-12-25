@@ -1,4 +1,9 @@
 const paths = {
+  arrow: 'M3 12h18m-7-7 7 7-7 7',
+  cup: 'M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10',
+  check: 'M5 12l4 4L20 5',
+  target: 'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l9-9m-4 0v4h4',
+  close: 'M6 6l12 12M6 18 18 6',
   listen: 'M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H5q-2 0-2-2zm18 0h-4v7h2q2 0 2-2Z',
   read: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
   write: 'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',

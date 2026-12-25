@@ -1,3 +1,4 @@
+import { convertScore, parseScoringConfig } from '../grading/scoring-scale.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ExamTypeStatus } from '../common/enums/exam-type-status.enum.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -168,6 +169,60 @@ export class TestLibraryService {
     );
   }
 
+  async personal(userId: string, testId: string) {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const version = await tx.testVersion.findFirst({
+          where: { ...visibleVersions(), test_id: testId },
+          orderBy,
+          select: { id: true, scoring_config: true },
+        });
+        if (!version) throw new NotFoundException('Đề thi không khả dụng.');
+        const config = parseScoringConfig(version.scoring_config);
+        const saved = await tx.savedTest.findUnique({
+          where: { user_id_test_id: { user_id: userId, test_id: testId } },
+          select: { test_id: true },
+        });
+        const rows = await tx.attempt.findMany({
+          where: { user_id: userId, test_version_id: version.id },
+          orderBy: [{ started_at: 'desc' }, { id: 'desc' }],
+          select: {
+            id: true,
+            mode: true,
+            status: true,
+            started_at: true,
+            deadline_at: true,
+            overall_score: true,
+            attemptSections: { select: { section_id: true } },
+          },
+        });
+        return {
+          saved: !!saved,
+          scale: config?.overall ? config.scale : null,
+          maximum: config?.overall?.at(-1)?.score ?? null,
+          attempts: rows.map(({ attemptSections, overall_score, ...a }) => {
+            const raw =
+              a.status === 'graded'
+                ? (overall_score?.toNumber() ?? null)
+                : null;
+            return {
+              ...a,
+              sectionId:
+                a.mode === 'practice'
+                  ? (attemptSections[0]?.section_id ?? null)
+                  : null,
+              score:
+                raw !== null && a.mode === 'full' && config?.overall
+                  ? convertScore(raw, config.overall)
+                  : raw,
+            };
+          }),
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
   findOne(testId: string) {
     return this.prisma.$transaction(
       async (tx) => {
@@ -176,6 +231,7 @@ export class TestLibraryService {
           orderBy,
           select: {
             ...fields,
+            _count: { select: { testSections: true, attempts: true } },
             testSections: {
               orderBy: { position: 'asc' },
               select: {
@@ -201,6 +257,7 @@ export class TestLibraryService {
         );
         const sections = version.testSections.map(
           ({ id, code, title, skill, position, suggested_seconds }) => ({
+            id,
             code,
             title,
             skill,
@@ -214,6 +271,7 @@ export class TestLibraryService {
             version,
             sections.reduce((sum, row) => sum + row.total_questions, 0),
           ),
+          attempts: version._count.attempts,
           sections,
         };
       },
