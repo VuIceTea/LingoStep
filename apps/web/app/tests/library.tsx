@@ -112,7 +112,9 @@ function Card({
           {icon('mark')}
         </button>
       </div>
-      <h3>{title(e)}</h3>
+      <h3>
+        <a href={'/tests/' + e.id}>{title(e)}</a>
+      </h3>
       <div className="data9">
         <span className="flex9">
           {icon('clock')}
@@ -485,7 +487,11 @@ export default function Library({ rows }: { rows: Exam[] | null }) {
                   saved={mine.saved.includes(e.id)}
                   busy={loading || busy}
                   mark={() => mark(e)}
-                  view={() => show({ exam: e, attempt: latest.get(e.id) })}
+                  view={() =>
+                    latest.has(e.id)
+                      ? show({ exam: e, attempt: latest.get(e.id) })
+                      : location.assign('/tests/' + e.id)
+                  }
                 />
               ))}
             </div>

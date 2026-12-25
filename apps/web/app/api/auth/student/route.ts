@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { api, origin, json, authenticated } from '../session';
 const routes: Record<string, string[]> = {
   GET: [
+    'tests/:id/personal',
     'test-attempts/:id/resume',
     'tests/library/mine',
     'courses/:id/room',

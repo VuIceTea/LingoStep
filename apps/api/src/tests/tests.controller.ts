@@ -21,6 +21,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  personalTest,
   publicTestQuery,
   type PublicTestQuery,
   publicTestPage,
@@ -64,6 +65,18 @@ export class TestsController {
   @ApiOkResponse({ standardSchema: libraryState })
   mine(@CurrentUser() user: CurrentAccount) {
     return this.library.mine(user.id);
+  }
+
+  @Get(':id/personal')
+  @Roles(Role.STUDENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Lịch sử của học viên với phiên bản đề hiện tại' })
+  @ApiOkResponse({ standardSchema: personalTest })
+  personal(
+    @CurrentUser() user: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.library.personal(user.id, id);
   }
 
   @Put(':id/bookmark')
