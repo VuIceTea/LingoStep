@@ -228,6 +228,7 @@ export default function Feed() {
       if (!account.roles.includes('student'))
         throw Error('Trang này dành cho học viên.');
       window.addEventListener('bell-read', refresh);
+      window.addEventListener('notifications-changed', refresh);
       await refresh();
     }
     start().catch((e) => {
@@ -247,6 +248,7 @@ export default function Feed() {
       clearInterval(timer);
       document.removeEventListener('click', outside);
       window.removeEventListener('bell-read', refresh);
+      window.removeEventListener('notifications-changed', refresh);
     };
   }, []);
   async function readNotice(item?: Notice) {

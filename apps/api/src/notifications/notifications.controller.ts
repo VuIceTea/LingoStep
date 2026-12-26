@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
@@ -9,12 +9,17 @@ import { notificationQuerySchema, type NotificationQuery } from './dto/notificat
 import { pushEnabled, vapidConfig } from './push-config.js';
 import { NotificationsService } from './notifications.service.js';
 
+import { NotificationLiveService } from './notification-live.service.js';
 @ApiTags('Notifications')
 @ApiBearerAuth()
 @Roles(Role.STUDENT)
 @Controller('notifications')
 export class NotificationsController {
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(private readonly notifications: NotificationsService, private readonly live: NotificationLiveService) {}
+  @Post('live-ticket')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({summary: 'Cấp vé WebSocket dùng một lần, có hiệu lực 15 giây'})
+  liveTicket(@CurrentUser() user: CurrentAccount) { return this.live.issue(user); }
   @Get()
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Danh sách thông báo cá nhân' })

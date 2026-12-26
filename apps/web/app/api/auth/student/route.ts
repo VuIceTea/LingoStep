@@ -33,6 +33,7 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id/media-url',
   ],
   POST: [
+    'notifications/live-ticket',
     'dictionary/mine',
     'flashcard-decks',
     'flashcard-decks/:id/cards',
