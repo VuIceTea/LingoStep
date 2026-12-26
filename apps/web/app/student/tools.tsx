@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { watchNotifications } from './live';
 import { Icon } from './icons';
 import { request, type Account, type News } from './client';
 export function Tools({
@@ -14,20 +15,27 @@ export function Tools({
     [news, update] = useState<News>(),
     [error, warn] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const sequence = useRef(0);
+  const student = account.roles?.includes('student');
   async function load() {
+    const id = ++sequence.current;
     try {
-      update(await request<News>('notifications'));
+      const data = await request<News>('notifications');
+      if (id !== sequence.current) return;
+      update(data);
       warn(false);
     } catch {
-      warn(true);
+      if (id === sequence.current) warn(true);
     }
   }
   useEffect(() => {
+    const stop = student ? watchNotifications() : undefined;
     void load();
     function sync() {
       void load();
     }
     window.addEventListener('feed-read', sync);
+    window.addEventListener('notifications-changed', sync);
     function outside(e: Event) {
       if (!root.current?.contains(e.target as Node)) set('');
     }
@@ -37,11 +45,13 @@ export function Tools({
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', key);
     return () => {
+      stop?.();
+      window.removeEventListener('notifications-changed', sync);
       window.removeEventListener('feed-read', sync);
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', key);
     };
-  }, []);
+  }, [student]);
   const name = account.displayName;
   return (
     <div className="tools" ref={root}>

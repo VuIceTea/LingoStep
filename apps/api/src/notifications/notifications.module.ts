@@ -9,5 +9,22 @@ import { PrismaModule } from '../prisma/prisma.module.js';
 import { NotificationsController } from './notifications.controller.js';
 import { NotificationsService } from './notifications.service.js';
 import { FlashcardReminderWorker } from './flashcard-reminder.worker.js';
-@Module({ imports: [PrismaModule], controllers: [NotificationsController, PushDevicesController, AdminPushDeliveriesController], providers: [AdminPushDeliveriesService, NotificationsService, FlashcardReminderWorker, PushDevicesService, PushDeliveryService, PushDeliveryWorker] })
+import { NotificationLiveService } from './notification-live.service.js';
+@Module({
+  imports: [PrismaModule],
+  controllers: [
+    NotificationsController,
+    PushDevicesController,
+    AdminPushDeliveriesController,
+  ],
+  providers: [
+    NotificationLiveService,
+    AdminPushDeliveriesService,
+    NotificationsService,
+    FlashcardReminderWorker,
+    PushDevicesService,
+    PushDeliveryService,
+    PushDeliveryWorker,
+  ],
+})
 export class NotificationsModule {}

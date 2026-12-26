@@ -7,6 +7,8 @@ import { setupSwagger } from './config/swagger.config.js';
 import { allowedWebOrigins } from './config/http-security.config.js';
 import helmet from 'helmet';
 
+import { NotificationLiveService } from './notifications/notification-live.service.js';
+
 async function bootstrap() {
   const envFile = new URL('../.env', import.meta.url);
   if (existsSync(envFile)) {
@@ -27,6 +29,7 @@ async function bootstrap() {
   if (process.env.SWAGGER_ENABLED === 'true') {
     setupSwagger(app)
   }
+  app.get(NotificationLiveService).attach(app.getHttpServer(), origins);
   app.enableShutdownHooks();
   await app.listen(port);
 }
