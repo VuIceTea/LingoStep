@@ -15,6 +15,7 @@ function setup() {
   const tx = {
     $queryRaw: vi.fn().mockResolvedValue([]),
     credential: {
+      findMany: vi.fn(),
       findUnique: vi.fn().mockResolvedValue(row),
       findUniqueOrThrow: vi.fn().mockResolvedValue({ id: row.id, status: 'revoked' }),
       update: vi.fn().mockResolvedValue({ id: row.id, status: 'revoked' }),
@@ -61,4 +62,21 @@ describe('credential verification and revocation', () => {
     tx.credential.findUnique.mockResolvedValueOnce({ ...row, status: 'unknown' });
     await expect(service.revoke(row.id, 'admin', 'Invalid state')).rejects.toThrow(ConflictException);
   });
+});
+
+it.each([true, false])('lists only signed details bound to the enrollment (match %s)', async match => {
+  const { service, tx } = setup();
+  tx.credential.findMany.mockResolvedValue([{ ...row, enrollment: {
+    course_id: 'course', course: { exam_type: { name: 'IELTS', code: 'IELTS' } },
+  } }]);
+  vi.mocked(verifyCredential).mockReturnValue({
+    version: 1, qualifyingAttemptId:null, credentialId: row.id, publicCode: row.public_code, courseId: match ? 'course' : 'other',
+    courseTitle: 'Reading', recipientName: 'Minh', issuedAt: new Date().toISOString(),
+  });
+  const [item] = await service.mine('student');
+  expect(tx.credential.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { enrollment: { user_id: 'student' } } }));
+  expect(item).toMatchObject({ signature_valid: match, course_title: match ? 'Reading' : null,
+    recipient_name: match ? 'Minh' : null, chain_id: '31337' });
+  expect(item).not.toHaveProperty('signed_payload');
+  expect(item).not.toHaveProperty('enrollment');
 });
