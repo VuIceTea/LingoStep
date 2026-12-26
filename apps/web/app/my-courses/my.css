@@ -1,0 +1,236 @@
+#catalog.mine17 .heading17,
+#catalog.mine17 .row17,
+#catalog.mine17 .go17,
+#catalog.mine17 .lesson17,
+#catalog.mine17 #types6 button,
+#catalog.mine17 .state17 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#catalog.mine17 .heading17,
+#catalog.mine17 .row17 {
+  justify-content: space-between;
+}
+#catalog.mine17 .heading17 {
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+#catalog.mine17 .heading17 h2 {
+  margin: 0;
+}
+#catalog.mine17 .heading17 a {
+  color: #008367;
+  font-size: 13px;
+  font-weight: 600;
+}
+#catalog.mine17 .heading17 a:hover {
+  text-decoration: underline;
+}
+#catalog.mine17 #types6 button span {
+  background: #eff5f2;
+  color: #45665f;
+  padding: 2px 7px;
+  border-radius: 22px;
+  font-size: 12px;
+}
+#catalog.mine17 #types6 .on6 span {
+  background: #ffffff30;
+  color: white;
+}
+#catalog.mine17 .tile6 {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#catalog.mine17 .tile6 section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 17px;
+}
+#catalog.mine17 .tile6 h3 {
+  font-size: 17px;
+  margin: 12px 0 16px;
+  line-height: 1.4;
+  min-height: 2.8em;
+}
+#catalog.mine17 .tile6 .photo6 {
+  height: auto;
+  aspect-ratio: 2.08;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+}
+#catalog.mine17 .tile6 .state17 {
+  position: absolute;
+  right: 11px;
+  bottom: 11px;
+  background: #00865f;
+  color: #fff;
+  border-radius: 30px;
+  font: 600 11px 'Be Vietnam Pro';
+  padding: 6px 11px;
+  gap: 5px;
+}
+#catalog.mine17 .state17.new17 {
+  background: #ffffffed;
+  color: #6647b5;
+}
+#catalog.mine17 .row17 {
+  font-size: 12px;
+  color: #617871;
+  margin-top: auto;
+}
+#catalog.mine17 .row17 b {
+  color: #007e62;
+  font-size: 14px;
+}
+.track17 {
+  height: 7px;
+  border-radius: 10px;
+  background: #eaf2ee;
+  margin: 8px 0 13px;
+}
+.track17 div {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #12bc90, #008367);
+}
+#catalog.mine17 .lesson17 {
+  font-size: 12px;
+  color: #526c65;
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+#catalog.mine17 .lesson17 span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#catalog.mine17 .lesson17 svg {
+  flex: none;
+  color: #008568;
+}
+#catalog.mine17 .go17 {
+  border-radius: 13px;
+  padding: 12px 8px;
+  width: 100%;
+  justify-content: center;
+  color: white;
+  background: #008568;
+  font-size: 14px;
+}
+#catalog.mine17 .go17:hover {
+  background: #00664f;
+  color: white;
+}
+#catalog.mine17 .go17.done17 {
+  background: #ddf7ec;
+  color: #00775e;
+}
+#catalog.mine17 .go17.start17 {
+  background: #eee9ff;
+  color: #664ac2;
+}
+#catalog.mine17 .empty17 {
+  grid-column: 1/-1;
+  text-align: center;
+  border-radius: 20px;
+  padding: 46px 15px;
+  background: white;
+  box-shadow: 0 6px 25px #153c3010;
+}
+#catalog.mine17 .bar6 {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#catalog.mine17 #types6 {
+  flex-wrap: wrap;
+}
+#catalog.mine17 .find6 input:focus {
+  outline: none;
+}
+#catalog.mine17 .find6:focus-within {
+  box-shadow: 0 6px 22px #00856830;
+}
+@media (max-width: 750px) {
+  #catalog.mine17 .bar6 .tabs6 {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+    overflow: visible;
+  }
+  #catalog.mine17 .bar6 #types6 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #catalog.mine17 #types6 button {
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  #catalog.mine17 .hero6 h1 {
+    font-size: clamp(23px, 6.6vw, 30px);
+  }
+  #catalog.mine17 .tile6 h3 {
+    min-height: 0;
+  }
+  #catalog.mine17 .heading17 h2 {
+    font-size: 18px;
+  }
+  #catalog.mine17 .heading17 a {
+    font-size: 12px;
+  }
+  #catalog.mine17 .bar6 details div {
+    z-index: 10;
+  }
+}
+@media (max-width: 355px) {
+  #catalog.mine17 #types6 button {
+    font-size: 12px;
+    padding: 10px 8px;
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #catalog.mine17 * {
+    transition: none;
+  }
+}
+@media (min-width: 751px) {
+  #catalog.mine17 .bar6 .tabs6:last-child {
+    margin-left: auto;
+  }
+}
+
+#catalog.mine17 #count6 {
+  margin: 0;
+}
+#catalog.mine17 .go17 {
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+#catalog.mine17 .go17:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+#catalog.mine17 .go17.done17:hover {
+  background: #bef0dc;
+}
+#catalog.mine17 .go17.start17:hover {
+  background: #ddd5ff;
+}
+#catalog.mine17 .lesson17 {
+  min-width: 0;
+}
+#catalog.mine17 #layout6 > div {
+  min-width: 0;
+}
+#catalog.mine17 .tile6 h3 {
+  overflow-wrap: anywhere;
+}

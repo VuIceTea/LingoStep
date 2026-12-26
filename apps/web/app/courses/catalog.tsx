@@ -33,7 +33,7 @@ const groups = [
   ['Kỹ năng', 'Nghe', 'Đọc', 'Viết', 'Từ vựng', 'Ngữ pháp', 'Nói'],
   ['Số bài học', 'Dưới 30 bài', '30 – 40 bài', 'Trên 40 bài'],
 ];
-const skills = [
+export const skills = [
   'listening',
   'reading',
   'writing',
@@ -49,7 +49,7 @@ const sorts = [
   'Tên Z → A',
 ];
 const money = (v: number) => v.toLocaleString('vi-VN') + ' ₫';
-function Level({ level }: { level: number }) {
+export function Level({ level }: { level: number }) {
   return (
     <span className={'lv6 l' + level}>
       <svg
@@ -68,7 +68,7 @@ function Level({ level }: { level: number }) {
     </span>
   );
 }
-function Mark({ d }: { d: string }) {
+export function Mark({ d }: { d: string }) {
   return (
     <svg
       aria-hidden
@@ -85,7 +85,7 @@ function Mark({ d }: { d: string }) {
     </svg>
   );
 }
-const down = <Mark d="M6 9l6 6 6-6" />,
+export const down = <Mark d="M6 9l6 6 6-6" />,
   filter = (
     <Mark d="M3 7h4m6 0h8M3 17h8m6 0h4M13 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M17 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0" />
   );
@@ -96,7 +96,19 @@ function Price({ value }: { value: number | null }) {
     </strong>
   );
 }
-function Tile({ card: c, show }: { card: Card; show: () => void }) {
+export function Tile({
+  card: c,
+  show,
+  children,
+  badge,
+}: {
+  card: Pick<
+    Card,
+    'title' | 'cover' | 'exam_type' | 'level' | '_count' | 'price'
+  >;
+  children?: React.ReactNode;
+  badge?: React.ReactNode;
+} & ({ show: () => void } | { show?: never; children: React.ReactNode })) {
   const t =
     c.exam_type.code === 'TOEIC' ? 1 : c.exam_type.code === 'IELTS' ? 2 : 3;
   const img = c.cover || ['', 'office', 'listening', 'foundation'][t];
@@ -119,6 +131,7 @@ function Tile({ card: c, show }: { card: Card; show: () => void }) {
           />
           {c.exam_type.name}
         </b>
+        {badge}
       </div>
       <section>
         <div className="meta6">
@@ -127,12 +140,16 @@ function Tile({ card: c, show }: { card: Card; show: () => void }) {
           {c._count.lessions} bài học
         </div>
         <h3>{c.title}</h3>
-        <div className="price6">
-          <Price value={c.price} />
-          <button onClick={show} aria-label={'Xem chi tiết ' + c.title}>
-            Xem chi tiết →
-          </button>
-        </div>
+        {show ? (
+          <div className="price6">
+            <Price value={c.price} />
+            <button onClick={show} aria-label={'Xem chi tiết ' + c.title}>
+              Xem chi tiết →
+            </button>
+          </div>
+        ) : (
+          children
+        )}
       </section>
     </div>
   );

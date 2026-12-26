@@ -5,6 +5,23 @@ export type Account = {
   emailVerified: boolean;
   roles: string[];
 };
+export async function loadAccount(): Promise<Account | null> {
+  const response = await fetch('/api/auth/session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  if (!response.ok) return null;
+  const data: Account | null = await response.json();
+  if (
+    !data ||
+    !Array.isArray(data.roles) ||
+    !data.roles.every((role) => typeof role === 'string') ||
+    typeof data.displayName !== 'string' ||
+    typeof data.email !== 'string'
+  )
+    return null;
+  return data;
+}
 export type Lesson = {
   id: string;
   title: string;

@@ -11,6 +11,7 @@ export type Card = {
   example: string | null;
   interval_days: number;
   due_at: string;
+  last_reviewed_at: string | null;
 };
 export function CardFields({ card }: { card?: Card }) {
   return (

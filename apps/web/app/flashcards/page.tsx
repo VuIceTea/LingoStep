@@ -14,25 +14,7 @@ import '../courses/courses.css';
 import '../tests/tests.css';
 import './cards.css';
 
-type Deck = {
-  id: string;
-  name: string;
-  category: string;
-  topic: string;
-  template: string | null;
-  saved: boolean;
-};
-type Template = Pick<Deck, 'name' | 'category' | 'topic'> & {
-  template: string;
-  cards: Card[];
-};
-type Library = {
-  decks: Deck[];
-  cards: Card[];
-  templates: Template[];
-  now: string;
-};
-type Set14 = Deck & { cards: Card[]; starter?: boolean };
+import { sets, type Library, type Deck, type Set14 } from './library';
 const palette = [
   ['#14b590', '#00785e', '#dff7ed'],
   ['#a28aff', '#6850c8', '#eeeaff'],
@@ -62,35 +44,6 @@ const groups = [
   ['Chủ đề', ...topics],
   ['Số lượng thẻ', 'Dưới 50 thẻ', '50 – 100 thẻ', 'Trên 100 thẻ'],
 ];
-function sets(data?: Library): Set14[] {
-  if (!data) return [];
-  const map = new Map<string, Card[]>();
-  for (const c of data.cards) {
-    const key = c.deck_id || 'loose';
-    if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(c);
-  }
-  const decks = data.decks.map((d) => ({ ...d, cards: map.get(d.id) || [] }));
-  if (map.has('loose'))
-    decks.push({
-      id: 'loose',
-      name: 'Thẻ chưa phân bộ',
-      category: 'Của tôi',
-      saved: false,
-      template: null,
-      topic: 'Khác',
-      cards: map.get('loose')!,
-    });
-  return [
-    ...decks,
-    ...data.templates.map((t) => ({
-      ...t,
-      id: t.template,
-      starter: true,
-      saved: false,
-    })),
-  ];
-}
 export default function Flashcards() {
   const [user, setUser] = useState<Account | null>(null),
     [panel, setPanel] = useState(''),
@@ -194,20 +147,14 @@ export default function Flashcards() {
   }
   const due = (c: Card) => Date.parse(c.due_at) <= now;
   const today = library?.cards.filter(due) || [];
-  async function learn(d?: Set14) {
-    const deck = d ? await own(d) : undefined;
-    const cards = deck?.cards || today,
-      ready = deck
-        ? cards.filter(
-            (c) => Date.parse(c.due_at) <= Date.now() + offset.current,
-          )
-        : cards;
+
+  async function enter(deck: Set14) {
+    const d = await own(deck);
+    location.assign('/flashcards/' + d.id);
+  }
+  function learn() {
     notice('');
-    show({
-      name: deck?.name || 'Ôn hôm nay',
-      study: ready.length ? ready : cards,
-      deck,
-    });
+    show({ name: 'Ôn hôm nay', study: today });
     dialog.current?.showModal();
   }
   const list = sets(library).map((d) => ({
@@ -416,7 +363,7 @@ export default function Flashcards() {
                 id="history9"
                 className="flex9"
                 disabled={!today.length || busy}
-                onClick={() => run(() => learn())}
+                onClick={learn}
               >
                 {icon('history')} Ôn hôm nay <b>{today.length}</b>
               </button>
@@ -497,7 +444,15 @@ export default function Flashcards() {
                         )}
                       </div>
                     </div>
-                    <h3>{d.name}</h3>
+                    <h3>
+                      <button
+                        className="deckLink"
+                        disabled={busy}
+                        onClick={() => run(() => enter(d))}
+                      >
+                        {d.name}
+                      </button>
+                    </h3>
                     <div className="detail14">
                       <b>{d.topic}</b>
                       {d.n} thẻ
@@ -525,7 +480,7 @@ export default function Flashcards() {
                       <button
                         className="green6"
                         disabled={busy}
-                        onClick={() => (d.n ? run(() => learn(d)) : edit(d))}
+                        onClick={() => run(() => enter(d))}
                       >
                         {!d.n
                           ? 'Thêm từ'

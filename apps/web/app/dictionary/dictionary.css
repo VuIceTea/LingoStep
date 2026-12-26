@@ -1,0 +1,541 @@
+#catalog.dict16 .hero6 {
+  overflow: visible;
+  position: relative;
+  z-index: 3;
+}
+#catalog.dict16 .find6 {
+  position: relative;
+}
+#d16 {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(315px, 1fr);
+  gap: 23px;
+  margin: 28px 0 18px;
+  font:
+    15px/1.6 'Be Vietnam Pro',
+    sans-serif;
+  color: #103e36;
+}
+#d16 article,
+#d16 section,
+#suggest16,
+#dialog16 {
+  background: white;
+  box-shadow: 0 8px 30px #12392f10;
+  border-radius: 23px;
+  padding: 26px;
+}
+#d16 article {
+  padding: 30px;
+}
+#d16 section + section {
+  margin-top: 20px;
+}
+#d16 h2,
+#d16 h3,
+#dialog16 h2,
+#d16 p {
+  margin: 0;
+  color: inherit;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+}
+#d16 h2 {
+  font-size: 40px;
+  line-height: 1.18;
+  letter-spacing: -1.5px;
+}
+#d16 h3 {
+  font-size: 19px;
+}
+.row16,
+.pair16,
+.tag16,
+#catalog.dict16 .btn16,
+#catalog.dict16 .sound16,
+#catalog.dict16 .round16,
+#catalog.dict16 .item16 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row16,
+#catalog.dict16 .item16 {
+  justify-content: space-between;
+}
+#catalog.dict16 .btn16 {
+  background: #008568;
+  color: white;
+  border-radius: 13px;
+  padding: 13px 17px;
+  font-size: 14px;
+  white-space: nowrap;
+  justify-content: center;
+}
+#catalog.dict16 .round16 {
+  width: 42px;
+  height: 42px;
+  justify-content: center;
+  background: #f1f7f4;
+  color: #007b60;
+  border-radius: 50%;
+  padding: 0;
+}
+#catalog.dict16 .round16[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+#catalog.dict16 .sound16 {
+  border-radius: 30px;
+  background: #eef8f4;
+  color: #234c44;
+  font:
+    17px 'Segoe UI',
+    sans-serif;
+  padding: 8px 13px;
+}
+#catalog.dict16 .sound16 b {
+  font: 700 12px 'Be Vietnam Pro';
+  color: #2670b1;
+}
+#catalog.dict16 .sound16:last-child b {
+  color: #ba4c48;
+}
+#catalog.dict16 .sound16 svg {
+  color: #008567;
+}
+.tag16 {
+  display: inline-flex;
+  background: #e0f6ee;
+  color: #007859;
+  border-radius: 40px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+}
+#d16 .tag16.purple16 {
+  background: #ede9ff;
+  color: #674dc2;
+}
+#d16 .pron16 {
+  margin: 18px 0 24px;
+  flex-wrap: wrap;
+}
+#tabs16,
+#side16 {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 23px;
+}
+#catalog.dict16 :is(#tabs16, #side16) button {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f2f6f4;
+  color: #36544d;
+  border-radius: 25px;
+}
+#catalog.dict16 :is(#tabs16, #side16) .sel16 {
+  background: #008568;
+  color: white;
+}
+#d16 .definition16 {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.definition16 + .definition16 {
+  margin-top: 24px;
+}
+#d16 .definition16 > i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcf6eb;
+  color: #00795c;
+  font: 700 14px 'Be Vietnam Pro';
+  height: 32px;
+}
+#d16 .definition16 p {
+  color: #61746f;
+  font-size: 14px;
+  margin: 4px 0 13px;
+  letter-spacing: 0;
+}
+#d16 .example16 {
+  background: #f2f9f6;
+  border-radius: 15px;
+  padding: 15px 18px;
+  line-height: 1.65;
+}
+#d16 .example16 strong {
+  color: #008567;
+}
+#d16 small,
+#dialog16 small,
+#suggest16 small {
+  font: 13px/1.55 'Be Vietnam Pro';
+  color: #627b74;
+  display: block;
+}
+#d16 .example16 small {
+  margin-top: 3px;
+  font-size: 14px;
+}
+#catalog.dict16 .speak16 {
+  display: inline-flex;
+  background: none;
+  color: #008567;
+  padding: 2px 6px;
+  vertical-align: middle;
+}
+#catalog.dict16 .item16 {
+  width: 100%;
+  padding: 11px 0;
+  text-align: left;
+  background: none;
+  font-size: 15px;
+  color: inherit;
+}
+#catalog.dict16 .item16:hover {
+  color: #008567;
+}
+#catalog.dict16 .item16 svg {
+  color: #64847a;
+}
+#d16 #side16 {
+  margin: 0 0 7px;
+}
+#d16 .related16 {
+  margin: 24px 0 0;
+}
+#d16 .related16 h3 {
+  font-size: 16px;
+  margin-bottom: 11px;
+}
+#d16 .chips16 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+#catalog.dict16 .chips16 button {
+  background: #e9f7f1;
+  color: #00775f;
+  font-weight: 600;
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 14px;
+}
+#d16 .disk16 {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  color: white;
+  background: linear-gradient(130deg, #aa94ff, #6041bf);
+}
+#d16 .family16 {
+  background: linear-gradient(140deg, #f2efff, white 68%);
+}
+#d16 .family16 .pair16 {
+  margin-bottom: 10px;
+}
+#d16 .family16 .item16 {
+  flex-wrap: wrap;
+}
+#catalog.dict16 #dialog16 {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  width: min(92%, 480px);
+  color: #103e36;
+  max-height: 90dvh;
+}
+#dialog16::backdrop {
+  background: #072c2766;
+  backdrop-filter: blur(4px);
+}
+#catalog.dict16 .deck16 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #f4f8f6;
+  border-radius: 15px;
+  margin: 10px 0;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+#catalog.dict16 .deck16 input {
+  width: 17px;
+  height: 17px;
+  accent-color: #008567;
+}
+#dialog16 .btn16 {
+  width: 100%;
+  margin-top: 17px;
+}
+#suggest16 {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  width: 100%;
+  padding: 8px 18px;
+  box-shadow: 0 10px 30px #183e3526;
+}
+#suggest16:empty {
+  display: none;
+}
+#catalog.dict16 #suggest16 button {
+  height: auto;
+  background: white;
+  padding: 10px 5px;
+  color: #103e36;
+}
+#catalog.dict16 #suggest16 button:hover {
+  background: #eff8f4;
+}
+#catalog.dict16 #notice16 {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 30px;
+  background: #103e36;
+  color: white;
+  padding: 13px 21px;
+  z-index: 20;
+  font-size: 14px;
+}
+#catalog.dict16 .note16 {
+  color: #678179;
+  text-align: center;
+  display: block;
+  font-size: 13px;
+}
+#d16 .title16 {
+  flex-wrap: wrap;
+}
+#d16 .title16 > .pair16:first-child {
+  flex-wrap: wrap;
+}
+#d16 .entrytop16 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1080px) {
+  #d16 {
+    grid-template-columns: minmax(0, 1.8fr) 310px;
+  }
+  #d16 section {
+    padding: 18px;
+  }
+  #d16 article {
+    padding: 22px;
+  }
+}
+@media (max-width: 860px) {
+  #d16 {
+    grid-template-columns: 1fr;
+  }
+  #d16 aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  #d16 section + section {
+    margin: 0;
+  }
+}
+@media (max-width: 620px) {
+  #catalog.dict16 .hero6 h1 {
+    font-size: 27px;
+  }
+  #d16 {
+    margin-top: 16px;
+    gap: 16px;
+    font-size: 14px;
+  }
+  #d16 aside {
+    grid-template-columns: 1fr;
+  }
+  #d16 article,
+  #d16 section {
+    padding: 17px;
+    border-radius: 19px;
+  }
+  #d16 h2 {
+    font-size: 31px;
+  }
+  #d16 h3 {
+    font-size: 17px;
+  }
+  #d16 .title16 > .pair16:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #d16 .tag16 {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+  #catalog.dict16 .sound16 {
+    padding: 8px 10px;
+    gap: 6px;
+    font-size: 16px;
+  }
+  #d16 .pron16 {
+    gap: 7px;
+    margin: 13px 0 17px;
+  }
+  #catalog.dict16 #tabs16 button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  #d16 .definition16 {
+    grid-template-columns: 25px 1fr;
+    gap: 8px;
+  }
+  #d16 .definition16 > i {
+    height: 25px;
+  }
+  #d16 .example16 {
+    padding: 12px;
+  }
+  #d16 .example16 small {
+    font-size: 13px;
+  }
+  #d16 .definition16 p {
+    font-size: 13px;
+  }
+  #catalog.dict16 #notice16 {
+    width: 90%;
+    text-align: center;
+  }
+  #catalog.dict16 #term16 {
+    min-width: 0;
+  }
+  #d16 .btn16 {
+    padding: 11px 14px;
+    font-size: 13px;
+  }
+}
+#catalog.dict16 .btn16:is(:hover, :focus-visible, :active) {
+  color: white;
+  background: #006850;
+}
+#catalog.dict16 #dialog16 .deck16 input {
+  flex: none;
+}
+#catalog.dict16 #dialog16 :is(select, input[name='name']) {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: #eff6f3;
+  border-radius: 12px;
+  margin: 12px 0;
+  color: #103e36;
+  font: inherit;
+}
+#catalog.dict16 .decklist16 {
+  max-height: 30vh;
+  overflow: auto;
+}
+#catalog.dict16 #dialog16 .deck16 small {
+  margin-left: auto;
+  font-size: 11px;
+}
+#catalog.dict16 #dialog16 .deck16 {
+  overflow-wrap: anywhere;
+}
+#catalog.dict16 .entrytop16 {
+  overflow-wrap: anywhere;
+}
+#catalog.dict16 #d16,
+#catalog.dict16 #suggest16 {
+  overflow-wrap: anywhere;
+}
+#catalog.dict16 .item16 {
+  gap: 6px;
+}
+#catalog.dict16 .item16 .tag16 {
+  flex: none;
+}
+#catalog.dict16 #list16 {
+  max-height: 390px;
+  overflow: auto;
+}
+#catalog.dict16 #d16 .definition16 > div {
+  min-width: 0;
+}
+#catalog.dict16 #d16 .definition16 .tag16 {
+  vertical-align: middle;
+  margin-left: 6px;
+}
+#catalog.dict16 [role='alert'] {
+  color: #ac4115;
+}
+#catalog.dict16 .btn16:disabled {
+  opacity: 0.65;
+}
+#catalog.dict16 .note16 a {
+  text-decoration: underline;
+}
+#catalog.dict16 .note16 {
+  line-height: 1.8;
+  margin: 12px auto;
+  max-width: 950px;
+}
+#catalog.dict16 .crumb16 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#catalog.dict16 .crumb16 button {
+  background: none;
+  color: #00795f;
+  font-size: 13px;
+}
+#catalog.dict16 .find6 .item16 {
+  width: 100%;
+  display: flex;
+  box-shadow: none;
+  text-align: left;
+}
+#catalog.dict16 #d16 .definition16 {
+  grid-template-columns: 32px minmax(0, 1fr);
+}
+#catalog.dict16 #suggest16 {
+  max-height: 320px;
+  overflow: auto;
+}
+@media (max-width: 620px) {
+  #catalog.dict16 #d16 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #catalog.dict16 #d16 .definition16 {
+    grid-template-columns: 25px minmax(0, 1fr);
+  }
+  #catalog.dict16 .crumb16 button {
+    font-size: 11px;
+  }
+  #catalog.dict16 .crumb16 {
+    font-size: 12px;
+  }
+}
+
+#catalog.dict16 #term16:focus {
+  outline: none;
+  box-shadow: none;
+}
+#catalog.dict16 .find6:focus-within {
+  box-shadow: 0 6px 22px #00856826;
+}

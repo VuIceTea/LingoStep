@@ -1,0 +1,3 @@
+English UK pronunciation data, unmodified from https://github.com/open-dict-data/ipa-dict/blob/master/data/en_UK.txt, derived from ipacards by leoboiko (https://github.com/leoboiko/ipacards), GPL-3.0. License alongside data. Keep this folder alongside dist when deploying.
+
+English and Vietnamese lexical data from @langle/en, @langle/en-vi and @langle/en-defs, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). See each package README and LICENSE for full attributions including Wiktionary contributors, Wikidata, and AI-assisted meanings. Dictionary output selects senses, labels parts of speech in Vietnamese and combines pronunciation data. Original LingoStep examples are separate.

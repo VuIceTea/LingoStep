@@ -1,3 +1,4 @@
+import {DictionaryModule} from './dictionary/dictionary.module.js';
 import { CredentialsModule } from './credentials/credentials.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { FlashcardsModule } from './flashcards/flashcards.module.js';
@@ -52,6 +53,7 @@ import { TestsModule } from './tests/tests.module.js';
     TestAttemptsModule,
     GradingModule,
     FlashcardsModule,
+    DictionaryModule,
     NotificationsModule,
     CredentialsModule,
     MediaModule,

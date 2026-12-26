@@ -45,6 +45,7 @@ model StudyDay {
 }
 
 model User {
+  dictionaryWords DictionaryWord[]
   savedTests SavedTest[]
   birthday DateTime? @db.Date
   gender String?
@@ -492,6 +493,17 @@ model CredentialJob {
 
   @@unique([credential_id, action])
   @@map("credential_jobs")
+}
+
+model DictionaryWord {
+  user_id String @db.Uuid
+  word String
+  saved Boolean @default(false)
+  viewed_at DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields:[user_id],references:[id],onDelete:Cascade)
+  @@id([user_id,word])
+  @@index([user_id,viewed_at])
+  @@map("dictionary_words")
 }
 
 model FlashCard {
