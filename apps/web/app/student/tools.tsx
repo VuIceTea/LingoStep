@@ -82,6 +82,7 @@ export function Tools({
         <div id="profile" className="popup" onClick={() => set('')}>
           <strong>{name}</strong>
           <small>Học viên</small>
+          {account.roles?.includes('student') && <a href="/my-courses"><Icon name="book" /> Khóa học của tôi</a>}
           <button onClick={() => location.assign('/settings')}>
             <Icon name="sliders" />
             Cài đặt tài khoản

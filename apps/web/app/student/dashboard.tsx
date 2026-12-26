@@ -223,8 +223,8 @@ export function Dashboard({ account }: { account: Account }) {
                   Khám phá thêm <Icon name="arrow" />
                 </button>
               </div>
-              {data.total_courses > data.recent_courses.length && (
-                <button className="empty" onClick={() => open('mine:1')}>
+              {data.total_courses > 0 && (
+                <button className="empty" onClick={() => location.assign('/my-courses')}>
                   Xem tất cả {data.total_courses} khóa học →
                 </button>
               )}

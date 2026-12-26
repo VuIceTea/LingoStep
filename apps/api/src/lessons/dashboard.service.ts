@@ -2,14 +2,72 @@ import { Injectable } from '@nestjs/common';
 import { EnrollmentsService } from '../enrollments/enrollments.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { progressPercent, resumeInfo, resumeSelect, } from './course-learning.js';
+import {
+  progressPercent,
+  resumeInfo,
+  resumeSelect,
+} from './course-learning.js';
 
 @Injectable()
 export class DashboardService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly enrollments: EnrollmentsService,
-  ) { }
+  ) {}
+
+  async myCourses(userId: string) {
+    const rows = await this.prisma.enrollment.findMany({
+      where: this.enrollments.accessibleBy(userId),
+      select: {
+        ...resumeSelect,
+        status: true,
+        enrolled_at: true,
+        course: {
+          select: {
+            ...resumeSelect.course.select,
+            title: true,
+            slug: true,
+            level: true,
+            skills: true,
+            cover: true,
+            final_test_id: true,
+            exam_type: { select: { name: true, code: true } },
+          },
+        },
+      },
+    });
+    return rows
+      .map((row) => {
+        const resume = resumeInfo(row);
+        const done = new Set(
+          row.lessonProgresses
+            .filter((p) => p.status === 'completed')
+            .map((p) => p.lesson_id),
+        );
+        const { lessions, final_test_id, ...card } = row.course;
+        const lessons = lessions.map((l) => ({
+          is_required: l.is_required,
+          completed: done.has(l.id),
+        }));
+        return {
+          ...card,
+          id: row.course_id,
+          status: row.status,
+          recent_at: resume.last_viewed?.last_viewed_at ?? row.enrolled_at,
+          started: !!resume.last_viewed,
+          resume_lesson: resume.resume_lesson,
+          has_final_test: final_test_id !== null,
+          progress_percent: progressPercent(lessons),
+          completed: lessons.filter((l) => l.completed).length,
+          _count: { lessions: lessons.length },
+        };
+      })
+      .sort(
+        (x, y) =>
+          y.recent_at.getTime() - x.recent_at.getTime() ||
+          x.id.localeCompare(y.id),
+      );
+  }
 
   getDashboard(userId: string) {
     return this.prisma.$transaction(
