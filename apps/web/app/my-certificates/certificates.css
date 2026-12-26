@@ -1,0 +1,245 @@
+#catalog.cert18 .bar6 {
+  margin: 28px 0;
+}
+#catalog.cert18 #types6 button {
+  white-space: nowrap;
+}
+#certs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 26px;
+}
+#certs article,
+#viewer {
+  background: white;
+  box-shadow: 0 9px 32px #1435290e;
+  border-radius: 23px;
+  overflow: hidden;
+}
+#certs article {
+  display: flex;
+  flex-direction: column;
+}
+#certs .paper18 {
+  padding: 23px 30px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.paper18 img {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 7px #10352a20);
+}
+#certs .paper18:hover svg {
+  transform: translateY(-3px);
+  transition: 0.25s;
+}
+.certbody {
+  padding: 20px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+#catalog.cert18 .certbody h3 {
+  font-size: 18px;
+  letter-spacing: -0.55px;
+  line-height: 1.45;
+  margin: 14px 0 10px;
+}
+#catalog.cert18 .certbody p,
+#viewer p {
+  font-size: 13px;
+  color: #5c736f;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+}
+.certline,
+.actions18,
+.certline b,
+.certline span,
+#catalog.cert18 .actions18 button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.certline {
+  justify-content: space-between;
+}
+.certline b,
+.certline span {
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  padding: 6px 11px;
+  border-radius: 40px;
+  font-weight: 600;
+}
+.certline span {
+  color: #018260;
+  background: #e3f8ee;
+}
+.certline .waiting {
+  color: #985300;
+  background: #fff3d8;
+}
+.certline .revoked {
+  background: #ffe8e8;
+  color: #b23939;
+}
+.actions18 {
+  margin-top: auto;
+  padding-top: 12px;
+  gap: 10px;
+}
+#catalog.cert18 .actions18 button {
+  background: #008568;
+  color: white;
+  border-radius: 13px;
+  justify-content: center;
+  min-height: 45px;
+  font-size: 14px;
+  padding: 0 13px;
+  font-weight: 600;
+}
+#catalog.cert18 .actions18 button:first-child {
+  flex: 1;
+}
+#catalog.cert18 .actions18 button + button {
+  background: #edf6f2;
+  color: #08735d;
+}
+#catalog.cert18 .actions18 button:hover {
+  background: #005e4a;
+  color: white;
+}
+#viewer {
+  width: min(94vw, 680px);
+  padding: 22px;
+  border: none;
+  color: #113d36;
+  max-height: 93dvh;
+  overflow: auto;
+}
+#viewer::backdrop {
+  background: #052d2877;
+  backdrop-filter: blur(5px);
+}
+#viewer h2 {
+  font-size: 21px;
+  margin: 0;
+}
+#viewer .paper18 {
+  margin: 18px 0;
+}
+#viewer .close18 {
+  border-radius: 50%;
+  background: #eff6f2;
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+}
+#viewer output {
+  display: block;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#viewer output:not(:empty) {
+  padding: 15px;
+  background: #eff8f5;
+  border-radius: 16px;
+  margin: 14px 0 0;
+}
+#catalog.cert18 .info18 {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #92400e;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: #fff4d8;
+  font-weight: 500;
+  border-radius: 14px;
+  margin-bottom: 42px;
+  padding: 14px 18px;
+}
+#catalog.cert18 .info18 svg {
+  flex: none;
+}
+@media (max-width: 1060px) {
+  #certs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 730px) {
+  #certs {
+    grid-template-columns: 1fr;
+  }
+  #catalog.cert18 .certbody {
+    padding: 16px;
+  }
+  #catalog.cert18 .bar6 #types6 button {
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+  #viewer {
+    padding: 14px;
+  }
+  #catalog.cert18 #viewer .actions18 button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}
+
+#catalog.cert18 .paper18 {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+}
+#catalog.cert18 .paper18 img {
+  height: auto;
+}
+#catalog.cert18 .certbody p {
+  overflow-wrap: anywhere;
+}
+#catalog.cert18 .certbody svg {
+  flex: none;
+}
+#catalog.cert18 .certline {
+  flex-wrap: wrap;
+}
+#catalog.cert18 .actions18 button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+#catalog.cert18 .heading17 h2 {
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+#catalog.cert18 #types6 {
+  overflow: visible;
+}
+#catalog.cert18 #viewer {
+  margin: auto;
+}
+#catalog.cert18 #viewer .heading17 h2 {
+  font-size: 20px;
+}
+#catalog.cert18 .certbody h3 {
+  overflow-wrap: anywhere;
+}
+#catalog.cert18 .empty17 {
+  grid-column: 1/-1;
+}
+@media (max-width: 750px) {
+  #catalog.cert18 .bar6 #types6 button {
+    font-size: 12px;
+    padding: 10px 7px;
+    gap: 3px;
+  }
+  #catalog.cert18 .heading17 h2 {
+    font-size: 20px;
+  }
+}

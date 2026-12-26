@@ -21,6 +21,7 @@ const routes: Record<string, string[]> = {
     'me/settings',
     'me/dashboard/home',
     'me/dashboard/courses',
+    'credentials/mine',
     'notifications',
     'courses?limit=50',
     'tests?limit=50',

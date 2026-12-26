@@ -104,10 +104,29 @@ export class CredentialsService {
 
   async mine(userId: string) {
     const rows = await this.prisma.credential.findMany({
-      where: { enrollment: { user_id: userId } }, select: publicFields,
+      where: { enrollment: { user_id: userId } },
+      select: {
+        ...publicFields, signed_payload: true, content_hash: true, signing_key_id: true,
+        enrollment: { select: { course_id: true, course: { select: {
+          exam_type: { select: { code: true, name: true } },
+        } } } },
+      },
       orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
     });
-    return rows.map(format);
+    return rows.map(({ signed_payload, content_hash, signing_key_id, enrollment, ...row }) => {
+      const payload = verifyCredential(signed_payload, content_hash, signing_key_id);
+      const signed = payload && payload.credentialId === row.id &&
+        payload.publicCode === row.public_code && payload.courseId === enrollment.course_id
+        ? payload : null;
+      return {
+        ...format(row),
+        exam_type: enrollment.course.exam_type,
+        issued_at: signed?.issuedAt ?? row.issued_at,
+        course_title: signed?.courseTitle ?? null,
+        recipient_name: signed?.recipientName ?? null,
+        signature_valid: !!signed,
+      };
+    });
   }
   async verify(code: string) {
     const row = await this.prisma.credential.findUnique({ where: { public_code: code }, select: {
