@@ -24,6 +24,10 @@ export function Tools({
   }
   useEffect(() => {
     void load();
+    function sync() {
+      void load();
+    }
+    window.addEventListener('feed-read', sync);
     function outside(e: Event) {
       if (!root.current?.contains(e.target as Node)) set('');
     }
@@ -33,6 +37,7 @@ export function Tools({
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', key);
     return () => {
+      window.removeEventListener('feed-read', sync);
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', key);
     };
@@ -82,10 +87,19 @@ export function Tools({
         <div id="profile" className="popup" onClick={() => set('')}>
           <strong>{name}</strong>
           <small>Học viên</small>
-          {account.roles?.includes('student') && <>
-            <a href="/my-courses"><Icon name="book" /> Khóa học của tôi</a>
-            <a href="/my-certificates"><Icon name="award" /> Chứng chỉ của tôi</a>
-          </>}
+          {account.roles?.includes('student') && (
+            <>
+              <a href="/my-courses">
+                <Icon name="book" /> Khóa học của tôi
+              </a>
+              <a href="/notifications">
+                <Icon name="bell" /> Thông báo của tôi
+              </a>
+              <a href="/my-certificates">
+                <Icon name="award" /> Chứng chỉ của tôi
+              </a>
+            </>
+          )}
           <button onClick={() => location.assign('/settings')}>
             <Icon name="sliders" />
             Cài đặt tài khoản
@@ -101,6 +115,9 @@ export function Tools({
       {popup === 'news' && (
         <div id="news" className="popup">
           <strong>Thông báo</strong>
+          <a href="/notifications">
+            <Icon name="bell" /> Xem tất cả thông báo
+          </a>
           {!account.emailVerified && (
             <button
               onClick={() => {
@@ -125,6 +142,7 @@ export function Tools({
                 onClick={async () => {
                   try {
                     await request('notifications/' + n.id + '/read', 'PATCH');
+                    window.dispatchEvent(new Event('bell-read'));
                     await load();
                   } catch {
                     warn(true);
@@ -145,6 +163,7 @@ export function Tools({
               onClick={async () => {
                 try {
                   await request('notifications/read-all', 'PATCH');
+                  window.dispatchEvent(new Event('bell-read'));
                   await load();
                 } catch {
                   warn(true);

@@ -1,0 +1,233 @@
+#catalog.feed19 .bar6 {
+  margin: 28px 0;
+}
+#catalog.feed19 .bar6 #all19 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: #007d61;
+  font-weight: 600;
+}
+#catalog.feed19 #all19:disabled {
+  opacity: 0.55;
+}
+#catalog.feed19 .day19 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  margin: 25px 0 14px;
+  letter-spacing: -0.7px;
+}
+.day19 small {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: #5c756d;
+  font-weight: 500;
+}
+#catalog.feed19 .item19 {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 20px;
+  text-align: left;
+  background: white;
+  padding: 21px 25px;
+  margin-bottom: 12px;
+  box-shadow: 0 5px 24px #123f340b;
+  border-radius: 20px;
+  color: #113e36;
+}
+#catalog.feed19 .item19.fresh19 {
+  background: linear-gradient(105deg, #e2f8ef, #f3fdf9);
+}
+#catalog.feed19 .item19:hover {
+  box-shadow: 0 7px 26px #103a3220;
+  transform: translateY(-2px);
+}
+#catalog.feed19 .item19 strong {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+  display: block;
+  line-height: 1.5;
+}
+#catalog.feed19 .item19.fresh19 strong:after {
+  content: '';
+  display: inline-block;
+  background: #00ab7f;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin: 0 0 2px 9px;
+}
+#catalog.feed19 .item19 .copy19 {
+  display: block;
+  color: #536e69;
+  font: 400 14px/1.6 'Be Vietnam Pro';
+  margin-top: 5px;
+}
+.feed19 .ico19 {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--fg);
+}
+#catalog.feed19 .item19 time {
+  color: #617a73;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+#catalog.feed19 .item19 time svg {
+  color: #007f65;
+}
+#catalog.feed19 .hint19 {
+  text-align: center;
+  font-size: 13px;
+  color: #607a71;
+  margin: 28px 0 55px;
+}
+#view19 {
+  width: min(92vw, 470px);
+  border: none;
+  padding: 28px;
+  border-radius: 24px;
+  color: #103e34;
+  box-shadow: 0 24px 80px #00372f30;
+}
+#view19::backdrop {
+  background: #062b2677;
+  backdrop-filter: blur(4px);
+}
+#view19 h2 {
+  font-size: 22px;
+  margin: 18px 0 10px;
+}
+#view19 p {
+  line-height: 1.65;
+  color: #53706a;
+}
+#catalog.feed19 #view19 .green6 {
+  display: block;
+  text-align: center;
+  padding: 14px;
+  border-radius: 14px;
+  color: white;
+  background: #008568;
+  margin-top: 24px;
+}
+#view19 .x19 {
+  float: right;
+  font-size: 23px;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: #eff6f2;
+}
+@media (max-width: 750px) {
+  #catalog.feed19 .bar6 #types6 {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #catalog.feed19 #types6 button {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+  #catalog.feed19 .item19 {
+    padding: 16px;
+    gap: 6px 12px;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+  }
+  #catalog.feed19 .item19 time {
+    grid-column: 2;
+    font-size: 12px;
+    justify-content: space-between;
+  }
+  #catalog.feed19 .item19 strong {
+    font-size: 15px;
+  }
+  #catalog.feed19 .item19 .copy19 {
+    font-size: 13px;
+  }
+  .feed19 .ico19 {
+    width: 40px;
+    height: 40px;
+  }
+  .feed19 .ico19 svg {
+    width: 22px;
+  }
+  #catalog.feed19 .bar6 #all19,
+  #catalog.feed19 .bar6 summary {
+    font-size: 12px;
+    padding: 10px;
+  }
+  #catalog.feed19 .day19 {
+    font-size: 19px;
+  }
+}
+
+#catalog.feed19 #all19 {
+  background: white;
+  border-radius: 14px;
+  padding: 13px 16px;
+  box-shadow: 0 5px 22px #123f340b;
+}
+#catalog.feed19 #all19:hover:not(:disabled) {
+  background: #def5ed;
+}
+#catalog.feed19 .item19 span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#catalog.feed19 .item19 time {
+  white-space: nowrap;
+}
+#catalog.feed19 #view19 {
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+#catalog.feed19 #view19 p {
+  white-space: pre-line;
+}
+#catalog.feed19 #view19 .green6 {
+  width: 100%;
+  box-sizing: border-box;
+}
+#catalog.feed19 .warn19 {
+  color: #a83919;
+}
+#catalog.feed19 .empty17 {
+  margin: 24px auto;
+}
+@media (max-width: 750px) {
+  #catalog.feed19 .bar6 #types6 {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #catalog.feed19 .bar6 #types6 button {
+    padding: 10px 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #catalog.feed19 #all19 {
+    padding: 10px;
+  }
+}
+@media (max-width: 355px) {
+  #catalog.feed19 .bar6 #types6 button {
+    font-size: 11px;
+    padding: 9px 4px;
+  }
+  #catalog.feed19 #types6 button span {
+    padding: 2px 4px;
+  }
+}
