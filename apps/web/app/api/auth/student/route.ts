@@ -2,6 +2,8 @@ import type { NextRequest } from 'next/server';
 import { api, origin, json, authenticated } from '../session';
 const routes: Record<string, string[]> = {
   GET: [
+    'test-attempts/:id/time',
+    'test-attempts/:id/review',
     'tests/:id/personal',
     'test-attempts/:id/resume',
     'tests/library/mine',
@@ -46,7 +48,11 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id/view',
     'courses/:id/lessons/:id/complete',
   ],
-  PATCH: ['notifications/read-all', 'notifications/:id/read'],
+  PATCH: [
+    'test-attempts/:id/answers',
+    'notifications/read-all',
+    'notifications/:id/read',
+  ],
 };
 export async function POST(req: NextRequest) {
   if (
