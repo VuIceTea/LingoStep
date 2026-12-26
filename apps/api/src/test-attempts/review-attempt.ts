@@ -24,6 +24,7 @@ export async function reviewAttempt(
                 select: {
                   id: true,
                   position: true,
+                  audio_id: true,
                   prompt_md: true,
                   questions: {
                     orderBy: { position: 'asc' },
@@ -33,6 +34,7 @@ export async function reviewAttempt(
                       type: true,
                       subtype: true,
                       prompt_md: true,
+                      image_id: true,
                       choice_config: true,
                       max_points: true,
                       answerKeys: {
@@ -72,6 +74,7 @@ export async function reviewAttempt(
         groups: s.testSection.questionGroups.map((g) => ({
           id: g.id,
           position: g.position,
+          audio_id: g.audio_id,
           prompt_md: g.prompt_md,
           questions: g.questions.map((q) => {
             const answer = byId.get(q.id);
@@ -81,6 +84,7 @@ export async function reviewAttempt(
               type: q.type,
               subtype: q.subtype,
               prompt_md: q.prompt_md,
+              image_id: q.image_id,
               choices: q.choice_config,
               max_points: q.max_points.toNumber(),
               answered:

@@ -38,8 +38,9 @@ export async function findAttemptMedia(
   });
   if (!attempt) throw new NotFoundException('Không tìm thấy lượt thi.');
   if (
-    attempt.status !== 'in_progress' ||
-    (attempt.deadline_at && attempt.deadline_at.getTime() <= Date.now())
+    attempt.status !== 'graded' &&
+    (attempt.status !== 'in_progress' ||
+      (attempt.deadline_at && attempt.deadline_at.getTime() <= Date.now()))
   )
     throw new ConflictException('Lượt thi đã kết thúc hoặc hết thời gian.');
   const groups = attempt.attemptSections.flatMap(

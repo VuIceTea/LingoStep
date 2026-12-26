@@ -16,14 +16,12 @@ function setup() {
     ],
   };
   const findUnique = vi.fn().mockResolvedValue(attempt);
-  const media = vi
-    .fn()
-    .mockResolvedValue({
-      kind: 'audio',
-      status: 'ready',
-      mime_type: 'audio/mpeg',
-      object_key: 'audio/a.mp3',
-    });
+  const media = vi.fn().mockResolvedValue({
+    kind: 'audio',
+    status: 'ready',
+    mime_type: 'audio/mpeg',
+    object_key: 'audio/a.mp3',
+  });
   const tx = {
     attempt: { findUnique },
     mediaAsset: { findUnique: media },
@@ -79,4 +77,15 @@ it('rejects wrong kind and unavailable media', async () => {
     mime_type: 'image/png',
   });
   await expect(run('audio')).rejects.toBeInstanceOf(NotFoundException);
+});
+
+it('allows review of linked media after grading, even after the deadline', async () => {
+  const { run, findUnique, attempt } = setup();
+  findUnique.mockResolvedValue({
+    ...attempt,
+    status: 'graded',
+    deadline_at: new Date(0),
+  });
+  await expect(run('audio')).resolves.toBe('audio/a.mp3');
+  await expect(run('other')).rejects.toBeInstanceOf(NotFoundException);
 });

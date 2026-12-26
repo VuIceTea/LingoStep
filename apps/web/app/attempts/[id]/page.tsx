@@ -796,6 +796,9 @@ function Room({ id }: { id: string }) {
                       : row.raw_points + ' / ' + row.max_points)}
                 </p>
               ))}
+              <a className="primary11" href={`/attempts/${id}/result`}>
+                Xem kết quả chi tiết →
+              </a>
               <div className="flex11">
                 {result.status === 'graded' && (
                   <button className="secondary11" onClick={review}>
