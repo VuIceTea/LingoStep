@@ -8,15 +8,14 @@ vi.mock('./save-answer.js', () => ({
 import { saveAnswer } from './save-answer.js';
 function setup() {
   const tx = {
+    attemptAnswer: { deleteMany: vi.fn() },
     $queryRaw: vi.fn().mockResolvedValue([{ id: 'a' }]),
     attempt: {
-      findUnique: vi
-        .fn()
-        .mockResolvedValue({
-          revision: 3,
-          status: 'in_progress',
-          deadline_at: null,
-        }),
+      findUnique: vi.fn().mockResolvedValue({
+        revision: 3,
+        status: 'in_progress',
+        deadline_at: null,
+      }),
       update: vi.fn().mockResolvedValue({ revision: 4 }),
     },
   };
@@ -77,4 +76,16 @@ it('rejects duplicate question ids', () => {
   expect(
     autosaveSchema.safeParse({ revision: 1, answers: [row, row] }).success,
   ).toBe(false);
+});
+
+it('clears only the selected answer in the owned attempt', async () => {
+  const { tx } = setup();
+  await autosave(tx as unknown as Prisma.TransactionClient, 'u', 'a', {
+    revision: 3,
+    answers: [{ questionId: 'q', answer: null }],
+  });
+  expect(tx.attemptAnswer.deleteMany).toHaveBeenCalledWith({
+    where: { attempt_id: 'a', question_id: 'q' },
+  });
+  expect(tx.attempt.update).toHaveBeenCalledOnce();
 });

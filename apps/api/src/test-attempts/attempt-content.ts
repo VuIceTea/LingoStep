@@ -14,7 +14,13 @@ export async function readAttemptContent(
       status: true,
       deadline_at: true,
       revision: true,
-      testVersion: { select: { title_snapshot: true } },
+      testVersion: {
+        select: {
+          title_snapshot: true,
+          test_id: true,
+          test: { select: { exam_type: { select: { code: true } } } },
+        },
+      },
       attemptSections: {
         select: {
           testSection: {
@@ -63,6 +69,8 @@ export async function readAttemptContent(
     revision: attempt.revision,
     deadline_at: attempt.deadline_at,
     title: attempt.testVersion.title_snapshot,
+    test_id: attempt.testVersion.test_id,
+    exam_code: attempt.testVersion.test?.exam_type.code,
     sections: attempt.attemptSections
       .map((s) => s.testSection)
       .sort((a, b) => a.position - b.position)

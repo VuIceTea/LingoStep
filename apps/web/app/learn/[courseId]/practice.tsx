@@ -26,7 +26,7 @@ type Attempt = {
     }[];
   }[];
 };
-function Media({
+export function Media({
   path,
   id,
   audio = false,
@@ -108,25 +108,7 @@ export function Practice({
           clientRequestId: crypto.randomUUID(),
         })
       ).id;
-    const data = await request<
-      Attempt & {
-        answers: {
-          question_id: string;
-          answer: { indexes?: number[]; text?: string };
-        }[];
-      }
-    >('test-attempts/' + id + '/resume');
-    change(
-      Object.fromEntries(
-        data.answers.map((a) => [
-          a.question_id,
-          a.answer.indexes ?? a.answer.text ?? '',
-        ]),
-      ),
-    );
-    set(data);
-    active(true);
-    score('');
+    location.assign('/attempts/' + id);
   }
   async function start(sectionId: string) {
     const a = await request<{ id: string }>('test-attempts', 'POST', {

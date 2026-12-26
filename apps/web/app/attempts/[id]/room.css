@@ -1,0 +1,693 @@
+.examPage {
+  background: #f7faf6;
+  color: #103e36;
+}
+.examHeader .wrap,
+#room11 {
+  width: min(92%, 1390px);
+  margin: auto;
+}
+.examHeader .wrap {
+  justify-content: space-between;
+}
+.center11,
+.right11,
+#room11 .flex11,
+#room11 button,
+#room11 summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.center11 {
+  font-weight: 700;
+  font-size: 16px;
+}
+.tag11 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 40px;
+  background: #dcf6ec;
+  color: #00795e;
+}
+.right11 button,
+#room11 button {
+  font: inherit;
+  font-weight: 600;
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  transition: 0.18s;
+  padding: 0;
+  justify-content: center;
+}
+.right11 button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f6f3;
+  padding: 10px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+#exit11 {
+  border-radius: 30px;
+  padding: 10px 16px;
+}
+#room11 {
+  font-size: 14px;
+  padding: 27px 0 55px;
+  line-height: 1.55;
+}
+#room11 :is(h1, h2, h3, p) {
+  margin: 0;
+}
+#room11 h1 {
+  font-weight: 800;
+  letter-spacing: -0.9px;
+  font-size: 26px;
+}
+#room11 h2 {
+  font-size: 19px;
+  letter-spacing: -0.6px;
+}
+#room11 .between11 {
+  justify-content: space-between;
+}
+#room11 .top11 {
+  margin-bottom: 22px;
+}
+#room11 .muted11 {
+  color: #647c76;
+  font-size: 13px;
+}
+#room11 .green11 {
+  color: #008267;
+}
+#room11 .purple11 {
+  color: #6650bc;
+  background: #efeaff;
+}
+#room11 .round11 {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #9984f6, #6152b6);
+  color: white;
+  width: 47px;
+  height: 47px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 4px 9px #6745b929;
+}
+.round11 svg {
+  width: 28px;
+  height: 28px;
+}
+#room11 .top11 .flex11 {
+  gap: 14px;
+}
+#room11 .layout11 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  align-items: start;
+  gap: 21px;
+}
+#room11 .card11 {
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 5px 26px #103d3010;
+  padding: 23px;
+}
+#room11 .pair11 {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 24px;
+}
+#room11 .left11 {
+  padding: 22px;
+  background: #f4f8f6;
+  border-radius: 17px;
+}
+#room11 .sheet11 {
+  padding: 21px 0 2px;
+}
+#room11 .subject11 {
+  font-size: 21px;
+  line-height: 1.35;
+  margin: 12px 0 15px;
+  letter-spacing: -0.55px;
+}
+#room11 .letter11 {
+  font:
+    16px/1.76 'Be Vietnam Pro',
+    sans-serif;
+  color: #29483f;
+  margin-top: 20px;
+  white-space: pre-line;
+}
+#room11 .rightq11 {
+  padding: 7px 5px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+#room11 .question11 {
+  font-size: 20px;
+  line-height: 1.55;
+  margin: 20px 0;
+  font-weight: 700;
+  letter-spacing: -0.48px;
+}
+#room11 .choice11 {
+  width: 100%;
+  padding: 13px 15px;
+  background: #f5f8f6;
+  text-align: left;
+  justify-content: flex-start;
+  margin: 0 0 11px;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 13px;
+  min-height: 63px;
+}
+#room11 .choice11 b {
+  background: white;
+  box-shadow: 0 2px 8px #1533240d;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 33px;
+  height: 33px;
+  flex: none;
+}
+#room11 .choice11:hover {
+  background: #eef8f3;
+}
+#room11 .choice11[aria-pressed='true'] {
+  color: #006e56;
+  background: #dbf6ea;
+  font-weight: 600;
+}
+#room11 .choice11[aria-pressed='true'] b {
+  background: #008467;
+  color: white;
+}
+#room11 .choice11 svg {
+  margin-left: auto;
+  flex: none;
+}
+#room11 .nav11 {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 24px;
+  margin-top: auto;
+}
+#room11 .primary11,
+#room11 .secondary11 {
+  border-radius: 13px;
+  background: #008365;
+  color: white;
+  padding: 13px 18px;
+  box-shadow: 0 4px 9px #00836518;
+}
+#room11 .secondary11 {
+  background: #e7f7f0;
+  box-shadow: none;
+  color: #00785f;
+}
+#room11 button:hover,
+.right11 button:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.96);
+}
+#room11 button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#room11 .panel11 {
+  position: sticky;
+  top: 96px;
+}
+#room11 .timer11 {
+  background: linear-gradient(115deg, #ddf8ec, #ebf9ed);
+  padding: 18px 17px;
+  border-radius: 17px;
+  margin-bottom: 20px;
+}
+#room11 .timer11 strong {
+  display: block;
+  font-size: 32px;
+  color: #00785d;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  line-height: 1.3;
+}
+#room11 .timer11 .face11 {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff9;
+  width: 48px;
+  height: 48px;
+  color: #00886b;
+}
+.face11 svg {
+  width: 27px;
+  height: 27px;
+}
+#room11 .track11 {
+  height: 7px;
+  background: #eaf2ee;
+  border-radius: 9px;
+  margin: 12px 0 18px;
+  overflow: hidden;
+}
+#room11 .track11 div {
+  height: 100%;
+  background: linear-gradient(90deg, #008566, #39c58e);
+  transition: width 0.25s;
+}
+#room11 .nums11 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+  margin: 13px 0 18px;
+}
+#room11 .nums11 button {
+  background: #f1f5f3;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 13px;
+  position: relative;
+}
+#room11 .nums11 .answered11 {
+  background: #d6f4e6;
+  color: #00785b;
+}
+#room11 .nums11 [aria-current='true'] {
+  background: #008365;
+  color: white;
+}
+#room11 .nums11 .flagged11:after {
+  content: '';
+  background: #f7992c;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+}
+#room11 .legend11 {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 18px 0;
+  color: #526d65;
+  font-size: 13px;
+}
+#room11 .legend11 button {
+  font-weight: 500;
+}
+.dot11 {
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background: #36b589;
+}
+#room11 #flag11 {
+  font-size: 13px;
+  color: #96601a;
+  background: #fff4de;
+  border-radius: 28px;
+  padding: 8px 13px;
+}
+#room11 #flag11[aria-pressed='true'] svg {
+  fill: #ffb543;
+}
+#room11 .submit11 {
+  width: 100%;
+  margin-top: 12px;
+}
+#room11 .tabs11 {
+  background: #f1f5f3;
+  border-radius: 40px;
+  padding: 4px;
+  gap: 4px;
+}
+#room11 .tabs11 button {
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+#room11 .tabs11 [aria-pressed='true'] {
+  color: white;
+  background: #008365;
+}
+#room11 .actions11 {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#room11 .mini11 {
+  display: none;
+}
+#room11 dialog {
+  border: none;
+  border-radius: 22px;
+  color: #103e36;
+  padding: 26px;
+  max-width: min(93vw, 460px);
+  width: 100%;
+  margin: auto;
+}
+#room11 dialog::backdrop {
+  background: #0b282577;
+  backdrop-filter: blur(3px);
+}
+#room11 dialog p {
+  margin: 14px 0;
+}
+#room11 dialog .flex11 {
+  flex-wrap: wrap;
+}
+#room11 .hint11 {
+  margin-top: 17px;
+  font-size: 12px;
+  color: #647c76;
+}
+#room11 details summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+#room11 details summary::-webkit-details-marker {
+  display: none;
+}
+#room11 .number11 {
+  font-size: 15px;
+  font-weight: 700;
+}
+#room11 .legend11 button:last-child {
+  color: #995505;
+}
+@media (max-width: 1150px) {
+  #room11 .layout11 {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 15px;
+  }
+  #room11 .card11 {
+    padding: 17px;
+  }
+  #room11 .pair11 {
+    gap: 15px;
+  }
+  #room11 .left11 {
+    padding: 16px;
+  }
+  #room11 .letter11 {
+    font-size: 14px;
+  }
+  #room11 .nums11 {
+    gap: 6px;
+  }
+  #room11 .nav11 button {
+    padding: 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 980px) {
+  #room11 .pair11 {
+    grid-template-columns: 1fr;
+  }
+  #room11 .panel11 {
+    top: 85px;
+  }
+  #room11 .rightq11 {
+    padding: 0;
+  }
+  #room11 .question11 {
+    font-size: 18px;
+  }
+  .center11 {
+    font-size: 13px;
+  }
+}
+@media (max-width: 740px) {
+  .center11 {
+    display: none;
+  }
+  #room11 .layout11 {
+    display: flex;
+    flex-direction: column;
+  }
+  #room11 .layout11 > * {
+    width: 100%;
+  }
+  #room11 .panel11 {
+    position: static;
+    scroll-margin-top: 140px;
+  }
+  #room11 .mini11 {
+    display: flex;
+    position: sticky;
+    top: 63px;
+    z-index: 4;
+    padding: 11px 13px;
+    background: #ddf6ea;
+    color: #00795f;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  #room11 .mini11 strong {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+  }
+  #room11 .timer11,
+  #room11 #saved11 {
+    display: none;
+  }
+  #room11 .top11 {
+    margin-bottom: 12px;
+  }
+  #room11 h1 {
+    font-size: 20px;
+  }
+  #room11 {
+    padding-top: 15px;
+  }
+  #room11 .card11 {
+    padding: 14px;
+  }
+  #room11 .sheet11 {
+    padding-top: 14px;
+  }
+  #room11 .tabs11 button {
+    font-size: 12px;
+    padding: 7px 11px;
+  }
+  #room11 .subject11 {
+    font-size: 18px;
+  }
+  #room11 .letter11 {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  #room11 .choice11 {
+    font-size: 13px;
+  }
+  #room11 .hint11 {
+    display: none;
+  }
+  #room11 .rightq11 {
+    scroll-margin-top: 145px;
+  }
+  #room11 .nums11 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #room11 .left11 {
+    padding: 14px;
+  }
+  #room11 .actions11 {
+    justify-content: center;
+  }
+  #room11 .rightq11 .number11 {
+    font-size: 13px;
+  }
+}
+
+.examPage {
+  min-height: 100vh;
+}
+#room11 .nums11 {
+  max-height: 32vh;
+  overflow: auto;
+  padding: 3px;
+  scrollbar-width: thin;
+}
+#room11 .panel11 {
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#room11 .submit11 {
+  position: sticky;
+  bottom: 0;
+}
+#room11 .pair11 > * {
+  min-width: 0;
+}
+#room11 .pair11 {
+  overflow-wrap: anywhere;
+}
+#room11 .letter11 {
+  margin-top: 12px;
+}
+#room11 .choice11 {
+  text-align: left;
+  white-space: pre-wrap;
+}
+#room11 .choice11:disabled {
+  opacity: 1;
+}
+#room11 .choice11.correct11 {
+  background: #d8f6e7;
+  color: #006949;
+}
+#room11 .choice11.wrong11 {
+  background: #fff0ed;
+  color: #ae3934;
+}
+#room11 .choice11.wrong11 b {
+  background: #c64336;
+}
+#room11 .tabs11 {
+  overflow: auto;
+  max-width: 100%;
+  scrollbar-width: thin;
+}
+#room11 .tabs11 button {
+  flex-shrink: 0;
+}
+#room11 textarea {
+  width: 100%;
+  min-height: 160px;
+  border: 0;
+  border-radius: 14px;
+  background: #f1f6f4;
+  font: inherit;
+  padding: 15px;
+  resize: vertical;
+}
+#room11 .left11 audio,
+#room11 .left11 img {
+  max-width: 100%;
+  margin-top: 15px;
+}
+#room11 .left11 img {
+  max-height: 42vh;
+  object-fit: contain;
+}
+#room11 .left11 {
+  max-height: 65vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#room11 .explain11 {
+  padding: 15px;
+  background: #edf8f3;
+  white-space: pre-line;
+  border-radius: 13px;
+}
+#room11 .error11 {
+  color: #b53927;
+  background: #fff1ef;
+  padding: 10px;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+#room11 select {
+  font: inherit;
+  color: #006d58;
+  background: #e4f6ee;
+  border: 0;
+  max-width: 100%;
+  border-radius: 25px;
+  padding: 9px 13px;
+}
+#room11 .mini11 {
+  flex-wrap: wrap;
+}
+#room11 .mini11 strong,
+.timer11 strong {
+  font-variant-numeric: tabular-nums;
+}
+#room11 #modal11 {
+  max-height: 85dvh;
+  overflow: auto;
+}
+#room11 .tabs11 button[aria-pressed='true'] {
+  background: #008365;
+  color: white;
+}
+#room11 .top11 {
+  flex-wrap: wrap;
+}
+#room11 .number11 {
+  margin-right: auto;
+}
+#room11 .question11 {
+  white-space: pre-wrap;
+}
+.examHeader .center11 {
+  max-width: 55%;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.examHeader .center11 strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 740px) {
+  #room11 .panel11,
+  #room11 .left11 {
+    max-height: none;
+  }
+  #room11 .nums11 {
+    max-height: none;
+  }
+  #room11 .actions11 {
+    justify-content: flex-start;
+  }
+  #room11 .mini11 {
+    top: 68px;
+  }
+  #room11 .mini11 button {
+    font-size: 12px;
+  }
+  #room11 .mini11 strong {
+    font-size: 15px;
+  }
+  #room11 .rightq11 {
+    scroll-margin-top: 150px;
+  }
+  #room11 .nav11 button {
+    padding: 11px;
+  }
+  #room11 .hint11 {
+    display: none;
+  }
+  .examHeader .center11 {
+    display: none;
+  }
+}

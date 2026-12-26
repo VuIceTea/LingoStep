@@ -1,4 +1,10 @@
 const paths = {
+  flag: 'M5 22V4q4-3 8 0t8 0v11q-4 3-8 0t-8 0',
+  back: 'M21 12H3m7-7-7 7 7 7',
+  expand: 'M9 3H3v6M15 3h6v6M3 15v6h6m6 0h6v-6',
+  mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+  cloud: 'M7 18H6a5 5 0 0 1-1-10 7 7 0 0 1 13 1 5 5 0 0 1 0 9h-1M9 15l3 3 5-6',
+  send: 'M3 4l18 8-18 8 3-8zM6 12h15',
   arrow: 'M3 12h18m-7-7 7 7-7 7',
   cup: 'M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10',
   check: 'M5 12l4 4L20 5',

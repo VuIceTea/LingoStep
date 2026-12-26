@@ -27,8 +27,8 @@ describe('Attempt lifecycle (e2e)', () => {
   }));
   let attempt: any, answers: Map<string, any>;
   const tx = {
-    session: {upsert:async()=>({id:randomUUID()})},
-    refreshToken:{create:async()=>({})},
+    session: { upsert: async () => ({ id: randomUUID() }) },
+    refreshToken: { create: async () => ({}) },
     $queryRaw: vi.fn(async (_sql: unknown, ...args: unknown[]) =>
       attempt && args[0] === id && args[1] === attempt.user_id ? [{ id }] : [],
     ),
@@ -51,7 +51,10 @@ describe('Attempt lifecycle (e2e)', () => {
             attempt.client_request_id
         )
           return null;
-        if (select.testVersion?.select?.test_id)
+        if (
+          select.testVersion?.select?.test_id &&
+          !select.attemptSections?.select?.testSection
+        )
           return {
             ...attempt,
             testVersion: { test_id: testId },
@@ -83,7 +86,11 @@ describe('Attempt lifecycle (e2e)', () => {
                 },
               },
             ],
-            testVersion: { title_snapshot: 'Test' },
+            testVersion: {
+              title_snapshot: 'Test',
+              test_id: testId,
+              test: { exam_type: { code: 'TOEIC' } },
+            },
           };
         return attempt;
       }),
@@ -149,9 +156,18 @@ describe('Attempt lifecycle (e2e)', () => {
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
     const tokens = app.get(TokenService);
-    token = (await tokens.issue(owner, { method: 'password', claims: { sessionKey: randomUUID() } })).accessToken;
-    otherToken = (await tokens.issue(other, { method: 'password', claims: { sessionKey: randomUUID() } }))
-      .accessToken;
+    token = (
+      await tokens.issue(owner, {
+        method: 'password',
+        claims: { sessionKey: randomUUID() },
+      })
+    ).accessToken;
+    otherToken = (
+      await tokens.issue(other, {
+        method: 'password',
+        claims: { sessionKey: randomUUID() },
+      })
+    ).accessToken;
   });
   afterAll(async () => app?.close());
   beforeEach(() => {

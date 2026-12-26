@@ -3,7 +3,9 @@ import { answerSchema } from './answer.dto.js';
 export const autosaveSchema = z.strictObject({
   revision: z.number().int().nonnegative(),
   answers: z
-    .array(z.strictObject({ questionId: z.uuid(), answer: answerSchema }))
+    .array(
+      z.strictObject({ questionId: z.uuid(), answer: answerSchema.nullable() }),
+    )
     .min(1)
     .max(100)
     .refine(

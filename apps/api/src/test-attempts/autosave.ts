@@ -30,6 +30,13 @@ export async function autosave(
   let revision = attempt.revision;
   let saved_at = new Date();
   for (const row of dto.answers) {
+    if (row.answer === null) {
+      await tx.attemptAnswer.deleteMany({
+        where: { attempt_id: id, question_id: row.questionId },
+      });
+      saved_at = new Date();
+      continue;
+    }
     const result = await saveAnswer(
       tx,
       userId,
