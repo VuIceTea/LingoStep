@@ -308,7 +308,10 @@ export function Dashboard({ account }: { account: Account }) {
                 <img alt="" src="/home/flashcard.webp" />
                 <h2>Ôn từ vựng</h2>
                 <p>{data.due} thẻ đến hạn ôn</p>
-                <button className="cta" onClick={() => open('flash')}>
+                <button
+                  className="cta"
+                  onClick={() => location.assign('/flashcards')}
+                >
                   {data.due ? 'Ôn ngay' : 'Thêm thẻ'} <Icon name="arrow" />
                 </button>
               </section>

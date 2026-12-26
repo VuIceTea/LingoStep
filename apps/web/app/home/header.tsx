@@ -8,12 +8,14 @@ export function Header({
   settings = false,
   catalog = false,
   exams = false,
+  flashcards = false,
 }: {
   open: OpenPanel;
   user: Account | null;
   settings?: boolean;
   catalog?: boolean;
   exams?: boolean;
+  flashcards?: boolean;
 }) {
   async function logout() {
     try {
@@ -30,10 +32,22 @@ export function Header({
   }
   const [menu, setMenu] = useState(false),
     [active, setActive] = useState(
-      exams ? 'tests' : catalog ? 'courses' : settings ? '' : 'top',
+      flashcards
+        ? 'flash'
+        : exams
+          ? 'tests'
+          : catalog
+            ? 'courses'
+            : settings
+              ? ''
+              : 'top',
     );
   useEffect(() => {
     function track() {
+      if (flashcards) {
+        setActive('flash');
+        return;
+      }
       if (exams) {
         setActive('tests');
         return;
@@ -57,7 +71,7 @@ export function Header({
     track();
     window.addEventListener('scroll', track);
     return () => window.removeEventListener('scroll', track);
-  }, [settings, catalog, exams]);
+  }, [settings, catalog, exams, flashcards]);
   return (
     <header>
       <div className="wrap">
@@ -104,7 +118,13 @@ export function Header({
           >
             Luyện thi
           </a>
-          <button onClick={() => open('flash')}>Flashcard</button>
+          <a
+            href="/flashcards"
+            className={active === 'flash' ? 'active' : ''}
+            aria-current={active === 'flash' ? 'page' : undefined}
+          >
+            Flashcard
+          </a>
           <button onClick={() => open('verify')}>Tra cứu</button>
           {settings || user?.roles.includes('student') ? null : user ? (
             <button className="mobile-login" onClick={logout}>

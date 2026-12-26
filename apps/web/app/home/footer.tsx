@@ -40,7 +40,9 @@ export function Footer({
           <h3>Khám phá</h3>
           <a href="/courses">Khóa học</a>
           <a href="/tests">Thư viện đề thi</a>
-          <button onClick={() => open('flash')}>Flashcard</button>
+          <button onClick={() => location.assign('/flashcards')}>
+            Flashcard
+          </button>
           <button onClick={() => open('verify')}>Tra cứu giấy xác nhận</button>
         </section>
         <section>

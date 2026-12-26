@@ -65,7 +65,10 @@ export default function Home() {
               <b>Khám phá</b>
               <img alt="" src="/home/toeic.svg" />
             </button>
-            <button className="tile" onClick={() => open('flash')}>
+            <button
+              className="tile"
+              onClick={() => location.assign('/flashcards')}
+            >
               <strong>Flashcard</strong>
               <small>Ghi nhớ từ vựng</small>
               <b>Lật thẻ thử</b>
