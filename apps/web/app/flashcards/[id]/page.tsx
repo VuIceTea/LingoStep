@@ -6,7 +6,7 @@ import { Footer } from '../../home/footer';
 import { Panel } from '../../home/panel';
 import { policies } from '../../home/policies';
 import { StudentDialog } from '../../student/dialog';
-import { request, type Account } from '../../student/client';
+import { loadAccount, request, type Account } from '../../student/client';
 import { CardFields, type Card } from '../study';
 import { sets, type Library, type Set14 } from '../library';
 import { Practice } from './practice';
@@ -101,11 +101,7 @@ function Detail({ id }: { id: string }) {
     warn('');
   }
   useEffect(() => {
-    fetch('/api/auth/session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    })
-      .then((r) => r.json())
+    loadAccount()
       .then(account)
       .catch(() => {});
     refresh().catch((e) => warn(e.message));

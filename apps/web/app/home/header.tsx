@@ -9,6 +9,7 @@ export function Header({
   catalog = false,
   exams = false,
   flashcards = false,
+  dictionary = false,
 }: {
   open: OpenPanel;
   user: Account | null;
@@ -16,6 +17,7 @@ export function Header({
   catalog?: boolean;
   exams?: boolean;
   flashcards?: boolean;
+  dictionary?: boolean;
 }) {
   async function logout() {
     try {
@@ -32,18 +34,24 @@ export function Header({
   }
   const [menu, setMenu] = useState(false),
     [active, setActive] = useState(
-      flashcards
-        ? 'flash'
-        : exams
-          ? 'tests'
-          : catalog
-            ? 'courses'
-            : settings
-              ? ''
-              : 'top',
+      dictionary
+        ? 'dictionary'
+        : flashcards
+          ? 'flash'
+          : exams
+            ? 'tests'
+            : catalog
+              ? 'courses'
+              : settings
+                ? ''
+                : 'top',
     );
   useEffect(() => {
     function track() {
+      if (dictionary) {
+        setActive('dictionary');
+        return;
+      }
       if (flashcards) {
         setActive('flash');
         return;
@@ -71,7 +79,7 @@ export function Header({
     track();
     window.addEventListener('scroll', track);
     return () => window.removeEventListener('scroll', track);
-  }, [settings, catalog, exams, flashcards]);
+  }, [settings, catalog, exams, flashcards, dictionary]);
   return (
     <header>
       <div className="wrap">
@@ -125,7 +133,13 @@ export function Header({
           >
             Flashcard
           </a>
-          <button onClick={() => open('verify')}>Tra cứu</button>
+          <a
+            href="/dictionary"
+            className={active === 'dictionary' ? 'active' : ''}
+            aria-current={active === 'dictionary' ? 'page' : undefined}
+          >
+            Tra cứu
+          </a>
           {settings || user?.roles.includes('student') ? null : user ? (
             <button className="mobile-login" onClick={logout}>
               Đăng xuất
