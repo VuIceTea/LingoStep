@@ -495,6 +495,9 @@ model CredentialJob {
 }
 
 model FlashCard {
+  phonetic String?
+  part_of_speech String?
+  example String?
   id                 String    @id @default(uuid()) @db.Uuid
   user_id            String    @db.Uuid
   front              String
@@ -576,6 +579,11 @@ model FlashCardReview {
 }
 
 model FlashcardDeck {
+  category String @default("Của tôi")
+  topic String @default("Khác")
+  saved Boolean @default(false)
+  template String?
+  @@unique([user_id, template])
   id String @id @default(uuid()) @db.Uuid
   user_id String @db.Uuid
   name String
