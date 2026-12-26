@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
     !routes[method].includes(key) &&
     !(
       method === 'GET' &&
-      /^enrollments\?limit=20&page=[1-9][0-9]{0,4}$/.test(path)
+      /^(?:enrollments\?limit=20|notifications\?limit=100)&page=[1-9][0-9]{0,4}$/.test(path)
     ) &&
     !(
       method === 'GET' &&
