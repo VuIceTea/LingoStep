@@ -1,3 +1,4 @@
+import { pushAllowed } from './notification-channels.js';
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -23,9 +24,10 @@ export class PushDeliveryService {
       for (const n of notifications) {
         const pref = await tx.notificationPreference.findUnique({ where: { user_id: n.user_id } });
         if ((n.type === 'flashcards_due' && pref?.flashcard_reminders === false) || n.read_at) continue;
-        const devices = await tx.pushDevice.findMany({
-          where: { user_id: n.user_id, disabled_at: null }, select: { id: true },
+        const registered = await tx.pushDevice.findMany({
+          where: { user_id: n.user_id, disabled_at: null }, select: { id: true, provider:true },
         });
+        const devices=registered.filter(device=>pushAllowed(n,device.provider,pref));
         if (devices.length) {
           const result = await tx.pushDelivery.createMany({ data: devices.map(d => ({
             notification_id: n.id, device_id: d.id, next_attempt_at: now,
@@ -59,7 +61,7 @@ export class PushDeliveryService {
     });
     const pref = await this.prisma.notificationPreference.findUnique({ where: { user_id: job.notification.user_id } });
     if (job.device.disabled_at || job.notification.read_at ||
-      (job.notification.type === 'flashcards_due' && pref?.flashcard_reminders === false) ||
+      !pushAllowed(job.notification,job.device.provider,pref) ||
       now.getTime() - job.created_at.getTime() >= 86400000) {
       await finish({ status: 'cancelled', last_error_code: 'expired_or_disabled' }); return true;
     }

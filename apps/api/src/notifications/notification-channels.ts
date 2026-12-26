@@ -1,0 +1,48 @@
+import type { Channels } from './dto/notification-settings.dto.js';
+const groups: Record<keyof Channels, string[]> = {
+  flashcards: ['flashcards_due'],
+  enrollment: ['course_enrolled'],
+  lessons: ['course_update'],
+  tests: ['test_submitted', 'test_result'],
+  credentials: [
+    'credential_issued',
+    'credential_anchored',
+    'credential_revoked',
+  ],
+};
+const keys = Object.keys(groups) as (keyof Channels)[];
+export function muted(channels: Channels, channel: 'inApp' | 'browser') {
+  return keys.flatMap((k) => (channels[k][channel] ? [] : groups[k]));
+}
+type Pref = {
+  flashcard_reminders: boolean;
+  muted_web: string[];
+  muted_in_app: string[];
+};
+export function channelsFor(p: Pref | null) {
+  const setting = (k: keyof Channels) => {
+    const enabled = k !== 'flashcards' || p?.flashcard_reminders !== false;
+    return {
+      inApp: enabled && !p?.muted_in_app.includes(groups[k][0]),
+      browser: enabled && !p?.muted_web.includes(groups[k][0]),
+    };
+  };
+  return {
+    flashcards: setting('flashcards'),
+    enrollment: setting('enrollment'),
+    lessons: setting('lessons'),
+    tests: setting('tests'),
+    credentials: setting('credentials'),
+  };
+}
+export function pushAllowed(
+  n: { type: string; web_push: boolean },
+  provider: string,
+  p: Pick<Pref, 'flashcard_reminders' | 'muted_web'> | null,
+) {
+  if (n.type === 'flashcards_due' && p?.flashcard_reminders === false)
+    return false;
+  return (
+    provider !== 'web_push' || (n.web_push && !p?.muted_web?.includes(n.type))
+  );
+}
