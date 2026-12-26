@@ -11,6 +11,7 @@ import type { ReviewQuery } from './dto/review-query.dto.js';
 import { reviewAttempt } from './review-attempt.js';
 import { attemptResult } from './attempt-result.js';
 import { GradingRunner } from '../grading/grading-runner.service.js';
+import type { HistoryItem } from './dto/history-response.dto.js';
 import { submitAttempt } from './submit-attempt.js';
 import { attemptTime } from './attempt-time.js';
 import { resumeAttempt } from './resume-attempt.js';
@@ -33,6 +34,34 @@ import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class TestAttemptsService {
+  history(userId: string) {
+    return this.prisma.$queryRaw<HistoryItem[]>`
+      SELECT a.id, a.mode, a.status, a.submitted_at, v.title_snapshot AS title,
+             e.code AS exam, a.test_version_id AS version,
+             array_agg(DISTINCT s.id ORDER BY s.id) AS sections,
+             CASE WHEN count(DISTINCT s.id)=1 THEN min(s.title) ELSE 'Toàn đề' END AS part,
+             greatest(0, floor(extract(epoch from a.submitted_at - a.started_at)))::int AS seconds,
+             a.overall_score::float8 AS score, sum(q.max_points)::float8 AS maximum,
+             count(*)::int AS total,
+             count(*) FILTER (WHERE answered AND aa.is_correct)::int AS correct,
+             count(*) FILTER (WHERE answered AND NOT aa.is_correct)::int AS incorrect,
+             count(*) FILTER (WHERE NOT answered)::int AS unanswered
+      FROM attempts a
+      JOIN test_versions v ON v.id=a.test_version_id
+      JOIN tests t ON t.id=v.test_id
+      JOIN exam_types e ON e.id=t.exam_type_id
+      JOIN attempt_sections x ON x.attempt_id=a.id
+      JOIN test_sections s ON s.id=x.section_id
+      JOIN questions q ON q.section_id=s.id
+      LEFT JOIN attempt_answers aa ON aa.attempt_id=a.id AND aa.question_id=q.id
+      CROSS JOIN LATERAL (SELECT aa.answer_date IS NOT NULL OR aa.media_id IS NOT NULL AS answered) flags
+      WHERE a.user_id=${userId}::uuid AND a.status IN ('graded','pending_review','submitted')
+        AND a.submitted_at IS NOT NULL
+      GROUP BY a.id,v.title_snapshot,e.code
+      ORDER BY a.submitted_at DESC,a.id
+    `;
+  }
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,

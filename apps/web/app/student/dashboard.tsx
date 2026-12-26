@@ -269,8 +269,8 @@ export function Dashboard({ account }: { account: Account }) {
               <section className="box" id="history">
                 <div className="headline">
                   <h2>Lịch sử luyện thi</h2>
-                  <button onClick={() => location.assign('/tests')}>
-                    Luyện thi <Icon name="arrow" />
+                  <button onClick={() => location.assign('/attempts/history')}>
+                    Tiến bộ <Icon name="arrow" />
                   </button>
                 </div>
                 {!data.history.length && (

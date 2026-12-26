@@ -48,6 +48,13 @@ import { TestAttemptsService } from './test-attempts.service.js';
 @Controller('test-attempts')
 export class TestAttemptsController {
   constructor(private readonly attempts: TestAttemptsService) {}
+  @Get('history')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Lịch sử đã nộp và thống kê theo lượt thi của học viên' })
+  history(@CurrentUser() user: CurrentAccount) {
+    return this.attempts.history(user.id);
+  }
+
   @Post()
   @ApiOperation({
     summary: 'Bắt đầu lượt thi hoặc lấy lại lượt đã tạo với cùng mã yêu cầu',

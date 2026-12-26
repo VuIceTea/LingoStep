@@ -468,7 +468,11 @@ export default function Library({ rows }: { rows: Exam[] | null }) {
                 id="history9"
                 className="flex9"
                 disabled={loading}
-                onClick={() => privateView({ history: true })}
+                onClick={() =>
+                  student
+                    ? location.assign('/attempts/history')
+                    : privateView({ history: true })
+                }
               >
                 {icon('history')} Lịch sử làm bài
               </button>
