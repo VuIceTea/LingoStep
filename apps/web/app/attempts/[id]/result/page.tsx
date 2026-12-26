@@ -112,6 +112,18 @@ function Results({ id }: { id: string }) {
         </div>
       </header>
       <main id="res">
+        <a
+          style={{
+            float: 'right',
+            margin: '0 0 8px 12px',
+            fontWeight: 600,
+            color: '#008568',
+          }}
+          href="/attempts/history"
+        >
+          Lịch sử làm bài →
+        </a>
+        <div style={{ clear: 'both' }} />
         {score && data ? (
           <Report path={path} score={score} data={data} />
         ) : (
