@@ -11,10 +11,18 @@ export async function attemptResult(
     select: {
       id: true,
       status: true,
+      started_at: true,
       submitted_at: true,
       graded_at: true,
       overall_score: true,
-      testVersion: { select: { scoring_config: true } },
+      testVersion: {
+        select: {
+          scoring_config: true,
+          title_snapshot: true,
+          test_id: true,
+          test: { select: { exam_type: { select: { code: true } } } },
+        },
+      },
       completion_reason: true,
       attemptSections: {
         select: {
@@ -68,6 +76,10 @@ export async function attemptResult(
   return {
     id: attempt.id,
     status: attempt.status,
+    title: attempt.testVersion?.title_snapshot,
+    test_id: attempt.testVersion?.test_id,
+    exam_code: attempt.testVersion?.test?.exam_type.code,
+    started_at: attempt.started_at,
     submitted_at: attempt.submitted_at,
     graded_at: attempt.graded_at,
     completion_reason: attempt.completion_reason,

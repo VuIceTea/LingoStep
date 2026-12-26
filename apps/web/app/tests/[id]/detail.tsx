@@ -520,6 +520,9 @@ export default function Detail({ exam: e }: { exam: Exam }) {
                 <b>{label(selectedRow)}</b> ·{' '}
                 {new Date(selectedRow.started_at).toLocaleString('vi-VN')}
               </p>
+              <a className="link10" href={`/attempts/${selectedRow.id}/result`}>
+                Xem kết quả chi tiết →
+              </a>
               {result === null ? (
                 <p>Chưa tải được điểm chi tiết.</p>
               ) : (

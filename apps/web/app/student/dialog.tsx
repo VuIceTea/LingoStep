@@ -235,6 +235,7 @@ export function StudentDialog({
             ? 'Chờ chấm điểm'
             : 'Điểm tổng: ' + result.score}
         </h3>
+        <a href={`/attempts/${result.id}/result`}>Xem kết quả chi tiết →</a>
         <button className="cta" onClick={() => open('exam')}>
           Thư viện đề thi
         </button>

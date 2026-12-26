@@ -588,6 +588,12 @@ export default function Library({ rows }: { rows: Exam[] | null }) {
                 ) : attempt && !live(attempt) ? (
                   <>
                     <p>{score || 'Đang tải kết quả…'}</p>
+                    <a
+                      className="item9"
+                      href={`/attempts/${attempt.id}/result`}
+                    >
+                      Xem kết quả chi tiết →
+                    </a>
                     {exam && (
                       <button className="item9" onClick={() => show({ exam })}>
                         Làm lại đề
