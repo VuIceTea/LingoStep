@@ -287,3 +287,15 @@
     gap: 0;
   }
 }
+
+#catalog.cards14 h3 .deckLink {
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+#catalog.cards14 h3 .deckLink:hover {
+  color: #008568;
+}
