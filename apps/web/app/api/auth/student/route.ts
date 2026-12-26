@@ -23,6 +23,9 @@ const routes: Record<string, string[]> = {
     'me/dashboard/courses',
     'credentials/mine',
     'notifications',
+    'notifications/settings',
+    'notifications/devices',
+    'notifications/push-config',
     'courses?limit=50',
     'tests?limit=50',
     'flashcards/due',
@@ -34,6 +37,7 @@ const routes: Record<string, string[]> = {
   ],
   POST: [
     'notifications/live-ticket',
+    'notifications/devices',
     'dictionary/mine',
     'flashcard-decks',
     'flashcard-decks/:id/cards',
@@ -71,7 +75,9 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id/view',
     'courses/:id/lessons/:id/complete',
   ],
+  DELETE: ['notifications/devices/:id'],
   PATCH: [
+    'notifications/settings',
     'flashcard-decks/:id',
     'flashcards/:id',
     'test-attempts/:id/answers',

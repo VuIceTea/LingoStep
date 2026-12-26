@@ -1,3 +1,4 @@
+import { pushAllowed } from './notification-channels.js';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -49,7 +50,7 @@ export class AdminPushDeliveriesService {
       const pref = await tx.notificationPreference.findUnique({ where: { user_id: job.notification.user_id } });
       const now = new Date();
       if (job.status !== 'failed' || job.device.disabled_at || job.notification.read_at ||
-        pref?.flashcard_reminders === false || now.getTime() - job.created_at.getTime() >= 86400000)
+        !pushAllowed(job.notification,job.device.provider,pref) || now.getTime() - job.created_at.getTime() >= 86400000)
         throw new ConflictException('Lượt gửi không còn đủ điều kiện thử lại.');
       await tx.pushDeliveryRetry.create({ data: {
         delivery_id: id, actor_id: actorId, reason: dto.reason,

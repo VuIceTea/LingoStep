@@ -611,6 +611,8 @@ model FlashcardDeck {
 }
 
 model Notification {
+  in_app Boolean @default(true)
+  web_push Boolean @default(true)
   id String @id @default(uuid()) @db.Uuid
   user_id String @db.Uuid
   type String
@@ -630,6 +632,8 @@ model Notification {
 }
 
 model NotificationPreference {
+  muted_in_app String[] @default([])
+  muted_web String[] @default([])
   user_id String @id @db.Uuid
   flashcard_reminders Boolean @default(true)
   time_zone String @default("UTC")

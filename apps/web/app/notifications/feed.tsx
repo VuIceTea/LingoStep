@@ -323,6 +323,24 @@ export default function Feed() {
             <button className="green6">Tìm kiếm</button>
           </form>
         </div>
+        <div
+          style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 20 }}
+        >
+          <a
+            href="/notifications/settings"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              color: '#007d61',
+              fontWeight: 600,
+              fontSize: 14,
+            }}
+          >
+            <Mark d="M3 7h4m6 0h8M3 17h8m6 0h4M13 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M17 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0" />
+            Cài đặt thông báo
+          </a>
+        </div>
         <div className="bar6">
           <div className="tabs6" id="types6">
             {tabs.map((t, i) => (
