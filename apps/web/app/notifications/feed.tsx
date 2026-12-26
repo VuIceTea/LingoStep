@@ -15,6 +15,7 @@ import { Mark, down } from '../courses/catalog';
 import '../my-courses/my.css';
 import './feed.css';
 type Notice = {
+  data?: { course_id?: string; lesson_id?: string; attempt_id?: string };
   id: string;
   type: string;
   title: string;
@@ -56,6 +57,44 @@ const categories: Record<string, [string, string, string, string, string]> = {
   ],
 };
 function category(n: Notice) {
+  const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+  const data = n.data;
+  if (n.type === 'course_enrolled') return categories.course_update;
+  if (
+    n.type === 'course_update' &&
+    data?.course_id &&
+    data.lesson_id &&
+    uuid.test(data.course_id) &&
+    uuid.test(data.lesson_id)
+  ) {
+    return [
+      ...categories.course_update.slice(0, 3),
+      'Mở bài học',
+      '/learn/' + data.course_id + '?lesson=' + data.lesson_id,
+    ];
+  }
+  if (n.type === 'test_submitted') return categories.test_result;
+  if (
+    n.type === 'test_result' &&
+    data?.attempt_id &&
+    uuid.test(data.attempt_id)
+  ) {
+    return [
+      ...categories.test_result.slice(0, 3),
+      'Xem kết quả',
+      '/attempts/' + data.attempt_id + '/result',
+    ];
+  }
+  if (n.type === 'credential_issued') return categories.credential_anchored;
+  if (n.type === 'credential_revoked')
+    return [
+      '#b43c32',
+      '#ffe5df',
+      categories.credential_anchored[2],
+      'Xem chứng chỉ',
+      '/my-certificates',
+    ];
+
   return Object.hasOwn(categories, n.type)
     ? categories[n.type]
     : ['#007c63', '#c5f1e2', 'M12 3a9 9 0 1 0 .01 0M12 11v6M12 7v1', '', ''];
