@@ -14,14 +14,15 @@ export class PushDeliveryService {
     });
     return this.prisma.$transaction(async tx => {
       const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM notifications
-        WHERE type = 'flashcards_due' AND push_enqueued_at IS NULL AND created_at >= ${cutoff}
+        WHERE type IN ('flashcards_due','course_enrolled','course_update','test_submitted',
+          'test_result','credential_issued','credential_revoked') AND push_enqueued_at IS NULL AND created_at >= ${cutoff}
         ORDER BY created_at, id LIMIT 50 FOR UPDATE SKIP LOCKED`;
       if (!locked.length) return 0;
       const notifications = await tx.notification.findMany({ where: { id: { in: locked.map(n => n.id) } } });
       let count = 0;
       for (const n of notifications) {
         const pref = await tx.notificationPreference.findUnique({ where: { user_id: n.user_id } });
-        if (pref?.flashcard_reminders === false || n.read_at) continue;
+        if ((n.type === 'flashcards_due' && pref?.flashcard_reminders === false) || n.read_at) continue;
         const devices = await tx.pushDevice.findMany({
           where: { user_id: n.user_id, disabled_at: null }, select: { id: true },
         });
@@ -57,7 +58,8 @@ export class PushDeliveryService {
       where: { id, lease_token: token }, data: { ...data, lease_token: null, lease_until: null },
     });
     const pref = await this.prisma.notificationPreference.findUnique({ where: { user_id: job.notification.user_id } });
-    if (job.device.disabled_at || job.notification.read_at || pref?.flashcard_reminders === false ||
+    if (job.device.disabled_at || job.notification.read_at ||
+      (job.notification.type === 'flashcards_due' && pref?.flashcard_reminders === false) ||
       now.getTime() - job.created_at.getTime() >= 86400000) {
       await finish({ status: 'cancelled', last_error_code: 'expired_or_disabled' }); return true;
     }
@@ -70,6 +72,7 @@ export class PushDeliveryService {
       } else {
         const out = await sendPush(job.device.provider, job.device.destination, {
           title: job.notification.title, body: job.notification.body, notificationId: job.notification.id,
+          type: job.notification.type,
         });
         if (out.receiptId) await finish({ status: 'awaiting_receipt', expo_receipt_id: out.receiptId,
           attempts: job.attempts + 1, next_attempt_at: new Date(now.getTime() + 900000), last_error_code: null });

@@ -32,8 +32,8 @@ async function expoPost(path: string, body: unknown) {
   if (!parsed.success || parsed.data.errors) throw new PushFailure('retry', 'expo_invalid_response');
   return parsed.data.data;
 }
-export async function sendPush(provider: string, destination: unknown, payload: { title: string; body: string; notificationId: string }) {
-  const data = { notificationId: payload.notificationId, type: 'flashcards_due' };
+export async function sendPush(provider: string, destination: unknown, payload: { title: string; body: string; notificationId: string; type: string }) {
+  const data = { notificationId: payload.notificationId, type: payload.type };
   if (provider === 'expo') {
     const dest = expoDestination.safeParse(destination);
     if (!dest.success) throw new PushFailure('invalid', 'invalid_destination');
