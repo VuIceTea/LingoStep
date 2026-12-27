@@ -24,6 +24,20 @@ export function activitySummary(today: string, days: string[]) {
     days: days.filter((d) => Date.parse(d) >= monday && d <= today),
   };
 }
+export function studySeries(
+  today: string,
+  rows: { day: Date; minutes: number }[],
+) {
+  const minutes = new Map(
+    rows.map((row) => [row.day.toISOString().slice(0, 10), row.minutes]),
+  );
+  return Array.from({ length: 30 }, (_, i) => {
+    const day = new Date(Date.parse(today) - (29 - i) * dayMs)
+      .toISOString()
+      .slice(0, 10);
+    return { day, minutes: minutes.get(day) ?? 0 };
+  });
+}
 @Injectable()
 export class StudentHomeService {
   constructor(
@@ -60,9 +74,50 @@ export class StudentHomeService {
  ON CONFLICT(user_id,day) DO UPDATE SET minutes=study_days.minutes+1,last_tick=now()
  WHERE study_days.last_tick<=now()-interval '59 seconds'`;
   }
-  async read(user_id: string) {
-    const now = new Date(),
-      today = localDay(now);
+  async profile(user_id: string) {
+    const now = new Date();
+    const today = localDay(now);
+    const start = new Date(Date.parse(today) - 29 * dayMs);
+    const [home, user, attempts, reviewed_cards, certificates] =
+      await Promise.all([
+        this.read(user_id, now),
+        this.db.user.findUniqueOrThrow({
+          where: { id: user_id },
+          select: {
+            created_at: true,
+            studyDays: {
+              where: { day: { gte: start, lte: new Date(today) } },
+              select: { day: true, minutes: true },
+            },
+          },
+        }),
+        this.db.attempt.count({
+          where: { user_id, submitted_at: { not: null } },
+        }),
+        this.db.flashCard.count({
+          where: { user_id, last_reviewed_at: { not: null } },
+        }),
+        this.db.credential.count({
+          where: {
+            enrollment: { user_id },
+            revoked_at: null,
+            status: { in: ['pending_anchor', 'anchored'] },
+          },
+        }),
+      ]);
+    const activity = studySeries(today, user.studyDays);
+    return {
+      ...home,
+      joined: localDay(user.created_at),
+      attempts,
+      reviewed_cards,
+      certificates,
+      activity,
+      minutes: activity[29].minutes,
+    };
+  }
+  async read(user_id: string, now = new Date()) {
+    const today = localDay(now);
     const [base, user, due, dates, attempts] = await Promise.all([
       this.dashboard.getDashboard(user_id),
       this.db.user.findUniqueOrThrow({
@@ -110,6 +165,7 @@ export class StudentHomeService {
         },
         course: {
           select: {
+            cover: true,
             exam_type: { select: { code: true } },
             _count: { select: { lessions: true } },
             lessions: {
@@ -135,6 +191,7 @@ export class StudentHomeService {
               {
                 ...c,
                 exam: row.course.exam_type.code,
+                cover: row.course.cover,
                 total: row.course._count.lessions,
                 completed: row._count.lessonProgresses,
                 duration: row.course.lessions[0]?.media?.duration_ms ?? null,

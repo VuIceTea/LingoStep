@@ -18,6 +18,7 @@ export const studentHome = learningDashboard.extend({
   recent_courses: learningDashboard.shape.recent_courses.element
     .extend({
       exam: z.string(),
+      cover: z.string().nullable(),
       total: z.number(),
       completed: z.number(),
       duration: z.number().nullable(),
@@ -38,4 +39,13 @@ export const studentHome = learningDashboard.extend({
       score: z.string().nullable(),
     }),
   ),
+});
+
+const count = z.number().int().nonnegative();
+export const learningProfile = studentHome.extend({
+  joined: z.iso.date(),
+  attempts: count,
+  reviewed_cards: count,
+  certificates: count,
+  activity: z.array(z.object({ day: z.iso.date(), minutes: count })).length(30),
 });

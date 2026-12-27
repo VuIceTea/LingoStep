@@ -29,6 +29,7 @@ export type Lesson = {
   is_required: boolean;
 };
 export type Course = {
+  cover?:string|null;
   course_id: string;
   title: string;
   exam: string;
