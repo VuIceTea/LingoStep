@@ -51,6 +51,7 @@ export function ReviewSession({ cards, name }: { cards: Card[]; name: string }) 
     <div id="review25">
       <aside>
         <a href="/flashcards/manage">← Flashcard của tôi</a>
+        <p><a href="/flashcards/stats">Thống kê tiến độ →</a></p>
         <h2>Đến hạn hôm nay</h2>
         <p>{name}</p>
         <p>{queue.length - step} thẻ còn lại</p>
