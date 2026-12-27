@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 
+import { ReviewSession } from './review-session';
 import { Manager } from './manager';
 import { Header } from '../home/header';
 import { Footer } from '../home/footer';
@@ -45,7 +46,7 @@ const groups = [
   ['Chủ đề', ...topics],
   ['Số lượng thẻ', 'Dưới 50 thẻ', '50 – 100 thẻ', 'Trên 100 thẻ'],
 ];
-export function FlashcardLibrary({ managing = false }: { managing?: boolean }) {
+export function FlashcardLibrary({ managing = false, reviewing = false, reviewDeck }: { managing?: boolean; reviewing?: boolean; reviewDeck?: string }) {
   const [user, setUser] = useState<Account | null>(null),
     [panel, setPanel] = useState(''),
     [search, query] = useState(''),
@@ -154,10 +155,10 @@ export function FlashcardLibrary({ managing = false }: { managing?: boolean }) {
     location.assign('/flashcards/' + d.id);
   }
   function learn() {
-    notice('');
-    show({ name: 'Ôn hôm nay', study: today });
-    dialog.current?.showModal();
+    location.assign('/flashcards/review');
   }
+  const selectedDeck = reviewDeck ? sets(library).find((deck) => !deck.starter && deck.id === reviewDeck) : undefined;
+  const reviewCards = reviewDeck ? selectedDeck?.cards.filter(due) ?? [] : today;
   const list = sets(library).map((d) => ({
     ...d,
     n: d.cards.length,
@@ -214,7 +215,9 @@ export function FlashcardLibrary({ managing = false }: { managing?: boolean }) {
         id="catalog"
       >
         <a href="/">Trang chủ</a>　›　
-        {managing ? (
+        {reviewing ? (<>
+          <a href="/flashcards">Thư viện Flashcard</a>　›　<a href="/flashcards/manage">Của tôi</a>　›　Ôn tập
+        </>) : managing ? (
           <>
             <a href="/flashcards">Thư viện Flashcard</a>　›　Của tôi
           </>
@@ -223,7 +226,7 @@ export function FlashcardLibrary({ managing = false }: { managing?: boolean }) {
         )}
         <div className="hero6">
           <h1>
-            {managing ? (
+            {reviewing ? <>Ôn tập <em>Flashcard</em></> : managing ? (
               <>
                 Flashcard <em>của tôi</em>
               </>
@@ -233,10 +236,10 @@ export function FlashcardLibrary({ managing = false }: { managing?: boolean }) {
               </>
             )}
           </h1>
-          {managing
+          {reviewing ? 'Lật thẻ, tự đánh giá và ôn lại theo lịch cá nhân.' : managing
             ? 'Quản lý bộ thẻ, bổ sung từ mới và ôn tập mỗi ngày.'
             : 'Học từ mới mỗi ngày, ôn đúng lúc để nhớ lâu hơn.'}
-          <form
+          {!reviewing && <form
             className="find6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -264,9 +267,13 @@ export function FlashcardLibrary({ managing = false }: { managing?: boolean }) {
               }}
             />
             <button className="green6">Tìm kiếm</button>
-          </form>
+          </form>}
         </div>
-        {managing ? (
+        {reviewing ? (
+          loading ? <p>Đang tải thẻ đến hạn…</p> : library ? (
+            <ReviewSession cards={reviewCards} name={selectedDeck?.name ?? 'Tất cả bộ thẻ'} />
+          ) : <p>{error || 'Vui lòng đăng nhập bằng tài khoản học viên.'} <a href="/login">Đăng nhập</a></p>
+        ) : managing ? (
           loading ? (
             <p>Đang tải bộ thẻ…</p>
           ) : library ? (
