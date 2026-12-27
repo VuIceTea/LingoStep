@@ -1,0 +1,287 @@
+import { useState } from 'react';
+import type { Card } from './study';
+import './practice.css';
+
+function normalize(value: string) {
+  return value
+    .normalize('NFC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/[’‘]/g, "'")
+    .toLowerCase();
+}
+function choicesFor(card: Card, cards: Card[]) {
+  const options = [card.back];
+  const seen = new Set([normalize(card.back)]);
+  const start = Math.floor(Math.random() * cards.length);
+  for (let i = 0; i < cards.length && options.length < 4; i++) {
+    const other = cards[(start + i) % cards.length];
+    const meaning = normalize(other.back);
+    if (normalize(other.front) === normalize(card.front) || seen.has(meaning))
+      continue;
+    seen.add(meaning);
+    options.push(other.back);
+  }
+  const position = Math.floor(Math.random() * options.length);
+  [options[0], options[position]] = [options[position], options[0]];
+  return options;
+}
+function round(cards: Card[], pool: Card[]) {
+  return {
+    cards,
+    index: 0,
+    answer: '',
+    checked: false,
+    missed: [] as Card[],
+    choices: choicesFor(cards[0], pool),
+  };
+}
+function speak(word: string) {
+  if (!window.speechSynthesis) return;
+  const voice = new SpeechSynthesisUtterance(word);
+  voice.lang = 'en-US';
+  speechSynthesis.cancel();
+  speechSynthesis.speak(voice);
+}
+export function Practice({ cards, name }: { cards: Card[]; name: string }) {
+  if (!cards.length)
+    return (
+      <p>
+        Chưa có thẻ để luyện tập.{' '}
+        <a href="/flashcards/manage">Về Flashcard của tôi</a>
+      </p>
+    );
+  return <Exercise cards={cards} name={name} />;
+}
+function Exercise({ cards, name }: { cards: Card[]; name: string }) {
+  const [sessions, setSessions] = useState(() => [
+    round(cards, cards),
+    round(cards, cards),
+  ]);
+  const [mode, setMode] = useState(() =>
+    sessions[0].choices.length > 1 ? 0 : 1,
+  );
+  const current = sessions[mode];
+  const { index, answer, checked, missed, choices } = current;
+  const card = current.cards[index];
+  const count = current.cards.length;
+  const typing = mode === 1;
+  const correct =
+    card && normalize(answer) === normalize(typing ? card.front : card.back);
+  function update(changes: Partial<typeof current>) {
+    setSessions((previous) =>
+      previous.map((session, i) =>
+        i === mode ? { ...session, ...changes } : session,
+      ),
+    );
+  }
+  function submit() {
+    if (!checked) {
+      if (!answer.trim() || (!typing && choices.length < 2)) return;
+      update({ checked: true, missed: correct ? missed : [...missed, card] });
+      return;
+    }
+    const next = current.cards[index + 1];
+    update({
+      index: index + 1,
+      checked: false,
+      answer: '',
+      choices: next ? choicesFor(next, cards) : [],
+    });
+  }
+  const hint = card?.example?.replace(
+    new RegExp(card.front.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),
+    '________',
+  );
+  return (
+    <div id="review25" className="practice28">
+      <aside>
+        <a href="/flashcards/manage">← Flashcard của tôi</a>
+        <h2>{name}</h2>
+        <div className="modes">
+          {['Chọn nghĩa', 'Nhập từ'].map((label, i) => (
+            <button
+              key={label}
+              className="mode"
+              aria-pressed={mode === i}
+              onClick={() => setMode(i)}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path
+                  d={
+                    i
+                      ? 'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4'
+                      : 'M12 3a9 9 0 1 0 .01 0M7 12l3 3 7-7'
+                  }
+                />
+              </svg>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="score">
+          <span className="right">
+            ✓ Đúng {index + Number(checked) - missed.length}
+          </span>
+          <span className="wrong">× Sai {missed.length}</span>
+        </div>
+      </aside>
+      <section id="session25">
+        {!card ? (
+          <div className="end">
+            <h2>Hoàn thành lượt luyện tập</h2>
+            <strong>
+              {count - missed.length} / {count}
+            </strong>
+            <span>
+              {missed.length
+                ? 'Bạn còn ' + missed.length + ' câu cần luyện lại.'
+                : 'Bạn đã trả lời đúng tất cả các câu!'}
+            </span>
+            {!!missed.length && (
+              <button
+                className="primary"
+                onClick={() => update(round(missed, cards))}
+              >
+                Luyện lại câu sai
+              </button>
+            )}
+            <button
+              className="secondary"
+              onClick={() => update(round(cards, cards))}
+            >
+              Làm lại cả bộ
+            </button>
+          </div>
+        ) : !typing && choices.length < 2 ? (
+          <div className="end">
+            <p>Cần ít nhất hai từ có nghĩa khác nhau để tạo câu trắc nghiệm.</p>
+            <button className="primary" onClick={() => setMode(1)}>
+              Luyện nhập từ
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="meta25">
+              <span className="pill25">
+                {typing ? 'Nhập từ tiếng Anh' : 'Chọn nghĩa đúng'}
+              </span>
+              <b>
+                Câu {index + 1} / {count}
+              </b>
+            </div>
+            <progress
+              aria-label="Số câu đã làm"
+              max={count}
+              value={index + Number(checked)}
+            />
+            <div className="stage">
+              <small>{card.part_of_speech}</small>
+              <div className="meta25" style={{ justifyContent: 'center' }}>
+                <strong>{typing ? card.back : card.front}</strong>
+                <button
+                  className="audio"
+                  aria-label="Nghe phát âm"
+                  onClick={() => speak(card.front)}
+                >
+                  <svg
+                    width="21"
+                    height="21"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14" />
+                  </svg>
+                </button>
+              </div>
+              <small>{typing ? hint : card.phonetic}</small>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submit();
+              }}
+            >
+              {typing ? (
+                <input
+                  aria-label="Từ tiếng Anh"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="Nhập từ tiếng Anh..."
+                  value={answer}
+                  disabled={checked}
+                  onChange={(e) => update({ answer: e.target.value })}
+                />
+              ) : (
+                <div className="options">
+                  {choices.map((option, i) => (
+                    <button
+                      key={option}
+                      type="button"
+                      className={
+                        'choice ' +
+                        (checked
+                          ? option === card.back
+                            ? 'right'
+                            : answer === option
+                              ? 'wrong'
+                              : ''
+                          : '')
+                      }
+                      aria-pressed={answer === option}
+                      disabled={checked}
+                      onClick={() => update({ answer: option })}
+                    >
+                      <b>{'ABCD'[i]}</b>
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {checked && (
+                <div
+                  role="status"
+                  className={'feedback ' + (correct ? 'right' : 'wrong')}
+                >
+                  <b>
+                    {correct ? 'Chính xác!' : 'Đáp án đúng'}　{card.front} ·{' '}
+                    {card.back}
+                  </b>
+                  <br />
+                  {card.example}
+                </div>
+              )}
+              <div className="meta25">
+                <small>
+                  {checked
+                    ? ''
+                    : typing
+                      ? 'Nhấn Enter để kiểm tra'
+                      : 'Chọn một đáp án'}
+                </small>
+                <button className="primary" disabled={!answer.trim()}>
+                  {checked
+                    ? index === count - 1
+                      ? 'Xem kết quả'
+                      : 'Câu tiếp theo →'
+                    : 'Kiểm tra'}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

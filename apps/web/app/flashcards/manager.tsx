@@ -196,6 +196,7 @@ export function Manager({
           </button>
           <a className="review-link25" href="/flashcards/review">Ôn tất cả thẻ đến hạn →</a>
           <a className="review-link25" href="/flashcards/stats">Thống kê tiến độ →</a>
+          <a className="review-link25" href="/flashcards/practice">Luyện tập tất cả thẻ →</a>
           <div id="decks" className={mobile ? 'show24' : ''}>
             {visible.map((d, i) => (
               <button
@@ -255,6 +256,11 @@ export function Manager({
                       onClick={() => location.assign('/flashcards/review?deck=' + encodeURIComponent(deck.id))}
                     >
                       {glyph('play')} Ôn tập
+                    </button>
+                  )}
+                  {!!deck.cards.length && (
+                    <button className="light24" onClick={() => location.assign('/flashcards/practice?deck=' + encodeURIComponent(deck.id))}>
+                      {glyph('cards')} Luyện tập
                     </button>
                   )}
                   <button className="green24" onClick={() => open('add')}>

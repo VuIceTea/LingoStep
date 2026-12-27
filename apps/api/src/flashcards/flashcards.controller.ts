@@ -63,6 +63,13 @@ export class FlashcardsController {
   ) {
     return this.cards.reviews(user.id, id, query.limit);
   }
+  @Get('history')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Lịch sử ôn tập trong 30 ngày theo giờ Việt Nam' })
+  history(@CurrentUser() user: CurrentAccount) {
+    return this.cards.history(user.id);
+  }
+
   @Get('stats')
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Thống kê thẻ và lịch ôn theo ngày UTC' })

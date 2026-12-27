@@ -2,6 +2,8 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 
 import { ReviewSession } from './review-session';
+import { Practice } from './practice';
+import { ReviewHistory } from './review-history';
 import { Statistics } from './statistics';
 import { Manager } from './manager';
 import { Header } from '../home/header';
@@ -47,7 +49,7 @@ const groups = [
   ['Chủ đề', ...topics],
   ['Số lượng thẻ', 'Dưới 50 thẻ', '50 – 100 thẻ', 'Trên 100 thẻ'],
 ];
-export function FlashcardLibrary({ statistics = false, managing = false, reviewing = false, reviewDeck }: { statistics?: boolean; managing?: boolean; reviewing?: boolean; reviewDeck?: string }) {
+export function FlashcardLibrary({ practicing = false, history = false, statistics = false, managing = false, reviewing = false, reviewDeck }: { practicing?: boolean; history?: boolean; statistics?: boolean; managing?: boolean; reviewing?: boolean; reviewDeck?: string }) {
   const [user, setUser] = useState<Account | null>(null),
     [panel, setPanel] = useState(''),
     [search, query] = useState(''),
@@ -90,7 +92,7 @@ export function FlashcardLibrary({ statistics = false, managing = false, reviewi
         if (!r.ok) throw Error();
         const u = await r.json();
         setUser(u);
-        if (!statistics && u?.roles?.includes('student')) await refresh();
+        if (!history && !statistics && u?.roles?.includes('student')) await refresh();
       })
       .catch(() => warn('Không kiểm tra được phiên đăng nhập.'))
       .finally(() => load(false));
@@ -100,7 +102,7 @@ export function FlashcardLibrary({ statistics = false, managing = false, reviewi
     }
     document.addEventListener('click', close);
     return () => document.removeEventListener('click', close);
-  }, [statistics]);
+  }, [statistics, history]);
 
   useEffect(() => {
     const t = setInterval(() => tick(Date.now() + offset.current), 30000);
@@ -216,8 +218,8 @@ export function FlashcardLibrary({ statistics = false, managing = false, reviewi
         id="catalog"
       >
         <a href="/">Trang chủ</a>　›　
-        {statistics ? <><a href="/flashcards">Thư viện Flashcard</a>　›　Thống kê</> : reviewing ? (<>
-          <a href="/flashcards">Thư viện Flashcard</a>　›　<a href="/flashcards/manage">Của tôi</a>　›　Ôn tập
+        {history || statistics ? <><a href="/flashcards">Thư viện Flashcard</a>　›　{history ? 'Lịch sử ôn tập' : 'Thống kê'}</> : reviewing || practicing ? (<>
+          <a href="/flashcards">Thư viện Flashcard</a>　›　<a href="/flashcards/manage">Của tôi</a>　›　{practicing ? "Luyện tập" : "Ôn tập"}
         </>) : managing ? (
           <>
             <a href="/flashcards">Thư viện Flashcard</a>　›　Của tôi
@@ -227,7 +229,7 @@ export function FlashcardLibrary({ statistics = false, managing = false, reviewi
         )}
         <div className="hero6">
           <h1>
-            {statistics ? <>Thống kê <em>Flashcard</em></> : reviewing ? <>Ôn tập <em>Flashcard</em></> : managing ? (
+            {practicing ? <>Luyện tập <em>Flashcard</em></> : history ? <>Lịch sử ôn <em>Flashcard</em></> : statistics ? <>Thống kê <em>Flashcard</em></> : reviewing ? <>Ôn tập <em>Flashcard</em></> : managing ? (
               <>
                 Flashcard <em>của tôi</em>
               </>
@@ -237,10 +239,10 @@ export function FlashcardLibrary({ statistics = false, managing = false, reviewi
               </>
             )}
           </h1>
-          {statistics ? 'Theo dõi lịch ôn và mức độ ghi nhớ của bạn.' : reviewing ? 'Lật thẻ, tự đánh giá và ôn lại theo lịch cá nhân.' : managing
+          {practicing ? 'Chọn nghĩa đúng hoặc nhập từ tiếng Anh để kiểm tra trí nhớ.' : history ? 'Xem lại từng lần ôn và lịch hẹn của mỗi từ.' : statistics ? 'Theo dõi lịch ôn và mức độ ghi nhớ của bạn.' : reviewing ? 'Lật thẻ, tự đánh giá và ôn lại theo lịch cá nhân.' : managing
             ? 'Quản lý bộ thẻ, bổ sung từ mới và ôn tập mỗi ngày.'
             : 'Học từ mới mỗi ngày, ôn đúng lúc để nhớ lâu hơn.'}
-          {!statistics && !reviewing && <form
+          {!practicing && !history && !statistics && !reviewing && <form
             className="find6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -270,11 +272,13 @@ export function FlashcardLibrary({ statistics = false, managing = false, reviewi
             <button className="green6">Tìm kiếm</button>
           </form>}
         </div>
-        {statistics ? (
-          loading ? <p>Đang tải thống kê…</p> : student ? <Statistics /> :
+        {history || statistics ? (
+          loading ? <p>Đang tải…</p> : student ? (history ? <ReviewHistory /> : <Statistics />) :
           <p>{error || 'Vui lòng đăng nhập bằng tài khoản học viên.'} <a href="/login">Đăng nhập</a></p>
-        ) : reviewing ? (
-          loading ? <p>Đang tải thẻ đến hạn…</p> : library ? (
+        ) : reviewing || practicing ? (
+          loading ? <p>Đang tải thẻ…</p> : practicing && library ? (
+            <Practice cards={reviewDeck ? selectedDeck?.cards ?? [] : library.cards} name={selectedDeck?.name ?? 'Tất cả bộ thẻ'} />
+          ) : library ? (
             <ReviewSession cards={reviewCards} name={selectedDeck?.name ?? 'Tất cả bộ thẻ'} />
           ) : <p>{error || 'Vui lòng đăng nhập bằng tài khoản học viên.'} <a href="/login">Đăng nhập</a></p>
         ) : managing ? (
