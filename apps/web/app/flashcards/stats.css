@@ -1,0 +1,217 @@
+#stats {
+  color: #103d36;
+  margin: 22px 0 50px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#stats .grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+#stats article {
+  background: white;
+  border-radius: 22px;
+  box-shadow: 0 8px 30px #103d360b;
+  padding: 22px;
+  min-width: 0;
+}
+#stats .row,
+#stats .metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#stats .metric {
+  justify-content: start;
+}
+#stats .metric i {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex: none;
+}
+#stats small {
+  display: block;
+  color: #52706a;
+  font-size: 14px;
+}
+#stats strong {
+  font-size: 28px;
+  line-height: 1.2;
+}
+#stats h2 {
+  font-size: 21px;
+  margin: 0;
+  letter-spacing: -0.6px;
+}
+#stats .charts {
+  grid-template-columns: 1.8fr 1fr;
+  margin: 20px 0;
+}
+#stats button,
+#stats .go {
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  background: #f0f6f4;
+  color: #345b52;
+  border: 0;
+  padding: 9px 15px;
+  border-radius: 40px;
+}
+#stats button.active,
+#stats .go {
+  background: #008368;
+  color: white;
+}
+#stats button:hover,
+#stats .go:hover {
+  background: #005b49;
+  color: white;
+}
+#stats .go {
+  border-radius: 14px;
+  padding: 13px 21px;
+}
+#bars {
+  display: flex;
+  gap: 3%;
+  height: 184px;
+  align-items: end;
+  margin: 38px 0 36px;
+  background: repeating-linear-gradient(
+    to top,
+    #e6f1ed 0 1px,
+    transparent 1px 25%
+  );
+}
+#bars button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 54px;
+  border-radius: 9px 9px 0 0;
+  padding: 0;
+  background: linear-gradient(#49d6ac, #009579);
+  margin: auto auto 0;
+}
+#bars button:is(:hover, :focus) {
+  background: #006951;
+}
+#bars b,
+#bars span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -25px;
+  color: #16443d;
+  font-size: 14px;
+}
+#bars span {
+  top: calc(100% + 8px);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#stats .ring {
+  width: 170px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 18px auto;
+  display: grid;
+  place-items: center;
+}
+#stats .ring div {
+  background: white;
+  width: 137px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  align-content: center;
+  text-align: center;
+}
+#stats .ring strong {
+  font-size: 35px;
+}
+#stats .dot {
+  display: inline-block;
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+#stats .legend {
+  margin-top: 9px;
+}
+#stats .period {
+  margin: 26px 0 14px;
+  flex-wrap: wrap;
+}
+#stats .period button {
+  font-size: 14px;
+}
+#stats .footer26 {
+  background: linear-gradient(110deg, #d9f7ec, #edf9f3);
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  #stats .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  #stats .charts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  #stats .grid {
+    gap: 10px;
+  }
+  #stats article {
+    padding: 15px;
+  }
+  #stats .metric {
+    display: block;
+  }
+  #stats .metric i {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 7px;
+  }
+  #stats small {
+    font-size: 13px;
+  }
+  #stats h2 {
+    font-size: 18px;
+  }
+  #stats .period button {
+    padding: 8px 13px;
+  }
+  #bars {
+    gap: 2%;
+  }
+  #bars span,
+  #bars b {
+    font-size: 11px;
+  }
+}
+#stats .period > div {
+  display: flex;
+  gap: 4px;
+}
+#stats .charts strong {
+  font-size: clamp(18px, 2vw, 28px);
+}
+#stats .ring strong {
+  font-size: 35px;
+}
+#stats .charts .row {
+  flex-wrap: wrap;
+}
+#stats #bars button:focus-visible {
+  outline: 2px solid #005948;
+  outline-offset: 2px;
+}
