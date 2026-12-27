@@ -99,6 +99,9 @@ export function Tools({
           <small>Học viên</small>
           {account.roles?.includes('student') && (
             <>
+              <a href="/learning-profile">
+                <Icon name="chart" /> Hồ sơ học tập
+              </a>
               <a href="/my-courses">
                 <Icon name="book" /> Khóa học của tôi
               </a>

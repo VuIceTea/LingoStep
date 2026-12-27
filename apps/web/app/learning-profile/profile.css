@@ -1,0 +1,538 @@
+#study23 {
+  margin-bottom: 54px;
+}
+#study23 .welcome {
+  margin: 30px 0 22px;
+}
+#study23 .welcome h1 {
+  font-size: 34px;
+  letter-spacing: -1.4px;
+}
+#study23 .welcome a,
+.link23 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #008367;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+#study23 a:hover {
+  text-decoration: underline;
+}
+#identity23 {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #dcf7ea;
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  padding: 36px 40px;
+  border-radius: 26px;
+}
+#identity23:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 45%;
+  background:
+    linear-gradient(90deg, #dcf7ea, transparent 65%),
+    url('/home/campus.webp') center 48% / cover;
+  z-index: -1;
+}
+#identity23 img {
+  width: 126px;
+  height: 126px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px white,
+    0 10px 22px #00452f22;
+}
+#identity23 h2 {
+  font-size: 34px;
+  letter-spacing: -1.5px;
+  margin: 4px 0 10px;
+}
+#identity23 p {
+  font-size: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #3a6259;
+  margin: 0;
+}
+#identity23 small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 22px;
+  background: #ffffffde;
+  color: #008063;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.stats23,
+.grid23 {
+  display: grid;
+  gap: 22px;
+  margin-top: 23px;
+}
+.stats23 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.stats23 a {
+  background: white;
+  border-radius: 21px;
+  box-shadow: 0 5px 24px #103a2b0b;
+  display: flex;
+  align-items: center;
+  padding: 22px;
+  gap: 16px;
+  color: inherit;
+  transition: transform 0.2s;
+}
+#study23 .stats23 a:hover {
+  transform: translateY(-3px);
+  text-decoration: none;
+}
+.stats23 i {
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+.stats23 b {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -1px;
+  color: #103e35;
+}
+.stats23 span {
+  font-size: 14px;
+  color: #55716b;
+}
+.grid23 {
+  grid-template-columns: minmax(0, 1.9fr) minmax(350px, 1fr);
+}
+#study23 .box {
+  padding: 27px;
+  min-width: 0;
+  margin: 0;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 5px 24px #103a2b0b;
+}
+#study23 .streak {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 17px;
+}
+#study23 .streak > * {
+  margin: 0;
+}
+#study23 .streak .meter {
+  margin-bottom: -10px;
+}
+.head23 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#study23 .head23 h2 {
+  font-size: 22px;
+  letter-spacing: -0.8px;
+  margin: 0;
+}
+#range23 {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 22px;
+  background: #f1f6f4;
+}
+#range23 button {
+  font-size: 12px;
+  padding: 7px 12px;
+  color: #526f67;
+  border-radius: 22px;
+  font-weight: 600;
+}
+#range23 .chosen {
+  background: #008568;
+  color: white;
+}
+#sum23 {
+  font-size: 14px;
+  color: #56726b;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 12px 0 18px;
+}
+#sum23 b {
+  font-size: 24px;
+  letter-spacing: -1px;
+  color: #008568;
+}
+#plot23 {
+  display: flex;
+  height: 149px;
+  align-items: end;
+  gap: 10px;
+  padding-left: 32px;
+  position: relative;
+  isolation: isolate;
+}
+#plot23 .guide {
+  position: absolute;
+  left: 32px;
+  right: 0;
+  height: 1px;
+  background: #edf3ef;
+  z-index: -1;
+}
+#plot23 .guide span {
+  position: absolute;
+  right: calc(100% + 9px);
+  top: -8px;
+  color: #758982;
+  font-size: 11px;
+}
+#plot23 button {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  position: relative;
+  color: #5a726b;
+  font-size: 12px;
+}
+#plot23 i {
+  width: min(36px, 72%);
+  background: linear-gradient(#6bddb8, #27b990);
+  border-radius: 7px 7px 0 0;
+  transition: height 0.35s;
+}
+#plot23 button:last-child i,
+#plot23 button:hover i,
+#plot23 button:focus-visible i {
+  background: #008568;
+}
+#plot23 small {
+  height: 24px;
+  padding-top: 8px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+#plot23 em {
+  position: absolute;
+  bottom: calc(var(--h) + 30px);
+  display: none;
+  white-space: nowrap;
+  font: 500 11px 'Be Vietnam Pro';
+  padding: 6px 9px;
+  background: #103e35;
+  color: white;
+  border-radius: 10px;
+  z-index: 2;
+}
+#plot23 button:hover em,
+#plot23 button:focus em {
+  display: block;
+}
+#plot23.dense {
+  gap: 4px;
+}
+#plot23.dense i {
+  width: 100%;
+}
+.studyrow {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-top: 22px;
+  color: inherit;
+}
+.studyrow img {
+  width: 96px;
+  height: 61px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.studyrow div {
+  flex: 1;
+  min-width: 0;
+}
+.studyrow strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+.studyrow small {
+  font-size: 12px;
+  color: #53716a;
+}
+.studyrow b {
+  font-size: 14px;
+  color: #008568;
+}
+#study23 .studyrow .meter {
+  height: 6px;
+  margin: 8px 0 0;
+}
+.medal23 {
+  display: flex;
+  align-items: center;
+  margin-top: 21px;
+  gap: 14px;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+}
+.medal23 svg {
+  width: 49px;
+  flex: none;
+  transition: transform 0.2s;
+}
+.medal23:hover svg {
+  transform: rotate(-8deg) scale(1.1);
+}
+.medal23 b {
+  display: block;
+  font-size: 15px;
+}
+.medal23 small {
+  display: block;
+  font-size: 13px;
+  color: #5e706a;
+  margin-top: 5px;
+  font-weight: 400;
+}
+#study23 .fine23 {
+  text-align: center;
+  color: #5e756e;
+  font-size: 12px;
+  margin-top: 25px;
+}
+@media (max-width: 1000px) {
+  .stats23 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .grid23 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #identity23:before {
+    left: 55%;
+  }
+  #study23 .streak {
+    gap: 20px;
+  }
+}
+@media (max-width: 650px) {
+  #study23 .welcome h1 {
+    font-size: 23px;
+    letter-spacing: -1px;
+  }
+  #study23 .welcome {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0 16px;
+  }
+  #study23 .welcome a {
+    font-size: 12px;
+  }
+  #identity23 {
+    padding: 25px 16px;
+    gap: 16px;
+    border-radius: 20px;
+  }
+  #identity23:before {
+    opacity: 0.17;
+    left: 0;
+  }
+  #identity23 img {
+    width: 68px;
+    height: 68px;
+    box-shadow: 0 0 0 3px white;
+  }
+  #identity23 h2 {
+    font-size: 21px;
+    letter-spacing: -1px;
+    margin: 3px 0 6px;
+  }
+  #identity23 p {
+    font-size: 11px;
+    gap: 4px;
+  }
+  #identity23 small {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  .stats23,
+  .grid23 {
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .stats23 a {
+    padding: 13px 9px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+  .stats23 span {
+    font-size: 11px;
+  }
+  .stats23 b {
+    font-size: 20px;
+  }
+  .stats23 i {
+    width: 35px;
+    height: 35px;
+  }
+  .stats23 svg {
+    width: 20px;
+  }
+  #study23 .box {
+    padding: 18px 15px;
+  }
+  #study23 .head23 h2 {
+    font-size: 18px;
+  }
+  #range23 button {
+    padding: 6px 10px;
+  }
+  #sum23 {
+    font-size: 12px;
+    gap: 7px;
+  }
+  #sum23 b {
+    font-size: 19px;
+  }
+  .studyrow {
+    gap: 9px;
+  }
+  .studyrow img {
+    width: 64px;
+    height: 55px;
+  }
+  .studyrow strong {
+    font-size: 13px;
+  }
+  .studyrow b,
+  .studyrow small,
+  .link23 {
+    font-size: 11px;
+  }
+  #plot23 {
+    gap: 4px;
+    padding-left: 24px;
+  }
+  #plot23 .guide {
+    left: 24px;
+  }
+  #plot23 small {
+    font-size: 10px;
+  }
+  #plot23 button:last-child em {
+    right: 0;
+  }
+  #plot23 button:first-of-type em {
+    left: 0;
+  }
+}
+
+#identity23 .initial23 {
+  width: 126px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #b8edd5;
+  color: #017b60;
+  font-size: 36px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px white;
+}
+#identity23 img,
+#identity23 .initial23 {
+  flex: none;
+}
+#identity23 > div {
+  max-width: 48%;
+  overflow-wrap: anywhere;
+}
+#study23 .studyrow strong {
+  overflow-wrap: anywhere;
+}
+#study23 .badge23 {
+  background: white;
+  border-radius: 24px;
+  margin: auto;
+  max-width: min(410px, 92vw);
+  border: none;
+  padding: 26px;
+  color: inherit;
+}
+#study23 .badge23 svg {
+  width: 60px;
+}
+#study23 .badge23 h2 {
+  margin: 12px 0;
+}
+#study23 .badge23 p {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+#study23 .badge23 .cta {
+  margin-top: 14px;
+}
+#study23 .badge23::backdrop {
+  background: #062b2677;
+  backdrop-filter: blur(4px);
+}
+.upcoming23 svg {
+  filter: grayscale(0.8);
+  opacity: 0.55;
+}
+#study23 #plot23 button {
+  padding: 0;
+  transform: none;
+}
+#study23 #plot23 .guide {
+  pointer-events: none;
+}
+#study23 .box {
+  overflow: visible;
+}
+#study23 .streak .fire h2 {
+  letter-spacing: -0.7px;
+}
+#study23 .welcome {
+  display: flex;
+}
+@media (max-width: 650px) {
+  #identity23 .initial23 {
+    width: 68px;
+    font-size: 22px;
+  }
+  #identity23 > div {
+    max-width: none;
+  }
+  #study23 .streak .week span {
+    width: clamp(24px, 7.7vw, 32px);
+    height: clamp(24px, 7.7vw, 32px);
+  }
+}

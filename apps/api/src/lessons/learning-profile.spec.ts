@@ -1,0 +1,57 @@
+import { it, expect, vi } from 'vitest';
+import {
+  studySeries,
+  localDay,
+  StudentHomeService,
+} from './student-home.service.js';
+import type { PrismaService } from '../prisma/prisma.service.js';
+it('fills the past 30 days across leap day and excludes earlier activity', () => {
+  const series = studySeries('2024-03-01', [
+    { day: new Date('2024-01-31'), minutes: 15 },
+    { day: new Date('2024-02-29'), minutes: 36 },
+  ]);
+  expect(series).toHaveLength(30);
+  expect(series[0]).toEqual({ day: '2024-02-01', minutes: 0 });
+  expect(series[28].minutes).toBe(36);
+  expect(series[29]).toEqual({ day: '2024-03-01', minutes: 0 });
+});
+it('rolls over at Vietnamese midnight', () => {
+  expect(localDay(new Date('2026-12-31T17:00:00Z'))).toBe('2027-01-01');
+});
+it('scopes submitted tests, reviewed cards and non-revoked credentials to the current learner', async () => {
+  const count = vi.fn().mockResolvedValue(0);
+  const db = {
+    user: {
+      findUniqueOrThrow: vi
+        .fn()
+        .mockResolvedValue({
+          created_at: new Date('2026-01-01'),
+          studyDays: [],
+        }),
+    },
+    attempt: { count },
+    flashCard: { count },
+    credential: { count },
+  };
+  const service = new StudentHomeService(
+    db as unknown as PrismaService,
+    {} as never,
+    {} as never,
+  );
+  vi.spyOn(service, 'read').mockResolvedValue({} as never);
+  const profile = await service.profile('learner');
+  expect(profile.activity.every((r) => r.minutes === 0)).toBe(true);
+  expect(count).toHaveBeenCalledWith({
+    where: { user_id: 'learner', submitted_at: { not: null } },
+  });
+  expect(count).toHaveBeenCalledWith({
+    where: { user_id: 'learner', last_reviewed_at: { not: null } },
+  });
+  expect(count).toHaveBeenCalledWith({
+    where: {
+      enrollment: { user_id: 'learner' },
+      revoked_at: null,
+      status: { in: ['pending_anchor', 'anchored'] },
+    },
+  });
+});

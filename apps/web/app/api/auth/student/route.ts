@@ -20,6 +20,7 @@ const routes: Record<string, string[]> = {
     'test-attempts/:id/media/:id/url',
     'me/settings',
     'me/dashboard/home',
+    'me/dashboard/profile',
     'me/dashboard/courses',
     'credentials/mine',
     'notifications',

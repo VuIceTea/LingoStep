@@ -13,6 +13,7 @@ import {
   goalSchema,
   minuteSchema,
   studentHome,
+  learningProfile,
   type GoalDto,
   type MinuteDto,
 } from './dto/student-home.dto.js';
@@ -24,6 +25,12 @@ import { StudentHomeService } from './student-home.service.js';
 @Controller('me/dashboard')
 export class StudentHomeController {
   constructor(private readonly home: StudentHomeService) {}
+  @Get('profile')
+  @ApiOkResponse({ standardSchema: learningProfile })
+  @ApiOperation({ summary: 'Hồ sơ và thời gian học 30 ngày theo giờ Việt Nam' })
+  profile(@CurrentUser() user: CurrentAccount) {
+    return this.home.profile(user.id);
+  }
   @Get('home')
   @ApiOkResponse({ standardSchema: studentHome })
   @ApiOperation({ summary: 'Trang chủ học viên theo giờ Việt Nam' })
