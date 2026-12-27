@@ -22,6 +22,48 @@ import { cardFromQuestion } from './card-from-question.js';
 @Injectable()
 export class FlashcardsService {
   constructor(private readonly prisma: PrismaService) {}
+  async history(userId: string) {
+    const now = new Date();
+    const day = 86_400_000;
+    const vietnamOffset = 7 * 3_600_000;
+    const today = Math.floor((now.getTime() + vietnamOffset) / day);
+    const since = new Date((today - 29) * day - vietnamOffset);
+    const window = { reviewed_at: { gte: since, lte: now } };
+    const [reviews, cards, decks] = await this.prisma.$transaction(
+      [
+        this.prisma.flashCardReview.findMany({
+          where: { ...window, flashcard: { user_id: userId } },
+          orderBy: [{ reviewed_at: 'desc' }, { id: 'desc' }],
+          select: {
+            id: true,
+            flashcard_id: true,
+            reviewed_at: true,
+            due_at: true,
+            rating: true,
+          },
+        }),
+        this.prisma.flashCard.findMany({
+          where: { user_id: userId, reviews: { some: window } },
+          select: {
+            id: true,
+            front: true,
+            back: true,
+            example: true,
+            phonetic: true,
+            deck_id: true,
+          },
+        }),
+        this.prisma.flashcardDeck.findMany({
+          where: { user_id: userId },
+          select: { id: true, name: true },
+          orderBy: { name: 'asc' },
+        }),
+      ],
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+    return { now, reviews, cards, decks };
+  }
+
   stats(userId: string, days: number) {
     return this.prisma.$transaction((tx) => flashcardStats(tx, userId, days), {
       isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,

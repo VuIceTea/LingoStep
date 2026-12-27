@@ -133,6 +133,7 @@ export function Statistics() {
       </div>
       <div className="row period">
         <h2>Tiến độ ôn tập</h2>
+        <a href="/flashcards/history">Lịch sử ôn tập →</a>
         <div>
           {[7, 14, 30].map((n) => (
             <button

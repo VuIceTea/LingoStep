@@ -1,0 +1,225 @@
+#review25.practice28 {
+  align-items: start;
+}
+#review25.practice28 aside h2 {
+  font-size: 20px;
+  margin: 18px 0 12px;
+}
+#review25.practice28 .mode,
+#review25.practice28 .choice,
+#review25.practice28 .primary,
+#review25.practice28 .secondary,
+#review25.practice28 .audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #16463f;
+  background: #f1f6f4;
+  border-radius: 15px;
+  font-weight: 650;
+  padding: 14px 18px;
+}
+#review25.practice28 .mode {
+  width: 100%;
+  justify-content: start;
+  margin: 8px 0;
+}
+#review25.practice28 .mode[aria-pressed='true'] {
+  background: #dcf6eb;
+  color: #006750;
+}
+#review25.practice28 .mode[aria-pressed='true']:after {
+  content: '✓';
+  margin-left: auto;
+}
+#review25.practice28 .primary {
+  background: #008467;
+  color: white;
+}
+#review25.practice28 .primary:disabled {
+  background: #e6efeb;
+  color: #536e66;
+  cursor: default;
+}
+#review25.practice28 button:not(:disabled):hover {
+  background: #d6f2e7;
+  color: #005b49;
+}
+#review25.practice28 .primary:not(:disabled):hover {
+  background: #00634f;
+  color: white;
+}
+#review25.practice28 .stage {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: linear-gradient(120deg, #def7ec, #f2faf7);
+  border-radius: 21px;
+  padding: 24px 14px;
+  min-height: 184px;
+  gap: 7px;
+}
+#review25.practice28 .stage strong {
+  font-size: clamp(27px, 3vw, 42px);
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+#review25.practice28 .audio {
+  background: white;
+  color: #007d64;
+  border-radius: 50%;
+  padding: 9px;
+  box-shadow: 0 4px 12px #0c635714;
+}
+#review25.practice28 .options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 18px 0;
+}
+#review25.practice28 .choice {
+  justify-content: start;
+  text-align: left;
+  min-height: 68px;
+  padding: 12px 16px;
+}
+#review25.practice28 .choice b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  height: 34px;
+  width: 34px;
+  background: white;
+  flex: none;
+}
+#review25.practice28 .choice[aria-pressed='true'] {
+  background: #dff6ee;
+  color: #00654f;
+  box-shadow: inset 0 0 0 2px #009c79;
+}
+#review25.practice28 .choice[aria-pressed='true'] b {
+  background: #008367;
+  color: white;
+}
+#review25.practice28 .choice.right,
+#review25.practice28 .right {
+  background: #dcf7e9;
+  color: #006040;
+  box-shadow: none;
+}
+#review25.practice28 .choice.wrong,
+#review25.practice28 .wrong {
+  background: #ffebe8;
+  color: #a3342b;
+  box-shadow: none;
+}
+#review25.practice28 .wrong b {
+  background: #bd4237 !important;
+  color: white;
+}
+#review25.practice28 .feedback {
+  padding: 16px;
+  border-radius: 16px;
+  margin: 14px 0;
+}
+#review25.practice28 input {
+  box-sizing: border-box;
+  font: inherit;
+  width: 100%;
+  border: 0;
+  background: #f1f6f4;
+  border-radius: 15px;
+  padding: 18px;
+  margin: 16px 0;
+  color: #103d36;
+}
+#review25.practice28 :focus-visible {
+  outline: 2px solid #00836a;
+  outline-offset: 3px;
+}
+#review25.practice28 .score {
+  display: flex;
+  gap: 9px;
+  margin: 15px 0;
+  flex-wrap: wrap;
+}
+#review25.practice28 .score span {
+  border-radius: 40px;
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 700;
+}
+#review25.practice28 progress {
+  display: block;
+  height: 13px;
+  margin: 12px 0 18px;
+}
+#review25.practice28 .end {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 38px 0;
+}
+#review25.practice28 .end strong {
+  font-size: 44px;
+  color: #008466;
+}
+#review25.practice28 .meta25 {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  #review25.practice28 .modes {
+    display: flex;
+    gap: 8px;
+  }
+  #review25.practice28 .mode {
+    margin: 0;
+    padding: 12px 8px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  #review25.practice28 .mode[aria-pressed='true']:after {
+    display: none;
+  }
+  #review25.practice28 .options {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #review25.practice28 .choice {
+    min-height: 48px;
+    padding: 9px 12px;
+  }
+  #review25.practice28 .stage {
+    min-height: 140px;
+  }
+  #review25.practice28 aside h2 {
+    margin: 10px 0;
+  }
+  #review25.practice28 .score {
+    margin-bottom: 0;
+  }
+  #review25.practice28 .meta25 {
+    font-size: 14px;
+  }
+}
+#review25.practice28 {
+  overflow-wrap: anywhere;
+}
+#review25.practice28 #session25 {
+  min-width: 0;
+}
+#review25.practice28 input {
+  box-sizing: border-box;
+}
+#review25.practice28 .choice {
+  min-width: 0;
+}
+#review25.practice28 .choice:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#review25.practice28 .stage .meta25 {
+  max-width: 100%;
+}
