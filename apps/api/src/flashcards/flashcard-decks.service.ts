@@ -63,6 +63,7 @@ export class FlashcardDecksService {
           select: {
             id: true,
             name: true,
+            description: true,
             category: true,
             topic: true,
             saved: true,
@@ -81,6 +82,7 @@ export class FlashcardDecksService {
             part_of_speech: true,
             example: true,
             interval_days: true,
+            created_at: true,
             due_at: true,
             last_reviewed_at: true,
           },

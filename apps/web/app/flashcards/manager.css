@@ -1,0 +1,536 @@
+#catalog.personal24 .hero6 h1 {
+  font-size: clamp(28px, 3vw, 44px);
+}
+#manage {
+  display: grid;
+  grid-template-columns: 295px minmax(0, 1fr);
+  gap: 22px;
+  margin: 28px 0;
+  align-items: start;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #103d36;
+}
+#manage aside,
+#desk,
+.word24,
+#modal24 {
+  background: white;
+  border-radius: 22px;
+  padding: 21px;
+  box-shadow: 0 6px 24px #123c300b;
+}
+#manage h2,
+#modal24 h2 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.7px;
+  line-height: 1.4;
+}
+#manage .flex24,
+#manage button,
+#modal24 button,
+#modal24 .flex24,
+.tag24,
+.ico24 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#manage .split24,
+#modal24 .split24 {
+  justify-content: space-between;
+}
+#manage button,
+#modal24 button {
+  background: transparent;
+  padding: 0;
+  font: 600 14px 'Be Vietnam Pro';
+  color: #175047;
+  text-align: left;
+  transition: 0.2s;
+}
+#manage .green24,
+#modal24 .green24,
+#manage .light24,
+#modal24 .light24,
+#modal24 .red24 {
+  justify-content: center;
+  border-radius: 13px;
+  padding: 13px 17px;
+  white-space: nowrap;
+  background: #008568;
+  color: white;
+}
+#manage .light24,
+#modal24 .light24 {
+  background: #e3f6ef;
+  color: #007b60;
+}
+#modal24 .red24 {
+  background: #cf3548;
+}
+#manage .green24:hover,
+#modal24 .green24:hover,
+#manage .light24:hover,
+#modal24 .light24:hover {
+  background: #006850;
+  color: white;
+}
+#manage .circle24,
+#modal24 .circle24 {
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  justify-content: center;
+  background: #f2f7f5;
+  flex: none;
+  color: #426a62;
+}
+#manage .circle24:hover,
+#modal24 .circle24:hover {
+  background: #d6f5e9;
+  color: #007759;
+}
+#manage .danger24:hover {
+  background: #ffedf0;
+  color: #c62c44;
+}
+#manage #newdeck {
+  width: 100%;
+  margin: 17px 0 14px;
+}
+#manage #decks button {
+  width: 100%;
+  gap: 12px;
+  padding: 12px 10px;
+  border-radius: 15px;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+#manage #decks button:hover {
+  background: #f2f8f5;
+}
+#manage #decks .on24 {
+  background: #e2f7ee;
+  color: #006750;
+}
+#manage small,
+#modal24 small {
+  font-size: 12px;
+  color: #5e7972;
+  font-weight: 400;
+  display: block;
+  margin-top: 5px;
+}
+.ico24 {
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+  background: linear-gradient(145deg, var(--a), var(--b));
+  color: white;
+  flex: none;
+}
+#desk {
+  background: linear-gradient(110deg, #e2f9ef, #fff 80%);
+  padding: 23px;
+}
+#manage #desk h2 {
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+#desk p {
+  margin: 6px 0 0;
+  color: #52736a;
+  font-size: 13px;
+}
+#desk .ico24 {
+  width: 50px;
+  height: 50px;
+}
+#desk .ico24 svg {
+  width: 25px;
+  height: 25px;
+}
+#manage .wrap24 {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+#manage .actions24 {
+  gap: 7px;
+}
+#manage .toolbar24 {
+  margin: 18px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#manage #filters24 {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#manage #filters24 button {
+  border-radius: 30px;
+  background: white;
+  padding: 10px 14px;
+  box-shadow: 0 3px 14px #17473808;
+  font-size: 13px;
+}
+#manage #filters24 .selected24 {
+  background: #008568;
+  color: white;
+}
+#manage #filters24 span {
+  opacity: 0.85;
+  font-size: 12px;
+}
+#manage select,
+#modal24 select,
+#modal24 input,
+#modal24 textarea {
+  font: 500 14px 'Be Vietnam Pro';
+  color: #17483c;
+  border: 0;
+  background: #f1f7f4;
+  padding: 13px;
+  border-radius: 12px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+#manage select {
+  width: auto;
+  background: white;
+  padding: 11px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.word24 {
+  margin: 11px 0;
+  padding: 18px 20px;
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.4fr) auto auto;
+  border-radius: 18px;
+}
+.word24 > div {
+  overflow-wrap: anywhere;
+}
+#manage .term24 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.45px;
+  overflow-wrap: anywhere;
+}
+#manage .term24:hover {
+  color: #00966f;
+}
+#manage .sound24 {
+  color: #008568;
+  flex: none;
+}
+.tag24 {
+  border-radius: 26px;
+  font-size: 12px;
+  font-weight: 600;
+  width: fit-content;
+  padding: 6px 10px;
+  gap: 5px;
+  background: #edf2fc;
+  color: #315eba;
+  white-space: nowrap;
+}
+.tag24.s1 {
+  background: #fff2db;
+  color: #a14f02;
+}
+.tag24.s2 {
+  background: #dff8eb;
+  color: #007957;
+}
+#manage .pos24 {
+  font-size: 11px;
+  font-weight: 500;
+  color: #7047c2;
+  background: #f2edff;
+  padding: 4px 8px;
+  border-radius: 22px;
+}
+#manage .ipa24 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#manage .meaning24 {
+  font-weight: 600;
+  font-size: 14px;
+}
+#manage .meaning24 small {
+  line-height: 1.6;
+}
+#manage #pages24 {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 19px;
+}
+#manage #pages24 button {
+  background: white;
+  border-radius: 11px;
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+}
+#manage #pages24 button.active24 {
+  background: #008568;
+  color: white;
+}
+#manage #mobile24 {
+  display: none;
+}
+#modal24 {
+  border: 0;
+  width: min(94vw, 565px);
+  max-height: 90dvh;
+  margin: auto;
+  overflow: auto;
+  color: #103d36;
+  padding: 26px;
+}
+#modal24::backdrop {
+  background: #062b2677;
+  backdrop-filter: blur(4px);
+}
+#modal24 form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+#modal24 label {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+#modal24 input,
+#modal24 textarea,
+#modal24 select {
+  display: block;
+  margin-top: 8px;
+}
+#modal24 textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+#modal24 input:focus,
+#modal24 textarea:focus {
+  outline: 2px solid #00a17c;
+}
+#modal24 .end24 {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+#modal24 p {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#modal24 #flip24 {
+  perspective: 1000px;
+  width: 100%;
+  height: 230px;
+  margin: 18px 0;
+  display: block;
+}
+#flip24 > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s;
+}
+#flip24.flipped24 > span {
+  transform: rotateY(180deg);
+}
+#flip24 b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 20px;
+  padding: 16px;
+  text-align: center;
+  font-size: 25px;
+  background: #e5f9f0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#flip24 b:last-child {
+  transform: rotateY(180deg);
+  background: #eeeaff;
+  color: #533792;
+}
+#flip24 small {
+  font-size: 15px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+.note24 {
+  text-align: center;
+  font-size: 13px;
+  color: #637c75;
+  margin-bottom: 42px;
+}
+#manage .empty24 {
+  padding: 35px 12px;
+  text-align: center;
+  color: #61776e;
+}
+@media (max-width: 1100px) {
+  #manage {
+    grid-template-columns: 245px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .word24 {
+    grid-template-columns: 1fr auto;
+    gap: 11px;
+  }
+  .meaning24 {
+    grid-area: 2/1;
+  }
+  .word24 > .tag24 {
+    grid-area: 1/2;
+    justify-self: end;
+  }
+  .word24 > .actions24 {
+    grid-area: 2/2;
+  }
+  #manage aside {
+    padding: 15px;
+  }
+}
+@media (max-width: 800px) {
+  #manage {
+    display: block;
+    margin-top: 18px;
+  }
+  #manage aside {
+    margin-bottom: 14px;
+  }
+  #decks,
+  #sideTitle {
+    display: none !important;
+  }
+  #manage #decks.show24 {
+    display: block !important;
+  }
+  #manage #newdeck {
+    margin: 0;
+    width: auto;
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+  #manage #mobile24 {
+    display: flex;
+    justify-content: space-between;
+  }
+  #manage aside {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #manage #decks {
+    width: 100%;
+  }
+  #catalog.personal24 .hero6 h1 {
+    font-size: clamp(23px, 6.2vw, 31px);
+  }
+}
+@media (max-width: 550px) {
+  #manage .toolbar24 {
+    gap: 12px;
+  }
+  #manage #desk h2 {
+    font-size: 19px;
+  }
+  #desk {
+    padding: 16px;
+  }
+  #desk .ico24 {
+    width: 39px;
+    height: 39px;
+  }
+  #manage #filters24 {
+    gap: 5px;
+  }
+  #manage #filters24 button {
+    font-size: 11px;
+    padding: 9px;
+    gap: 4px;
+  }
+  #manage #filters24 span {
+    font-size: 10px;
+  }
+  #manage .circle24 {
+    width: 31px;
+    height: 31px;
+  }
+  #manage .word24 {
+    padding: 15px;
+    gap: 9px;
+  }
+  #manage .word24 > .actions24 {
+    grid-area: 3/1/4/3;
+    justify-content: flex-end;
+  }
+  #manage .meaning24 {
+    grid-area: 2/1/3/3;
+  }
+  #manage .term24 {
+    font-size: 16px;
+  }
+  #manage .tag24 {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  #manage .green24,
+  #manage .light24 {
+    font-size: 13px;
+    padding: 12px;
+  }
+  #modal24 {
+    padding: 19px;
+  }
+  #modal24 h2 {
+    font-size: 19px;
+  }
+  #manage select {
+    font-size: 12px;
+  }
+  #manage #mobile24 {
+    font-size: 13px;
+  }
+}
+
+#desk .flex24 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#modal24 .fields14 {
+  display: flex;
+  gap: 12px;
+}
+#modal24 label {
+  min-width: 0;
+}
+.personal24 .word24 {
+  overflow-wrap: anywhere;
+}

@@ -76,8 +76,9 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id/view',
     'courses/:id/lessons/:id/complete',
   ],
-  DELETE: ['notifications/devices/:id'],
+  DELETE: ['notifications/devices/:id','flashcard-decks/:id','flashcards/:id'],
   PATCH: [
+    'flashcard-decks/cards/:id/deck',
     'notifications/settings',
     'flashcard-decks/:id',
     'flashcards/:id',
