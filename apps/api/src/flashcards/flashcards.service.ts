@@ -1,3 +1,4 @@
+import { unlockBadges } from './achievement.service.js';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -143,9 +144,11 @@ export class FlashcardsService {
     );
   }
   review(userId: string, id: string, dto: FlashcardReviewDto) {
-    return this.prisma.$transaction((tx) =>
-      reviewFlashcard(tx, userId, id, dto),
-    );
+    return this.prisma.$transaction(async (tx) => {
+      const review = await reviewFlashcard(tx, userId, id, dto);
+      const unlocked = await unlockBadges(tx, userId, 'review');
+      return { ...review, unlocked };
+    });
   }
   reviews(userId: string, id: string, limit: number) {
     return this.prisma.$transaction(

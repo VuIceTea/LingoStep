@@ -60,7 +60,7 @@ export type HomeData = {
 };
 export type News = {
   unread: number;
-  items: { id: string; title: string; body: string; read_at: string | null }[];
+  items: { type?: string; data?: {code?:string}; id: string; title: string; body: string; read_at: string | null }[];
 };
 export async function request<T = unknown>(
   path: string,
@@ -90,7 +90,12 @@ export async function request<T = unknown>(
                 ? 'Thông tin chưa hợp lệ hoặc liên kết đã hết hạn.'
                 : 'Không kết nối được dịch vụ. Vui lòng thử lại.',
     );
-  return r.json();
+  const result = await r.json();
+  if (Array.isArray(result?.unlocked) && result.unlocked.length) {
+    window.dispatchEvent(new CustomEvent('badges-unlocked', { detail: result.unlocked }));
+    window.dispatchEvent(new Event('notifications-changed'));
+  }
+  return result;
 }
 
 export function enterRoom(action: string) {

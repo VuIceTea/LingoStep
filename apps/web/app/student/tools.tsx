@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { watchNotifications } from './live';
+import { Celebration } from '../flashcards/celebration';
 import { Icon } from './icons';
 import { request, type Account, type News } from './client';
 export function Tools({
@@ -55,6 +56,7 @@ export function Tools({
   const name = account.displayName;
   return (
     <div className="tools" ref={root}>
+      {student && <Celebration key={account.email} news={news} />}
       <button
         className="bell"
         aria-label="Thông báo"

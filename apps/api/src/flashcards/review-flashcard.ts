@@ -1,4 +1,4 @@
-import { recordActivity } from './goal.service.js';
+import { recordActivity } from './goal-progress.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { FlashcardReviewDto } from './dto/flashcard-review.dto.js';

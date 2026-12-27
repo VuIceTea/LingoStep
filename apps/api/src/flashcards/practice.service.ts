@@ -1,4 +1,5 @@
-import { recordActivity } from './goal.service.js';
+import { unlockBadges } from './achievement.service.js';
+import { recordActivity } from './goal-progress.js';
 import {
   Injectable,
   ConflictException,
@@ -51,7 +52,7 @@ export class PracticeService {
       if (!card) throw new NotFoundException('Không tìm thấy thẻ.');
       const expected = mode === 'typing' ? card.front : card.back;
       await recordActivity(tx, userId, cardId);
-      return tx.practiceAnswer.create({
+      const result = await tx.practiceAnswer.create({
         data: {
           session_id: session.id,
           position,
@@ -62,6 +63,8 @@ export class PracticeService {
           correct: normalize(answer) === normalize(expected),
         },
       });
+      const unlocked = await unlockBadges(tx, userId, 'practice');
+      return { ...result, unlocked };
     });
   }
 

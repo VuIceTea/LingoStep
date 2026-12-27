@@ -15,7 +15,7 @@ export class PushDeliveryService {
     });
     return this.prisma.$transaction(async tx => {
       const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM notifications
-        WHERE type IN ('flashcards_due','flashcards_streak','course_enrolled','course_update','test_submitted',
+        WHERE type IN ('flashcards_due','flashcards_streak','flashcard_badge','course_enrolled','course_update','test_submitted',
           'test_result','credential_issued','credential_revoked') AND push_enqueued_at IS NULL AND created_at >= ${cutoff}
         ORDER BY created_at, id LIMIT 50 FOR UPDATE SKIP LOCKED`;
       if (!locked.length) return 0;
