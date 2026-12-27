@@ -30,6 +30,7 @@ const routes: Record<string, string[]> = {
     'courses?limit=50',
     'tests?limit=50',
     'flashcards/due',
+    'flashcards/practice/accuracy',
     'flashcards/history',
     'flashcards/:id/reviews',
     ...[7, 14, 30].map((days) => 'flashcards/stats?days=' + days),
@@ -67,6 +68,7 @@ const routes: Record<string, string[]> = {
     'enrollments',
     'flashcards',
     'flashcards/:id/review',
+    'flashcards/practice/answers',
     'me/email-verification',
     'auth/verify-email',
   ],
@@ -114,6 +116,7 @@ export async function POST(req: NextRequest) {
   );
   if (
     !routes[method].includes(key) &&
+    !(method === 'GET' && /^flashcards\/practice\/history\?page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(
       method === 'GET' &&
       /^(?:enrollments\?limit=20|notifications\?limit=100)&page=[1-9][0-9]{0,4}$/.test(path)

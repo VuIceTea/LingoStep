@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { request } from '../student/client';
+import { useRef, useState } from 'react';
 import type { Card } from './study';
 import './practice.css';
 
@@ -29,6 +30,9 @@ function choicesFor(card: Card, cards: Card[]) {
 function round(cards: Card[], pool: Card[]) {
   return {
     cards,
+    sessionId: crypto.randomUUID(),
+    savedCorrect: false,
+    error: '',
     index: 0,
     answer: '',
     checked: false,
@@ -66,8 +70,9 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
   const card = current.cards[index];
   const count = current.cards.length;
   const typing = mode === 1;
-  const correct =
-    card && normalize(answer) === normalize(typing ? card.front : card.back);
+  const correct = current.savedCorrect;
+  const [saving, setSaving] = useState(false);
+  const locked = useRef(false);
   function update(changes: Partial<typeof current>) {
     setSessions((previous) =>
       previous.map((session, i) =>
@@ -75,10 +80,26 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
       ),
     );
   }
-  function submit() {
+  async function submit() {
+    if (locked.current) return;
     if (!checked) {
       if (!answer.trim() || (!typing && choices.length < 2)) return;
-      update({ checked: true, missed: correct ? missed : [...missed, card] });
+      locked.current = true;
+      setSaving(true);
+      try {
+        const result = await request<{correct:boolean;front:string;back:string}>('flashcards/practice/answers','POST',{
+          sessionId:current.sessionId,mode:typing?'typing':'choice',position:index+1,total:count,cardId:card.id,answer
+        });
+        const snapshot={...card,front:result.front,back:result.back};
+        const updated=[...current.cards];
+        updated[index]=snapshot;
+        update({cards:updated,checked:true,error:'',savedCorrect:result.correct,missed:result.correct?missed:[...missed,snapshot]});
+      } catch(e) {
+        update({error:e instanceof Error?e.message:'Không lưu được câu trả lời.'});
+      } finally {
+        locked.current=false;
+        setSaving(false);
+      }
       return;
     }
     const next = current.cards[index + 1];
@@ -101,6 +122,7 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
         <div className="modes">
           {['Chọn nghĩa', 'Nhập từ'].map((label, i) => (
             <button
+              disabled={saving}
               key={label}
               className="mode"
               aria-pressed={mode === i}
@@ -133,6 +155,8 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
           </span>
           <span className="wrong">× Sai {missed.length}</span>
         </div>
+        <p><a href="/flashcards/history#practice">Lịch sử luyện tập →</a></p>
+        <p><a href="/flashcards/stats#practice">Độ chính xác theo từ →</a></p>
       </aside>
       <section id="session25">
         {!card ? (
@@ -220,7 +244,8 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
                   spellCheck={false}
                   placeholder="Nhập từ tiếng Anh..."
                   value={answer}
-                  disabled={checked}
+                  maxLength={10000}
+                  disabled={checked || saving || !!current.error}
                   onChange={(e) => update({ answer: e.target.value })}
                 />
               ) : (
@@ -240,7 +265,7 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
                           : '')
                       }
                       aria-pressed={answer === option}
-                      disabled={checked}
+                      disabled={checked || saving || !!current.error}
                       onClick={() => update({ answer: option })}
                     >
                       <b>{'ABCD'[i]}</b>
@@ -270,12 +295,13 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
                       ? 'Nhấn Enter để kiểm tra'
                       : 'Chọn một đáp án'}
                 </small>
-                <button className="primary" disabled={!answer.trim()}>
+                {current.error && <p role="alert">{current.error} <a href="/flashcards/history#practice">Xem lịch sử</a></p>}
+                <button className="primary" disabled={saving || !answer.trim()}>
                   {checked
                     ? index === count - 1
                       ? 'Xem kết quả'
                       : 'Câu tiếp theo →'
-                    : 'Kiểm tra'}
+                    : saving ? 'Đang lưu…' : current.error ? 'Thử lưu lại' : 'Kiểm tra'}
                 </button>
               </div>
             </form>

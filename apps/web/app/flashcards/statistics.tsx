@@ -1,3 +1,4 @@
+import { PracticeTabs } from './practice-results';
 import { useEffect, useState } from 'react';
 import { request } from '../student/client';
 import './stats.css';
@@ -106,6 +107,7 @@ export function Statistics() {
   const spacing = days === 30 ? 5 : days === 14 ? 2 : 1;
   return (
     <div id="stats">
+      <PracticeTabs>
       <div className="grid">
         {metrics.map(([name, key, bg, fg, path]) => (
           <article className="metric" key={key}>
@@ -239,6 +241,7 @@ export function Statistics() {
         </a>
       </article>
       <small style={{ marginTop: 15 }}>Thống kê theo ngày UTC</small>
+          </PracticeTabs>
     </div>
   );
 }
