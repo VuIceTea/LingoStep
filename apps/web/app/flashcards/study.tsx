@@ -10,6 +10,7 @@ export type Card = {
   part_of_speech: string | null;
   example: string | null;
   interval_days: number;
+  created_at?: string;
   due_at: string;
   last_reviewed_at: string | null;
 };

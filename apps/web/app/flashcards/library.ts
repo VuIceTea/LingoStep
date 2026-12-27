@@ -2,6 +2,7 @@ import type { Card } from './study';
 export type Deck = {
   id: string;
   name: string;
+  description?: string | null;
   category: string;
   topic: string;
   template: string | null;
