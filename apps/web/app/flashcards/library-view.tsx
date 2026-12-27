@@ -5,6 +5,7 @@ import { ReviewSession } from './review-session';
 import { WeakWords } from './weak';
 import { Practice } from './practice';
 import { ReviewHistory } from './review-history';
+import { Achievements } from './achievements';
 import { Goal } from './goal';
 import { Statistics } from './statistics';
 import { Manager } from './manager';
@@ -51,7 +52,7 @@ const groups = [
   ['Chủ đề', ...topics],
   ['Số lượng thẻ', 'Dưới 50 thẻ', '50 – 100 thẻ', 'Trên 100 thẻ'],
 ];
-export function FlashcardLibrary({ goal = false, weak = false, practicing = false, history = false, statistics = false, managing = false, reviewing = false, reviewDeck }: { goal?: boolean; weak?: boolean; practicing?: boolean; history?: boolean; statistics?: boolean; managing?: boolean; reviewing?: boolean; reviewDeck?: string }) {
+export function FlashcardLibrary({ awards = false, goal = false, weak = false, practicing = false, history = false, statistics = false, managing = false, reviewing = false, reviewDeck }: { awards?: boolean; goal?: boolean; weak?: boolean; practicing?: boolean; history?: boolean; statistics?: boolean; managing?: boolean; reviewing?: boolean; reviewDeck?: string }) {
   const [user, setUser] = useState<Account | null>(null),
     [panel, setPanel] = useState(''),
     [search, query] = useState(''),
@@ -94,7 +95,7 @@ export function FlashcardLibrary({ goal = false, weak = false, practicing = fals
         if (!r.ok) throw Error();
         const u = await r.json();
         setUser(u);
-        if (!goal && !history && !statistics && u?.roles?.includes('student')) await refresh();
+        if (!awards && !goal && !history && !statistics && u?.roles?.includes('student')) await refresh();
       })
       .catch(() => warn('Không kiểm tra được phiên đăng nhập.'))
       .finally(() => load(false));
@@ -104,7 +105,7 @@ export function FlashcardLibrary({ goal = false, weak = false, practicing = fals
     }
     document.addEventListener('click', close);
     return () => document.removeEventListener('click', close);
-  }, [statistics, history, goal]);
+  }, [statistics, history, goal, awards]);
 
   useEffect(() => {
     const t = setInterval(() => tick(Date.now() + offset.current), 30000);
@@ -220,7 +221,7 @@ export function FlashcardLibrary({ goal = false, weak = false, practicing = fals
         id="catalog"
       >
         <a href="/">Trang chủ</a>　›　
-        {goal || history || statistics ? <><a href="/flashcards">Thư viện Flashcard</a>　›　{goal ? 'Mục tiêu hằng ngày' : history ? 'Lịch sử ôn tập' : 'Thống kê'}</> : reviewing || practicing ? (<>
+        {awards || goal || history || statistics ? <><a href="/flashcards">Thư viện Flashcard</a>　›　{awards ? 'Thành tích' : goal ? 'Mục tiêu hằng ngày' : history ? 'Lịch sử ôn tập' : 'Thống kê'}</> : reviewing || practicing ? (<>
           <a href="/flashcards">Thư viện Flashcard</a>　›　<a href="/flashcards/manage">Của tôi</a>　›　{weak ? 'Từ vựng yếu' : practicing ? "Luyện tập" : "Ôn tập"}
         </>) : managing ? (
           <>
@@ -231,7 +232,7 @@ export function FlashcardLibrary({ goal = false, weak = false, practicing = fals
         )}
         <div className="hero6">
           <h1>
-            {goal ? <>Mục tiêu <em>Flashcard</em></> : weak ? <>Luyện tập <em>từ vựng yếu</em></> : practicing ? <>Luyện tập <em>Flashcard</em></> : history ? <>Lịch sử ôn <em>Flashcard</em></> : statistics ? <>Thống kê <em>Flashcard</em></> : reviewing ? <>Ôn tập <em>Flashcard</em></> : managing ? (
+            {awards ? <>Thành tích <em>học tập</em></> : goal ? <>Mục tiêu <em>Flashcard</em></> : weak ? <>Luyện tập <em>từ vựng yếu</em></> : practicing ? <>Luyện tập <em>Flashcard</em></> : history ? <>Lịch sử ôn <em>Flashcard</em></> : statistics ? <>Thống kê <em>Flashcard</em></> : reviewing ? <>Ôn tập <em>Flashcard</em></> : managing ? (
               <>
                 Flashcard <em>của tôi</em>
               </>
@@ -241,10 +242,10 @@ export function FlashcardLibrary({ goal = false, weak = false, practicing = fals
               </>
             )}
           </h1>
-          {goal ? 'Đặt số thẻ muốn ôn mỗi ngày và theo dõi chuỗi ngày học của bạn.' : weak ? 'Ưu tiên những từ bạn trả lời đúng dưới 70% sau ít nhất 3 lượt luyện.' : practicing ? 'Chọn nghĩa đúng hoặc nhập từ tiếng Anh để kiểm tra trí nhớ.' : history ? 'Xem lại từng lần ôn và lịch hẹn của mỗi từ.' : statistics ? 'Theo dõi lịch ôn và mức độ ghi nhớ của bạn.' : reviewing ? 'Lật thẻ, tự đánh giá và ôn lại theo lịch cá nhân.' : managing
+          {awards ? 'Theo dõi các cột mốc và mở khóa huy hiệu Flashcard.' : goal ? 'Đặt số thẻ muốn ôn mỗi ngày và theo dõi chuỗi ngày học của bạn.' : weak ? 'Ưu tiên những từ bạn trả lời đúng dưới 70% sau ít nhất 3 lượt luyện.' : practicing ? 'Chọn nghĩa đúng hoặc nhập từ tiếng Anh để kiểm tra trí nhớ.' : history ? 'Xem lại từng lần ôn và lịch hẹn của mỗi từ.' : statistics ? 'Theo dõi lịch ôn và mức độ ghi nhớ của bạn.' : reviewing ? 'Lật thẻ, tự đánh giá và ôn lại theo lịch cá nhân.' : managing
             ? 'Quản lý bộ thẻ, bổ sung từ mới và ôn tập mỗi ngày.'
             : 'Học từ mới mỗi ngày, ôn đúng lúc để nhớ lâu hơn.'}
-          {!goal && !practicing && !history && !statistics && !reviewing && <form
+          {!awards && !goal && !practicing && !history && !statistics && !reviewing && <form
             className="find6"
             onSubmit={(e) => {
               e.preventDefault();
@@ -274,8 +275,8 @@ export function FlashcardLibrary({ goal = false, weak = false, practicing = fals
             <button className="green6">Tìm kiếm</button>
           </form>}
         </div>
-        {goal || history || statistics ? (
-          loading ? <p>Đang tải…</p> : student ? (goal ? <Goal/> : history ? <ReviewHistory /> : <Statistics />) :
+        {awards || goal || history || statistics ? (
+          loading ? <p>Đang tải…</p> : student ? (awards ? <Achievements/> : goal ? <Goal/> : history ? <ReviewHistory /> : <Statistics />) :
           <p>{error || 'Vui lòng đăng nhập bằng tài khoản học viên.'} <a href="/login">Đăng nhập</a></p>
         ) : reviewing || practicing ? (
           loading ? <p>Đang tải thẻ…</p> : weak && library ? <WeakWords cards={library.cards}/> : practicing && library ? (

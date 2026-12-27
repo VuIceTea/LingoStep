@@ -329,6 +329,7 @@ export function Goal() {
       <div className="foot31">
         <small>Giờ Việt Nam · Mục tiêu mới áp dụng từ hôm nay</small>
         <a href="/notifications/settings">Cài đặt giờ nhắc →</a>
+        <a href="/flashcards/achievements">Thành tích và huy hiệu →</a>
         <a href="/flashcards/stats">Xem thống kê Flashcard →</a>
       </div>
     </div>

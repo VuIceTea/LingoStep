@@ -60,7 +60,7 @@ export class GoalService {
         last = time;
         best = Math.max(best, run);
       }
-      return { day: row.day, count };
+      return { day: row.day, count, run: count >= required ? run : 0 };
     });
     return {
       today,

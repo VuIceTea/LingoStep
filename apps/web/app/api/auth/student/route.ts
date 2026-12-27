@@ -30,6 +30,7 @@ const routes: Record<string, string[]> = {
     'courses?limit=50',
     'tests?limit=50',
     'flashcards/due',
+    'flashcards/achievements',
     'flashcards/goal',
     'flashcards/practice/accuracy',
     'flashcards/history',

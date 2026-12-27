@@ -45,6 +45,7 @@ model StudyDay {
 }
 
 model User {
+  flashcardBadges FlashcardBadge[]
   flashcardGoals FlashcardGoal[]
   flashcardDays FlashcardActivity[]
   practiceSessions PracticeSession[]
@@ -727,6 +728,7 @@ model PracticeSession {
 }
 
 model PracticeAnswer {
+  answered_at DateTime @default(now()) @db.Timestamptz(3)
   session_id String @db.Uuid
   position   Int
   card_id    String @db.Uuid
@@ -756,4 +758,13 @@ model FlashcardActivity {
   @@id([user_id, day, card_id])
   @@index([day])
   @@map("flashcard_activity")
+}
+
+model FlashcardBadge {
+  user_id String @db.Uuid
+  code String
+  earned_on DateTime @db.Date
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([user_id, code])
+  @@map("flashcard_badges")
 }
