@@ -197,6 +197,7 @@ export function Manager({
           <a className="review-link25" href="/flashcards/review">Ôn tất cả thẻ đến hạn →</a>
           <a className="review-link25" href="/flashcards/stats">Thống kê tiến độ →</a>
           <a className="review-link25" href="/flashcards/practice">Luyện tập tất cả thẻ →</a>
+          <a className="review-link25" href="/flashcards/weak">Luyện tập từ vựng yếu →</a>
           <div id="decks" className={mobile ? 'show24' : ''}>
             {visible.map((d, i) => (
               <button

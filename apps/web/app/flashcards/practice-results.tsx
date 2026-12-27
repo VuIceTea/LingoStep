@@ -209,6 +209,7 @@ function PracticeResults({ history }: { history: boolean }) {
           )}
         </>
       )}
+      <a className="go" href="/flashcards/weak">Luyện tập từ vựng yếu →</a>
       <a className="go" href="/flashcards/practice">
         Luyện tập ngay →
       </a>
