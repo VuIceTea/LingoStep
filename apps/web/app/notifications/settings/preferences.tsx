@@ -26,10 +26,12 @@ type Channel = 'inApp' | 'browser';
 type Settings = {
   timeZone: string;
   reminderTime: string;
+  streakWarning: boolean;
+  streakTime: string;
   channels: Record<(typeof keys)[number], Record<Channel, boolean>>;
 };
 const entries: [string, string, number][] = [
-  ['Nhắc ôn Flashcard', 'Thẻ ghi nhớ đến hạn ôn tập.', 0],
+  ['Nhắc ôn Flashcard', 'Nhắc học hằng ngày và cảnh báo giữ chuỗi.', 0],
   ['Ghi danh khóa học', 'Xác nhận ghi danh thành công.', 2],
   ['Bài học mới', 'Nội dung mới trong khóa học của bạn.', 2],
   ['Kết quả luyện thi', 'Bài đã nộp và kết quả chấm thi.', 3],
@@ -98,11 +100,11 @@ function Form({ initial }: { initial: Settings }) {
     if (!dirty || busy) return;
     setBusy(true);
     try {
-      const { channels, timeZone, reminderTime } = draft;
+      const { channels, timeZone, reminderTime, streakWarning, streakTime } = draft;
       const result = await request<Settings>(
         'notifications/settings',
         'PATCH',
-        { channels, timeZone, reminderTime },
+        { channels, timeZone, reminderTime, streakWarning, streakTime },
       );
       setSaved(result);
       setDraft(result);
@@ -181,7 +183,7 @@ function Form({ initial }: { initial: Settings }) {
               </span>
               <div>
                 <h2>Giờ nhắc ôn Flashcard</h2>
-                <p>Nhắc mỗi ngày khi có thẻ đến hạn ôn tập.</p>
+                <p>Nhắc khi bạn còn thẻ và chưa đạt mục tiêu trong ngày.</p>
               </div>
             </div>
             <fieldset disabled={!remind || busy}>
@@ -220,6 +222,26 @@ function Form({ initial }: { initial: Settings }) {
                 </span>
               </label>
             </fieldset>
+            <div className="row22" style={{marginTop:24,justifyContent:'space-between'}}>
+              <div>
+                <h2>Nhắc giữ chuỗi học</h2>
+                <p>Chỉ cảnh báo khi bạn đạt mục tiêu hôm qua và hôm nay vẫn còn thiếu thẻ.</p>
+              </div>
+              <button className="sw22" type="button" role="switch" aria-label="Nhắc giữ chuỗi học"
+                aria-checked={remind && draft.streakWarning} disabled={!remind || busy}
+                onClick={()=>change({streakWarning:!draft.streakWarning})}/>
+            </div>
+            <fieldset disabled={!remind || busy || !draft.streakWarning}>
+              <label>Giờ cảnh báo
+                <span className="field">
+                  <Mark d={clock}/>
+                  <input type="time" required min="18:00" max="23:59" value={draft.streakTime}
+                    onChange={e=>change({streakTime:e.target.value})}/>
+                </span>
+              </label>
+              <p>Từ 18:00 đến 23:59 theo giờ Việt Nam. Chuỗi được tính lại lúc 0 giờ.</p>
+            </fieldset>
+            <a href="/flashcards/goal">Xem mục tiêu Flashcard →</a>
           </article>
         </section>
         <aside>
@@ -234,11 +256,11 @@ function Form({ initial }: { initial: Settings }) {
                     <b>LingoStep</b>Bây giờ
                   </small>
                   <strong>
-                    {remind ? 'Đến hạn ôn Flashcard' : 'Thông báo mẫu'}
+                    {remind ? 'Đến giờ học Flashcard' : 'Thông báo mẫu'}
                   </strong>
                   <p>
                     {remind
-                      ? 'Bạn có 12 thẻ cần ôn hôm nay.'
+                      ? 'Bạn còn 12 thẻ để đạt mục tiêu hôm nay.'
                       : 'Bạn đã tắt nhắc ôn Flashcard.'}
                   </p>
                 </div>
@@ -246,7 +268,7 @@ function Form({ initial }: { initial: Settings }) {
             </div>
             <p>
               {remind
-                ? 'Giờ nhắc · ' + draft.reminderTime + ' hằng ngày'
+                ? 'Giờ nhắc · ' + draft.reminderTime + ' hằng ngày' + (draft.streakWarning ? ' · Giữ chuỗi lúc ' + draft.streakTime + ' (VN)' : '')
                 : 'Bật nhắc ôn để tùy chỉnh lịch.'}
             </p>
           </article>

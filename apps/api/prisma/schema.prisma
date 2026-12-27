@@ -638,6 +638,8 @@ model NotificationPreference {
   muted_in_app String[] @default([])
   muted_web String[] @default([])
   user_id String @id @db.Uuid
+  streak_warning Boolean @default(true)
+  streak_time String @default("21:00")
   flashcard_reminders Boolean @default(true)
   time_zone String @default("UTC")
   reminder_time String @default("09:00")
@@ -752,5 +754,6 @@ model FlashcardActivity {
   card_id String @db.Uuid
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@id([user_id, day, card_id])
+  @@index([day])
   @@map("flashcard_activity")
 }

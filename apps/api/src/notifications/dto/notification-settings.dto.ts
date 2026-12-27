@@ -3,6 +3,8 @@ export const DEFAULT_NOTIFICATION_SETTINGS = {
   enabled: true,
   timeZone: 'UTC',
   reminderTime: '09:00',
+  streakWarning: true,
+  streakTime: '21:00',
 } as const;
 const timeZone = z
   .string()
@@ -36,6 +38,8 @@ export const updateNotificationSettingsSchema = z
     enabled: z.boolean().optional(),
     timeZone: timeZone.optional(),
     reminderTime: reminderTime.optional(),
+    streakWarning: z.boolean().optional(),
+    streakTime: z.string().regex(/^(1[89]|2[0-3]):[0-5][0-9]$/, 'Chọn giờ từ 18:00 đến 23:59.').optional(),
   })
   .refine(
     (v) => Object.values(v).some((x) => x !== undefined),
