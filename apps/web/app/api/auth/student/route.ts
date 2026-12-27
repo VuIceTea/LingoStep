@@ -30,6 +30,7 @@ const routes: Record<string, string[]> = {
     'courses?limit=50',
     'tests?limit=50',
     'flashcards/due',
+    'flashcards/goal',
     'flashcards/practice/accuracy',
     'flashcards/history',
     'flashcards/:id/reviews',
@@ -73,6 +74,7 @@ const routes: Record<string, string[]> = {
     'auth/verify-email',
   ],
   PUT: [
+    'flashcards/goal',
     'test-attempts/:id/retry/:id/answers/:id',
     'tests/:id/bookmark',
     'courses/:id/lessons/:id/note',

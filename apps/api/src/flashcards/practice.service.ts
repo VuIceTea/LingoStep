@@ -1,3 +1,4 @@
+import { recordActivity } from './goal.service.js';
 import {
   Injectable,
   ConflictException,
@@ -49,6 +50,7 @@ export class PracticeService {
       });
       if (!card) throw new NotFoundException('Không tìm thấy thẻ.');
       const expected = mode === 'typing' ? card.front : card.back;
+      await recordActivity(tx, userId, cardId);
       return tx.practiceAnswer.create({
         data: {
           session_id: session.id,

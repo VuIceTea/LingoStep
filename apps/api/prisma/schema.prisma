@@ -45,6 +45,8 @@ model StudyDay {
 }
 
 model User {
+  flashcardGoals FlashcardGoal[]
+  flashcardDays FlashcardActivity[]
   practiceSessions PracticeSession[]
   dictionaryWords DictionaryWord[]
   savedTests SavedTest[]
@@ -733,4 +735,22 @@ model PracticeAnswer {
   session    PracticeSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
   @@id([session_id, position])
   @@map("practice_answers")
+}
+
+model FlashcardGoal {
+  user_id String @db.Uuid
+  day DateTime @db.Date
+  target Int
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([user_id, day])
+  @@map("flashcard_goals")
+}
+
+model FlashcardActivity {
+  user_id String @db.Uuid
+  day DateTime @db.Date
+  card_id String @db.Uuid
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([user_id, day, card_id])
+  @@map("flashcard_activity")
 }

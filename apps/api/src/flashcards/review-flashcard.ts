@@ -1,3 +1,4 @@
+import { recordActivity } from './goal.service.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { FlashcardReviewDto } from './dto/flashcard-review.dto.js';
@@ -25,6 +26,7 @@ export async function reviewFlashcard(
     previous_interval_days: card.interval_days, ...schedule, reviewed_at: now,
   } });
   await tx.flashCard.update({ where: { id }, data: { ...schedule, last_reviewed_at: now, updated_at: now } });
+  await recordActivity(tx, userId, id, now);
   return review;
 }
 
