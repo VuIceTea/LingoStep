@@ -1,3 +1,4 @@
+import { PracticeTabs } from './practice-results';
 import { Fragment, useEffect, useState } from 'react';
 import { request } from '../student/client';
 import type { Card } from './study';
@@ -149,6 +150,7 @@ export function ReviewHistory() {
   });
   return (
     <div id="stats" className="history27">
+      <PracticeTabs history>
       <article>
         <div className="row">
           <h2>Lượt ôn gần đây</h2>
@@ -298,6 +300,7 @@ export function ReviewHistory() {
         </div>
       </article>
       <small style={{ marginTop: 14 }}>Giờ Việt Nam</small>
+          </PracticeTabs>
     </div>
   );
 }

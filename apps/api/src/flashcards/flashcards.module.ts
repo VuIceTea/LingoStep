@@ -4,5 +4,7 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { FlashcardsController } from './flashcards.controller.js';
 import { FlashcardsService } from './flashcards.service.js';
-@Module({ imports: [PrismaModule], controllers: [FlashcardsController, FlashcardDecksController], providers: [FlashcardsService, FlashcardDecksService] })
+import {PracticeController} from './practice.controller.js';
+import {PracticeService} from './practice.service.js';
+@Module({ imports: [PrismaModule], controllers: [PracticeController, FlashcardsController, FlashcardDecksController], providers: [PracticeService, FlashcardsService, FlashcardDecksService] })
 export class FlashcardsModule {}

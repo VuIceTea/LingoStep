@@ -1,0 +1,53 @@
+#stats .practiceTabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+#stats .practiceResults {
+  overflow-wrap: anywhere;
+}
+#stats .practiceResults .row {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+#stats .practiceResults summary,
+#stats .practiceResults input {
+  display: block;
+  cursor: pointer;
+  border: 0;
+  border-radius: 14px;
+  padding: 15px;
+  background: #eff7f4;
+  color: #103d36;
+  font: inherit;
+  margin: 14px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+#stats .practiceResults summary {
+  display: list-item;
+}
+#stats .practiceResults .answer29 {
+  padding: 10px 16px;
+}
+#stats .wordAccuracy {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr 65px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+#stats .wordAccuracy progress {
+  width: 100%;
+  accent-color: #008368;
+}
+#stats .practiceResults .go {
+  display: block;
+  width: fit-content;
+  margin-top: 20px;
+}
+@media (max-width: 640px) {
+  #stats .wordAccuracy {
+    grid-template-columns: 1fr auto;
+  }
+}
