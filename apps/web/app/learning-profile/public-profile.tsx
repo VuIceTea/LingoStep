@@ -43,6 +43,7 @@ function Details({ data, id }: { data: Student; id: string }) {
         {data.title && <TitleBadge title={data.title} level={data.level} />}
         <h2>{data.name}</h2>
         <p>Học viên LingoStep · Tham gia tháng {Number(data.joined.slice(5))}/{data.joined.slice(0,4)}</p>
+        {typeof data.following === 'boolean' && <a href={'/messages?peer='+id}>Nhắn tin</a>}
         {typeof data.following === 'boolean' && <FollowButton id={id} following={data.following} />}
       </div>
     </section>

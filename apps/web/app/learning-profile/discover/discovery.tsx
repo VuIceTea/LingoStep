@@ -289,6 +289,7 @@ export default function Discovery() {
             <br />
           </>
         )}
+        {full && <a className="plain" style={{marginBottom:10}} href={"/messages?peer="+p.id}>Nhắn tin</a>}
         <div className="row actions">
           {full ? (
             <a className="plain" href={'/learning-profile/' + p.id}>

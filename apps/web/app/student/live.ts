@@ -41,6 +41,7 @@ export function watchNotifications() {
       socket = ws;
       ws.onopen = () => ws.send(ticket);
       ws.onmessage = (e) => {
+        if (!stopped && ['ready','messages-changed'].includes(e.data)) window.dispatchEvent(new Event('messages-changed'));
         if (e.data === 'ready') attempts = 0;
         if (!stopped && (e.data === 'feed-changed' || e.data === 'ready')) {
           window.dispatchEvent(new Event('feed-changed'));

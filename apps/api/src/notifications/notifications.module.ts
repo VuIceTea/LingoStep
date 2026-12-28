@@ -11,6 +11,7 @@ import { NotificationsService } from './notifications.service.js';
 import { FlashcardReminderWorker } from './flashcard-reminder.worker.js';
 import { NotificationLiveService } from './notification-live.service.js';
 @Module({
+  exports:[NotificationLiveService],
   imports: [PrismaModule],
   controllers: [
     NotificationsController,
