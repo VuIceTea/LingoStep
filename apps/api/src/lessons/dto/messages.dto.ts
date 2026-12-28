@@ -19,3 +19,6 @@ export const sendSchema = z.union([
 export type SendInput = z.infer<typeof sendSchema>;
 export type ReadInput = z.infer<typeof readSchema>;
 export type HistoryQuery = z.infer<typeof historyQuery>;
+
+export const typingSchema = z.strictObject({ active: z.boolean() });
+export type TypingInput = z.infer<typeof typingSchema>;

@@ -15,6 +15,8 @@ import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import {
+  typingSchema,
+  type TypingInput,
   sendSchema,
   readSchema,
   historyQuery,
@@ -36,6 +38,23 @@ export class MessagesController {
   inbox(@CurrentUser() me: CurrentAccount) {
     return this.service.inbox(me.id);
   }
+  @Get('unread')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Số tin nhắn chưa đọc theo người gửi' })
+  unread(@CurrentUser() me: CurrentAccount) {
+    return this.service.unread(me.id);
+  }
+
+  @Put(':id/typing')
+  @ApiOperation({ summary: 'Cập nhật trạng thái đang nhập tạm thời' })
+  typing(
+    @CurrentUser() me: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: typingSchema }) input: TypingInput,
+  ) {
+    return this.service.typing(me.id, id.toLowerCase(), input.active);
+  }
+
   @Get(':id')
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Tin nhắn với một học viên' })

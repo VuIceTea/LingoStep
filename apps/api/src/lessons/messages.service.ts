@@ -23,6 +23,37 @@ export class MessagesService {
     private readonly db: PrismaService,
     private readonly live: NotificationLiveService,
   ) {}
+  async unread(me: string) {
+    const items = await this.db.$queryRaw<
+      { id: string; name: string; count: number }[]
+    >`
+      SELECT u.id,u.display_name AS name,count(*)::int AS count
+      FROM direct_messages m JOIN users u ON u.id=m.sender_id
+      WHERE recipient_id=${me}::uuid AND read_at IS NULL AND u.profile_public AND u.status='active'
+      AND EXISTS(SELECT 1 FROM user_roles WHERE user_id=u.id AND role='student')
+      GROUP BY u.id ORDER BY max(m.id) DESC`;
+    return {
+      total: items.reduce((n, r) => n + r.count, 0),
+      items: items.slice(0, 5),
+    };
+  }
+
+  async typing(me: string, id: string, active: boolean) {
+    if (me === id) throw new NotFoundException();
+    const count = await this.db.user.count({
+      where: {
+        id: { in: [me, id] },
+        profile_public: true,
+        status: 'active',
+        roles: { some: { role: 'student' } },
+      },
+    });
+    if (count !== 2) throw new NotFoundException();
+    const signal = [id, active ? 'typing' : 'idle', me].join(':');
+    await this.db.$executeRaw`SELECT pg_notify('lingostep_messages',${signal})`;
+    return { ok: true };
+  }
+
   async inbox(me: string) {
     const rows = await this.db.$queryRaw<
       {
@@ -166,7 +197,7 @@ export class MessagesService {
             : { body: input.body }),
         },
       });
-      await changed(tx, me, id);
+      await changed(tx, me, [id, 'incoming', me, msg.id].join(':'));
       return { id: String(msg.id) };
     });
   }

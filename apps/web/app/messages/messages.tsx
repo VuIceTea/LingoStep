@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { request } from '../student/client';
 import { icon } from './icons';
+import { useTyping } from './use-typing';
 import './messages.css';
 
 type Peer = {
@@ -98,6 +99,7 @@ export default function Messages() {
     [term, find] = useState(''),
     [people, results] = useState<Peer[]>(),
     [older, loading] = useState(false);
+  const { typing, signal } = useTyping(id);
   const dialog = useRef<HTMLDialogElement>(null),
     stream = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null),
@@ -250,6 +252,7 @@ export default function Messages() {
   async function send(lesson?: string) {
     const body = drafts[id]?.trim();
     if (!id || busy || (!body && !lesson)) return;
+    signal(false);
     sending(true);
     warn('');
     pop(false);
@@ -481,7 +484,15 @@ export default function Messages() {
                 <div className="grow">
                   <strong>{peer.name}</strong>
                   <div className={'sub ' + (peer.online ? 'green' : '')}>
-                    {peer.online ? 'Đang hoạt động' : 'Học viên LingoStep'}
+                    {typing ? (
+                      <span role="status" className="typing50">
+                        Đang nhập<span>•••</span>
+                      </span>
+                    ) : peer.online ? (
+                      'Đang hoạt động'
+                    ) : (
+                      'Học viên LingoStep'
+                    )}
                   </div>
                 </div>
                 <button
@@ -596,9 +607,11 @@ export default function Messages() {
                       readOnly={busy}
                       value={drafts[id] || ''}
                       placeholder="Nhập tin nhắn…"
-                      onChange={(e) =>
-                        draft({ ...drafts, [id]: e.target.value })
-                      }
+                      onBlur={() => signal(false)}
+                      onChange={(e) => {
+                        signal(!!e.target.value.trim());
+                        draft({ ...drafts, [id]: e.target.value });
+                      }}
                     />
                     <button
                       type="button"

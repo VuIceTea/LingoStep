@@ -1,0 +1,88 @@
+#student .tools .mail50 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  border-radius: 50%;
+  color: #103e36;
+  background: transparent;
+  padding: 0;
+}
+#student .tools .mail50:is(:hover, [aria-expanded='true']) {
+  color: #00785e;
+  background: #e1f7ef;
+}
+#student .mail50 b,
+#student .mailPanel50 b {
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding-inline: 5px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  background: #df441b;
+}
+#student .mail50 b {
+  position: absolute;
+  right: -5px;
+  top: -3px;
+  box-shadow: 0 0 0 2px white;
+}
+#student .tools .mailPanel50 :is(a, button) {
+  display: flex;
+  justify-content: space-between;
+  color: #103e36;
+  text-align: left;
+}
+#student .mailPanel50 span {
+  overflow-wrap: anywhere;
+}
+#student .tools .mailPanel50 :is(a, button):hover {
+  background: #edf8f3;
+  color: #00604e;
+}
+#student .mailPanel50 i {
+  display: block;
+  width: 36px;
+  padding: 3px;
+  border-radius: 20px;
+  background: #718782;
+}
+#student .mailPanel50 i:after {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+#student .mailPanel50 [aria-checked='true'] i {
+  background: #00846a;
+}
+#student .mailPanel50 [aria-checked='true'] i:after {
+  transform: translateX(16px);
+}
+#student .tools .mailPanel50 .open50 {
+  background: #e3f7ef;
+  color: #00634e;
+  justify-content: center;
+}
+@media (max-width: 480px) {
+  #student .tools:has(.mail50) {
+    gap: 4px;
+  }
+  #student .tools .mailPanel50 {
+    right: 0;
+    max-width: 90vw;
+  }
+}
+@media (max-width: 355px) {
+  #student .tools .mail50 {
+    width: 28px;
+  }
+}

@@ -1,11 +1,19 @@
 import { describe, it, expect, vi } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
 import { MessagesService } from './messages.service.js';
-import { sendSchema, historyQuery, readSchema } from './dto/messages.dto.js';
+import {
+  typingSchema,
+  sendSchema,
+  historyQuery,
+  readSchema,
+} from './dto/messages.dto.js';
 
 function setup() {
   const tx = {
-    user: { findFirst: vi.fn().mockResolvedValue({ share_matching: true }) },
+    user: {
+      count: vi.fn().mockResolvedValue(2),
+      findFirst: vi.fn().mockResolvedValue({ share_matching: true }),
+    },
     lesson: { findFirst: vi.fn().mockResolvedValue(null) },
     directMessage: {
       findMany: vi.fn().mockResolvedValue([]),
@@ -13,6 +21,7 @@ function setup() {
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     $executeRaw: vi.fn(),
+    $queryRaw: vi.fn(),
   };
   const db = { ...tx, $transaction: (cb: (t: typeof tx) => unknown) => cb(tx) };
   return { tx, svc: new MessagesService(db as never, {} as never) };
@@ -58,7 +67,11 @@ describe('direct messages', () => {
   it('notifies both participants without content', async () => {
     const { svc, tx } = setup();
     expect(await svc.send('a', 'b', { body: 'private' })).toEqual({ id: '7' });
-    expect(tx.$executeRaw).toHaveBeenCalledWith(expect.anything(), 'a', 'b');
+    expect(tx.$executeRaw).toHaveBeenCalledWith(
+      expect.anything(),
+      'a',
+      'b:incoming:a:7',
+    );
   });
   it('restricts page to both participants', async () => {
     const { svc, tx } = setup();
@@ -92,4 +105,43 @@ describe('direct messages', () => {
     await svc.read('a', 'b', '9');
     expect(tx.$executeRaw).toHaveBeenCalledTimes(1);
   });
+});
+
+it('reports all unread messages but only the five most recent senders', async () => {
+  const { svc, tx } = setup();
+  tx.$queryRaw.mockResolvedValue(
+    Array.from({ length: 6 }, (_, i) => ({ id: String(i), count: i + 1 })),
+  );
+  const r = await svc.unread('a');
+  expect(r.total).toBe(21);
+  expect(r.items).toHaveLength(5);
+});
+it('does not send a draft or allow a forged sender', async () => {
+  const { svc, tx } = setup();
+  expect(typingSchema.safeParse({ active: true, body: 'draft' }).success).toBe(
+    false,
+  );
+  expect(typingSchema.safeParse({ active: true, sender: 'b' }).success).toBe(
+    false,
+  );
+  await svc.typing('a', 'b', true);
+  await svc.typing('a', 'b', false);
+  expect(tx.$executeRaw).toHaveBeenNthCalledWith(
+    1,
+    expect.anything(),
+    'b:typing:a',
+  );
+  expect(tx.$executeRaw).toHaveBeenNthCalledWith(
+    2,
+    expect.anything(),
+    'b:idle:a',
+  );
+  expect(tx.directMessage.create).not.toHaveBeenCalled();
+});
+it('requires two distinct public students for typing', async () => {
+  const { svc, tx } = setup();
+  tx.user.count.mockResolvedValue(1);
+  await expect(svc.typing('a', 'a', true)).rejects.toThrow(NotFoundException);
+  await expect(svc.typing('a', 'b', true)).rejects.toThrow(NotFoundException);
+  expect(tx.$executeRaw).not.toHaveBeenCalled();
 });

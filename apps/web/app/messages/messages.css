@@ -696,3 +696,8 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+#messages49 .typing50{color:#00785e;font-weight:600}
+#messages49 .typing50 span{letter-spacing:2px;margin-left:5px}
+@media(prefers-reduced-motion:no-preference){#messages49 .typing50 span{animation:typing50 850ms ease-in-out infinite alternate}}
+@keyframes typing50{from{opacity:.35}to{opacity:1}}

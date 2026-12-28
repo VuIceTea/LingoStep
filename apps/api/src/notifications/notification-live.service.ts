@@ -128,7 +128,13 @@ export class NotificationLiveService implements OnModuleDestroy {
     db.on('error', lost);
     db.on('end', lost);
     db.on('notification', (msg) => {
-      if (msg.payload) this.notify(msg.payload, msg.channel === 'lingostep_messages' ? 'messages-changed' : msg.channel === 'lingostep_feed' ? 'feed-changed' : 'changed');
+      if(!msg.payload)return
+      if(msg.channel==='lingostep_messages'){
+        const [user,...signal]=msg.payload.split(':')
+        if(user)this.notify(user,signal.length?signal.join(':'):'messages-changed')
+        return
+      }
+      this.notify(msg.payload,msg.channel==='lingostep_feed'?'feed-changed':'changed')
     });
     void db
       .connect()

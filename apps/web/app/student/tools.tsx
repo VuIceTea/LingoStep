@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import MessageAlerts from './message-alerts';
 import { watchNotifications } from './live';
 import { Celebration } from '../flashcards/celebration';
 import { Icon } from './icons';
@@ -56,6 +57,7 @@ export function Tools({
   const name = account.displayName;
   return (
     <div className="tools" ref={root}>
+      {student && <MessageAlerts key={'mail-'+account.email} expanded={popup==='messages'} toggle={()=>set(popup==='messages'?'':'messages')}/>}
       {student && <Celebration key={account.email} news={news} />}
       <button
         className="bell"
