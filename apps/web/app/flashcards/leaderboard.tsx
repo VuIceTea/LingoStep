@@ -2,8 +2,16 @@ import { useState, useEffect, type CSSProperties } from 'react';
 import { request } from '../student/client';
 import './leaderboard.css';
 type Player = { rank: number; name: string; xp: number; mine: boolean };
+type Quest = {
+  kind: 'review' | 'practice';
+  period: 'day' | 'week';
+  count: number;
+  target: number;
+  reward: number;
+  done: boolean;
+};
 type Board = {
-  progress: { level: number; xp: number; earned: number; required: number; remaining: number };
+  progress: { quests: Quest[]; level: number; xp: number; earned: number; required: number; remaining: number };
   today: string;
   since: string | null;
   top: Player[];
@@ -13,6 +21,7 @@ type Board = {
         reviews: number;
         correct: number;
         goals: number;
+        bonus: number;
       })
     | null;
 };
@@ -90,6 +99,33 @@ export function Leaderboard() {
             <small>Thêm {fmt(progress.remaining)} XP để lên cấp {progress.level + 1}</small>
           </div>
         </article>
+      )}
+      {progress?.quests && (
+        <section id="quests" aria-label="Nhiệm vụ Flashcard">
+          {(['day', 'week'] as const).map(period => (
+            <article key={period}>
+              <h2>{period === 'day' ? 'Nhiệm vụ hôm nay' : 'Nhiệm vụ tuần này'}</h2>
+              <small>{period === 'day' ? 'Làm mới lúc 00:00 mỗi ngày' : 'Làm mới lúc 00:00 thứ Hai'} · Giờ Việt Nam</small>
+              {progress.quests.filter(q => q.period === period).map(q => {
+                const review = q.kind === 'review';
+                const title = period === 'day'
+                  ? (review ? 'Ôn ' : 'Trả lời đúng ') + q.target + ' thẻ khác nhau'
+                  : (review ? 'Hoàn thành nhiệm vụ ôn thẻ' : 'Hoàn thành nhiệm vụ trả lời đúng') + ' trong ' + q.target + ' ngày';
+                return (
+                  <div key={q.kind} className="quest37">
+                    <b>{title}</b>
+                    <span className={q.done ? 'earned37' : ''}>{q.done ? '✓ Đã nhận ' : '+'}{q.reward} XP</span>
+                    <progress aria-label={title} value={q.count} max={q.target} />
+                    <small>{q.count} / {q.target}</small>
+                    {!q.done && <a href={review ? '/flashcards/review' : '/flashcards/practice'}>
+                      {review ? 'Ôn thẻ' : 'Luyện tập'} →
+                    </a>}
+                  </div>
+                );
+              })}
+            </article>
+          ))}
+        </section>
       )}
       <article className="bar35">
         <div className="tabs35">
@@ -252,7 +288,7 @@ export function Leaderboard() {
                 <b>+10 XP</b>
               </div>
               <small>
-                Mỗi thẻ chỉ nhận điểm một lần cho từng hoạt động trong ngày.
+                XP nhiệm vụ được cộng tự động khi hoàn thành. Mỗi thẻ chỉ nhận điểm một lần cho từng hoạt động trong ngày.
               </small>
               <button
                 id="rules35"
@@ -265,7 +301,7 @@ export function Leaderboard() {
                 <small id="formula35">
                   {fmt(mine?.reviews ?? 0)} thẻ ôn × 2 +{' '}
                   {fmt(mine?.correct ?? 0)} câu đúng × 3 +{' '}
-                  {fmt(mine?.goals ?? 0)} ngày đạt mục tiêu × 10 ={' '}
+                  {fmt(mine?.goals ?? 0)} ngày đạt mục tiêu × 10 + {fmt(mine?.bonus ?? 0)} XP nhiệm vụ ={' '}
                   {fmt(mine?.xp ?? 0)} XP.
                 </small>
               )}

@@ -5,7 +5,7 @@ import type { News } from '../student/client';
 import './celebration.css';
 
 export function Celebration({ news }: { news?: News }) {
-  const [queue, update] = useState<(Badge['code'] | number)[]>([]);
+  const [queue, update] = useState<(Badge['code'] | number | { xp: number })[]>([]);
   const seen = useRef(new Set<string>());
   const ready = useRef(false);
   const current = queue[0];
@@ -25,9 +25,15 @@ export function Celebration({ news }: { news?: News }) {
       const level = (e as CustomEvent<number>).detail;
       update((old) => [...old, level]);
     }
+    function reward(e: Event) {
+      const xp = (e as CustomEvent<number>).detail;
+      update((old) => [...old, { xp }]);
+    }
+    window.addEventListener('quest-xp', reward);
     window.addEventListener('level-up', promote);
     window.addEventListener('badges-unlocked', received);
     return () => {
+      window.removeEventListener('quest-xp', reward);
       window.removeEventListener('level-up', promote);
       window.removeEventListener('badges-unlocked', received);
     };
@@ -52,7 +58,7 @@ export function Celebration({ news }: { news?: News }) {
   if (!current) return null;
   const host = document.querySelector('dialog[open]') ?? document.body;
   return createPortal(
-    <div className="celebrate34" key={current} role="status">
+    <div className="celebrate34" key={typeof current === 'object' ? 'quest' + current.xp : current} role="status">
       <div className="burst34" aria-hidden="true">
         {Array.from({ length: 16 }, (_, i) => (
           <i
@@ -65,7 +71,14 @@ export function Celebration({ news }: { news?: News }) {
           />
         ))}
       </div>
-      {typeof current === 'number' ? <>
+      {typeof current === 'object' ? <>
+        <span className="level-icon">+{current.xp} XP</span>
+        <div>
+          <small>Hoàn thành nhiệm vụ!</small>
+          <strong>Đã cộng {current.xp} XP</strong>
+          <a href="/flashcards/leaderboard#quests">Xem nhiệm vụ →</a>
+        </div>
+      </> : typeof current === 'number' ? <>
         <span className="level-icon">Cấp {current}</span>
         <div>
           <small>Chúc mừng bạn!</small>

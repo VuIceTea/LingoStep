@@ -1,3 +1,4 @@
+import { quests, scoredDays } from './quest.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 // Each level costs 100 XP more than the previous one.
@@ -13,20 +14,17 @@ export async function learnerLevel(
   userId: string,
   today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
 ) {
-  const [row] = await tx.$queryRaw<{ xp: number }[]>`
-    WITH daily AS (
-      SELECT day, count(*) AS studied,
-        count(*) FILTER (WHERE reviewed) AS reviews,
-        count(*) FILTER (WHERE correct) AS correct
-      FROM flashcard_activity WHERE user_id=${userId}::uuid AND day<=${today}::date
-      GROUP BY day
-    )
-    SELECT coalesce(sum(2*reviews + 3*correct +
-      CASE WHEN studied >= coalesce((SELECT target FROM flashcard_goals g
-        WHERE g.user_id=${userId}::uuid AND g.day<=d.day
-        ORDER BY g.day DESC LIMIT 1),20) THEN 10 ELSE 0 END),0)::int AS xp
-    FROM daily d`;
-  return levelAt(row.xp);
+  const [row] = await tx.$queryRaw<{
+    xp: number; bonus: number; reviews: number; correct: number; rd: number; cd: number;
+  }[]>`
+    ${scoredDays(today, userId)}
+    SELECT coalesce(sum(xp),0)::int AS xp, coalesce(sum(bonus),0)::int AS bonus,
+      coalesce(max(reviews) FILTER (WHERE day=${today}::date),0)::int AS reviews,
+      coalesce(max(correct) FILTER (WHERE day=${today}::date),0)::int AS correct,
+      coalesce(max(rd) FILTER (WHERE day>=date_trunc('week',${today}::date::timestamp)),0)::int AS rd,
+      coalesce(max(cd) FILTER (WHERE day>=date_trunc('week',${today}::date::timestamp)),0)::int AS cd
+    FROM points`;
+  return { ...levelAt(row.xp), bonus: row.bonus, quests: quests(row.reviews, row.correct, row.rd, row.cd) };
 }
 
 export async function startLevelCheck(tx: Prisma.TransactionClient, userId: string) {
@@ -35,6 +33,6 @@ export async function startLevelCheck(tx: Prisma.TransactionClient, userId: stri
   const before = await learnerLevel(tx, userId);
   return async () => {
     const progress = await learnerLevel(tx, userId);
-    return { progress, levelUp: progress.level > before.level };
+    return { progress, questXP: progress.bonus - before.bonus, levelUp: progress.level > before.level };
   };
 }

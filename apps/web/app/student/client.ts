@@ -91,6 +91,9 @@ export async function request<T = unknown>(
                 : 'Không kết nối được dịch vụ. Vui lòng thử lại.',
     );
   const result = await r.json();
+  if (result?.questXP > 0) {
+    window.dispatchEvent(new CustomEvent('quest-xp', { detail: result.questXP }));
+  }
   if (result?.levelUp && Number.isInteger(result.progress?.level)) {
     window.dispatchEvent(new CustomEvent('level-up', { detail: result.progress.level }));
   }
