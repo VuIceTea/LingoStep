@@ -13,12 +13,16 @@ type Item = {
 };
 const reactions = ['👍', '❤️', '😂', '😮', '😢', '👏'];
 export function MessageActions({
+  report,
+  canSend,
   message: m,
   peer,
   answer,
   sync,
   warn,
 }: {
+  report: () => void;
+  canSend: boolean;
   message: Item;
   peer: { id: string; name: string };
   answer: (id: string) => void;
@@ -60,7 +64,7 @@ export function MessageActions({
   }
   return (
     <>
-      {!m.recalled && (
+      {!m.recalled && canSend && (
         <>
           <button
             className="tool52 pin53"
@@ -121,7 +125,7 @@ export function MessageActions({
       <button
         className="tool52"
         title="Thêm thao tác"
-        onClick={() => open(m.own && !m.recalled ? 'actions' : 'hide')}
+        onClick={() => open(!m.recalled ? 'actions' : 'hide')}
       >
         •••
       </button>
@@ -166,9 +170,21 @@ export function MessageActions({
           </>
         ) : mode === 'actions' ? (
           <>
-            <button className="wide" onClick={() => set('recall')}>
-              Thu hồi
-            </button>
+            {m.own ? (
+              <button className="wide" onClick={() => set('recall')}>
+                Thu hồi
+              </button>
+            ) : (
+              <button
+                className="wide"
+                onClick={() => {
+                  ref.current?.close();
+                  report();
+                }}
+              >
+                Báo cáo tin nhắn
+              </button>
+            )}
             <button className="wide" onClick={() => set('hide')}>
               Xóa phía tôi
             </button>

@@ -22,7 +22,9 @@ function setup() {
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     $executeRaw: vi.fn(),
-    $queryRaw: vi.fn(),
+    $queryRaw: vi
+      .fn()
+      .mockResolvedValue([{ allowed: true, restricted: false, silent: false }]),
   };
   const db = { ...tx, $transaction: (cb: (t: typeof tx) => unknown) => cb(tx) };
   return { tx, svc: new MessagesService(db as never, {} as never) };

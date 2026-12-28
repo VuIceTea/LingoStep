@@ -76,6 +76,7 @@ export async function request<T = unknown>(
     location.replace('/login');
     throw new Error('Phiên đăng nhập đã hết hạn.');
   }
+  if(r.status===409&&path.endsWith('/report'))throw new Error('Báo cáo này đang chờ quản trị viên xử lý.')
   if (!r.ok)
     throw new Error(
       r.status === 429

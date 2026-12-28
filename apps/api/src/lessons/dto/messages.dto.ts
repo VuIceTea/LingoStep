@@ -1,5 +1,5 @@
 import { z } from 'zod';
-const cursor = z
+export const cursor = z
   .string()
   .regex(/^[1-9]\d{0,18}$/)
   .refine((v) => v.length < 19 || v <= '9223372036854775807');

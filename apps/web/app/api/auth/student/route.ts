@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { api, origin, json, authenticated } from '../session';
 const routes: Record<string, string[]> = {
   GET: [
+    'me/chat-settings',
     'me/messages','me/messages/unread','me/messages/:id',
     'me/follows/matching',
     'dictionary/mine',
@@ -50,6 +51,7 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id/media-url',
   ],
   POST: [
+    'me/chat-settings/:id/report',
     'me/messages/:id',
     'me/feed/comments',
     'notifications/live-ticket',
@@ -84,6 +86,7 @@ const routes: Record<string, string[]> = {
     'auth/verify-email',
   ],
   PUT: [
+    'me/chat-settings','me/chat-settings/:id',
     'me/messages/:id/action','me/messages/:id/read','me/messages/:id/typing',
     'me/follows/matching',
     'me/feed/cheer',

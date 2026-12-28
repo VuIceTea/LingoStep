@@ -6,6 +6,7 @@ import { useTyping } from './use-typing';
 import { Attachment, UploadTools, type ChatFile } from './attachments';
 import { ChatLibrary, type Category } from './chat-library';
 import { MessageActions } from './message-actions';
+import { ChatSafety, type SafetyView } from './chat-safety';
 import './messages.css';
 
 type Peer = {
@@ -19,6 +20,8 @@ type Peer = {
   level?: number;
 };
 type Thread = Peer & {
+  muted: boolean;
+  restricted: boolean;
   unread: number;
   preview: string | null;
   own: boolean;
@@ -48,6 +51,10 @@ type History = { more: boolean; items: Message[] };
 type Room = History & {
   pin: { id: string; label: string } | null;
   canSend: boolean;
+  muted: boolean;
+  blocked: boolean;
+  restricted: boolean;
+  publicProfile: boolean;
   sharing: boolean;
   peer: Peer;
   lessons: Lesson[];
@@ -107,6 +114,7 @@ export default function Messages() {
     [error, warn] = useState(''),
     [revision, refresh] = useState(0),
     [library, browse] = useState<Category>(),
+    [safety, manage] = useState<SafetyView>(),
     [modal, open] = useState(''),
     [term, find] = useState(''),
     [people, results] = useState<Peer[]>(),
@@ -382,6 +390,35 @@ export default function Messages() {
       >
         Xem hồ sơ
       </a>
+      <div className="safetyLinks54">
+        <button
+          onClick={() => {
+            open('');
+            manage({ kind: 'mute', peer, active: !active.muted });
+          }}
+        >
+          {icon(active.muted ? 'bell' : 'mute')}
+          {active.muted ? 'Bật thông báo' : 'Tắt thông báo'}
+        </button>
+        <button
+          onClick={() => {
+            open('');
+            manage({ kind: 'report', peer });
+          }}
+        >
+          {icon('flag')}Báo cáo vi phạm
+        </button>
+        <button
+          className="danger54"
+          onClick={() => {
+            open('');
+            manage({ kind: 'block', peer, active: !active.blocked });
+          }}
+        >
+          {icon('block')}
+          {active.blocked ? 'Bỏ chặn học viên' : 'Chặn học viên'}
+        </button>
+      </div>
       <h3>Thông tin học tập</h3>
       {peer.goal && (
         <div className="group fact">
@@ -463,12 +500,22 @@ export default function Messages() {
           </button>
         </div>
       )}
+      {safety && (
+        <ChatSafety view={safety} close={() => manage(undefined)} sync={sync} />
+      )}
       <div className="layout49">
         <aside>
           <div className="chatRow">
             <h1>
               Tin nhắn {!!total && <span className="count">{total}</span>}
             </h1>
+            <button
+              className="round"
+              title="Quyền riêng tư tin nhắn"
+              onClick={() => manage({ kind: 'settings' })}
+            >
+              {icon('shield')}
+            </button>
             <button
               className="round solid"
               onClick={compose}
@@ -516,6 +563,18 @@ export default function Messages() {
                 <div className="grow">
                   <div className="chatRow">
                     <b className="clip">{t.name}</b>
+                    {(t.muted || t.restricted) && (
+                      <span
+                        className="muted54"
+                        title={
+                          t.restricted
+                            ? 'Không thể liên lạc'
+                            : 'Đã tắt thông báo'
+                        }
+                      >
+                        {icon(t.restricted ? 'block' : 'mute', 15)}
+                      </span>
+                    )}
                     <time>
                       {day(t.at) === day(new Date().toISOString())
                         ? time(t.at)
@@ -564,7 +623,9 @@ export default function Messages() {
                 <div className="grow">
                   <strong>{peer.name}</strong>
                   <div className={'sub ' + (peer.online ? 'green' : '')}>
-                    {typing ? (
+                    {active.restricted ? (
+                      'Không thể liên lạc'
+                    ) : typing ? (
                       <span role="status" className="typing50">
                         Đang nhập<span>•••</span>
                       </span>
@@ -686,6 +747,10 @@ export default function Messages() {
                               )}
                             </time>
                             <MessageActions
+                              canSend={active.canSend}
+                              report={() =>
+                                manage({ kind: 'report', peer, message: m.id })
+                              }
                               message={m}
                               peer={peer}
                               answer={answer}
@@ -701,8 +766,22 @@ export default function Messages() {
               </div>
               {!active.canSend ? (
                 <p className="note">
-                  Để gửi và nhận tin, hãy{' '}
-                  <a href="/learning-profile/me">bật hồ sơ công khai</a>.
+                  {active.blocked ? (
+                    <button
+                      onClick={() =>
+                        manage({ kind: 'block', peer, active: false })
+                      }
+                    >
+                      Bạn đã chặn học viên này. Bỏ chặn
+                    </button>
+                  ) : !active.publicProfile ? (
+                    <>
+                      Để gửi và nhận tin, hãy{' '}
+                      <a href="/learning-profile/me">bật hồ sơ công khai</a>.
+                    </>
+                  ) : (
+                    'Hiện bạn không thể nhắn tin cho học viên này.'
+                  )}
                 </p>
               ) : (
                 <div className="composer49">

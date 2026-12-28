@@ -1,0 +1,115 @@
+#study23 #messages49 {
+  .safety54 {
+    width: min(94vw, 450px);
+    text-align: left;
+    color: #103e36;
+  }
+  .safety54 p {
+    margin: 14px 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .safety54 .wide {
+    margin-top: 10px;
+  }
+  .safety54 .primary54 {
+    color: white;
+    background: #007e65;
+  }
+  .safety54 .primary54:hover {
+    background: #005345;
+  }
+  .safety54 .red54 {
+    background: #bf3526;
+    color: white;
+  }
+  .safety54 .red54:hover {
+    background: #9e271a;
+  }
+  .safety54 .option54 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: #f1f6f4;
+    border-radius: 18px;
+    margin: 7px 0;
+    text-align: left;
+    padding: 12px 15px;
+  }
+  .safety54 .option54:hover,
+  .safety54 .option54[aria-pressed='true'] {
+    background: #ddf7ed;
+    color: #00604f;
+  }
+  .safety54 select,
+  .safety54 textarea {
+    width: 100%;
+    font: inherit;
+    color: #103e36;
+    background: #f0f6f3;
+    border: none;
+    border-radius: 14px;
+    padding: 12px;
+    margin: 7px 0 12px;
+  }
+  .safety54 textarea {
+    min-height: 95px;
+    resize: vertical;
+  }
+  .person54 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+  }
+  .person54 b {
+    flex: 1;
+  }
+  .person54 button {
+    padding: 7px 10px;
+    background: #e0f6ef;
+    color: #00634e;
+    border-radius: 22px;
+    font-size: 12px;
+  }
+  .person54 button:hover {
+    background: #00634e;
+    color: white;
+  }
+  .safetyLinks54 {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .safetyLinks54 button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 16px;
+    font-size: 13px;
+    color: #28594e;
+    background: #f3f7f5;
+  }
+  .safetyLinks54 button:hover {
+    background: #dff6ee;
+    color: #004837;
+  }
+  .safetyLinks54 .danger54 {
+    color: #aa3027;
+  }
+  .safetyLinks54 .danger54:hover {
+    background: #ffebe8;
+    color: #8e2117;
+  }
+  .muted54 {
+    flex: none;
+    color: #697d77;
+  }
+  .chatRow h1 {
+    margin-right: auto;
+  }
+}

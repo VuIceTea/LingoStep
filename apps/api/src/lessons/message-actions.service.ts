@@ -1,3 +1,4 @@
+import { requireDelivery } from './chat-safety.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MessagesService, changed, visiblePair } from './messages.service.js';
@@ -28,6 +29,7 @@ export class MessageActionsService {
       if (input.action === 'react' || input.action === 'pin') {
         await this.messages.peer(tx, me, peer);
         await this.messages.peer(tx, peer, me);
+        await requireDelivery(tx, me, peer);
       }
       const data =
         input.action === 'pin'

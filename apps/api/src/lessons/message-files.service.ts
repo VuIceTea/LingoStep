@@ -4,6 +4,7 @@ import {
   Logger,
   StreamableFile,
 } from '@nestjs/common';
+import { requireDelivery } from './chat-safety.service.js';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { mkdir, writeFile, unlink, readFile } from 'node:fs/promises';
@@ -34,6 +35,7 @@ export class MessageFilesService {
   async upload(me: string, peer: string, file?: ChatUpload, reply?: string) {
     await this.messages.peer(this.db, me, peer);
     await this.messages.peer(this.db, peer, me);
+    await requireDelivery(this.db, me, peer);
     const { body, name, type, duration } = await validateAttachment(file);
     const local =
       process.env.CHAT_FILE_STORAGE === 'local' &&
@@ -50,6 +52,7 @@ export class MessageFilesService {
       return await this.db.$transaction(async (tx) => {
         await this.messages.peer(tx, me, peer);
         await this.messages.peer(tx, peer, me);
+        const silent = await requireDelivery(tx, me, peer);
         const { id } = await tx.directMessage.create({
           data: {
             sender_id: me,
@@ -63,7 +66,11 @@ export class MessageFilesService {
           },
           select: { id: true },
         });
-        await changed(tx, me, [peer, 'incoming', me, id].join(':'));
+        await changed(
+          tx,
+          me,
+          silent ? peer : [peer, 'incoming', me, id].join(':'),
+        );
         return { id: String(id) };
       });
     } catch (error) {

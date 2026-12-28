@@ -12,6 +12,9 @@ function setup(sender = 'a') {
         .mockResolvedValue({ sender_id: sender, file_key: 'key' }),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
+    $queryRaw: vi
+      .fn()
+      .mockResolvedValue([{ allowed: true, restricted: false }]),
     $executeRaw: vi.fn(),
   };
   const db = { $transaction: (fn: (value: typeof tx) => unknown) => fn(tx) };
