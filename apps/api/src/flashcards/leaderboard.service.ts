@@ -17,6 +17,19 @@ type Row = {
 @Injectable()
 export class LeaderboardService {
   constructor(private readonly db: PrismaService) {}
+  async history(userId: string, now = new Date()) {
+    const today = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+    const days = await this.db.$queryRaw<{
+      day: string; review: number; practice: number; goal: number; bonus: number; xp: number; total: number;
+    }[]>`
+      ${scoredDays(today, userId)}
+      SELECT to_char(day, 'YYYY-MM-DD') AS day, review_xp::int AS review,
+        practice_xp::int AS practice, goal_xp::int AS goal, bonus::int, xp::int,
+        sum(xp) OVER (ORDER BY points.day)::int AS total
+      FROM points WHERE xp>0 ORDER BY points.day`;
+    return { today, days };
+  }
+
   async list(userId: string, period: BoardQuery['period'], now = new Date()) {
     const today = new Date(now.getTime() + 7 * 3600000)
       .toISOString()

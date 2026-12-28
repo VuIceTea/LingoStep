@@ -1,3 +1,4 @@
+import { XpHistory } from './xp-history';
 import { useState, useEffect, type CSSProperties } from 'react';
 import { request } from '../student/client';
 import './leaderboard.css';
@@ -97,6 +98,7 @@ export function Leaderboard() {
             </div>
             <progress aria-label="Tiến trình cấp độ" value={progress.earned} max={progress.required} />
             <small>Thêm {fmt(progress.remaining)} XP để lên cấp {progress.level + 1}</small>
+            <a className="historyLink38" href="#xp-history">Lịch sử XP ↓</a>
           </div>
         </article>
       )}
@@ -309,6 +311,7 @@ export function Leaderboard() {
           </aside>
         </div>
       )}
+      <XpHistory />
       <div className="row foot35">
         <small>Giờ Việt Nam</small>
         <a href="/flashcards/achievements">Thành tích và huy hiệu →</a>
