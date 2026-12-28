@@ -1,4 +1,5 @@
 const paths = {
+  comment46: 'M4 4h16v13h-9l-6 4v-4H4zM8 9h8m-8 4h5',
   party44: 'M3 21 8 7l9 9zM7 12l5 5M5 16l3 3M12 8q3-1 2-5M16 10l5-5M17 13q3-2 5 0M19 2v1M21 17h1M9 2v1',
 
   add43: 'M15 21v-2a6 6 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 8v6m-3-3h6',

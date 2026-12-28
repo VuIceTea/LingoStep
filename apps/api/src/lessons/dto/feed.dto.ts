@@ -15,3 +15,17 @@ export const cheerSchema = z.strictObject({
 });
 export type FeedQuery = z.infer<typeof feedQuery>;
 export type Cheer = z.infer<typeof cheerSchema>;
+
+const thread = cheerSchema.pick({ owner: true, key: true });
+export const commentQuery = thread.extend({ page: feedQuery.shape.page });
+export const commentSchema = thread.extend({
+  body: z
+    .string()
+    .trim()
+    .min(1)
+    .max(1000)
+    .refine((s) => !s.includes(String.fromCharCode(0))),
+  parentId: z.uuid().optional(),
+});
+export type CommentQuery = z.infer<typeof commentQuery>;
+export type CommentInput = z.infer<typeof commentSchema>;

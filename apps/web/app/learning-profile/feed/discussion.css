@@ -1,0 +1,84 @@
+#ls44 .foot44 {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+#ls44 .foot44 small {
+  margin-left: auto;
+}
+#ls44 .foot44 button[aria-expanded='true'] {
+  background: #00634f;
+  color: white;
+}
+#discussion46 {
+  margin-top: 20px;
+  scroll-margin-top: 100px;
+}
+#discussion46 .close46 {
+  float: right;
+}
+#ls44 .thread46 {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+#ls44 .thread46 form,
+#ls44 .entry46 {
+  background: #f4f9f7;
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+#ls44 .line46 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#ls44 .thread46 textarea {
+  resize: vertical;
+  display: block;
+  width: 100%;
+  background: white;
+  color: #103d36;
+  border: none;
+  border-radius: 13px;
+  padding: 13px;
+  font: inherit;
+  margin-bottom: 10px;
+  box-shadow: 0 3px 14px #103a2b0c;
+}
+#ls44 .thread46 button {
+  color: #00624e;
+  padding: 8px 13px;
+}
+#ls44 .thread46 .send46 {
+  background: #00785d;
+  color: white;
+}
+#ls44 .thread46 button:hover:enabled {
+  color: white;
+  background: #005342;
+}
+#ls44 .entry46 p {
+  white-space: pre-wrap;
+  margin: 8px 0;
+}
+#ls44 .entry46 blockquote {
+  margin: 8px 0;
+  padding: 10px 13px;
+  background: #e3f3ed;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #345950;
+}
+#ls44 .thread46 [role='alert'] {
+  color: #9e2918;
+}
+@media (max-width: 540px) {
+  #ls44 .foot44 button {
+    padding: 10px 8px;
+  }
+  #ls44 .thread46 textarea {
+    font-size: 16px;
+  }
+}

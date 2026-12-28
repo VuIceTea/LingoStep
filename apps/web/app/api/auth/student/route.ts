@@ -48,6 +48,7 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id/media-url',
   ],
   POST: [
+    'me/feed/comments',
     'notifications/live-ticket',
     'notifications/devices',
     'dictionary/mine',
@@ -128,6 +129,7 @@ export async function POST(req: NextRequest) {
   );
   if (
     !routes[method].includes(key) &&
+    !(method === 'GET' && /^me\/feed\/comments\?owner=[a-f0-9-]{36}&key=(badge|level|course|cards|tests|xp):[a-z0-9-]{1,80}&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^me\/feed\?kind=(all|badge|level|course|milestone)&page=[1-9][0-9]{0,4}(&owner=[a-f0-9-]{36})?$/.test(path)) &&
     !(method === 'GET' && /^me\/follows\?tab=(followers|following)&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^flashcards\/practice\/history\?page=[1-9][0-9]{0,4}$/.test(path)) &&

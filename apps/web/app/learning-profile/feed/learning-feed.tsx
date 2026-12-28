@@ -1,3 +1,4 @@
+import { Discussion, LinkedDiscussion } from './discussion';
 import { useEffect, useRef, useState } from 'react';
 import { request } from '../../student/client';
 import { Icon } from '../../student/icons';
@@ -28,6 +29,7 @@ type Story = {
   kind: Exclude<Kind, 'all'>;
   active: boolean;
   cheers: number;
+  comments: number;
 };
 type Feed = { people: Person[]; items: Story[]; more: boolean };
 const palette = [
@@ -102,6 +104,7 @@ function describe(item: Story) {
 }
 
 function Activity({ item, person }: { item: Story; person: Person }) {
+  const [open, toggle] = useState(false);
   const [saving, busy] = useState(false);
   const [error, warn] = useState('');
   const [reaction, set] = useState({
@@ -202,8 +205,12 @@ function Activity({ item, person }: { item: Story; person: Person }) {
           <Icon name="party44" size={17} />
           {reaction.active ? 'Đã chúc mừng' : 'Chúc mừng'}
         </button>
+        <button aria-expanded={open} onClick={() => toggle(!open)}>
+          <Icon name="comment46" size={17} /> Bình luận ({item.comments})
+        </button>
         <small aria-live="polite">{reaction.cheers} lời chúc mừng</small>
       </div>
+      {open && <Discussion owner={item.owner} eventKey={item.key} />}
       {error && <p role="alert">{error}</p>}
     </article>
   );
@@ -285,6 +292,7 @@ export function LearningFeed() {
         </h1>
         <p>Cùng chúc mừng những bước tiến của bạn học.</p>
       </div>
+      <LinkedDiscussion />
       <div className="layout44" ref={top}>
         <section>
           <div className="tags44">

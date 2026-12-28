@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { watchNotifications } from './live';
 import { Celebration } from '../flashcards/celebration';
 import { Icon } from './icons';
-import { request, type Account, type News } from './client';
+import { discussionUrl, request, type Account, type News } from './client';
 export function Tools({
   account,
   open,
@@ -159,6 +159,8 @@ export function Tools({
                   try {
                     await request('notifications/' + n.id + '/read', 'PATCH');
                     window.dispatchEvent(new Event('bell-read'));
+                    const link = discussionUrl(n);
+                    if (link) { set(''); location.assign(link); }
                     await load();
                   } catch {
                     warn(true);

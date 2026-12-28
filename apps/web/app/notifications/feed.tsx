@@ -9,13 +9,13 @@ import type { Account } from '../student/client';
 import '../student/student.css';
 import '../courses/courses.css';
 
-import { loadAccount, request } from '../student/client';
+import { discussionUrl, loadAccount, request } from '../student/client';
 import { Mark, down } from '../courses/catalog';
 
 import '../my-courses/my.css';
 import './feed.css';
 type Notice = {
-  data?: { course_id?: string; lesson_id?: string; attempt_id?: string };
+  data?: { owner?: string; key?: string; course_id?: string; lesson_id?: string; attempt_id?: string };
   id: string;
   type: string;
   title: string;
@@ -84,6 +84,8 @@ const categories: Record<string, [string, string, string, string, string]> = {
 function category(n: Notice) {
   const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
   const data = n.data;
+  const thread = discussionUrl(n);
+  if (thread) return ['#006a54','#dbf6ec','M4 4h16v13h-9l-6 4v-4H4zM8 9h8m-8 4h5','Xem thảo luận',thread];
   if (n.type === 'course_enrolled') return categories.course_update;
   if (
     n.type === 'course_update' &&
