@@ -38,11 +38,13 @@ export function channelsFor(p: Pref | null) {
 export function pushAllowed(
   n: { type: string; web_push: boolean },
   provider: string,
-  p: Pick<Pref, 'flashcard_reminders' | 'muted_web'> | null,
+  p: (Pick<Pref, 'flashcard_reminders' | 'muted_web'> & { streak_warning?: boolean }) | null,
 ) {
-  if (n.type === 'flashcards_due' && p?.flashcard_reminders === false)
+  const type = n.type === 'flashcards_streak' ? 'flashcards_due' : n.type;
+  if (n.type === 'flashcards_streak' && p?.streak_warning === false) return false;
+  if (type === 'flashcards_due' && p?.flashcard_reminders === false)
     return false;
   return (
-    provider !== 'web_push' || (n.web_push && !p?.muted_web?.includes(n.type))
+    provider !== 'web_push' || (n.web_push && !p?.muted_web?.includes(type))
   );
 }

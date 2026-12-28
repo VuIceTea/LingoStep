@@ -6,5 +6,11 @@ import { FlashcardsController } from './flashcards.controller.js';
 import { FlashcardsService } from './flashcards.service.js';
 import {PracticeController} from './practice.controller.js';
 import {PracticeService} from './practice.service.js';
-@Module({ imports: [PrismaModule], controllers: [PracticeController, FlashcardsController, FlashcardDecksController], providers: [PracticeService, FlashcardsService, FlashcardDecksService] })
+import {GoalController} from './goal.controller.js';
+import {GoalService} from './goal.service.js';
+import {AchievementController} from './achievement.controller.js';
+import {AchievementService} from './achievement.service.js';
+import {LeaderboardController} from './leaderboard.controller.js';
+import {LeaderboardService} from './leaderboard.service.js';
+@Module({ imports: [PrismaModule], controllers: [LeaderboardController, AchievementController, GoalController, PracticeController, FlashcardsController, FlashcardDecksController], providers: [LeaderboardService, AchievementService, GoalService, PracticeService, FlashcardsService, FlashcardDecksService] })
 export class FlashcardsModule {}

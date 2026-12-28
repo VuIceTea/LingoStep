@@ -45,6 +45,9 @@ model StudyDay {
 }
 
 model User {
+  flashcardBadges FlashcardBadge[]
+  flashcardGoals FlashcardGoal[]
+  flashcardDays FlashcardActivity[]
   practiceSessions PracticeSession[]
   dictionaryWords DictionaryWord[]
   savedTests SavedTest[]
@@ -636,6 +639,8 @@ model NotificationPreference {
   muted_in_app String[] @default([])
   muted_web String[] @default([])
   user_id String @id @db.Uuid
+  streak_warning Boolean @default(true)
+  streak_time String @default("21:00")
   flashcard_reminders Boolean @default(true)
   time_zone String @default("UTC")
   reminder_time String @default("09:00")
@@ -723,6 +728,7 @@ model PracticeSession {
 }
 
 model PracticeAnswer {
+  answered_at DateTime @default(now()) @db.Timestamptz(3)
   session_id String @db.Uuid
   position   Int
   card_id    String @db.Uuid
@@ -733,4 +739,34 @@ model PracticeAnswer {
   session    PracticeSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
   @@id([session_id, position])
   @@map("practice_answers")
+}
+
+model FlashcardGoal {
+  user_id String @db.Uuid
+  day DateTime @db.Date
+  target Int
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([user_id, day])
+  @@map("flashcard_goals")
+}
+
+model FlashcardActivity {
+  reviewed Boolean @default(false)
+  correct Boolean @default(false)
+  user_id String @db.Uuid
+  day DateTime @db.Date
+  card_id String @db.Uuid
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([user_id, day, card_id])
+  @@index([day])
+  @@map("flashcard_activity")
+}
+
+model FlashcardBadge {
+  user_id String @db.Uuid
+  code String
+  earned_on DateTime @db.Date
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([user_id, code])
+  @@map("flashcard_badges")
 }

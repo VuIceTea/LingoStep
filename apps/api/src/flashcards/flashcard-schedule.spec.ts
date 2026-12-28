@@ -7,6 +7,7 @@ import { reviewFlashcard } from './review-flashcard.js';
 const now = new Date('2026-12-22T00:00:00Z');
 function setup() {
   const tx = {
+    flashcardActivity: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
     $queryRaw: vi.fn().mockResolvedValue([{ id: 'card' }]),
     flashCardReview: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn().mockResolvedValue({ id: 'review' }) },
     flashCard: { findUnique: vi.fn().mockResolvedValue({ due_at: now, interval_days: 1 }), update: vi.fn() },

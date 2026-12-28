@@ -1,0 +1,76 @@
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { Medal, info, type Badge } from './medal';
+import type { News } from '../student/client';
+import './celebration.css';
+
+export function Celebration({ news }: { news?: News }) {
+  const [queue, update] = useState<Badge['code'][]>([]);
+  const seen = useRef(new Set<string>());
+  const ready = useRef(false);
+  const current = queue[0];
+  function collect(codes: string[]) {
+    const fresh = codes.filter((code): code is Badge['code'] => {
+      if (!Object.hasOwn(info, code) || seen.current.has(code)) return false;
+      seen.current.add(code);
+      return true;
+    });
+    if (fresh.length) update((old) => [...old, ...fresh]);
+  }
+  useEffect(() => {
+    function received(e: Event) {
+      collect((e as CustomEvent<string[]>).detail);
+    }
+    window.addEventListener('badges-unlocked', received);
+    return () => window.removeEventListener('badges-unlocked', received);
+  }, []);
+  useEffect(() => {
+    if (!news) return;
+    const codes = news.items.flatMap((n) =>
+      n.type === 'flashcard_badge' && n.data?.code ? [n.data.code] : [],
+    );
+    if (ready.current) collect(codes.reverse());
+    else ready.current = true;
+    for (const code of codes) seen.current.add(code);
+  }, [news]);
+  function dismiss() {
+    update((old) => old.slice(1));
+  }
+  useEffect(() => {
+    if (!current) return;
+    const timer = setTimeout(dismiss, 6000);
+    return () => clearTimeout(timer);
+  }, [current]);
+  if (!current) return null;
+  const host = document.querySelector('dialog[open]') ?? document.body;
+  return createPortal(
+    <div className="celebrate34" key={current} role="status">
+      <div className="burst34" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37) % 97) + '%',
+              background: ['#fdbc54', '#00a57e', '#9a78f0', '#fb7e87'][i % 4],
+              animationDelay: (i % 5) * 0.09 + 's',
+            }}
+          />
+        ))}
+      </div>
+      <Medal code={current} />
+      <div>
+        <small>Chúc mừng! Bạn đã mở khóa</small>
+        <strong>{info[current].title}</strong>
+        <a href="/flashcards/achievements">Xem bộ sưu tập →</a>
+      </div>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Đóng thông báo huy hiệu"
+      >
+        ×
+      </button>
+    </div>,
+    host,
+  );
+}

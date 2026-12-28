@@ -1,0 +1,272 @@
+#stats.awards33 .overview33 {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 20px;
+}
+#stats.awards33 .summary33 {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 28px;
+}
+#stats.awards33 .circle33 {
+  flex: none;
+  width: 106px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(#009876 50%, #e4f4ee 0);
+  display: grid;
+  place-items: center;
+}
+#stats.awards33 .circle33 b {
+  background: white;
+  display: grid;
+  place-items: center;
+  width: 87px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 23px;
+}
+#stats.awards33 .near33 {
+  background: linear-gradient(115deg, #e0f8ee, #f0faf7);
+  display: flex;
+  align-items: center;
+  gap: 21px;
+}
+#stats.awards33 .near33 > div {
+  flex: 1;
+}
+#stats.awards33 .near33 small,
+#stats.awards33 .summary33 small {
+  margin: 5px 0;
+}
+#stats.awards33 .line33 {
+  display: block;
+  background: #e6efec;
+  height: 7px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 11px auto 6px;
+  width: 100%;
+}
+#stats.awards33 .line33 i {
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #009674, #38d1a2);
+}
+#stats.awards33 .near33 .line33 {
+  background: #cceadf;
+}
+#stats.awards33 .row {
+  flex-wrap: wrap;
+}
+#stats.awards33 .tab33 {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#stats.awards33 .bar33 {
+  margin: 28px 0 16px;
+}
+#stats.awards33 .medal33 {
+  width: 100px;
+  height: 110px;
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 6px 6px #183e3820);
+  transition: transform 0.22s;
+}
+#stats.awards33 .badge33 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  gap: 5px;
+  background: white;
+  color: #103d36;
+  border-radius: 23px;
+  box-shadow: 0 8px 30px #103d360b;
+  padding: 21px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+#stats.awards33 .badge33:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px #165b461a;
+  color: #005542;
+}
+#stats.awards33 .badge33:hover .medal33 {
+  transform: rotate(-6deg) scale(1.06);
+}
+#stats.awards33 .badge33 b {
+  font-size: 18px;
+  margin-top: 8px;
+}
+#stats.awards33 .badge33 small {
+  font-weight: 500;
+}
+#stats.awards33 .badge33 .bottom33 {
+  margin-top: auto;
+  padding-top: 10px;
+  width: 100%;
+}
+#stats.awards33 .done33 {
+  display: inline-block;
+  color: #00684f;
+  background: #e0f7ee;
+  padding: 6px 13px;
+  border-radius: 50px;
+  font-size: 13px;
+}
+#stats.awards33 .locked33 .medal33 {
+  filter: grayscale(0.72) opacity(0.7);
+}
+#stats.awards33 .lock33 {
+  position: absolute;
+  top: 17px;
+  right: 18px;
+  color: #657b75;
+}
+#stats.awards33 .foot33 {
+  margin-top: 22px;
+}
+#stats.awards33 #detail33 {
+  border: 0;
+  padding: 32px;
+  border-radius: 28px;
+  box-shadow: 0 18px 80px #062e2826;
+  text-align: center;
+  color: #103d36;
+  width: min(430px, 90vw);
+  margin: auto;
+}
+#stats.awards33 #detail33::backdrop {
+  background: #082f2b66;
+  backdrop-filter: blur(4px);
+}
+#stats.awards33 #detail33 .medal33 {
+  margin: 0 auto 14px;
+  width: 130px;
+  height: 140px;
+}
+#stats.awards33 #detail33 .go {
+  display: inline-block;
+  margin-top: 17px;
+}
+#stats.awards33 #detail33 .close33 {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  font-size: 22px;
+  padding: 2px 11px;
+}
+#stats.awards33 #detail33 p {
+  margin: 14px 0;
+  line-height: 1.6;
+}
+@media (max-width: 1000px) {
+  #stats.awards33 .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #stats.awards33 .overview33 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 570px) {
+  #stats.awards33 .badge33 {
+    padding: 14px 9px;
+  }
+  #stats.awards33 .grid,
+  #stats.awards33 .overview33 {
+    gap: 11px;
+  }
+  #stats.awards33 .badge33 b {
+    font-size: 15px;
+  }
+  #stats.awards33 .badge33 small {
+    font-size: 12px;
+  }
+  #stats.awards33 .medal33 {
+    width: 75px;
+    height: 85px;
+  }
+  #stats.awards33 .summary33,
+  #stats.awards33 .near33 {
+    padding: 16px;
+    gap: 13px;
+  }
+  #stats.awards33 .circle33 {
+    width: 76px;
+  }
+  #stats.awards33 .circle33 b {
+    width: 62px;
+    font-size: 17px;
+  }
+  #stats.awards33 h2 {
+    font-size: 18px;
+  }
+  #stats.awards33 .tab33 button {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+  #stats.awards33 .lock33 {
+    right: 9px;
+    top: 10px;
+  }
+  #stats.awards33 .done33 {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+}
+
+#stats.awards33 .bar33 {
+  background: white;
+  border-radius: 20px;
+  padding: 16px 20px;
+  box-shadow: 0 8px 30px #103d360b;
+}
+#stats.awards33 button.badge33:is(:hover, :focus-visible) {
+  background: #e5f8f0;
+  color: #073d33;
+}
+#stats.awards33 button.badge33:is(:hover, :focus-visible) small {
+  color: #285c50;
+}
+#stats.awards33 button.badge33:is(:hover, :focus-visible) .done33 {
+  background: #c3eedc;
+  color: #00523d;
+}
+#stats.awards33 button.badge33:is(:hover, :focus-visible) .lock33 {
+  color: #285c50;
+}
+#stats.awards33 #detail33 .go:hover {
+  background: #005443;
+  color: white;
+}
+#stats.awards33 .tab33 button:hover {
+  background: #005b49;
+  color: white;
+}
+#stats.awards33 .grid {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 1001px) {
+  #stats.awards33 .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 570px) {
+  #stats.awards33 .grid {
+    gap: 10px;
+  }
+  #stats.awards33 .bar33 {
+    padding: 12px;
+  }
+  #stats.awards33 .tab33 button {
+    font-size: 12px;
+    padding: 9px;
+  }
+}

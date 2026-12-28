@@ -1,0 +1,117 @@
+.celebrate34 {
+  position: fixed;
+  z-index: 2147483646;
+  top: clamp(16px, 10vh, 100px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(410px, 94vw);
+  padding: 20px 16px;
+  background: linear-gradient(115deg, #fff5d7, #fff 55%, #e1faef);
+  color: #103d36;
+  border-radius: 24px;
+  box-shadow: 0 16px 65px #08362d38;
+  animation: arrive34 0.45s ease-out;
+  text-align: left;
+  line-height: 1.4;
+  overflow: hidden;
+}
+.celebrate34 .medal33 {
+  width: 80px;
+  height: 90px;
+  flex: none;
+  animation: medal34 0.75s ease-out;
+  filter: drop-shadow(0 5px 5px #74401424);
+}
+.celebrate34 strong,
+.celebrate34 small {
+  display: block;
+  color: #103d36;
+}
+.celebrate34 strong {
+  font-size: 21px;
+}
+.celebrate34 small {
+  font-size: 13px;
+}
+.celebrate34 a {
+  display: inline-block;
+  margin-top: 6px;
+  color: #00664f;
+  font-weight: 700;
+  font-size: 14px;
+}
+.celebrate34 button {
+  margin-left: auto;
+  align-self: start;
+  background: #e1f2eb;
+  color: #104e42;
+  border: 0;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 21px;
+  cursor: pointer;
+  flex: none;
+}
+.celebrate34 button:hover {
+  background: #005c49;
+  color: white;
+}
+.burst34 {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.burst34 i {
+  position: absolute;
+  top: -12px;
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  animation: fall34 1.6s ease-in forwards;
+}
+@keyframes fall34 {
+  to {
+    transform: translateY(175px) rotate(540deg);
+    opacity: 0;
+  }
+}
+@keyframes arrive34 {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -35px);
+  }
+}
+@keyframes medal34 {
+  from {
+    transform: scale(0.4) rotate(-32deg);
+  }
+  65% {
+    transform: scale(1.1) rotate(7deg);
+  }
+}
+@media (max-width: 450px) {
+  .celebrate34 {
+    padding: 14px 12px;
+    gap: 9px;
+  }
+  .celebrate34 .medal33 {
+    width: 60px;
+    height: 72px;
+  }
+  .celebrate34 strong {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate34,
+  .celebrate34 .medal33,
+  .burst34 i {
+    animation: none;
+  }
+}

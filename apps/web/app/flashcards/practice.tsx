@@ -57,13 +57,15 @@ export function Practice({ cards, name }: { cards: Card[]; name: string }) {
     );
   return <Exercise cards={cards} name={name} />;
 }
-function Exercise({ cards, name }: { cards: Card[]; name: string }) {
+export function Exercise({ cards, name, pool=cards, initialMode, onReturn }: {
+ cards:Card[]; name:string; pool?:Card[]; initialMode?:number; onReturn?:()=>void
+}) {
   const [sessions, setSessions] = useState(() => [
-    round(cards, cards),
-    round(cards, cards),
+    round(cards, pool),
+    round(cards, pool),
   ]);
   const [mode, setMode] = useState(() =>
-    sessions[0].choices.length > 1 ? 0 : 1,
+    sessions[0].choices.length > 1 ? (initialMode ?? 0) : 1,
   );
   const current = sessions[mode];
   const { index, answer, checked, missed, choices } = current;
@@ -107,7 +109,7 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
       index: index + 1,
       checked: false,
       answer: '',
-      choices: next ? choicesFor(next, cards) : [],
+      choices: next ? choicesFor(next, pool) : [],
     });
   }
   const hint = card?.example?.replace(
@@ -119,42 +121,14 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
       <aside>
         <a href="/flashcards/manage">← Flashcard của tôi</a>
         <h2>{name}</h2>
-        <div className="modes">
-          {['Chọn nghĩa', 'Nhập từ'].map((label, i) => (
-            <button
-              disabled={saving}
-              key={label}
-              className="mode"
-              aria-pressed={mode === i}
-              onClick={() => setMode(i)}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                fill="none"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path
-                  d={
-                    i
-                      ? 'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4'
-                      : 'M12 3a9 9 0 1 0 .01 0M7 12l3 3 7-7'
-                  }
-                />
-              </svg>
-              {label}
-            </button>
-          ))}
-        </div>
+        <ModePicker mode={mode} setMode={setMode} saving={saving}/>
         <div className="score">
           <span className="right">
             ✓ Đúng {index + Number(checked) - missed.length}
           </span>
           <span className="wrong">× Sai {missed.length}</span>
         </div>
+        {onReturn ? <button disabled={saving} className="secondary" onClick={onReturn}>← Chọn lại từ</button> : <p><a href="/flashcards/weak">Luyện tập từ vựng yếu →</a></p>}
         <p><a href="/flashcards/history#practice">Lịch sử luyện tập →</a></p>
         <p><a href="/flashcards/stats#practice">Độ chính xác theo từ →</a></p>
       </aside>
@@ -173,16 +147,16 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
             {!!missed.length && (
               <button
                 className="primary"
-                onClick={() => update(round(missed, cards))}
+                onClick={() => update(round(missed, pool))}
               >
                 Luyện lại câu sai
               </button>
             )}
             <button
               className="secondary"
-              onClick={() => update(round(cards, cards))}
+              onClick={() => update(round(cards, pool))}
             >
-              Làm lại cả bộ
+              {onReturn ? 'Làm lại nhóm đã chọn' : 'Làm lại cả bộ'}
             </button>
           </div>
         ) : !typing && choices.length < 2 ? (
@@ -310,4 +284,38 @@ function Exercise({ cards, name }: { cards: Card[]; name: string }) {
       </section>
     </div>
   );
+}
+
+export function ModePicker({mode,setMode,saving=false}:{mode:number;setMode:(mode:number)=>void;saving?:boolean}){
+ return (        <div className="modes">
+          {['Chọn nghĩa', 'Nhập từ'].map((label, i) => (
+            <button
+              disabled={saving}
+              key={label}
+              className="mode"
+              aria-pressed={mode === i}
+              onClick={() => setMode(i)}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path
+                  d={
+                    i
+                      ? 'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4'
+                      : 'M12 3a9 9 0 1 0 .01 0M7 12l3 3 7-7'
+                  }
+                />
+              </svg>
+              {label}
+            </button>
+          ))}
+        </div>
+);
 }

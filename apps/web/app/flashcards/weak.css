@@ -1,0 +1,182 @@
+#review25.weak30 .pick {
+  display: grid;
+  grid-template-columns: auto 1.2fr 1fr 70px;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 15px;
+  border-radius: 15px;
+  cursor: pointer;
+  margin: 5px 0;
+}
+#review25.weak30 .pick:has(:checked) {
+  background: #f2f9f6;
+}
+#review25.weak30 .pick:hover {
+  background: #e4f6ef;
+}
+#review25.weak30 .pick input {
+  width: 18px;
+  height: 18px;
+  accent-color: #008269;
+  margin: 0;
+  cursor: pointer;
+}
+#review25.weak30 .pick b {
+  font-size: 18px;
+}
+#review25.weak30 .rate {
+  background: #e6eeea;
+  height: 7px;
+  border-radius: 20px;
+  margin: 8px 0 0;
+}
+#review25.weak30 .rate i {
+  background: var(--tone);
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+}
+#review25.weak30 .percent {
+  background: var(--wash);
+  color: var(--ink);
+  border-radius: 40px;
+  padding: 7px 0;
+  text-align: center;
+  font-weight: 750;
+  font-size: 14px;
+}
+#review25.weak30 .filters {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+#review25.weak30 .filters button,
+#review25.weak30 .text30 {
+  padding: 12px 14px;
+  background: #f3f7f5;
+  color: #25594e;
+  font-weight: 650;
+  border-radius: 15px;
+  display: flex;
+  justify-content: space-between;
+}
+#review25.weak30 .filters button.active {
+  background: #ddf6eb;
+  color: #006951;
+}
+#review25.weak30 .text30 {
+  color: #00785e;
+  background: transparent;
+}
+#review25.weak30 .filters button:hover,
+#review25.weak30 .text30:hover {
+  background: #cceee2;
+  color: #005643;
+}
+#review25.weak30 .primary:hover:not(:disabled) {
+  color: white;
+  background: #00664f;
+}
+#review25.weak30 .controls30 {
+  margin-top: 20px;
+}
+#review25.weak30 .top30 {
+  margin-bottom: 16px;
+}
+#review25.weak30 .side30 {
+  display: block;
+  margin-top: 16px;
+  font-size: 14px;
+}
+#review25.weak30 .dot30 {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+#review25.weak30 [hidden] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  #review25.weak30 .pick {
+    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr) 66px;
+    padding: 12px 9px;
+  }
+  #review25.weak30 .pick .meter {
+    grid-area: 2/2/3/4;
+  }
+  #review25.weak30 .pick b {
+    font-size: 16px;
+  }
+  #review25.weak30 .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  #review25.weak30 .filters button {
+    font-size: 12px;
+    padding: 9px;
+    gap: 6px;
+  }
+  #review25.weak30 .controls30 button {
+    width: 100%;
+  }
+  #review25.weak30 .top30 {
+    gap: 4px;
+  }
+  #review25.weak30 .text30 {
+    padding: 7px;
+  }
+  #review25.weak30 .side30 {
+    margin-top: 8px;
+  }
+}
+
+#review25.weak30 .low {
+  --tone: #ef776c;
+  --wash: #ffe7e3;
+  --ink: #ad392b;
+}
+#review25.weak30 .medium {
+  --tone: #f4ad42;
+  --wash: #fff0d8;
+  --ink: #8b4a00;
+}
+#review25.weak30 .meter,
+#review25.weak30 .rate,
+#review25.weak30 .meaning30,
+#review25.weak30 .count30 {
+  display: block;
+  height: auto;
+  color: #345b52;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow: visible;
+}
+#review25.weak30 .rate {
+  height: 7px;
+}
+#review25.weak30 .count30 {
+  font-weight: 650;
+}
+#review25.weak30 .pick input {
+  padding: 0;
+  appearance: auto;
+}
+#review25.weak30 .filters button {
+  gap: 10px;
+  align-items: center;
+}
+#review25.weak30 .filters b {
+  color: inherit;
+  display: inline-block;
+}
+#review25.weak30 .pick {
+  overflow-wrap: anywhere;
+}
+#review25.weak30 .pick .percent {
+  white-space: nowrap;
+}

@@ -27,12 +27,24 @@ type Page = { items: Notice[]; total: number };
 const tabs = ['Tất cả', 'Chưa đọc', 'Đã đọc'],
   sorts = ['Mới nhất', 'Cũ nhất'];
 const categories: Record<string, [string, string, string, string, string]> = {
+  flashcard_badge: [
+    '#995100', '#fff0d0',
+    'M5 4h14v5a7 7 0 0 1-14 0zM5 6H2q0 7 5 7m12-7h3q0 7-5 7M12 16v5m-5 0h10',
+    'Xem huy hiệu', '/flashcards/achievements',
+  ],
   flashcards_due: [
     '#6545cd',
     '#ede7ff',
     'M8 5h13v16H8zM5 17H3V2h12M11 10h7m-7 5h4',
     'Ôn Flashcard',
-    '/flashcards',
+    '/flashcards/practice',
+  ],
+  flashcards_streak: [
+    '#a54b09',
+    '#fff0dd',
+    'M12 3a9 9 0 1 0 .01 0M12 7v5l3 2',
+    'Giữ chuỗi học',
+    '/flashcards/goal',
   ],
   credential_anchored: [
     '#a85a05',

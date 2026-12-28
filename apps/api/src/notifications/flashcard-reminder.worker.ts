@@ -17,7 +17,7 @@ export class FlashcardReminderWorker implements OnApplicationBootstrap, OnModule
   onApplicationBootstrap() {
     if (process.env.NODE_ENV === 'test' || process.env.VITEST) return;
     void this.sweep();
-    this.timer = setInterval(() => void this.sweep(), 300000);
+    this.timer = setInterval(() => void this.sweep(), 60000);
     this.timer.unref();
   }
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }

@@ -21,6 +21,8 @@ export class NotificationsService {
           channels: channelsFor(p),
           enabled: p.flashcard_reminders,
           timeZone: p.time_zone,
+          streakWarning: p.streak_warning,
+          streakTime: p.streak_time,
           reminderTime: p.reminder_time,
         }
       : { ...DEFAULT_NOTIFICATION_SETTINGS, channels: channelsFor(null) };
@@ -61,6 +63,8 @@ export class NotificationsService {
       ...(dto.reminderTime !== undefined && {
         reminder_time: dto.reminderTime,
       }),
+      ...(dto.streakWarning !== undefined && { streak_warning: dto.streakWarning }),
+      ...(dto.streakTime !== undefined && { streak_time: dto.streakTime }),
       updated_at: new Date(),
     };
     const p = await this.prisma.notificationPreference.upsert({
@@ -72,43 +76,71 @@ export class NotificationsService {
       channels: channelsFor(p),
       enabled: p.flashcard_reminders,
       timeZone: p.time_zone,
+      streakWarning: p.streak_warning,
+      streakTime: p.streak_time,
       reminderTime: p.reminder_time,
     };
   }
   async generateFlashcardReminders(now = new Date()) {
-    const due = await this.prisma.flashCard.groupBy({
-      by: ['user_id'],
-      where: { due_at: { lte: now } },
-      _count: { _all: true },
-    });
+    const vn = reminderLocalTime(now, 'Asia/Ho_Chi_Minh');
+    const today = new Date(vn.day + 'T00:00:00Z');
+    const yesterday = new Date(today.getTime() - 86400000);
+    const evening = vn.time >= '18:00';
+    const candidates = await this.prisma.$queryRaw<{
+      user_id: string; due: number; remaining: number; at_risk: boolean;
+    }[]>`
+      WITH cards AS (
+        SELECT user_id, count(*) FILTER (WHERE due_at <= ${now})::int AS due
+        FROM flashcards GROUP BY user_id
+      ), counts AS (
+        SELECT user_id, count(*) FILTER (WHERE day = ${today}::date)::int AS completed,
+          count(*) FILTER (WHERE day = ${yesterday}::date)::int AS prior
+        FROM flashcard_activity WHERE day BETWEEN ${yesterday}::date AND ${today}::date
+        GROUP BY user_id
+      )
+      SELECT c.user_id, c.due, goals.target - coalesce(a.completed,0) AS remaining,
+        coalesce(a.prior,0) >= goals.previous AS at_risk
+      FROM cards c LEFT JOIN counts a ON a.user_id=c.user_id
+      CROSS JOIN LATERAL (
+        SELECT coalesce((SELECT target FROM flashcard_goals WHERE user_id=c.user_id
+          AND day<=${today}::date ORDER BY day DESC LIMIT 1),20) AS target,
+        coalesce((SELECT target FROM flashcard_goals WHERE user_id=c.user_id
+          AND day<=${yesterday}::date ORDER BY day DESC LIMIT 1),20) AS previous
+      ) goals
+      WHERE coalesce(a.completed,0)<goals.target
+        AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=c.user_id
+          AND n.type='flashcards_streak' AND n.day_key=${vn.day})
+    `;
     let created = 0;
-    for (let i = 0; i < due.length; i += 500) {
-      const rows = due.slice(i, i + 500);
+    for (let i = 0; i < candidates.length; i += 500) {
+      const rows = candidates.slice(i, i + 500);
       const prefs = await this.prisma.notificationPreference.findMany({
         where: { user_id: { in: rows.map((r) => r.user_id) } },
       });
       const byUser = new Map(prefs.map((p) => [p.user_id, p]));
-      const batch = [];
+      const batch: Prisma.NotificationCreateManyInput[] = [];
       for (const row of rows) {
         const pref = byUser.get(row.user_id);
         if (pref && !pref.flashcard_reminders) continue;
+        const warning = evening && row.at_risk && pref?.streak_warning !== false
+          && vn.time >= (pref?.streak_time ?? DEFAULT_NOTIFICATION_SETTINGS.streakTime);
         const zone = pref?.time_zone ?? DEFAULT_NOTIFICATION_SETTINGS.timeZone;
-        const time =
-          pref?.reminder_time ?? DEFAULT_NOTIFICATION_SETTINGS.reminderTime;
         let local;
         try {
-          local = reminderLocalTime(now, zone);
+          local = warning ? vn : reminderLocalTime(now, zone);
         } catch {
           continue;
-        } // Ignore invalid legacy settings.
-        if (local.time < time) continue;
+        }
+        if (!warning && local.time < (pref?.reminder_time ?? DEFAULT_NOTIFICATION_SETTINGS.reminderTime)) continue;
         batch.push({
           user_id: row.user_id,
-          type: 'flashcards_due',
+          type: warning ? 'flashcards_streak' : 'flashcards_due',
           day_key: local.day,
-          title: 'Đến hạn ôn flashcard',
-          body: 'Bạn có thẻ ghi nhớ cần ôn hôm nay.',
-          data: { due_count_at_creation: row._count._all, time_zone: zone },
+          title: warning ? 'Giữ chuỗi học Flashcard của bạn' : 'Đến giờ học Flashcard',
+          body: warning
+            ? 'Học thêm ' + row.remaining + ' thẻ khác nhau trước 0 giờ Việt Nam để giữ chuỗi.'
+            : 'Bạn còn ' + row.remaining + ' thẻ để đạt mục tiêu hôm nay.',
+          data: { due_count_at_creation: row.due, time_zone: warning ? 'Asia/Ho_Chi_Minh' : zone, remaining: row.remaining },
           created_at: now,
         });
       }
