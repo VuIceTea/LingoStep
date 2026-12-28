@@ -390,3 +390,44 @@
   .level36 progress { width: 100%; min-width: 0; }
   .level36 > div { min-width: 0; }
 }
+
+#stats.board35 #quests {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+  scroll-margin-top: 110px;
+}
+#quests .quest37 {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 20px;
+}
+#quests .quest37 span {
+  justify-self: end;
+  background: #fff1cf;
+  color: #854400;
+  padding: 5px 10px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+}
+#quests .quest37 .earned37 { background: #dbf7eb; color: #00634e; }
+#quests .quest37 small { justify-self: end; }
+#quests .quest37 progress {
+  width: 100%;
+  min-width: 0;
+  height: 9px;
+  border: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  accent-color: #008367;
+}
+#quests progress::-webkit-progress-bar { background: #e1f1ec; }
+#quests progress::-webkit-progress-value { background: linear-gradient(90deg,#008367,#33c899); border-radius: 12px; }
+#stats.board35 #quests a { color: #006d57; justify-self: start; font-weight: 700; font-size: 14px; }
+@media(max-width: 850px) {
+  #stats.board35 #quests { grid-template-columns: minmax(0,1fr); }
+}

@@ -1,3 +1,4 @@
+import { scoredDays } from './quest.service.js';
 import { learnerLevel } from './level.service.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -10,6 +11,7 @@ type Row = {
   reviews: number;
   correct: number;
   goals: number;
+  bonus: number;
   above: number | null;
 };
 @Injectable()
@@ -25,27 +27,19 @@ export class LeaderboardService {
     if (period === 'month') start.setUTCDate(1);
     const since = period === 'all' ? null : start.toISOString().slice(0, 10);
     const rows = await this.db.$queryRaw<Row[]>`
- WITH daily AS (
- SELECT user_id,day,count(*) AS studied,count(*) FILTER(WHERE reviewed) AS reviews,
- count(*) FILTER(WHERE correct) AS correct
- FROM flashcard_activity
- WHERE day<=${today}::date AND (${since}::date IS NULL OR day>=${since}::date)
- GROUP BY user_id,day
- ), totals AS (
- SELECT d.user_id,sum(d.reviews)::int AS reviews,sum(d.correct)::int AS correct,
- count(*) FILTER(WHERE d.studied>=coalesce((SELECT target FROM flashcard_goals g
- WHERE g.user_id=d.user_id AND g.day<=d.day ORDER BY g.day DESC LIMIT 1),20))::int AS goals
- FROM daily d GROUP BY d.user_id
+ ${scoredDays(today, undefined, since)}, totals AS (
+ SELECT user_id,sum(reviews)::int AS reviews,sum(correct)::int AS correct,
+ sum(goal)::int AS goals,sum(bonus)::int AS bonus,sum(xp)::int AS xp
+ FROM points WHERE (${since}::date IS NULL OR day>=${since}::date) GROUP BY user_id
  ), scores AS (
- SELECT t.*,u.display_name AS name,t.user_id=${userId}::uuid AS mine,
- 2*reviews+3*correct+10*goals AS xp FROM totals t
+ SELECT t.*,u.display_name AS name,t.user_id=${userId}::uuid AS mine FROM totals t
  JOIN users u ON u.id=t.user_id AND u.status='active'
  JOIN user_roles r ON r.user_id=t.user_id AND r.role='student'
  ), ranked AS (
  SELECT *,row_number() OVER w AS place,lag(xp) OVER w AS above
  FROM scores WHERE xp>0 WINDOW w AS (ORDER BY xp DESC,user_id)
  )
- SELECT name,mine,place::int AS rank,xp,reviews,correct,goals,above FROM ranked
+ SELECT name,mine,place::int AS rank,xp,reviews,correct,goals,bonus,above FROM ranked
  WHERE place<=10 OR mine ORDER BY place`;
     const mine = rows.find((r) => r.mine);
     return {
