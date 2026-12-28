@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { learningDashboard } from './dashboard.response.js';
+export const titleChoiceSchema = z.strictObject({
+  tier: z.number().int().min(1).max(6).nullable(),
+});
+export type TitleChoiceDto = z.infer<typeof titleChoiceSchema>;
 export const goalSchema = z.strictObject({
   minutes: z.union([
     z.literal(15),
@@ -43,6 +47,7 @@ export const studentHome = learningDashboard.extend({
 
 const count = z.number().int().nonnegative();
 export const learningProfile = studentHome.extend({
+  selectedTier: titleChoiceSchema.shape.tier,
   level: z.number().int().positive(),
   titles: z.array(z.object({
     name: z.string(), level: z.number().int().positive(),

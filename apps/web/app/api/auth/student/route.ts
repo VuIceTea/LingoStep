@@ -83,6 +83,7 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id/note',
     'test-attempts/:id/answers/:id',
     'me/dashboard/goal',
+    'me/dashboard/title',
     'courses/:id/lessons/:id/view',
     'courses/:id/lessons/:id/complete',
   ],

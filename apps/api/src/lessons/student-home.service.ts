@@ -1,5 +1,5 @@
-import { learnerLevel, titleCollection } from '../flashcards/level.service.js';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { learnerLevel, titleCollection, titleAt } from '../flashcards/level.service.js';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EnrollmentsService } from '../enrollments/enrollments.service.js';
 import { DashboardService } from './dashboard.service.js';
@@ -75,6 +75,23 @@ export class StudentHomeService {
  ON CONFLICT(user_id,day) DO UPDATE SET minutes=study_days.minutes+1,last_tick=now()
  WHERE study_days.last_tick<=now()-interval '59 seconds'`;
   }
+  chooseTitle(userId: string, tier: number | null) {
+    return this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id=${userId}::uuid FOR NO KEY UPDATE`;
+      const { level } = await learnerLevel(tx, userId);
+      const title = titleAt(level, tier);
+      if (tier !== null && title.tier !== tier) {
+        throw new BadRequestException('Bạn chưa mở khóa danh hiệu này.');
+      }
+      await tx.user.update({
+        where: { id: userId },
+        data: { selected_title_tier: tier },
+        select: { id: true },
+      });
+      return { title, selectedTier: tier };
+    });
+  }
+
   async profile(user_id: string) {
     const now = new Date();
     const today = localDay(now);
@@ -112,6 +129,7 @@ export class StudentHomeService {
       ...home,
       level: progress.level,
       title: progress.title,
+      selectedTier: progress.selectedTier,
       titles: titleCollection(progress.level),
       joined: localDay(user.created_at),
       attempts,

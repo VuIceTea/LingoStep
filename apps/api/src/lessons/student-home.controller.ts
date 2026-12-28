@@ -11,6 +11,8 @@ import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import {
   goalSchema,
+  titleChoiceSchema,
+  type TitleChoiceDto,
   minuteSchema,
   studentHome,
   learningProfile,
@@ -37,6 +39,15 @@ export class StudentHomeController {
   read(@CurrentUser() u: CurrentAccount) {
     return this.home.read(u.id);
   }
+  @Put('title')
+  @ApiOperation({ summary: 'Chọn danh hiệu đã mở khóa, gửi tier null để chọn tự động' })
+  chooseTitle(
+    @CurrentUser() user: CurrentAccount,
+    @Body({ schema: titleChoiceSchema }) dto: TitleChoiceDto,
+  ) {
+    return this.home.chooseTitle(user.id, dto.tier);
+  }
+
   @Put('goal')
   @ApiOperation({ summary: 'Đặt mục tiêu số phút học mỗi ngày' })
   goal(

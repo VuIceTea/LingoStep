@@ -21,6 +21,7 @@ import { TitleBadge, type LearnerTitle } from '../student/learner-title';
 type Profile = HomeData & {
   level: number;
   title: LearnerTitle;
+  selectedTier: number | null;
   titles: (Pick<LearnerTitle, 'tier' | 'name'> & { level: number; unlocked: boolean })[];
   joined: string;
   attempts: number;
@@ -267,6 +268,25 @@ export default function ProfileView() {
       window.removeEventListener('titles-changed', refresh);
     };
   }, [load]);
+  const [savingTitle, setSavingTitle] = useState(false);
+  const [titleMessage, setTitleMessage] = useState('');
+  async function chooseTitle(tier: number | null) {
+    if (savingTitle) return;
+    setSavingTitle(true);
+    setTitleMessage('');
+    try {
+      const result = await request<Pick<Profile, 'title' | 'selectedTier'>>(
+        'me/dashboard/title', 'PUT', { tier },
+      );
+      sequence.current++;
+      setData(previous => previous && { ...previous, ...result });
+      setTitleMessage(tier === null ? 'Đã bật tự động chọn danh hiệu.' : 'Đã chọn ' + result.title.name + '.');
+    } catch (e) {
+      setTitleMessage(e instanceof Error ? e.message : 'Không lưu được danh hiệu.');
+    } finally {
+      setSavingTitle(false);
+    }
+  }
   const hasTitles = !!data?.titles;
   useEffect(() => {
     if (hasTitles && location.hash === '#titles') {
@@ -383,13 +403,30 @@ export default function ProfileView() {
             </div>
             {data.titles && <section id="titles" className="box">
               <h2>Bộ sưu tập danh hiệu · {data.titles.filter(t => t.unlocked).length}/{data.titles.length}</h2>
+              <div className="mode41">
+                <span>{data.selectedTier == null
+                  ? 'Tự động dùng danh hiệu cao nhất. Chọn một danh hiệu để giữ khi lên cấp.'
+                  : 'Danh hiệu đã chọn sẽ hiển thị trên hồ sơ và bảng xếp hạng.'}</span>
+                {data.selectedTier != null && (
+                  <button type="button" disabled={savingTitle} onClick={() => chooseTitle(null)}>
+                    Dùng danh hiệu cao nhất
+                  </button>
+                )}
+              </div>
+              <div role="status">{savingTitle ? 'Đang lưu…' : titleMessage}</div>
               <div className="collection40">
                 {data.titles.map(t => (
                   <div key={t.tier} className={t.unlocked ? 'earned40' : 'locked40'}>
                     <TitleBadge title={t} />
                     <b>Cấp {t.level}</b>
-                    <span>{t.tier === data.title.tier ? 'Đang sử dụng' : t.unlocked
-                      ? '✓ Đã mở khóa' : 'Còn ' + (t.level - data.level) + ' cấp'}</span>
+                    {t.tier === data.title.tier && <span>✓ Đang sử dụng</span>}
+                    {!t.unlocked ? <span>Còn {t.level - data.level} cấp</span>
+                      : t.tier !== data.selectedTier && (
+                        <button type="button" disabled={savingTitle}
+                          aria-label={'Chọn danh hiệu ' + t.name} onClick={() => chooseTitle(t.tier)}>
+                          {t.tier === data.title.tier ? 'Giữ danh hiệu' : 'Sử dụng'}
+                        </button>
+                      )}
                   </div>
                 ))}
               </div>

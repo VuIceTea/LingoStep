@@ -10,9 +10,10 @@ const titles = [
   { level: 20, name: 'Huyền thoại' },
 ];
 
-export function titleAt(level: number) {
+export function titleAt(level: number, selected?: number | null) {
   const next = titles.findIndex(t => t.level > level);
-  const tier = next < 0 ? titles.length : next;
+  const highest = next < 0 ? titles.length : next;
+  const tier = selected && selected > 0 && selected <= highest ? selected : highest;
   return { tier, name: titles[tier - 1].name, next: titles[next] ?? null };
 }
 
@@ -56,17 +57,18 @@ export async function learnerLevel(
   today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
 ) {
   const [row] = await tx.$queryRaw<{
-    xp: number; bonus: number; reviews: number; correct: number; rd: number; cd: number;
+    selected: number | null; xp: number; bonus: number; reviews: number; correct: number; rd: number; cd: number;
   }[]>`
     ${scoredDays(today, userId)}
-    SELECT coalesce(sum(xp),0)::int AS xp, coalesce(sum(bonus),0)::int AS bonus,
+    SELECT (SELECT selected_title_tier FROM users WHERE id=${userId}::uuid) AS selected,
+      coalesce(sum(xp),0)::int AS xp, coalesce(sum(bonus),0)::int AS bonus,
       coalesce(max(reviews) FILTER (WHERE day=${today}::date),0)::int AS reviews,
       coalesce(max(correct) FILTER (WHERE day=${today}::date),0)::int AS correct,
       coalesce(max(rd) FILTER (WHERE day>=date_trunc('week',${today}::date::timestamp)),0)::int AS rd,
       coalesce(max(cd) FILTER (WHERE day>=date_trunc('week',${today}::date::timestamp)),0)::int AS cd
     FROM points`;
   const progress = levelAt(row.xp);
-  return { ...progress, title: titleAt(progress.level), bonus: row.bonus, quests: quests(row.reviews, row.correct, row.rd, row.cd) };
+  return { ...progress, selectedTier: row.selected ?? null, title: titleAt(progress.level, row.selected), bonus: row.bonus, quests: quests(row.reviews, row.correct, row.rd, row.cd) };
 }
 
 export async function startLevelCheck(tx: Prisma.TransactionClient, userId: string) {

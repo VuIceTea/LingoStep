@@ -1,3 +1,4 @@
+import { titleChoiceSchema } from './dto/student-home.dto.js';
 import { it, expect, vi } from 'vitest';
 import {
   studySeries,
@@ -56,4 +57,24 @@ it('scopes submitted tests, reviewed cards and non-revoked credentials to the cu
       status: { in: ['pending_anchor', 'anchored'] },
     },
   });
+});
+
+it.each([0, 7, 1.5, '1', undefined])('rejects malformed title tier %s', tier => {
+  expect(titleChoiceSchema.safeParse({ tier }).success).toBe(false);
+});
+
+it('allows pinning an earned title and returning to automatic selection', async () => {
+  const update = vi.fn();
+  const tx = { user: { update }, $queryRaw: vi.fn().mockResolvedValue([{ xp: 300 }]) };
+  const db = { $transaction: (fn: (t: typeof tx) => unknown) => fn(tx) };
+  const home = new StudentHomeService(db as unknown as PrismaService, {} as never, {} as never);
+  await expect(home.chooseTitle('me', 3)).rejects.toThrow('chưa mở khóa');
+  expect(update).not.toHaveBeenCalled();
+  expect(await home.chooseTitle('me', 1)).toMatchObject({
+    selectedTier: 1, title: { tier: 1, next: { level: 5 } },
+  });
+  expect(update).toHaveBeenCalledWith(expect.objectContaining({
+    where: { id: 'me' }, data: { selected_title_tier: 1 },
+  }));
+  expect(await home.chooseTitle('me', null)).toMatchObject({ selectedTier: null, title: { tier: 2 } });
 });

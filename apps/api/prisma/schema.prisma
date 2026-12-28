@@ -45,6 +45,7 @@ model StudyDay {
 }
 
 model User {
+  selected_title_tier Int? @db.SmallInt
   flashcardBadges FlashcardBadge[]
   flashcardGoals FlashcardGoal[]
   flashcardDays FlashcardActivity[]
