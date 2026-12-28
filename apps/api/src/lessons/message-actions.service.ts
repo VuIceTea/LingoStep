@@ -25,32 +25,35 @@ export class MessageActionsService {
       if (!row) throw new NotFoundException();
       const own = row.sender_id === me;
       if (input.action === 'recall' && !own) throw new NotFoundException();
-      if (input.action === 'react') {
+      if (input.action === 'react' || input.action === 'pin') {
         await this.messages.peer(tx, me, peer);
         await this.messages.peer(tx, peer, me);
       }
       const data =
-        input.action === 'hide'
-          ? own
-            ? { sender_hidden: true }
-            : { recipient_hidden: true }
-          : input.action === 'react'
+        input.action === 'pin'
+          ? { pinned_at: input.active ? new Date() : null }
+          : input.action === 'hide'
             ? own
-              ? { sender_reaction: input.emoji }
-              : { recipient_reaction: input.emoji }
-            : {
-                recalled_at: new Date(),
-                body: null,
-                lesson_id: null,
-                reply_id: null,
-                file_key: null,
-                file_name: null,
-                file_type: null,
-                file_size: null,
-                duration_ms: null,
-                sender_reaction: null,
-                recipient_reaction: null,
-              };
+              ? { sender_hidden: true }
+              : { recipient_hidden: true }
+            : input.action === 'react'
+              ? own
+                ? { sender_reaction: input.emoji }
+                : { recipient_reaction: input.emoji }
+              : {
+                  pinned_at: null,
+                  recalled_at: new Date(),
+                  body: null,
+                  lesson_id: null,
+                  reply_id: null,
+                  file_key: null,
+                  file_name: null,
+                  file_type: null,
+                  file_size: null,
+                  duration_ms: null,
+                  sender_reaction: null,
+                  recipient_reaction: null,
+                };
       const updated = await tx.directMessage.updateMany({ where, data });
       if (!updated.count) throw new NotFoundException();
       if (input.action === 'hide')

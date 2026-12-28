@@ -4,6 +4,7 @@ import { request } from '../student/client';
 import { icon } from './icons';
 import { useTyping } from './use-typing';
 import { Attachment, UploadTools, type ChatFile } from './attachments';
+import { ChatLibrary, type Category } from './chat-library';
 import { MessageActions } from './message-actions';
 import './messages.css';
 
@@ -30,6 +31,7 @@ type Lesson = {
   course: { title: string };
 };
 type Message = {
+  pinned: boolean;
   reply: { id: string; own: boolean; text: string | null } | null;
   mine: string | null;
   theirs: string | null;
@@ -44,6 +46,7 @@ type Message = {
 };
 type History = { more: boolean; items: Message[] };
 type Room = History & {
+  pin: { id: string; label: string } | null;
   canSend: boolean;
   sharing: boolean;
   peer: Peer;
@@ -103,6 +106,7 @@ export default function Messages() {
     [busy, sending] = useState(false),
     [error, warn] = useState(''),
     [revision, refresh] = useState(0),
+    [library, browse] = useState<Category>(),
     [modal, open] = useState(''),
     [term, find] = useState(''),
     [people, results] = useState<Peer[]>(),
@@ -116,7 +120,19 @@ export default function Messages() {
   const active = room?.peer.id === id ? room : undefined,
     peer = active?.peer;
   const reply = active?.items.find((m) => m.id === replyId && !m.recalled);
-  const loaded = useRef(0);
+  const target = useRef(''),
+    loaded = useRef(0);
+  function libraryTab(tab: Category) {
+    open('');
+    browse(tab);
+  }
+  function jump(mid: string) {
+    browse(undefined);
+    target.current = mid;
+    stick.current = false;
+    warn('');
+    sync();
+  }
   useLayoutEffect(() => {
     loaded.current = active?.items.length || 0;
   }, [active]);
@@ -134,6 +150,8 @@ export default function Messages() {
   function choose(next: string) {
     if (next === id && !room) sync();
     if (next !== id) {
+      target.current = '';
+      browse(undefined);
       replyTo('');
       show(undefined);
       select(next);
@@ -180,7 +198,13 @@ export default function Messages() {
       request<Room>(url + '/' + id)
         .then(async (r) => {
           // Revalidate earlier pages too, including removed messages and reply excerpts.
-          while (live && r.more && r.items.length < loaded.current) {
+          while (
+            live &&
+            r.more &&
+            (r.items.length < loaded.current ||
+              (target.current &&
+                BigInt(r.items[0].id) > BigInt(target.current)))
+          ) {
             const page = await request<History>(
               url + '/' + id + '?before=' + r.items[0].id,
             );
@@ -204,6 +228,25 @@ export default function Messages() {
   useLayoutEffect(() => {
     const el = stream.current;
     if (!el || !active) return;
+    if (target.current) {
+      const row = el.querySelector<HTMLElement>(
+        '[data-mid="' + target.current + '"]',
+      );
+      target.current = '';
+      if (!row) warn('Tin nhắn không còn khả dụng.');
+      else {
+        el.scrollTop +=
+          row.getBoundingClientRect().top -
+          el.getBoundingClientRect().top -
+          el.clientHeight / 2 +
+          row.clientHeight / 2;
+        row.animate(
+          [{ backgroundColor: '#ffedb5' }, { backgroundColor: 'transparent' }],
+          { duration: 2200 },
+        );
+      }
+      return;
+    }
     if (height.current) {
       el.scrollTop += el.scrollHeight - height.current;
       height.current = 0;
@@ -377,7 +420,19 @@ export default function Messages() {
               ).join(', ') || 'Chưa có khóa học chung'}
         </div>
       </div>
-      <h3>Đã chia sẻ</h3>
+      <h3>Kho trò chuyện</h3>
+      <div className="links53">
+        <button onClick={() => libraryTab('pins')}>
+          {icon('pin')}Tin đã ghim
+        </button>
+        <button onClick={() => libraryTab('images')}>
+          {icon('gallery')}Ảnh đã chia sẻ
+        </button>
+        <button onClick={() => libraryTab('files')}>
+          {icon('clip')}Tệp và âm thanh
+        </button>
+      </div>
+      <h3>Bài học đã chia sẻ</h3>
       {shared.length ? (
         shared.map(lessonLink)
       ) : (
@@ -522,6 +577,13 @@ export default function Messages() {
                 </div>
                 <button
                   className="round"
+                  title="Tìm trong cuộc trò chuyện"
+                  onClick={() => libraryTab('search')}
+                >
+                  {icon('search', 19)}
+                </button>
+                <button
+                  className="round"
                   title="Thông tin"
                   onClick={() =>
                     innerWidth > 1090 ? toggle(!hide) : open('info')
@@ -530,6 +592,28 @@ export default function Messages() {
                   {icon('info', 20)}
                 </button>
               </div>
+              {active.pin && (
+                <div className="pinned53">
+                  <button onClick={() => jump(active.pin!.id)}>
+                    {icon('pin')}
+                    <span className="clip">{active.pin.label}</span>
+                  </button>
+                  <button onClick={() => libraryTab('pins')}>
+                    Tin đã ghim {icon('right', 13)}
+                  </button>
+                </div>
+              )}
+              {library && (
+                <ChatLibrary
+                  key={id}
+                  peer={peer}
+                  tab={library}
+                  close={() => browse(undefined)}
+                  jump={jump}
+                  revision={revision}
+                  sync={sync}
+                />
+              )}
               <div
                 className="stream"
                 ref={stream}
@@ -551,7 +635,7 @@ export default function Messages() {
                 {active.items.map((m, i) => {
                   const lesson = active.lessons.find((l) => l.id === m.lesson);
                   return (
-                    <div key={m.id}>
+                    <div data-mid={m.id} key={m.id}>
                       {(!i || day(active.items[i - 1].at) !== day(m.at)) && (
                         <span className="day">
                           {day(m.at) === day(new Date().toISOString())

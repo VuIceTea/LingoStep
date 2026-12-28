@@ -15,6 +15,8 @@ import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import {
+  libraryQuery,
+  type LibraryQuery,
   typingSchema,
   type TypingInput,
   sendSchema,
@@ -37,8 +39,20 @@ export class MessagesController {
     private readonly service: MessagesService,
     private readonly actions: MessageActionsService,
   ) {}
+  @Get(':id/library')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Tìm tin nhắn, tin ghim và tệp đã chia sẻ' })
+  library(
+    @CurrentUser() me: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query({ schema: libraryQuery }) query: LibraryQuery,
+  ) {
+    return this.service.library(me.id, id.toLowerCase(), query);
+  }
   @Put(':id/action')
-  @ApiOperation({ summary: 'Thả cảm xúc, thu hồi hoặc xóa tin nhắn phía tôi' })
+  @ApiOperation({
+    summary: 'Ghim, thả cảm xúc, thu hồi hoặc xóa tin nhắn phía tôi',
+  })
   action(
     @CurrentUser() me: CurrentAccount,
     @Param('id', ParseUUIDPipe) id: string,

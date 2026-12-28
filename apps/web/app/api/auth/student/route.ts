@@ -129,11 +129,12 @@ export async function POST(req: NextRequest) {
   )
     return json({}, 400);
   const key = path.replace(
-    /\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}(?=\/|$)/gi,
+    /\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}(?=\/|\?|$)/gi,
     '/:id',
   );
   if (
     !routes[method].includes(key) &&
+    !(method === 'GET' && /^me\/messages\/:id\/library\?kind=(search|pins|images|files|audio)&page=[1-9]\d{0,4}&q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}$/.test(key)) &&
     !(method === 'GET' && /^me\/messages\/:id\?before=[1-9]\d{0,18}$/.test(key)) &&
     !(method === 'GET' && /^me\/follows\/discover\?q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}&level=[0-4]&tier=[0-6]&follow=[0-2]&sort=[0-4]&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^me\/feed\/comments\?owner=[a-f0-9-]{36}&key=(badge|level|course|cards|tests|xp):[a-z0-9-]{1,80}&page=[1-9][0-9]{0,4}$/.test(path)) &&

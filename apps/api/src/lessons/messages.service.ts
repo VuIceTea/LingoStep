@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { NotificationLiveService } from '../notifications/notification-live.service.js';
-import type { SendInput } from './dto/messages.dto.js';
+import type { LibraryQuery, SendInput } from './dto/messages.dto.js';
 import { learnerLevel } from '../flashcards/level.service.js';
 
 function shared(me: string, peer: string) {
@@ -126,6 +126,62 @@ export class MessagesService {
     if (!peer) throw new NotFoundException();
     return peer;
   }
+  async library(me: string, id: string, { kind, page, q }: LibraryQuery) {
+    await this.peer(this.db, me, id);
+    const filter = {
+      pins: Prisma.sql`pinned_at IS NOT NULL`,
+      images: Prisma.sql`file_type LIKE 'image/%'`,
+      audio: Prisma.sql`file_type LIKE 'audio/%'`,
+      files: Prisma.sql`file_key IS NOT NULL AND file_type NOT LIKE 'image/%' AND file_type NOT LIKE 'audio/%'`,
+      search: Prisma.sql`(body IS NOT NULL OR file_name IS NOT NULL)`,
+    }[kind];
+    const order =
+      kind === 'pins'
+        ? Prisma.sql`pinned_at DESC,m.id DESC`
+        : Prisma.sql`m.id DESC`;
+    const keyword = q
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replaceAll('đ', 'd');
+    const match = keyword
+      ? Prisma.sql`AND strpos(lower(translate(regexp_replace(normalize(coalesce(body,file_name,''), NFD),'[\u0300-\u036f]','','g'),'Đđ','Dd')),${keyword})>0`
+      : Prisma.empty;
+    const rows = await this.db.$queryRaw<
+      {
+        id: string;
+        own: boolean;
+        body: string | null;
+        name: string | null;
+        type: string | null;
+        size: number | null;
+        duration: number | null;
+        at: Date;
+        pinned: boolean;
+      }[]
+    >`
+     SELECT id::text AS id,sender_id=${me}::uuid AS own,body,file_name AS name,file_type AS type,file_size AS size,duration_ms AS duration,created_at AS at,pinned_at IS NOT NULL AS pinned
+     FROM direct_messages m
+     WHERE ((sender_id=${me}::uuid AND recipient_id=${id}::uuid AND NOT sender_hidden)
+        OR (sender_id=${id}::uuid AND recipient_id=${me}::uuid AND NOT recipient_hidden))
+        AND recalled_at IS NULL AND ${filter} ${match}
+     ORDER BY ${order} LIMIT 13 OFFSET ${(page - 1) * 12}`;
+    return {
+      more: rows.length > 12,
+      items: rows
+        .slice(0, 12)
+        .map((r) => ({
+          id: r.id,
+          own: r.own,
+          body: r.body,
+          pinned: r.pinned,
+          at: r.at,
+          file: r.name
+            ? { name: r.name, type: r.type, size: r.size, duration: r.duration }
+            : null,
+        })),
+    };
+  }
   async history(me: string, id: string, before?: string) {
     const p = await this.peer(this.db, me, id);
     const messages = await this.db.directMessage.findMany({
@@ -157,6 +213,7 @@ export class MessagesService {
       .map((m) => ({
         id: String(m.id),
         own: m.sender_id === me,
+        pinned: !!m.pinned_at,
         recalled: !!m.recalled_at,
         mine: m.sender_id === me ? m.sender_reaction : m.recipient_reaction,
         theirs: m.sender_id === me ? m.recipient_reaction : m.sender_reaction,
@@ -196,6 +253,15 @@ export class MessagesService {
         read: !!m.read_at,
       }));
     if (before) return { items, more: messages.length > 50 };
+    const latestPin = await this.db.directMessage.findFirst({
+      where: {
+        OR: visiblePair(me, id),
+        recalled_at: null,
+        pinned_at: { not: null },
+      },
+      orderBy: [{ pinned_at: 'desc' }, { id: 'desc' }],
+      select: { id: true, body: true, file_name: true, lesson_id: true },
+    });
     const viewer = await this.db.user.findUniqueOrThrow({
       where: { id: me },
       select: {
@@ -220,6 +286,16 @@ export class MessagesService {
       : [];
     const level = p.share_title ? await learnerLevel(this.db, id) : null;
     return {
+      pin: latestPin
+        ? {
+            id: String(latestPin.id),
+            label: (
+              latestPin.body ??
+              latestPin.file_name ??
+              (latestPin.lesson_id ? 'Bài học' : 'Không còn khả dụng')
+            ).slice(0, 100),
+          }
+        : null,
       items,
       more: messages.length > 50,
       lessons,

@@ -9,6 +9,7 @@ type Item = {
   theirs: string | null;
   own: boolean;
   recalled: boolean;
+  pinned: boolean;
 };
 const reactions = ['👍', '❤️', '😂', '😮', '😢', '👏'];
 export function MessageActions({
@@ -33,13 +34,17 @@ export function MessageActions({
     set(kind);
     ref.current?.showModal();
   }
-  async function apply(action: 'react' | 'recall' | 'hide', emoji?: string) {
+  async function apply(
+    action: 'pin' | 'react' | 'recall' | 'hide',
+    emoji?: string,
+  ) {
     if (busy) return;
     wait(true);
     try {
       await request('me/messages/' + peer.id + '/action', 'PUT', {
         action,
         id: m.id,
+        active: action === 'pin' ? !m.pinned : undefined,
         emoji:
           action === 'react' ? (emoji === m.mine ? null : emoji) : undefined,
       });
@@ -57,6 +62,15 @@ export function MessageActions({
     <>
       {!m.recalled && (
         <>
+          <button
+            className="tool52 pin53"
+            disabled={busy}
+            title={m.pinned ? 'Bỏ ghim' : 'Ghim tin nhắn'}
+            aria-pressed={m.pinned}
+            onClick={() => apply('pin')}
+          >
+            {icon('pin', 16)}
+          </button>
           {(m.mine || m.theirs) && (
             <button
               className="react52"

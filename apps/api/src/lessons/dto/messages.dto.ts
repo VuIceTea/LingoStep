@@ -32,7 +32,20 @@ export const actionSchema = z.discriminatedUnion('action', [
     action: z.literal('react'),
     emoji: z.enum(['👍', '❤️', '😂', '😮', '😢', '👏']).nullable(),
   }),
+  z.strictObject({ id: cursor, action: z.literal('pin'), active: z.boolean() }),
   z.strictObject({ id: cursor, action: z.literal('recall') }),
   z.strictObject({ id: cursor, action: z.literal('hide') }),
 ]);
 export type MessageAction = z.infer<typeof actionSchema>;
+
+export const libraryQuery = z.strictObject({
+  kind: z.enum(['search', 'pins', 'images', 'files', 'audio']),
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .regex(/^[^\u0000]*$/)
+    .default(''),
+  page: z.coerce.number().int().min(1).max(99999).default(1),
+});
+export type LibraryQuery = z.infer<typeof libraryQuery>;

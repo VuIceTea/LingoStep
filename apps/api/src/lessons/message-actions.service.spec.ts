@@ -99,3 +99,31 @@ it('hides only for this recipient and preserves shared media', async () => {
   expect(removeFile).not.toHaveBeenCalled();
   expect(tx.$executeRaw).toHaveBeenCalledWith(expect.anything(), 'a');
 });
+
+it('pins and unpins a received message for both participants', async () => {
+  const { svc, tx } = setup('b');
+  for (const active of [true, false]) {
+    await svc.apply('a', 'b', { id: '1', action: 'pin', active });
+    expect(tx.directMessage.updateMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: { pinned_at: active ? expect.any(Date) : null },
+      }),
+    );
+    expect(tx.$executeRaw).toHaveBeenLastCalledWith(
+      expect.anything(),
+      'a',
+      'b',
+    );
+  }
+});
+it('rejects hidden or recalled targets and malformed pin requests', async () => {
+  const { svc, tx } = setup();
+  tx.directMessage.findFirst.mockResolvedValue(null);
+  await expect(
+    svc.apply('a', 'b', { id: '2', action: 'pin', active: true }),
+  ).rejects.toThrow(NotFoundException);
+  expect(tx.directMessage.updateMany).not.toHaveBeenCalled();
+  expect(
+    actionSchema.safeParse({ id: '2', action: 'pin', active: 'true' }).success,
+  ).toBe(false);
+});
