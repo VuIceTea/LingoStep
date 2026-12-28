@@ -27,6 +27,10 @@ type Page = { items: Notice[]; total: number };
 const tabs = ['Tất cả', 'Chưa đọc', 'Đã đọc'],
   sorts = ['Mới nhất', 'Cũ nhất'];
 const categories: Record<string, [string, string, string, string, string]> = {
+  learner_title: [
+    '#805007', '#fff0ce', 'M2 5l6 5 4-8 4 8 6-5-2 12H4zM5 21h14',
+    'Xem danh hiệu', '/learning-profile#titles',
+  ],
   flashcard_badge: [
     '#995100', '#fff0d0',
     'M5 4h14v5a7 7 0 0 1-14 0zM5 6H2q0 7 5 7m12-7h3q0 7-5 7M12 16v5m-5 0h10',

@@ -1,0 +1,24 @@
+#stats.board35 .historyLink38 { display: inline-block; margin-top: 8px; font-weight: 700; color: #006650; }
+#stats.board35 #xp-history { margin: 22px 0; scroll-margin-top: 110px; }
+#xp-history .heading38, #xp-history .dates38, #xp-history .pages38 {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+#xp-history .summary38 { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 32px; margin: 24px 0; }
+#xp-history .summary38 > div:first-child > b { font-size: 22px; color: #00705b; }
+#xp-history .graph38 { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; margin-top: 14px; }
+#xp-history .graph38 svg { grid-area: 1/2/3/3; width: 100%; height: 165px; overflow: visible; }
+#xp-history .graph38 small:last-child { align-self: end; }
+#xp-history h3 { margin: 0 0 14px; }
+#xp-history .source38 { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin: 14px 0; font-size: 14px; }
+#xp-history .source38 div { grid-column: 1/-1; height: 7px; background: #edf4f1; border-radius: 10px; }
+#xp-history .source38 i { display: block; height: 100%; border-radius: inherit; }
+#xp-history details { padding: 14px; background: #f4f8f6; margin: 8px 0; border-radius: 15px; }
+#xp-history summary { cursor: pointer; font-weight: 650; }
+#xp-history summary b { float: right; color: #00634e; }
+#xp-history summary:hover { color: #00634e; }
+#xp-history .pages38 { justify-content: center; margin-top: 14px; }
+#xp-history button:disabled { opacity: .55; cursor: default; }
+@media(max-width: 820px) {
+  #xp-history .summary38 { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  #xp-history .tabs35 { flex-wrap: wrap; }
+}

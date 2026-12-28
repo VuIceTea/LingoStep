@@ -1,7 +1,9 @@
+import { TitleBadge, type LearnerTitle } from '../student/learner-title';
+import { XpHistory } from './xp-history';
 import { useState, useEffect, type CSSProperties } from 'react';
 import { request } from '../student/client';
 import './leaderboard.css';
-type Player = { rank: number; name: string; xp: number; mine: boolean };
+type Player = { title: LearnerTitle; level: number; rank: number; name: string; xp: number; mine: boolean };
 type Quest = {
   kind: 'review' | 'practice';
   period: 'day' | 'week';
@@ -11,7 +13,7 @@ type Quest = {
   done: boolean;
 };
 type Board = {
-  progress: { quests: Quest[]; level: number; xp: number; earned: number; required: number; remaining: number };
+  progress: { title: LearnerTitle; quests: Quest[]; level: number; xp: number; earned: number; required: number; remaining: number };
   today: string;
   since: string | null;
   top: Player[];
@@ -91,12 +93,14 @@ export function Leaderboard() {
         <article className="level36">
           <strong>Cấp {progress.level}</strong>
           <div>
+            {progress.title && <TitleBadge title={progress.title} />}
             <div className="xp-summary">
               <b>{fmt(progress.xp)} XP tích lũy</b>
               <span>{fmt(progress.earned)} / {fmt(progress.required)} XP</span>
             </div>
             <progress aria-label="Tiến trình cấp độ" value={progress.earned} max={progress.required} />
             <small>Thêm {fmt(progress.remaining)} XP để lên cấp {progress.level + 1}</small>
+            <a className="historyLink38" href="#xp-history">Lịch sử XP ↓</a>
           </div>
         </article>
       )}
@@ -210,6 +214,7 @@ export function Leaderboard() {
                       {player.name}
                       {player.mine ? ' (Bạn)' : ''}
                     </b>
+                    {player.title && <TitleBadge title={player.title} />}
                     <strong>{fmt(player.xp)} XP</strong>
                     <div className="plinth">
                       <span>{player.rank}</span>
@@ -233,7 +238,10 @@ export function Leaderboard() {
                 <span>{player.rank}</span>
                 <span className="row" style={{ justifyContent: 'flex-start' }}>
                   <Avatar player={player} />
-                  {player.name}
+                  <span className="name39">
+                    {player.name}
+                    {player.title && <TitleBadge title={player.title} />}
+                  </span>
                   {player.mine && <i className="badge35">Bạn</i>}
                 </span>
                 <span>{fmt(player.xp)} XP</span>
@@ -309,6 +317,7 @@ export function Leaderboard() {
           </aside>
         </div>
       )}
+      <XpHistory />
       <div className="row foot35">
         <small>Giờ Việt Nam</small>
         <a href="/flashcards/achievements">Thành tích và huy hiệu →</a>

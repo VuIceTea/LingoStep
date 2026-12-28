@@ -17,6 +17,13 @@ import { boardQuery, type BoardQuery } from './dto/leaderboard.dto.js';
 @Controller('flashcards/leaderboard')
 export class LeaderboardController {
   constructor(private readonly board: LeaderboardService) {}
+  @Get('history')
+  @ApiOperation({ summary: 'Lịch sử XP cá nhân theo ngày và nguồn điểm' })
+  @Header('Cache-Control', 'private, no-store')
+  history(@CurrentUser() user: CurrentAccount) {
+    return this.board.history(user.id);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Bảng xếp hạng XP Flashcard' })
   @ApiQuery({ name: 'period', enum: ['week', 'month', 'all'], required: false })

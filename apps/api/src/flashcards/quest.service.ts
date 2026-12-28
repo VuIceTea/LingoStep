@@ -36,7 +36,10 @@ export function scoredDays(today: string, userId?: string, since?: string | null
         (reviews>=${daily})::int * (${dayXP} + (rd=${weekly})::int * ${weekXP}) +
         (correct>=${daily})::int * (${dayXP} + (cd=${weekly})::int * ${weekXP}) AS bonus
       FROM running
+    ), contributions AS (
+      SELECT *, 2*reviews AS review_xp, 3*correct AS practice_xp, 10*goal AS goal_xp
+      FROM scored
     ), points AS (
-      SELECT *, 2*reviews+3*correct+10*goal+bonus AS xp FROM scored
+      SELECT *, review_xp+practice_xp+goal_xp+bonus AS xp FROM contributions
     )`;
 }
