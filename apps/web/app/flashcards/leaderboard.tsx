@@ -3,7 +3,7 @@ import { XpHistory } from './xp-history';
 import { useState, useEffect, type CSSProperties } from 'react';
 import { request } from '../student/client';
 import './leaderboard.css';
-type Player = { title: LearnerTitle; level: number; rank: number; name: string; xp: number; mine: boolean };
+type Player = { profile?: string | null; title?: LearnerTitle; level?: number; rank: number; name: string; xp: number; mine: boolean };
 type Quest = {
   kind: 'review' | 'practice';
   period: 'day' | 'week';
@@ -41,6 +41,9 @@ const tiers = [
   '#abc0d5,#657d99,#edf4ff,#d3e2f5,87px',
   '#ec9b69,#aa5023,#fff0df,#f9d0b0,65px',
 ];
+function PlayerName({ player }: { player: Player }) {
+  return player.profile ? <a className="profile42" href={'/learning-profile/' + player.profile}>{player.name}</a> : <>{player.name}</>;
+}
 function Avatar({ player }: { player: Player }) {
   const [background, color] = colors[(player.rank - 1) % colors.length];
   const letters = player.name
@@ -211,7 +214,7 @@ export function Leaderboard() {
                     )}
                     <Avatar player={player} />
                     <b>
-                      {player.name}
+                      <PlayerName player={player} />
                       {player.mine ? ' (Bạn)' : ''}
                     </b>
                     {player.title && <TitleBadge title={player.title} />}
@@ -239,7 +242,7 @@ export function Leaderboard() {
                 <span className="row" style={{ justifyContent: 'flex-start' }}>
                   <Avatar player={player} />
                   <span className="name39">
-                    {player.name}
+                    <PlayerName player={player} />
                     {player.title && <TitleBadge title={player.title} />}
                   </span>
                   {player.mine && <i className="badge35">Bạn</i>}

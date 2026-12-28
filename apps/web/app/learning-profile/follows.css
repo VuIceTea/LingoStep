@@ -1,0 +1,29 @@
+#study23 #followers { margin-top:22px; scroll-margin-top:110px; }
+#followers h2 { font-size:21px; margin:0; }
+#followers .head43, #followers .tabs43, #followers .person43 {
+  display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+}
+#followers .head43 { justify-content:space-between; }
+#followers .tabs43 { justify-content:center; gap:7px; }
+#followers .people43 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr)); gap:14px; margin:18px 0; }
+#followers .person43 { background:#f5f9f7; border-radius:20px; padding:15px; }
+#followers .person43 > b, #followers .person43 img {
+  width:46px; height:46px; border-radius:50%; object-fit:cover; display:grid; place-items:center; background:#d8f5e9; color:#00614a;
+}
+#followers .name43 { flex:1 1 105px; font-weight:700; overflow-wrap:anywhere; }
+#followers a { color:#006852; font-weight:700; }
+#followers small, #study23 .followAction43 small { display:block; font-weight:400; font-size:13px; color:#516b64; }
+#study23 #followers button, #study23 #public42 .follow43 {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; font:inherit; font-weight:650; font-size:14px;
+  padding:11px 16px; border:none; border-radius:26px; background:#e4f3ed; color:#005843; cursor:pointer;
+}
+#study23 #followers .tabs43 button[aria-pressed=true],
+#study23 #followers .follow43[aria-pressed=false], #study23 #public42 .follow43[aria-pressed=false] { background:#007f64; color:white; }
+#study23 #identity23 .followAction43 { margin-top:14px; }
+#study23 #followers button:is(:hover,:focus-visible):enabled, #study23 #public42 .follow43:is(:hover,:focus-visible):enabled { background:#004d3c; color:white; }
+#study23 #followers button:disabled { opacity:.55; cursor:default; }
+@media(max-width:520px){
+  #study23 #followers { padding:16px; }
+  #study23 #followers button { font-size:12px; padding:11px 10px; }
+  #followers .person43 { gap:9px; }
+}

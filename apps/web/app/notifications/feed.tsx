@@ -27,6 +27,10 @@ type Page = { items: Notice[]; total: number };
 const tabs = ['Tất cả', 'Chưa đọc', 'Đã đọc'],
   sorts = ['Mới nhất', 'Cũ nhất'];
 const categories: Record<string, [string, string, string, string, string]> = {
+  learner_follow: [
+    '#006a54', '#dbf6ec', 'M15 21v-2a6 6 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 8v6m-3-3h6',
+    'Xem người theo dõi', '/learning-profile#followers',
+  ],
   learner_title: [
     '#805007', '#fff0ce', 'M2 5l6 5 4-8 4 8 6-5-2 12H4zM5 21h14',
     'Xem danh hiệu', '/learning-profile#titles',

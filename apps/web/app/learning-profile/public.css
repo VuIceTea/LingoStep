@@ -1,0 +1,30 @@
+#study23 #public42 .welcome,.actions42 { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px }
+#public42 .actions42 { margin-top:22px; color:#506e66 }
+#public42 .actions42 a { color:#006951; font-weight:650 }
+#public42 h2 { margin:0; font-size:21px }
+#public42 #identity23 h2 { margin:6px 0; font-size:clamp(21px,3vw,34px) }
+#public42 .metric42 { background:white; border-radius:21px; box-shadow:0 5px 24px #103a2b0b; display:flex; align-items:center; padding:20px; gap:14px; flex-wrap:wrap }
+#public42 .features42 { display:grid; grid-template-columns:1.7fr 1fr; gap:20px; margin-top:22px }
+#public42 .features42 article:only-child { grid-column:1/-1 }
+#public42 .medals42 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; font-weight:650; text-align:center; font-size:14px }
+#public42 .medal33 { display:block; width:min(100%,98px); margin:20px auto 10px; filter:drop-shadow(0 5px 6px #133f351f) }
+#public42 .event42,#public42 .notice42 { display:flex; align-items:center; gap:13px; margin-top:16px; font-weight:650 }
+#public42 svg { flex:none }
+#public42 .event42 svg,#public42 .private42 svg { color:#008065 }
+#public42 small,#public42 .privacy42 p { display:block; font-size:13px; color:#526f69; font-weight:400; margin-top:4px }
+#study23 #public42 .private42 { padding:60px 20px; text-align:center }
+#public42 .private42 h2 { margin:14px 0 }
+#public42 .privacy42 { max-width:740px; margin:auto }
+#public42 .notice42 { background:#e2f8ef; padding:16px; border-radius:15px; font-size:14px; font-weight:500; margin:14px 0 }
+#public42 label { display:flex; gap:15px; align-items:center; justify-content:space-between; padding:13px 0; cursor:pointer; font-weight:600 }
+#public42 input[role=switch] { appearance:none; width:46px; height:26px; border-radius:30px; background:#748983; border:0; padding:3px; box-sizing:border-box; flex:none; cursor:pointer }
+#public42 input[role=switch]:before { content:''; display:block; width:20px; height:20px; border-radius:50%; background:white; transition:transform .2s }
+#public42 input[role=switch]:checked { background:#008064 }
+#public42 input[role=switch]:checked:before { transform:translateX(20px) }
+#public42 button { display:inline-flex; align-items:center; gap:7px; background:white; color:#006651; box-shadow:0 5px 22px #103a2b12; padding:12px 17px; border:none; border-radius:26px; font:inherit; font-weight:650; font-size:14px; cursor:pointer }
+#public42 button.save42 { background:#007d61; color:white }
+#public42 button:is(:hover,:focus-visible) { background:#005443; color:white }
+#public42 button:disabled { opacity:.65; cursor:wait }
+#public42 [role=status] { color:#006651; margin-bottom:14px }
+@media(max-width:900px){#public42 .features42 {grid-template-columns:1fr} #public42 .stats23 {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#public42 .medals42{grid-template-columns:1fr 1fr} #public42 .metric42{padding:14px;gap:8px} #public42 .metric42 b{font-size:19px} #public42 button{font-size:13px;padding:11px 13px}}
