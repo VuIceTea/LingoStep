@@ -16,8 +16,11 @@ import {
 } from '../student/client';
 import '../student/student.css';
 import './profile.css';
+import { TitleBadge, type LearnerTitle } from '../student/learner-title';
 
 type Profile = HomeData & {
+  level: number;
+  title: LearnerTitle;
   joined: string;
   attempts: number;
   reviewed_cards: number;
@@ -341,6 +344,14 @@ export default function ProfileView() {
                   <Icon name="cap" size={17} /> Học viên
                 </small>
                 <h2>{user.displayName}</h2>
+                {data.title && <>
+                  <TitleBadge title={data.title} level={data.level} />
+                  <a className="next39" href="/flashcards/leaderboard">
+                    {data.title.next
+                      ? 'Mở khóa ' + data.title.next.name + ' ở cấp ' + data.title.next.level
+                      : 'Đã đạt danh hiệu cao nhất'} →
+                  </a>
+                </>}
                 <p>
                   <Icon name="date" size={16} />
                   Tham gia từ tháng {Number(data.joined.slice(5, 7))}/

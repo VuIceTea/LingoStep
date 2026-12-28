@@ -21,6 +21,7 @@ it('rolls over at Vietnamese midnight', () => {
 it('scopes submitted tests, reviewed cards and non-revoked credentials to the current learner', async () => {
   const count = vi.fn().mockResolvedValue(0);
   const db = {
+    $queryRaw: vi.fn().mockResolvedValue([{ xp: 300, reviews: 0, correct: 0, rd: 0, cd: 0, bonus: 0 }]),
     user: {
       findUniqueOrThrow: vi
         .fn()
@@ -40,6 +41,7 @@ it('scopes submitted tests, reviewed cards and non-revoked credentials to the cu
   );
   vi.spyOn(service, 'read').mockResolvedValue({} as never);
   const profile = await service.profile('learner');
+  expect(profile).toMatchObject({ level: 3, title: { name: "Khám phá", tier: 2 } });
   expect(profile.activity.every((r) => r.minutes === 0)).toBe(true);
   expect(count).toHaveBeenCalledWith({
     where: { user_id: 'learner', submitted_at: { not: null } },

@@ -1,3 +1,4 @@
+import { learnerLevel } from '../flashcards/level.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EnrollmentsService } from '../enrollments/enrollments.service.js';
@@ -78,7 +79,7 @@ export class StudentHomeService {
     const now = new Date();
     const today = localDay(now);
     const start = new Date(Date.parse(today) - 29 * dayMs);
-    const [home, user, attempts, reviewed_cards, certificates] =
+    const [home, user, attempts, reviewed_cards, certificates, progress] =
       await Promise.all([
         this.read(user_id, now),
         this.db.user.findUniqueOrThrow({
@@ -104,10 +105,13 @@ export class StudentHomeService {
             status: { in: ['pending_anchor', 'anchored'] },
           },
         }),
+        learnerLevel(this.db, user_id, today),
       ]);
     const activity = studySeries(today, user.studyDays);
     return {
       ...home,
+      level: progress.level,
+      title: progress.title,
       joined: localDay(user.created_at),
       attempts,
       reviewed_cards,

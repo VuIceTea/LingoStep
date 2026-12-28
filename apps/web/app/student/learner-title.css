@@ -1,0 +1,30 @@
+span.title39 {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 40px;
+  padding: 5px 10px;
+  background: #e2f5ed;
+  color: #006046;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.3;
+  text-align: center;
+}
+.title39 svg { flex: none; }
+.title39[data-tier="2"] { background: #e2efff; color: #205797; }
+.title39[data-tier="3"] { background: #eee8ff; color: #6537a0; }
+.title39[data-tier="4"] { background: #ffe7ed; color: #96284d; }
+.title39[data-tier="5"] { background: #ffebd6; color: #8c4000; }
+.title39[data-tier="6"] { background: linear-gradient(115deg,#ffe293,#fff4c7); color: #754600; }
+#identity23 .next39 { display: block; margin: 8px 0; font-size: 13px; color: #005844; font-weight: 650; }
+#identity23 .next39:hover { text-decoration: underline; color: #003e30; background: #effff9; }
+#stats.board35 .name39 { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+#stats.board35 .level36 .title39 { margin-bottom: 6px; }
+@media(max-width: 650px) {
+  #stats.board35 .title39 { padding: 4px 6px; font-size: 11px; gap: 3px; }
+  #stats.board35 .person .title39 svg { display: none; }
+}

@@ -1,9 +1,10 @@
 import { scoredDays } from './quest.service.js';
-import { learnerLevel } from './level.service.js';
+import { learnerLevel, levelAt, titleAt } from './level.service.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { BoardQuery } from './dto/leaderboard.dto.js';
 type Row = {
+  lifetime: number;
   name: string;
   mine: boolean;
   rank: number;
@@ -40,10 +41,16 @@ export class LeaderboardService {
     if (period === 'month') start.setUTCDate(1);
     const since = period === 'all' ? null : start.toISOString().slice(0, 10);
     const rows = await this.db.$queryRaw<Row[]>`
- ${scoredDays(today, undefined, since)}, totals AS (
- SELECT user_id,sum(reviews)::int AS reviews,sum(correct)::int AS correct,
- sum(goal)::int AS goals,sum(bonus)::int AS bonus,sum(xp)::int AS xp
- FROM points WHERE (${since}::date IS NULL OR day>=${since}::date) GROUP BY user_id
+ ${scoredDays(today)}, scoped AS (
+ SELECT *, (${since}::date IS NULL OR day>=${since}::date) AS in_period FROM points
+ ), totals AS (
+ SELECT user_id, sum(xp)::int AS lifetime,
+ (sum(reviews) FILTER (WHERE in_period))::int AS reviews,
+ (sum(correct) FILTER (WHERE in_period))::int AS correct,
+ (sum(goal) FILTER (WHERE in_period))::int AS goals,
+ (sum(bonus) FILTER (WHERE in_period))::int AS bonus,
+ (sum(xp) FILTER (WHERE in_period))::int AS xp
+ FROM scoped GROUP BY user_id
  ), scores AS (
  SELECT t.*,u.display_name AS name,t.user_id=${userId}::uuid AS mine FROM totals t
  JOIN users u ON u.id=t.user_id AND u.status='active'
@@ -52,18 +59,22 @@ export class LeaderboardService {
  SELECT *,row_number() OVER w AS place,lag(xp) OVER w AS above
  FROM scores WHERE xp>0 WINDOW w AS (ORDER BY xp DESC,user_id)
  )
- SELECT name,mine,place::int AS rank,xp,reviews,correct,goals,bonus,above FROM ranked
+ SELECT lifetime,name,mine,place::int AS rank,xp,reviews,correct,goals,bonus,above FROM ranked
  WHERE place<=10 OR mine ORDER BY place`;
     const mine = rows.find((r) => r.mine);
+    const progress = await learnerLevel(this.db, userId, today);
     return {
-      progress: await learnerLevel(this.db, userId, today),
+      progress,
       period,
       since,
       today,
       top: rows
         .slice(0, 10)
-        .map(({ name, mine, rank, xp }) => ({ name, mine, rank, xp })),
-      mine: mine ?? null,
+        .map(({ name, mine, rank, xp, lifetime }) => {
+          const { level } = levelAt(lifetime);
+          return { name, mine, rank, xp, level, title: titleAt(level) };
+        }),
+      mine: mine ? { ...mine, level: progress.level, title: progress.title } : null,
     };
   }
 }

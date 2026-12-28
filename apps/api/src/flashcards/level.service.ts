@@ -1,6 +1,21 @@
 import { quests, scoredDays } from './quest.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
+const titles = [
+  { level: 1, name: 'Tân binh' },
+  { level: 3, name: 'Khám phá' },
+  { level: 5, name: 'Chinh phục' },
+  { level: 10, name: 'Tinh anh' },
+  { level: 15, name: 'Cao thủ' },
+  { level: 20, name: 'Huyền thoại' },
+];
+
+export function titleAt(level: number) {
+  const next = titles.findIndex(t => t.level > level);
+  const tier = next < 0 ? titles.length : next;
+  return { tier, name: titles[tier - 1].name, next: titles[next] ?? null };
+}
+
 // Each level costs 100 XP more than the previous one.
 export function levelAt(xp: number) {
   const level = Math.floor((1 + Math.sqrt(1 + 8 * xp / 100)) / 2);
@@ -24,7 +39,8 @@ export async function learnerLevel(
       coalesce(max(rd) FILTER (WHERE day>=date_trunc('week',${today}::date::timestamp)),0)::int AS rd,
       coalesce(max(cd) FILTER (WHERE day>=date_trunc('week',${today}::date::timestamp)),0)::int AS cd
     FROM points`;
-  return { ...levelAt(row.xp), bonus: row.bonus, quests: quests(row.reviews, row.correct, row.rd, row.cd) };
+  const progress = levelAt(row.xp);
+  return { ...progress, title: titleAt(progress.level), bonus: row.bonus, quests: quests(row.reviews, row.correct, row.rd, row.cd) };
 }
 
 export async function startLevelCheck(tx: Prisma.TransactionClient, userId: string) {
