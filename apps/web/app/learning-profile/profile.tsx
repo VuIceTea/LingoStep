@@ -21,6 +21,7 @@ import { TitleBadge, type LearnerTitle } from '../student/learner-title';
 type Profile = HomeData & {
   level: number;
   title: LearnerTitle;
+  titles: (Pick<LearnerTitle, 'tier' | 'name'> & { level: number; unlocked: boolean })[];
   joined: string;
   attempts: number;
   reviewed_cards: number;
@@ -253,6 +254,7 @@ export default function ProfileView() {
           return;
         }
         document.addEventListener('visibilitychange', refresh);
+        window.addEventListener('titles-changed', refresh);
         void load();
       })
       .catch(() => {
@@ -262,8 +264,15 @@ export default function ProfileView() {
       live = false;
       sequence.current++;
       document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('titles-changed', refresh);
     };
   }, [load]);
+  const hasTitles = !!data?.titles;
+  useEffect(() => {
+    if (hasTitles && location.hash === '#titles') {
+      document.getElementById('titles')?.scrollIntoView();
+    }
+  }, [hasTitles]);
   function open(n: string) {
     if (['login', 'register', 'settings'].includes(n)) location.assign('/' + n);
     else if (!enterRoom(n)) setPanel(n);
@@ -345,7 +354,7 @@ export default function ProfileView() {
                 </small>
                 <h2>{user.displayName}</h2>
                 {data.title && <>
-                  <TitleBadge title={data.title} level={data.level} />
+                  <a href="#titles"><TitleBadge title={data.title} level={data.level} /></a>
                   <a className="next39" href="/flashcards/leaderboard">
                     {data.title.next
                       ? 'Mở khóa ' + data.title.next.name + ' ở cấp ' + data.title.next.level
@@ -372,6 +381,19 @@ export default function ProfileView() {
                 </a>
               ))}
             </div>
+            {data.titles && <section id="titles" className="box">
+              <h2>Bộ sưu tập danh hiệu · {data.titles.filter(t => t.unlocked).length}/{data.titles.length}</h2>
+              <div className="collection40">
+                {data.titles.map(t => (
+                  <div key={t.tier} className={t.unlocked ? 'earned40' : 'locked40'}>
+                    <TitleBadge title={t} />
+                    <b>Cấp {t.level}</b>
+                    <span>{t.tier === data.title.tier ? 'Đang sử dụng' : t.unlocked
+                      ? '✓ Đã mở khóa' : 'Còn ' + (t.level - data.level) + ' cấp'}</span>
+                  </div>
+                ))}
+              </div>
+            </section>}
             <div className="grid23">
               <StudyChart activity={data.activity} />
               <Week data={data} edit={() => open('goal')} />

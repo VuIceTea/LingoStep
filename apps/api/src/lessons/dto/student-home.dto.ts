@@ -44,6 +44,10 @@ export const studentHome = learningDashboard.extend({
 const count = z.number().int().nonnegative();
 export const learningProfile = studentHome.extend({
   level: z.number().int().positive(),
+  titles: z.array(z.object({
+    name: z.string(), level: z.number().int().positive(),
+    tier: z.number().int().positive(), unlocked: z.boolean(),
+  })),
   title: z.object({
     name: z.string(),
     tier: z.number().int().positive(),

@@ -16,6 +16,32 @@ export function titleAt(level: number) {
   return { tier, name: titles[tier - 1].name, next: titles[next] ?? null };
 }
 
+export function titleCollection(level: number) {
+  return titles.map((title, index) => ({
+    ...title, tier: index + 1, unlocked: level >= title.level,
+  }));
+}
+
+export async function unlockTitles(
+  tx: Prisma.TransactionClient, userId: string, before: number, after: number,
+) {
+  const crossed = titleCollection(after).filter(t => t.unlocked && t.level > before);
+  if (!crossed.length) return [];
+  const saved = await tx.notification.createManyAndReturn({
+    data: crossed.map(({ tier, level, name }) => ({
+      user_id: userId,
+      type: 'learner_title',
+      day_key: String(level),
+      title: 'Mở khóa danh hiệu ' + name,
+      body: 'Bạn đã đạt cấp ' + level + ' và nhận danh hiệu ' + name + '!',
+      data: { tier, name, level },
+    })),
+    select: { day_key: true },
+    skipDuplicates: true,
+  });
+  return crossed.filter(t => saved.some(row => row.day_key === String(t.level)));
+}
+
 // Each level costs 100 XP more than the previous one.
 export function levelAt(xp: number) {
   const level = Math.floor((1 + Math.sqrt(1 + 8 * xp / 100)) / 2);
@@ -49,6 +75,7 @@ export async function startLevelCheck(tx: Prisma.TransactionClient, userId: stri
   const before = await learnerLevel(tx, userId);
   return async () => {
     const progress = await learnerLevel(tx, userId);
-    return { progress, questXP: progress.bonus - before.bonus, levelUp: progress.level > before.level };
+    const newTitles = await unlockTitles(tx, userId, before.level, progress.level);
+    return { progress, newTitles, questXP: progress.bonus - before.bonus, levelUp: progress.level > before.level };
   };
 }

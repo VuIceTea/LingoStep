@@ -6,7 +6,7 @@ export type LearnerTitle = {
   next: { name: string; level: number } | null;
 };
 
-export function TitleBadge({ title, level }: { title: LearnerTitle; level?: number }) {
+export function TitleBadge({ title, level }: { title: Pick<LearnerTitle, 'tier' | 'name'>; level?: number }) {
   return (
     <span className="title39" data-tier={title.tier}>
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">

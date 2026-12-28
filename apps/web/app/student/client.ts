@@ -60,7 +60,7 @@ export type HomeData = {
 };
 export type News = {
   unread: number;
-  items: { type?: string; data?: {code?:string}; id: string; title: string; body: string; read_at: string | null }[];
+  items: { type?: string; data?: {code?:string; tier?:number; name?:string; level?:number}; id: string; title: string; body: string; read_at: string | null }[];
 };
 export async function request<T = unknown>(
   path: string,
@@ -91,6 +91,10 @@ export async function request<T = unknown>(
                 : 'Không kết nối được dịch vụ. Vui lòng thử lại.',
     );
   const result = await r.json();
+  if (Array.isArray(result?.newTitles) && result.newTitles.length) {
+    window.dispatchEvent(new CustomEvent('titles-unlocked', { detail: result.newTitles }));
+    window.dispatchEvent(new Event('notifications-changed'));
+  }
   if (result?.questXP > 0) {
     window.dispatchEvent(new CustomEvent('quest-xp', { detail: result.questXP }));
   }

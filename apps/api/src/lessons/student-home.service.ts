@@ -1,4 +1,4 @@
-import { learnerLevel } from '../flashcards/level.service.js';
+import { learnerLevel, titleCollection } from '../flashcards/level.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EnrollmentsService } from '../enrollments/enrollments.service.js';
@@ -112,6 +112,7 @@ export class StudentHomeService {
       ...home,
       level: progress.level,
       title: progress.title,
+      titles: titleCollection(progress.level),
       joined: localDay(user.created_at),
       attempts,
       reviewed_cards,
