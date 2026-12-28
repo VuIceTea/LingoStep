@@ -129,6 +129,7 @@ export async function POST(req: NextRequest) {
   );
   if (
     !routes[method].includes(key) &&
+    !(method === 'GET' && /^me\/follows\/discover\?q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}&level=[0-4]&tier=[0-6]&follow=[0-2]&sort=[0-4]&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^me\/feed\/comments\?owner=[a-f0-9-]{36}&key=(badge|level|course|cards|tests|xp):[a-z0-9-]{1,80}&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^me\/feed\?kind=(all|badge|level|course|milestone)&page=[1-9][0-9]{0,4}(&owner=[a-f0-9-]{36})?$/.test(path)) &&
     !(method === 'GET' && /^me\/follows\?tab=(followers|following)&page=[1-9][0-9]{0,4}$/.test(path)) &&

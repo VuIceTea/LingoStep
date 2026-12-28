@@ -3,12 +3,19 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { FollowsQuery } from './dto/follows.dto.js';
 import { localDay } from './student-home.service.js';
 
+import type {DiscoveryQuery} from './dto/discovery.dto.js'
+import {discoverLearners} from './discovery.service.js'
+
 const active = { status: 'active', roles: { some: { role: 'student' } } };
 const size = 8;
 
 @Injectable()
 export class FollowsService {
   constructor(private readonly db: PrismaService) {}
+
+  discover(me:string, query:DiscoveryQuery){
+    return discoverLearners(this.db,me,query)
+  }
 
   async change(me: string, other: string, follow: boolean) {
     if (me === other) throw new BadRequestException('Không thể tự theo dõi.');
