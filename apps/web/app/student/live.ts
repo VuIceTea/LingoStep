@@ -1,6 +1,6 @@
 import { request } from './client';
 
-// Only invalidations cross the socket. Both views reload through the authenticated API.
+// Message bodies are loaded only through the authenticated API.
 export function watchNotifications() {
   let stopped = false,
     attempts = 0;
@@ -41,6 +41,13 @@ export function watchNotifications() {
       socket = ws;
       ws.onopen = () => ws.send(ticket);
       ws.onmessage = (e) => {
+        if(stopped||typeof e.data!=='string')return
+        const [type,peer,id]=e.data.split(':')
+        if(['typing','idle','incoming'].includes(type)&&/^[a-f0-9-]{36}$/.test(peer)){
+          window.dispatchEvent(new CustomEvent('chat-typing',{detail:{peer,active:type==='typing'}}))
+          if(type==='incoming')window.dispatchEvent(new CustomEvent('chat-incoming',{detail:{peer,id}}))
+        }
+        if(['ready','messages-changed','incoming'].includes(type))window.dispatchEvent(new Event('messages-changed'));
         if (e.data === 'ready') attempts = 0;
         if (!stopped && (e.data === 'feed-changed' || e.data === 'ready')) {
           window.dispatchEvent(new Event('feed-changed'));

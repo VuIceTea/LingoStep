@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Header, Param, ParseUUIDPipe, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Put, Query } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
@@ -7,7 +7,7 @@ import { Role } from '../common/enums/role.enum.js';
 import { followsQuery, type FollowsQuery } from './dto/follows.dto.js';
 import { FollowsService } from './follows.service.js';
 
-import { discoveryQuery,type DiscoveryQuery } from './dto/discovery.dto.js';
+import { matchingSchema,type Matching, discoveryQuery,type DiscoveryQuery } from './dto/discovery.dto.js';
 
 @ApiBearerAuth()
 @ApiTags('Learning Dashboard')
@@ -15,6 +15,19 @@ import { discoveryQuery,type DiscoveryQuery } from './dto/discovery.dto.js';
 @Controller('me/follows')
 export class FollowsController {
   constructor(private readonly service: FollowsService) {}
+
+  @Get('matching')
+  @Header('Cache-Control','private, no-store')
+  @ApiOperation({summary:'Tùy chọn gợi ý bạn học'})
+  preferences(@CurrentUser() user:CurrentAccount){
+    return this.service.preferences(user.id)
+  }
+
+  @Put('matching')
+  @ApiOperation({summary:'Lưu mục tiêu, trình độ và quyền chia sẻ'})
+  savePreferences(@CurrentUser() user:CurrentAccount,@Body({schema:matchingSchema}) body:Matching){
+    return this.service.preferences(user.id,body)
+  }
 
   @Get('discover')
   @Header('Cache-Control','private, no-store')

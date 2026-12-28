@@ -16,6 +16,7 @@ import {
 } from '../student/client';
 import '../student/student.css';
 import './profile.css';
+import Messages from '../messages/messages';
 import Discovery from './discover/discovery';
 import { LearningFeed } from './feed/learning-feed';
 import { FollowList } from './follows';
@@ -221,7 +222,7 @@ function Achievements({ data }: { data: Profile }) {
     </section>
   );
 }
-export default function ProfileView({ publicId, feed = false, discover=false }: { publicId?: string; feed?: boolean; discover?:boolean }) {
+export default function ProfileView({ publicId, feed = false, messages=false, discover=false }: { publicId?: string; feed?: boolean; messages?:boolean; discover?:boolean }) {
   const [user, setUser] = useState<Account | null>(null),
     [data, setData] = useState<Profile>(),
     [error, warn] = useState(''),
@@ -229,7 +230,7 @@ export default function ProfileView({ publicId, feed = false, discover=false }: 
   const elapsed = useRef(0),
     sequence = useRef(0);
   const load = useCallback(async () => {
-    if (publicId || feed || discover) return;
+    if (publicId || feed || discover || messages) return;
     const id = ++sequence.current;
     try {
       const profile = await request<Profile>('me/dashboard/profile');
@@ -241,7 +242,7 @@ export default function ProfileView({ publicId, feed = false, discover=false }: 
       if (id === sequence.current)
         warn(e instanceof Error ? e.message : 'Không tải được hồ sơ.');
     }
-  }, [publicId, feed, discover]);
+  }, [publicId, feed, discover, messages]);
   useEffect(() => {
     let live = true;
     function refresh() {
@@ -341,7 +342,7 @@ export default function ProfileView({ publicId, feed = false, discover=false }: 
     <div id="student">
       <Header open={open} user={user} settings={student} />
       <main id="study23" className="wrap">
-        {discover ? (student ? <Discovery/> : <p role="status">{error || "Đang tải…"}</p>) : feed ? (student ? <LearningFeed /> : <p role="status">{error || "Đang tải bảng tin…"}</p>) : publicId && !error && student ? <PublicProfile key={publicId} id={publicId} /> : publicId ? (
+        {messages ? (student ? <Messages/> : <p role="status">{error || "Đang tải…"}</p>) : discover ? (student ? <Discovery/> : <p role="status">{error || "Đang tải…"}</p>) : feed ? (student ? <LearningFeed /> : <p role="status">{error || "Đang tải bảng tin…"}</p>) : publicId && !error && student ? <PublicProfile key={publicId} id={publicId} /> : publicId ? (
           <p role="status">{error || 'Đang tải hồ sơ…'}</p>
         ) : <>
         <div className="welcome" style={{flexWrap:'wrap',gap:14}}>

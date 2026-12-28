@@ -35,6 +35,10 @@ export class NotificationLiveService implements OnModuleDestroy {
 
   constructor(private readonly prisma: PrismaService) {}
 
+  onlineIds(){
+    return new Set(Array.from(this.sockets.values(),t=>t.userId))
+  }
+
   issue(user: CurrentAccount) {
     if (!user.sessionKey) throw new UnauthorizedException();
     if (this.tickets.size >= 10000) throw new ServiceUnavailableException();
@@ -124,15 +128,23 @@ export class NotificationLiveService implements OnModuleDestroy {
     db.on('error', lost);
     db.on('end', lost);
     db.on('notification', (msg) => {
-      if (msg.payload) this.notify(msg.payload, msg.channel === 'lingostep_feed' ? 'feed-changed' : 'changed');
+      if(!msg.payload)return
+      if(msg.channel==='lingostep_messages'){
+        const [user,...signal]=msg.payload.split(':')
+        if(user)this.notify(user,signal.length?signal.join(':'):'messages-changed')
+        return
+      }
+      this.notify(msg.payload,msg.channel==='lingostep_feed'?'feed-changed':'changed')
     });
     void db
       .connect()
       .then(() => db.query('LISTEN lingostep_notifications'))
       .then(() => db.query('LISTEN lingostep_feed'))
+      .then(() => db.query('LISTEN lingostep_messages'))
       .then(() => {
         this.notify();
         this.notify(undefined, 'feed-changed');
+        this.notify(undefined, 'messages-changed');
       })
       .catch(lost);
   }

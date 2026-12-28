@@ -5,6 +5,9 @@ import { localDay, activitySummary } from './student-home.service.js';
 import type { DiscoveryQuery } from './dto/discovery.dto.js';
 
 type Row = {
+  same_goal: boolean;
+  same_course: boolean;
+  same_level: boolean;
   id: string;
   name: string;
   avatar: string | null;
@@ -40,6 +43,11 @@ export function directory(rows: Row[], query: DiscoveryQuery, today: string) {
     if (tier && title?.tier !== tier) return [];
     return [
       {
+        matches: [
+          ...(r.same_goal ? ['goal'] : []),
+          ...(r.same_course ? ['course'] : []),
+          ...(r.same_level ? ['level'] : []),
+        ],
         id: r.id,
         name: r.name,
         avatar: r.avatar,
@@ -59,7 +67,8 @@ export function directory(rows: Row[], query: DiscoveryQuery, today: string) {
         : sort === 2
           ? (b.days ?? -1) - (a.days ?? -1)
           : sort === 0
-            ? Number(a.following) - Number(b.following)
+            ? b.matches.length - a.matches.length ||
+              Number(a.following) - Number(b.following)
             : 0;
     return (
       diff ||
@@ -93,12 +102,20 @@ export async function discoverLearners(
  UNION SELECT e.user_id,(p.completed_at::timestamp+interval '7 hours')::date FROM lesson_progress p JOIN enrollments e ON e.id=p.enrollment_id WHERE p.status='completed' AND p.completed_at IS NOT NULL
  ), dates AS (SELECT user_id,array_agg(to_char(d,'YYYY-MM-DD')) days FROM activity GROUP BY user_id)
  SELECT u.id,u.display_name AS name,CASE WHEN u.share_avatar THEN u.avatar END avatar,
+ coalesce(u.share_matching AND u.learning_goal=viewer.learning_goal,false) AS same_goal,
+ coalesce(u.share_matching AND u.english_level=viewer.english_level,false) AS same_level,
+ u.share_matching AND EXISTS(
+   SELECT 1 FROM enrollments mine
+   JOIN enrollments peer ON peer.course_id=mine.course_id AND peer.user_id=u.id
+   JOIN courses c ON c.id=mine.course_id
+   WHERE mine.user_id=viewer.id AND mine.status='active' AND peer.status='active' AND c.status='published'
+ ) AS same_course,
  u.share_title AS show_title,u.selected_title_tier AS selected,
  CASE WHEN u.share_stats OR u.share_title THEN coalesce(s.xp,0) ELSE 0 END xp,
  CASE WHEN u.share_stats THEN coalesce(d.days,ARRAY[]::text[]) END days,
  CASE WHEN u.share_badges THEN ARRAY(SELECT code::text FROM flashcard_badges WHERE user_id=u.id ORDER BY earned_on DESC,code) END badges,
  EXISTS(SELECT 1 FROM learner_follows WHERE follower_id=${me}::uuid AND followed_id=u.id) AS following
- FROM users u LEFT JOIN scores s ON s.user_id=u.id LEFT JOIN dates d ON d.user_id=u.id
+ FROM users u JOIN users viewer ON viewer.id=${me}::uuid LEFT JOIN scores s ON s.user_id=u.id LEFT JOIN dates d ON d.user_id=u.id
  WHERE u.profile_public AND u.status='active' AND u.id<>${me}::uuid AND EXISTS(SELECT 1 FROM user_roles WHERE user_id=u.id AND role='student')`;
   return directory(rows, query, today);
 }

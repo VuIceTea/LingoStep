@@ -1,3 +1,6 @@
+import {NotificationsModule} from '../notifications/notifications.module.js';
+import { MessagesController } from './messages.controller.js';
+import { MessagesService } from './messages.service.js';
 import { FeedController } from './feed.controller.js';
 import { FeedService } from './feed.service.js';
 import { FollowsController } from './follows.controller.js';
@@ -17,8 +20,9 @@ import { LessonsController } from './lessons.controller.js';
 import { LessonsService } from './lessons.service.js';
 
 @Module({
-  imports: [PrismaModule, EnrollmentsModule, MediaModule],
+  imports: [NotificationsModule, PrismaModule, EnrollmentsModule, MediaModule],
   controllers: [
+    MessagesController,
     FeedController,
     FollowsController,
     StudentHomeController,
@@ -28,6 +32,7 @@ import { LessonsService } from './lessons.service.js';
     DashboardController,
   ],
   providers: [
+    MessagesService,
     FeedService,
     FollowsService,
     StudentHomeService,

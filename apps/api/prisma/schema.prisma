@@ -85,11 +85,33 @@ model FeedComment {
   @@map("feed_comments")
 }
 
+model DirectMessage {
+  id BigInt @id @default(autoincrement())
+  sender_id String @db.Uuid
+  recipient_id String @db.Uuid
+  body String?
+  lesson_id String? @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  read_at DateTime? @db.Timestamptz(3)
+  sender User @relation("SentMessages",fields:[sender_id],references:[id],onDelete:Cascade)
+  recipient User @relation("ReceivedMessages",fields:[recipient_id],references:[id],onDelete:Cascade)
+  lesson Lesson? @relation(fields:[lesson_id],references:[id],onDelete:SetNull)
+
+  @@index([sender_id, recipient_id, id])
+  @@index([recipient_id, sender_id, id])
+  @@map("direct_messages")
+}
+
 model User {
+  sentMessages DirectMessage[] @relation("SentMessages")
+  receivedMessages DirectMessage[] @relation("ReceivedMessages")
   feedComments FeedComment[] @relation("CommentAuthor")
   eventComments FeedComment[] @relation("EventOwner")
   sentCheers FeedCheer[] @relation("CheeredBy")
   receivedCheers FeedCheer[] @relation("CheeredFor")
+  learning_goal String?
+  english_level String?
+  share_matching Boolean @default(false)
   share_courses Boolean @default(false)
   following LearnerFollow[] @relation("Following")
   followers LearnerFollow[] @relation("Followers")
@@ -227,6 +249,7 @@ model Course {
 }
 
 model Lesson {
+  sharedMessages DirectMessage[]
   announcement_pending Boolean @default(false)
   id               String           @id @default(uuid()) @db.Uuid
   course_id        String           @db.Uuid

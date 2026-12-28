@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { FollowsQuery } from './dto/follows.dto.js';
 import { localDay } from './student-home.service.js';
 
-import type {DiscoveryQuery} from './dto/discovery.dto.js'
+import type {DiscoveryQuery,Matching} from './dto/discovery.dto.js'
 import {discoverLearners} from './discovery.service.js'
 
 const active = { status: 'active', roles: { some: { role: 'student' } } };
@@ -12,6 +12,11 @@ const size = 8;
 @Injectable()
 export class FollowsService {
   constructor(private readonly db: PrismaService) {}
+
+  preferences(id:string,data?:Matching){
+    const select={learning_goal:true,english_level:true,share_matching:true}
+    return data ? this.db.user.update({where:{id},data,select}) : this.db.user.findUniqueOrThrow({where:{id},select})
+  }
 
   discover(me:string, query:DiscoveryQuery){
     return discoverLearners(this.db,me,query)
