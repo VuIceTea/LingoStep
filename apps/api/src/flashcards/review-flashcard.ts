@@ -26,7 +26,7 @@ export async function reviewFlashcard(
     previous_interval_days: card.interval_days, ...schedule, reviewed_at: now,
   } });
   await tx.flashCard.update({ where: { id }, data: { ...schedule, last_reviewed_at: now, updated_at: now } });
-  await recordActivity(tx, userId, id, now);
+  await recordActivity(tx, userId, id, 'review', now);
   return review;
 }
 

@@ -200,6 +200,7 @@ export function Manager({
           <a className="review-link25" href="/flashcards/weak">Luyện tập từ vựng yếu →</a>
           <a className="review-link25" href="/flashcards/goal">Mục tiêu hằng ngày →</a>
           <a className="review-link25" href="/flashcards/achievements">Thành tích và huy hiệu →</a>
+          <a className="review-link25" href="/flashcards/leaderboard">Bảng xếp hạng XP →</a>
           <div id="decks" className={mobile ? 'show24' : ''}>
             {visible.map((d, i) => (
               <button

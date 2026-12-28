@@ -751,6 +751,8 @@ model FlashcardGoal {
 }
 
 model FlashcardActivity {
+  reviewed Boolean @default(false)
+  correct Boolean @default(false)
   user_id String @db.Uuid
   day DateTime @db.Date
   card_id String @db.Uuid

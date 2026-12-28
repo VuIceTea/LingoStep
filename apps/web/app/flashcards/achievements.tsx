@@ -164,6 +164,7 @@ export function Achievements() {
       </div>
       <div className="row foot33">
         <small>Bấm vào huy hiệu để xem điều kiện đạt.</small>
+        <a href="/flashcards/leaderboard">Bảng xếp hạng XP →</a>
         <a href="/flashcards/stats">Thống kê Flashcard →</a>
       </div>
       <dialog id="detail33" ref={dialog} aria-labelledby="title33">

@@ -7,12 +7,26 @@ export async function recordActivity(
   tx: Prisma.TransactionClient,
   userId: string,
   cardId: string,
+  activity: 'review' | 'correct' | 'attempt',
   now = new Date(),
 ) {
-  await tx.flashcardActivity.createMany({
-    data: [{ user_id: userId, card_id: cardId, day: todayInVietnam(now) }],
+  const key = { user_id: userId, card_id: cardId, day: todayInVietnam(now) };
+  const flags =
+    activity === 'review'
+      ? { reviewed: true }
+      : activity === 'correct'
+        ? { correct: true }
+        : {};
+  const result = await tx.flashcardActivity.createMany({
+    data: [{ ...key, ...flags }],
     skipDuplicates: true,
   });
+  if (!result.count && activity !== 'attempt') {
+    await tx.flashcardActivity.update({
+      where: { user_id_day_card_id: key },
+      data: flags,
+    });
+  }
 }
 export async function goalProgress(
   tx: Prisma.TransactionClient,

@@ -1,0 +1,327 @@
+#stats.board35 .bar35 {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  margin-bottom: 20px;
+}
+#stats.board35 .tabs35 {
+  display: flex;
+  gap: 6px;
+}
+#stats.board35 .layout35 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 325px;
+  gap: 22px;
+  align-items: start;
+}
+#stats.board35 .podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  text-align: center;
+  margin: 12px auto 20px;
+  max-width: 780px;
+}
+#stats.board35 .person {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+#stats.board35 .av {
+  background: var(--bg);
+  color: var(--ink);
+  width: 39px;
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 14px;
+}
+#stats.board35 .person .av {
+  width: 66px;
+  font-size: 21px;
+  box-shadow:
+    0 0 0 4px white,
+    0 0 0 7px var(--rim);
+  margin: 10px 0 9px;
+}
+#stats.board35 .winner .av {
+  width: 80px;
+  font-size: 25px;
+}
+#stats.board35 .person b {
+  font-size: 17px;
+}
+#stats.board35 .person strong {
+  font-size: 18px;
+  color: #00765c;
+}
+#stats.board35 .plinth {
+  width: 100%;
+  border-radius: 20px 20px 8px 8px;
+  display: grid;
+  place-items: center;
+  margin-top: 8px;
+  background: linear-gradient(165deg, var(--light), var(--shade));
+  height: var(--size);
+}
+#stats.board35 .plinth span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--rim), var(--deep));
+  width: 43px;
+  height: 43px;
+  font-size: 23px;
+  font-weight: 850;
+  color: white;
+  text-shadow: 0 1px 2px #52380042;
+  box-shadow:
+    0 0 0 4px #ffffffa6,
+    0 6px 12px #412c0026;
+}
+#stats.board35 .rank35 {
+  display: grid;
+  grid-template-columns: 58px 1fr 100px;
+  align-items: center;
+  padding: 11px 15px;
+  gap: 10px;
+  font-weight: 650;
+}
+#stats.board35 .rank35 > span:first-child {
+  text-align: center;
+  color: #50706a;
+}
+#stats.board35 .rank35 > span:last-child {
+  text-align: right;
+  color: #00765c;
+  white-space: nowrap;
+}
+#stats.board35 .head35 {
+  background: #f3f7f5;
+  border-radius: 14px;
+  color: #54706b;
+  font-size: 14px;
+}
+#stats.board35 .me35 {
+  background: #ddf8ed;
+  border-radius: 15px;
+}
+#stats.board35 .mine35 {
+  background: linear-gradient(140deg, #dcf7eb, #f0faf5);
+  margin-bottom: 20px;
+}
+#stats.board35 .mine35 strong {
+  font-size: 33px;
+  color: #006b55;
+}
+#stats.board35 .mine35 .row {
+  margin: 16px 0;
+}
+#stats.board35 .mine35 p {
+  margin: 13px 0 18px;
+  font-size: 14px;
+}
+#stats.board35 .go {
+  display: block;
+  text-align: center;
+  padding: 13px;
+}
+#stats.board35 .go:hover {
+  background: #005743;
+  color: white;
+}
+#stats.board35 .rule35 {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 12px 0;
+  align-items: center;
+}
+#stats.board35 .rule35 b {
+  white-space: nowrap;
+  color: #7041bd;
+  background: #f0e9ff;
+  border-radius: 30px;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+#stats.board35 .foot35 {
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+#stats.board35 .foot35 a {
+  color: #006852;
+  font-weight: 700;
+}
+#stats.board35 .track35 {
+  height: 8px;
+  background: #c1e8d9;
+  border-radius: 20px;
+}
+#stats.board35 .track35 i {
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #008065, #29ce9c);
+  transition: width 0.35s;
+}
+#stats.board35 #rules35 {
+  margin-top: 12px;
+  font-size: 14px;
+}
+#stats.board35 #formula35 {
+  margin-top: 12px;
+}
+#stats.board35 .badge35 {
+  color: #006d54;
+  font-size: 12px;
+  background: white;
+  padding: 3px 8px;
+  border-radius: 25px;
+}
+@media (max-width: 950px) {
+  #stats.board35 .layout35 {
+    grid-template-columns: 1fr;
+  }
+  #stats.board35 aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  #stats.board35 .mine35 {
+    margin: 0;
+  }
+}
+@media (max-width: 600px) {
+  #stats.board35 .layout35 {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  #stats.board35 .layout35 > article,
+  #stats.board35 aside {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #stats.board35 aside {
+    display: contents;
+  }
+  #stats.board35 .mine35 {
+    order: -1;
+  }
+  #stats.board35 article,
+  #stats.board35 .bar35 {
+    padding: 15px;
+  }
+  #stats.board35 .bar35 {
+    margin-bottom: 14px;
+  }
+  #stats.board35 .tabs35 {
+    gap: 4px;
+  }
+  #stats.board35 .tabs35 button {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  #stats.board35 .person b {
+    font-size: 13px;
+  }
+  #stats.board35 .person strong {
+    font-size: 13px;
+  }
+  #stats.board35 .person .av {
+    width: 48px;
+    font-size: 16px;
+  }
+  #stats.board35 .winner .av {
+    width: 56px;
+  }
+  #stats.board35 .plinth {
+    height: calc(var(--size) - 15px);
+  }
+  #stats.board35 .plinth span {
+    width: 31px;
+    height: 31px;
+    font-size: 18px;
+  }
+  #stats.board35 .rank35 {
+    grid-template-columns: 32px 1fr auto;
+    gap: 6px;
+    padding: 10px 5px;
+    font-size: 13px;
+  }
+  #stats.board35 .rank35 .row {
+    gap: 6px;
+    justify-content: start;
+  }
+  #stats.board35 .rank35 .av {
+    width: 28px;
+    font-size: 10px;
+  }
+  #stats.board35 .podium {
+    gap: 5px;
+  }
+  #stats.board35 .badge35 {
+    display: none;
+  }
+  #stats.board35 .mine35 .row {
+    margin: 6px 0;
+  }
+  #stats.board35 .mine35 strong {
+    font-size: 24px;
+  }
+  #stats.board35 .mine35 p {
+    margin: 8px 0;
+  }
+  #stats.board35 h2 {
+    font-size: 18px;
+  }
+}
+#stats.board35 .rank35 .row,
+#stats.board35 .mine35 .row {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  margin-block: 0;
+}
+#stats.board35 .mine35 .row {
+  margin: 16px 0;
+}
+#stats.board35 #formula35[hidden] {
+  display: none;
+}
+#stats.board35 .person b,
+#stats.board35 .rank35 .row {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#stats.board35 .rank35 .row {
+  flex-wrap: wrap;
+}
+#stats.board35 .rank35 {
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+}
+#stats.board35 .mine35 .row {
+  flex-wrap: wrap;
+}
+#stats.board35 .tabs35 {
+  flex-wrap: wrap;
+}
+#stats.board35 .av {
+  height: auto;
+}
+#stats.board35 .person strong {
+  overflow-wrap: anywhere;
+}
+#stats.board35 #rules35:hover {
+  background: #005b49;
+  color: white;
+}

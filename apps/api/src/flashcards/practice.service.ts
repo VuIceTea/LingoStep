@@ -51,7 +51,9 @@ export class PracticeService {
       });
       if (!card) throw new NotFoundException('Không tìm thấy thẻ.');
       const expected = mode === 'typing' ? card.front : card.back;
-      await recordActivity(tx, userId, cardId);
+      const correct = normalize(answer) === normalize(expected);
+      const now = new Date();
+      await recordActivity(tx, userId, cardId, correct ? 'correct' : 'attempt', now);
       const result = await tx.practiceAnswer.create({
         data: {
           session_id: session.id,
@@ -60,7 +62,8 @@ export class PracticeService {
           front: card.front,
           back: card.back,
           answer,
-          correct: normalize(answer) === normalize(expected),
+          correct,
+          answered_at: now,
         },
       });
       const unlocked = await unlockBadges(tx, userId, 'practice');
