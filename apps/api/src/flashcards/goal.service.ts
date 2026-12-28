@@ -1,3 +1,4 @@
+import { startLevelCheck } from './level.service.js';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -9,10 +10,11 @@ export class GoalService {
   progress(userId: string, target?: number) {
     return this.db.$transaction(
       async (tx) => {
+        const finish = target === undefined ? null : await startLevelCheck(tx, userId);
         const progress = await goalProgress(tx, userId, target);
-        if (target === undefined) return progress;
+        if (!finish) return progress;
         const unlocked = await unlockBadges(tx, userId, 'goal');
-        return { ...progress, unlocked };
+        return { ...progress, unlocked, ...await finish() };
       },
       {
         isolationLevel:

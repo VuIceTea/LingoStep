@@ -3,6 +3,7 @@ import { request } from '../student/client';
 import './leaderboard.css';
 type Player = { rank: number; name: string; xp: number; mine: boolean };
 type Board = {
+  progress: { level: number; xp: number; earned: number; required: number; remaining: number };
   today: string;
   since: string | null;
   top: Player[];
@@ -63,6 +64,7 @@ export function Leaderboard() {
       active = false;
     };
   }, [period, retry]);
+  const progress = board?.progress;
   const mine = board?.mine;
   const above = mine?.above;
   const title = board
@@ -76,6 +78,19 @@ export function Leaderboard() {
     : '';
   return (
     <div id="stats" className="board35">
+      {progress && (
+        <article className="level36">
+          <strong>Cấp {progress.level}</strong>
+          <div>
+            <div className="xp-summary">
+              <b>{fmt(progress.xp)} XP tích lũy</b>
+              <span>{fmt(progress.earned)} / {fmt(progress.required)} XP</span>
+            </div>
+            <progress aria-label="Tiến trình cấp độ" value={progress.earned} max={progress.required} />
+            <small>Thêm {fmt(progress.remaining)} XP để lên cấp {progress.level + 1}</small>
+          </div>
+        </article>
+      )}
       <article className="bar35">
         <div className="tabs35">
           {['Tuần này', 'Tháng này', 'Mọi thời gian'].map((label, i) => (

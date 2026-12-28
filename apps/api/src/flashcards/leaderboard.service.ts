@@ -1,3 +1,4 @@
+import { learnerLevel } from './level.service.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { BoardQuery } from './dto/leaderboard.dto.js';
@@ -48,6 +49,7 @@ export class LeaderboardService {
  WHERE place<=10 OR mine ORDER BY place`;
     const mine = rows.find((r) => r.mine);
     return {
+      progress: await learnerLevel(this.db, userId, today),
       period,
       since,
       today,

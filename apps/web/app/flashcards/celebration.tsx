@@ -5,7 +5,7 @@ import type { News } from '../student/client';
 import './celebration.css';
 
 export function Celebration({ news }: { news?: News }) {
-  const [queue, update] = useState<Badge['code'][]>([]);
+  const [queue, update] = useState<(Badge['code'] | number)[]>([]);
   const seen = useRef(new Set<string>());
   const ready = useRef(false);
   const current = queue[0];
@@ -21,8 +21,16 @@ export function Celebration({ news }: { news?: News }) {
     function received(e: Event) {
       collect((e as CustomEvent<string[]>).detail);
     }
+    function promote(e: Event) {
+      const level = (e as CustomEvent<number>).detail;
+      update((old) => [...old, level]);
+    }
+    window.addEventListener('level-up', promote);
     window.addEventListener('badges-unlocked', received);
-    return () => window.removeEventListener('badges-unlocked', received);
+    return () => {
+      window.removeEventListener('level-up', promote);
+      window.removeEventListener('badges-unlocked', received);
+    };
   }, []);
   useEffect(() => {
     if (!news) return;
@@ -57,16 +65,25 @@ export function Celebration({ news }: { news?: News }) {
           />
         ))}
       </div>
+      {typeof current === 'number' ? <>
+        <span className="level-icon">Cấp {current}</span>
+        <div>
+          <small>Chúc mừng bạn!</small>
+          <strong>Bạn đã lên cấp {current}</strong>
+          <a href="/flashcards/leaderboard">Xem tiến trình XP →</a>
+        </div>
+      </> : <>
       <Medal code={current} />
       <div>
         <small>Chúc mừng! Bạn đã mở khóa</small>
         <strong>{info[current].title}</strong>
         <a href="/flashcards/achievements">Xem bộ sưu tập →</a>
       </div>
+      </>}
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Đóng thông báo huy hiệu"
+        aria-label="Đóng thông báo"
       >
         ×
       </button>
