@@ -91,6 +91,9 @@ export async function request<T = unknown>(
                 : 'Không kết nối được dịch vụ. Vui lòng thử lại.',
     );
   const result = await r.json();
+  if (result?.levelUp && Number.isInteger(result.progress?.level)) {
+    window.dispatchEvent(new CustomEvent('level-up', { detail: result.progress.level }));
+  }
   if (Array.isArray(result?.unlocked) && result.unlocked.length) {
     window.dispatchEvent(new CustomEvent('badges-unlocked', { detail: result.unlocked }));
     window.dispatchEvent(new Event('notifications-changed'));

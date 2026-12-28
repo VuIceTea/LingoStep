@@ -1,3 +1,4 @@
+import { startLevelCheck } from './level.service.js';
 import { unlockBadges } from './achievement.service.js';
 import { recordActivity } from './goal-progress.js';
 import {
@@ -24,6 +25,7 @@ export class PracticeService {
   async save(userId: string, input: PracticeAnswer) {
     const { sessionId, position, mode, total, cardId, answer } = input;
     return this.db.$transaction(async (tx) => {
+      const finish = await startLevelCheck(tx, userId);
       const session = await tx.practiceSession.upsert({
         where: { user_id_token: { user_id: userId, token: sessionId } },
         create: { user_id: userId, token: sessionId, mode, total },
@@ -67,7 +69,7 @@ export class PracticeService {
         },
       });
       const unlocked = await unlockBadges(tx, userId, 'practice');
-      return { ...result, unlocked };
+      return { ...result, unlocked, ...await finish() };
     });
   }
 
