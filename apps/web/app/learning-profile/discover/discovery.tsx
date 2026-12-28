@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { request } from '../../student/client';
 import { FollowButton } from '../follows';
+import MatchingPreferences from './matching-preferences';
 import './discovery.css';
 const paths = {
   bell: 'M5 17h14l-1-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 2v1',
@@ -61,7 +62,13 @@ function icon(k: keyof typeof paths, w = 17, c = 'currentColor') {
     </svg>
   );
 }
+const reasons = {
+  goal: 'Cùng mục tiêu',
+  course: 'Cùng khóa học',
+  level: 'Cùng trình độ',
+};
 type Person = {
+  matches: (keyof typeof reasons)[];
   id: string;
   name: string;
   following: boolean;
@@ -234,6 +241,19 @@ export default function Discovery() {
             </div>
           </div>
         </div>
+        {!!p.matches.length && (
+          <div className="reasons48">
+            {p.matches.map((key) => (
+              <span key={key}>
+                {icon(
+                  key === 'goal' ? 'xp' : key === 'course' ? 'users' : 'level',
+                  15,
+                )}
+                {reasons[key]}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="metrics">
           <div>
             <div className="metric">
@@ -329,6 +349,12 @@ export default function Discovery() {
           <button className="btn">Tìm kiếm</button>
         </form>
       </section>
+      <MatchingPreferences
+        saved={() => {
+          reset();
+          reload((n) => n + 1);
+        }}
+      />
       <div className="bar">
         <div className="group">
           {[0, 1, 2].map(dropdown)}

@@ -90,6 +90,9 @@ model User {
   eventComments FeedComment[] @relation("EventOwner")
   sentCheers FeedCheer[] @relation("CheeredBy")
   receivedCheers FeedCheer[] @relation("CheeredFor")
+  learning_goal String?
+  english_level String?
+  share_matching Boolean @default(false)
   share_courses Boolean @default(false)
   following LearnerFollow[] @relation("Following")
   followers LearnerFollow[] @relation("Followers")

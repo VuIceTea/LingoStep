@@ -1,7 +1,10 @@
 import { it, expect } from 'vitest';
 import { directory } from './discovery.service.js';
-import { discoveryQuery } from './dto/discovery.dto.js';
+import { matchingSchema, discoveryQuery } from './dto/discovery.dto.js';
 const row = {
+  same_goal: false,
+  same_course: false,
+  same_level: false,
   id: '1',
   name: 'Đặng Hà Linh',
   avatar: null,
@@ -43,4 +46,47 @@ it('sorts before pagination', () => {
 });
 it('rejects unsupported filters', () => {
   expect(discoveryQuery.safeParse({ sort: 5 }).success).toBe(false);
+});
+
+it('prioritizes shared criteria before pagination and keeps XP sorting independent', () => {
+  const match = {
+    ...row,
+    id: 'best',
+    same_goal: true,
+    same_course: true,
+    same_level: true,
+    xp: 0,
+  };
+  const rows = [
+    ...Array.from({ length: 10 }, (_, i) => ({
+      ...row,
+      id: String(i),
+      following: false,
+      same_goal: true,
+    })),
+    match,
+  ];
+  expect(run({}, rows).items[0]).toMatchObject({
+    id: 'best',
+    matches: ['goal', 'course', 'level'],
+  });
+  expect(run({ sort: 1 }, rows).items[0].xp).toBe(1250);
+  expect(run({}, [row]).items[0].matches).toEqual([]);
+});
+it('requires explicit consent setting and validates CEFR and goal', () => {
+  const valid = {
+    learning_goal: 'ielts',
+    english_level: 'B2',
+    share_matching: false,
+  };
+  expect(matchingSchema.parse(valid)).toEqual(valid);
+  for (const change of [
+    { english_level: 'XP' },
+    { learning_goal: 'other' },
+    { share_matching: undefined },
+    { id: 'other' },
+  ])
+    expect(matchingSchema.safeParse({ ...valid, ...change }).success).toBe(
+      false,
+    );
 });
