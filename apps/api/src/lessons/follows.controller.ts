@@ -7,12 +7,21 @@ import { Role } from '../common/enums/role.enum.js';
 import { followsQuery, type FollowsQuery } from './dto/follows.dto.js';
 import { FollowsService } from './follows.service.js';
 
+import { discoveryQuery,type DiscoveryQuery } from './dto/discovery.dto.js';
+
 @ApiBearerAuth()
 @ApiTags('Learning Dashboard')
 @Roles(Role.STUDENT)
 @Controller('me/follows')
 export class FollowsController {
   constructor(private readonly service: FollowsService) {}
+
+  @Get('discover')
+  @Header('Cache-Control','private, no-store')
+  @ApiOperation({summary:'Tìm kiếm học viên có hồ sơ công khai'})
+  discover(@CurrentUser() user:CurrentAccount,@Query({schema:discoveryQuery}) query:DiscoveryQuery){
+    return this.service.discover(user.id,query)
+  }
 
   @Get()
   @Header('Cache-Control', 'private, no-store')

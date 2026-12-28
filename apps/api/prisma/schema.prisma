@@ -56,7 +56,41 @@ model LearnerFollow {
   @@map("learner_follows")
 }
 
+model FeedCheer {
+  actor_id String @db.Uuid
+  owner_id String @db.Uuid
+  event_key String
+  actor User @relation("CheeredBy", fields: [actor_id], references: [id], onDelete: Cascade)
+  owner User @relation("CheeredFor", fields: [owner_id], references: [id], onDelete: Cascade)
+  @@id([owner_id, event_key, actor_id])
+  @@index([actor_id])
+  @@map("feed_cheers")
+}
+
+model FeedComment {
+  id String @id @default(uuid()) @db.Uuid
+  owner_id String @db.Uuid
+  author_id String @db.Uuid
+  event_key String
+  parent_id String? @db.Uuid
+  body String @db.VarChar(1000)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("EventOwner", fields: [owner_id], references: [id], onDelete: Cascade)
+  author User @relation("CommentAuthor", fields: [author_id], references: [id], onDelete: Cascade)
+  parent FeedComment? @relation("CommentReplies", fields: [parent_id], references: [id], onDelete: SetNull)
+  replies FeedComment[] @relation("CommentReplies")
+  @@index([owner_id, event_key, created_at, id])
+  @@index([author_id])
+  @@index([parent_id])
+  @@map("feed_comments")
+}
+
 model User {
+  feedComments FeedComment[] @relation("CommentAuthor")
+  eventComments FeedComment[] @relation("EventOwner")
+  sentCheers FeedCheer[] @relation("CheeredBy")
+  receivedCheers FeedCheer[] @relation("CheeredFor")
+  share_courses Boolean @default(false)
   following LearnerFollow[] @relation("Following")
   followers LearnerFollow[] @relation("Followers")
   profile_public Boolean @default(false)

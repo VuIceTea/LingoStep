@@ -60,7 +60,7 @@ export type HomeData = {
 };
 export type News = {
   unread: number;
-  items: { type?: string; data?: {code?:string; tier?:number; name?:string; level?:number}; id: string; title: string; body: string; read_at: string | null }[];
+  items: { type?: string; data?: {owner?:string; key?:string; code?:string; tier?:number; name?:string; level?:number}; id: string; title: string; body: string; read_at: string | null }[];
 };
 export async function request<T = unknown>(
   path: string,
@@ -117,4 +117,11 @@ export function enterRoom(action: string) {
       (lesson ? '?lesson=' + encodeURIComponent(lesson) : ''),
   );
   return true;
+}
+
+export function discussionUrl(n: {type?:string;data?:{owner?:string;key?:string}}) {
+  const {owner,key} = n.data ?? {};
+  return (n.type==='feed_comment'||n.type==='feed_reply') && owner && key &&
+    /^[a-f0-9-]{36}$/.test(owner) && /^(badge|level|course|cards|tests|xp):[a-z0-9-]+$/.test(key)
+    ? '/learning-profile/feed#discussion/'+owner+'/'+key : null;
 }

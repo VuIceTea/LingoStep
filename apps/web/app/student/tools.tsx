@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { watchNotifications } from './live';
 import { Celebration } from '../flashcards/celebration';
 import { Icon } from './icons';
-import { request, type Account, type News } from './client';
+import { discussionUrl, request, type Account, type News } from './client';
 export function Tools({
   account,
   open,
@@ -104,6 +104,7 @@ export function Tools({
               <a href="/learning-profile">
                 <Icon name="chart" /> Hồ sơ học tập
               </a>
+              <a href="/learning-profile/feed"><Icon name="book" /> Bảng tin học tập</a>
               <a href="/my-courses">
                 <Icon name="book" /> Khóa học của tôi
               </a>
@@ -158,6 +159,8 @@ export function Tools({
                   try {
                     await request('notifications/' + n.id + '/read', 'PATCH');
                     window.dispatchEvent(new Event('bell-read'));
+                    const link = discussionUrl(n);
+                    if (link) { set(''); location.assign(link); }
                     await load();
                   } catch {
                     warn(true);

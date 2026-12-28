@@ -13,6 +13,7 @@ const labels = {
   share_stats: 'Thống kê học tập',
   share_badges: 'Huy hiệu nổi bật',
   share_milestones: 'Cột mốc học tập',
+  share_courses: 'Khóa học đã hoàn thành trên bảng tin',
 };
 type Privacy = Record<keyof typeof labels, boolean>;
 type Student = {
@@ -131,7 +132,7 @@ export function PublicProfile({ id }: { id: string }) {
         <h2>Thông tin được chia sẻ</h2>
         {(Object.keys(labels) as (keyof Privacy)[]).slice(1).map(toggle)}
       </>}
-      <p>Tên hiển thị và XP xếp hạng vẫn xuất hiện trên bảng xếp hạng.</p>
+      <p>Người theo dõi có thể xem lại các hoạt động bạn cho phép chia sẻ, kể cả trước khi họ theo dõi bạn. Tên hiển thị và XP xếp hạng vẫn xuất hiện trên bảng xếp hạng.</p>
       <div className="actions42">
         <button disabled={saving} onClick={() => { edit(undefined); fail(''); }}>Hủy</button>
         <button className="save42" disabled={saving} onClick={save}><Icon name="check" />{saving ? 'Đang lưu…' : 'Lưu và xem hồ sơ'}</button>

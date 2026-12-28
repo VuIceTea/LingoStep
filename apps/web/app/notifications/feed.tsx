@@ -9,13 +9,13 @@ import type { Account } from '../student/client';
 import '../student/student.css';
 import '../courses/courses.css';
 
-import { loadAccount, request } from '../student/client';
+import { discussionUrl, loadAccount, request } from '../student/client';
 import { Mark, down } from '../courses/catalog';
 
 import '../my-courses/my.css';
 import './feed.css';
 type Notice = {
-  data?: { course_id?: string; lesson_id?: string; attempt_id?: string };
+  data?: { owner?: string; key?: string; course_id?: string; lesson_id?: string; attempt_id?: string };
   id: string;
   type: string;
   title: string;
@@ -27,6 +27,11 @@ type Page = { items: Notice[]; total: number };
 const tabs = ['Tất cả', 'Chưa đọc', 'Đã đọc'],
   sorts = ['Mới nhất', 'Cũ nhất'];
 const categories: Record<string, [string, string, string, string, string]> = {
+  feed_cheer: [
+    '#995100', '#fff0d0',
+    'M3 21 8 7l9 9zM7 12l5 5M5 16l3 3M12 8q3-1 2-5M16 10l5-5M17 13q3-2 5 0M19 2v1M21 17h1M9 2v1',
+    'Hồ sơ học tập', '/learning-profile',
+  ],
   learner_follow: [
     '#006a54', '#dbf6ec', 'M15 21v-2a6 6 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 8v6m-3-3h6',
     'Xem người theo dõi', '/learning-profile#followers',
@@ -79,6 +84,8 @@ const categories: Record<string, [string, string, string, string, string]> = {
 function category(n: Notice) {
   const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
   const data = n.data;
+  const thread = discussionUrl(n);
+  if (thread) return ['#006a54','#dbf6ec','M4 4h16v13h-9l-6 4v-4H4zM8 9h8m-8 4h5','Xem thảo luận',thread];
   if (n.type === 'course_enrolled') return categories.course_update;
   if (
     n.type === 'course_update' &&

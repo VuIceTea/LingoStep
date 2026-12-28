@@ -97,13 +97,13 @@ export class NotificationLiveService implements OnModuleDestroy {
     });
   };
 
-  private notify(userId?: string) {
+  private notify(userId?: string, message = 'changed') {
     for (const [ws, client] of this.sockets) {
       if (
         (!userId || userId === client.userId) &&
         ws.readyState === WebSocket.OPEN
       )
-        ws.send('changed');
+        ws.send(message);
     }
   }
 
@@ -124,12 +124,16 @@ export class NotificationLiveService implements OnModuleDestroy {
     db.on('error', lost);
     db.on('end', lost);
     db.on('notification', (msg) => {
-      if (msg.payload) this.notify(msg.payload);
+      if (msg.payload) this.notify(msg.payload, msg.channel === 'lingostep_feed' ? 'feed-changed' : 'changed');
     });
     void db
       .connect()
       .then(() => db.query('LISTEN lingostep_notifications'))
-      .then(() => this.notify())
+      .then(() => db.query('LISTEN lingostep_feed'))
+      .then(() => {
+        this.notify();
+        this.notify(undefined, 'feed-changed');
+      })
       .catch(lost);
   }
 

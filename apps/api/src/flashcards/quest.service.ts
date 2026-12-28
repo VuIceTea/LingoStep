@@ -15,7 +15,7 @@ export function quests(reviews: number, correct: number, reviewDays: number, cor
 }
 
 // Credit weekly bonuses on the qualifying day, even for weeks spanning two months.
-export function scoredDays(today: string, userId?: string, since?: string | null) {
+export function scoredDays(today: string, userId?: string, since?: string | null, scope?: Prisma.Sql) {
   return Prisma.sql`
     WITH daily AS (
       SELECT user_id, day, count(*) AS studied,
@@ -24,6 +24,7 @@ export function scoredDays(today: string, userId?: string, since?: string | null
       FROM flashcard_activity WHERE day<=${today}::date
         ${userId ? Prisma.sql`AND user_id=${userId}::uuid` : Prisma.empty}
         ${since ? Prisma.sql`AND day>=date_trunc('week',${since}::date::timestamp)::date` : Prisma.empty}
+      ${scope ?? Prisma.empty}
       GROUP BY user_id, day
     ), running AS (
       SELECT d.*, count(*) FILTER (WHERE reviews>=${daily}) OVER w AS rd,

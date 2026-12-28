@@ -79,7 +79,7 @@ export class StudentHomeService {
   }
   privacy(id: string, settings?: PrivacyDto) {
     const select = {
-      profile_public: true, share_avatar: true, share_title: true,
+      profile_public: true, share_courses: true, share_avatar: true, share_title: true,
       share_stats: true, share_badges: true, share_milestones: true,
     };
     return settings
