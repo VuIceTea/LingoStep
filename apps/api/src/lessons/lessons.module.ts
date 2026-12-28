@@ -1,3 +1,5 @@
+import { FollowsController } from './follows.controller.js';
+import { FollowsService } from './follows.service.js';
 import { StudentHomeController } from './student-home.controller.js';
 import { StudentHomeService } from './student-home.service.js';
 import { MediaModule } from '../media/media.module.js';
@@ -15,6 +17,7 @@ import { LessonsService } from './lessons.service.js';
 @Module({
   imports: [PrismaModule, EnrollmentsModule, MediaModule],
   controllers: [
+    FollowsController,
     StudentHomeController,
     LessonsController,
     AdminLessonsController,
@@ -22,6 +25,7 @@ import { LessonsService } from './lessons.service.js';
     DashboardController,
   ],
   providers: [
+    FollowsService,
     StudentHomeService,
     LessonsService,
     LessonProgressService,

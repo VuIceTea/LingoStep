@@ -1,3 +1,5 @@
+import { Header, Param, ParseUUIDPipe } from '@nestjs/common';
+import { privacySchema, type PrivacyDto } from './dto/privacy.dto.js';
 import { Body, Controller, Get, Post, Put, HttpCode } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import {
@@ -27,6 +29,30 @@ import { StudentHomeService } from './student-home.service.js';
 @Controller('me/dashboard')
 export class StudentHomeController {
   constructor(private readonly home: StudentHomeService) {}
+  @Get('privacy')
+  @Header('Cache-Control', 'private, no-store')
+  privacy(@CurrentUser() user: CurrentAccount) {
+    return this.home.privacy(user.id);
+  }
+
+  @Put('privacy')
+  @ApiOperation({ summary: 'Cập nhật quyền riêng tư của hồ sơ học tập' })
+  savePrivacy(@CurrentUser() user: CurrentAccount, @Body({ schema: privacySchema }) dto: PrivacyDto) {
+    return this.home.privacy(user.id, dto);
+  }
+
+  @Get('public/me')
+  @Header('Cache-Control', 'private, no-store')
+  preview(@CurrentUser() user: CurrentAccount) {
+    return this.home.publicProfile(user.id);
+  }
+
+  @Get('public/:id')
+  @Header('Cache-Control', 'private, no-store')
+  publicProfile(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: CurrentAccount) {
+    return this.home.publicProfile(id.toLowerCase(), user.id);
+  }
+
   @Get('profile')
   @ApiOkResponse({ standardSchema: learningProfile })
   @ApiOperation({ summary: 'Hồ sơ và thời gian học 30 ngày theo giờ Việt Nam' })

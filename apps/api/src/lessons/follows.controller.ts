@@ -1,0 +1,35 @@
+import { Controller, Delete, Get, Header, Param, ParseUUIDPipe, Put, Query } from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
+import { Roles } from '../common/decorators/role.decorator.js';
+import { Role } from '../common/enums/role.enum.js';
+import { followsQuery, type FollowsQuery } from './dto/follows.dto.js';
+import { FollowsService } from './follows.service.js';
+
+@ApiBearerAuth()
+@ApiTags('Learning Dashboard')
+@Roles(Role.STUDENT)
+@Controller('me/follows')
+export class FollowsController {
+  constructor(private readonly service: FollowsService) {}
+
+  @Get()
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Danh sách theo dõi cá nhân' })
+  list(@CurrentUser() user: CurrentAccount, @Query({schema: followsQuery}) query: FollowsQuery) {
+    return this.service.list(user.id, query);
+  }
+
+  @Put(':id')
+  @ApiOperation({ summary: 'Theo dõi học viên' })
+  follow(@CurrentUser() user: CurrentAccount, @Param('id', ParseUUIDPipe) id: string) {
+    return this.service.change(user.id, id.toLowerCase(), true);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Bỏ theo dõi học viên' })
+  remove(@CurrentUser() user: CurrentAccount, @Param('id', ParseUUIDPipe) id: string) {
+    return this.service.change(user.id, id.toLowerCase(), false);
+  }
+}

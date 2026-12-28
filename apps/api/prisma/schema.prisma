@@ -44,7 +44,27 @@ model StudyDay {
   @@map("study_days")
 }
 
+model LearnerFollow {
+  follower_id String @db.Uuid
+  followed_id String @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  follower User @relation("Following", fields: [follower_id], references: [id], onDelete: Cascade)
+  followed User @relation("Followers", fields: [followed_id], references: [id], onDelete: Cascade)
+  @@id([follower_id, followed_id])
+  @@index([followed_id, created_at])
+  @@index([follower_id, created_at])
+  @@map("learner_follows")
+}
+
 model User {
+  following LearnerFollow[] @relation("Following")
+  followers LearnerFollow[] @relation("Followers")
+  profile_public Boolean @default(false)
+  share_avatar Boolean @default(true)
+  share_title Boolean @default(true)
+  share_stats Boolean @default(true)
+  share_badges Boolean @default(true)
+  share_milestones Boolean @default(true)
   selected_title_tier Int? @db.SmallInt
   flashcardBadges FlashcardBadge[]
   flashcardGoals FlashcardGoal[]

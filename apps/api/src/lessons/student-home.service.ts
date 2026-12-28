@@ -1,3 +1,5 @@
+import type { PrivacyDto } from './dto/privacy.dto.js';
+import { scoredDays } from '../flashcards/quest.service.js';
 import { learnerLevel, titleCollection, titleAt } from '../flashcards/level.service.js';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -75,6 +77,87 @@ export class StudentHomeService {
  ON CONFLICT(user_id,day) DO UPDATE SET minutes=study_days.minutes+1,last_tick=now()
  WHERE study_days.last_tick<=now()-interval '59 seconds'`;
   }
+  privacy(id: string, settings?: PrivacyDto) {
+    const select = {
+      profile_public: true, share_avatar: true, share_title: true,
+      share_stats: true, share_badges: true, share_milestones: true,
+    };
+    return settings
+      ? this.db.user.update({ where: { id }, data: settings, select })
+      : this.db.user.findUniqueOrThrow({ where: { id }, select });
+  }
+
+  private activityDays(user_id: string) {
+    return this.db.$queryRaw<
+        { day: string }[]
+      >`SELECT to_char(d,'YYYY-MM-DD') AS day FROM (
+ SELECT day AS d FROM study_days WHERE user_id=${user_id}::uuid
+ UNION SELECT (r.reviewed_at::timestamp + interval '7 hours')::date FROM flashcard_reviews r JOIN flashcards f ON f.id=r.flashcard_id WHERE f.user_id=${user_id}::uuid
+ UNION SELECT (submitted_at+interval '7 hours')::date FROM attempts WHERE user_id=${user_id}::uuid AND submitted_at IS NOT NULL
+ UNION SELECT (p.completed_at::timestamp + interval '7 hours')::date FROM lesson_progress p JOIN enrollments e ON e.id=p.enrollment_id WHERE e.user_id=${user_id}::uuid AND p.status='completed' AND p.completed_at IS NOT NULL
+ ) activity`;
+  }
+
+  private milestones(id: string, today: string) {
+    return this.db.$queryRaw<{ label: string; day: string }[]>`
+      ${scoredDays(today, id)}, events AS (
+        SELECT day, sum(xp) OVER (ORDER BY day) AS n, 1000 AS step, ' XP' AS unit FROM points
+        UNION ALL
+        SELECT min(day), 1, 100, ' thẻ đã ôn' FROM flashcard_activity
+          WHERE user_id=${id}::uuid AND reviewed AND day<=${today}::date GROUP BY card_id
+        UNION ALL
+        SELECT (submitted_at+interval '7 hours')::date, 1, 10, ' lượt thi đã nộp'
+          FROM attempts WHERE user_id=${id}::uuid AND submitted_at IS NOT NULL
+      ), counts AS (
+        SELECT day, unit, step,
+          CASE WHEN unit=' XP' THEN n ELSE sum(n) OVER (PARTITION BY unit ORDER BY day) END AS amount
+        FROM events
+      ), reached AS (
+        SELECT unit, step, max(floor(amount/step)*step) AS target FROM counts GROUP BY unit,step
+      )
+      SELECT r.target::int::text || r.unit AS label, to_char(min(c.day),'YYYY-MM-DD') AS day
+      FROM reached r JOIN counts c ON c.unit=r.unit AND c.amount>=r.target
+      WHERE r.target>0 GROUP BY r.unit,r.target ORDER BY min(c.day) DESC`;
+  }
+
+  async publicProfile(id: string, viewer = id) {
+    const user = await this.db.user.findFirst({
+      where: { id, profile_public: true, status: 'active', roles: { some: { role: 'student' } } },
+      select: {
+        followers: { where: { follower_id: viewer }, select: { follower_id: true } },
+        display_name: true, created_at: true, avatar: true, share_avatar: true,
+        share_title: true, share_stats: true, share_badges: true, share_milestones: true,
+      },
+    });
+    if (!user) return { visible: false };
+    const today = localDay(new Date());
+    const [level, stats, badges, milestones] = await Promise.all([
+      user.share_title || user.share_stats ? learnerLevel(this.db, id, today) : null,
+      user.share_stats ? Promise.all([
+        this.activityDays(id),
+        this.db.flashCard.count({ where: { user_id: id, last_reviewed_at: { not: null } } }),
+        this.db.attempt.count({ where: { user_id: id, submitted_at: { not: null } } }),
+      ]) : null,
+      user.share_badges ? this.db.flashcardBadge.findMany({
+        where: { user_id: id }, select: { code: true },
+        orderBy: [{ earned_on: 'desc' }, { code: 'asc' }], take: 4,
+      }) : null,
+      user.share_milestones ? this.milestones(id, today) : null,
+    ]);
+    return {
+      ...(viewer !== id ? { following: user.followers.length > 0 } : {}),
+      visible: true, name: user.display_name, joined: localDay(user.created_at).slice(0, 7),
+      ...(user.share_avatar && user.avatar ? { avatar: user.avatar } : {}),
+      ...(user.share_title && level ? { level: level.level, title: { name: level.title.name, tier: level.title.tier } } : {}),
+      ...(stats && level ? { stats: {
+        xp: level.xp, streak: activitySummary(today, stats[0].map(d => d.day)).streak,
+        cards: stats[1], attempts: stats[2],
+      } } : {}),
+      ...(badges ? { badges: badges.map(b => b.code) } : {}),
+      ...(milestones ? { milestones } : {}),
+    };
+  }
+
   chooseTitle(userId: string, tier: number | null) {
     return this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM users WHERE id=${userId}::uuid FOR NO KEY UPDATE`;
@@ -155,14 +238,7 @@ export class StudentHomeService {
       }),
       this.db.flashCard.count({ where: { user_id, due_at: { lte: now } } }),
       // Prisma binds JS dates as UTC wall time in the connection's zone. Match its readback before computing the Vietnamese day.
-      this.db.$queryRaw<
-        { day: string }[]
-      >`SELECT to_char(d,'YYYY-MM-DD') AS day FROM (
- SELECT day AS d FROM study_days WHERE user_id=${user_id}::uuid
- UNION SELECT (r.reviewed_at::timestamp + interval '7 hours')::date FROM flashcard_reviews r JOIN flashcards f ON f.id=r.flashcard_id WHERE f.user_id=${user_id}::uuid
- UNION SELECT (submitted_at+interval '7 hours')::date FROM attempts WHERE user_id=${user_id}::uuid AND submitted_at IS NOT NULL
- UNION SELECT (p.completed_at::timestamp + interval '7 hours')::date FROM lesson_progress p JOIN enrollments e ON e.id=p.enrollment_id WHERE e.user_id=${user_id}::uuid AND p.status='completed' AND p.completed_at IS NOT NULL
- ) activity`,
+      this.activityDays(user_id),
       this.db.attempt.findMany({
         where: { user_id, submitted_at: { not: null } },
         orderBy: [{ submitted_at: 'desc' }, { id: 'desc' }],

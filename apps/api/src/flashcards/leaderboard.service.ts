@@ -4,6 +4,8 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { BoardQuery } from './dto/leaderboard.dto.js';
 type Row = {
+  profile: string | null;
+  show_title: boolean;
   selected: number | null;
   lifetime: number;
   name: string;
@@ -53,14 +55,15 @@ export class LeaderboardService {
  (sum(xp) FILTER (WHERE in_period))::int AS xp
  FROM scoped GROUP BY user_id
  ), scores AS (
- SELECT t.*,u.selected_title_tier AS selected,u.display_name AS name,t.user_id=${userId}::uuid AS mine FROM totals t
+ SELECT t.*,CASE WHEN u.profile_public THEN u.id END AS profile,
+ (u.profile_public AND u.share_title) AS show_title,u.selected_title_tier AS selected,u.display_name AS name,t.user_id=${userId}::uuid AS mine FROM totals t
  JOIN users u ON u.id=t.user_id AND u.status='active'
  JOIN user_roles r ON r.user_id=t.user_id AND r.role='student'
  ), ranked AS (
  SELECT *,row_number() OVER w AS place,lag(xp) OVER w AS above
  FROM scores WHERE xp>0 WINDOW w AS (ORDER BY xp DESC,user_id)
  )
- SELECT selected,lifetime,name,mine,place::int AS rank,xp,reviews,correct,goals,bonus,above FROM ranked
+ SELECT profile,show_title,selected,lifetime,name,mine,place::int AS rank,xp,reviews,correct,goals,bonus,above FROM ranked
  WHERE place<=10 OR mine ORDER BY place`;
     const mine = rows.find((r) => r.mine);
     const progress = await learnerLevel(this.db, userId, today);
@@ -71,9 +74,9 @@ export class LeaderboardService {
       today,
       top: rows
         .slice(0, 10)
-        .map(({ name, mine, rank, xp, lifetime, selected }) => {
+        .map(({ name, mine, rank, xp, lifetime, selected, profile, show_title }) => {
           const { level } = levelAt(lifetime);
-          return { name, mine, rank, xp, level, title: titleAt(level, selected) };
+          return { name, mine, rank, xp, profile, ...(show_title ? { level, title: titleAt(level, selected) } : {}) };
         }),
       mine: mine ? { ...mine, level: progress.level, title: progress.title } : null,
     };

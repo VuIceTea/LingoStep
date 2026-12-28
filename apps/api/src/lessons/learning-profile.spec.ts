@@ -1,3 +1,4 @@
+import { privacySchema } from './dto/privacy.dto.js';
 import { titleChoiceSchema } from './dto/student-home.dto.js';
 import { it, expect, vi } from 'vitest';
 import {
@@ -77,4 +78,21 @@ it('allows pinning an earned title and returning to automatic selection', async 
     where: { id: 'me' }, data: { selected_title_tier: 1 },
   }));
   expect(await home.chooseTitle('me', null)).toMatchObject({ selectedTier: null, title: { tier: 2 } });
+});
+
+it('rejects extra fields and non-boolean visibility values', () => {
+  const prefs = { profile_public: true, share_avatar: false, share_title: true, share_stats: true, share_badges: true, share_milestones: false };
+  expect(privacySchema.safeParse(prefs).success).toBe(true);
+  expect(privacySchema.safeParse({ ...prefs, id: 'other' }).success).toBe(false);
+  expect(privacySchema.safeParse({ ...prefs, share_title: 'false' }).success).toBe(false);
+});
+it('returns only visible fields and treats missing or private profiles alike', async () => {
+  const findFirst = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({
+    display_name: 'Mai', created_at: new Date('2026-01-11'), avatar: 'private', email: 'private',
+    share_avatar: false, share_title: false, share_stats: false, share_badges: false, share_milestones: false,
+  });
+  const home = new StudentHomeService({user: {findFirst}} as unknown as PrismaService, {} as never, {} as never);
+  expect(await home.publicProfile('user')).toEqual({ visible: false });
+  expect(await home.publicProfile('user')).toEqual({ visible: true, name: 'Mai', joined: '2026-01' });
+  expect(findFirst.mock.calls[0][0].where).toMatchObject({id:'user',status:'active',profile_public:true,roles:{some:{role:'student'}}});
 });

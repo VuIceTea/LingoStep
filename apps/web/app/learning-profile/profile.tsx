@@ -16,6 +16,8 @@ import {
 } from '../student/client';
 import '../student/student.css';
 import './profile.css';
+import { FollowList } from './follows';
+import { PublicProfile } from './public-profile';
 import { TitleBadge, type LearnerTitle } from '../student/learner-title';
 
 type Profile = HomeData & {
@@ -217,7 +219,7 @@ function Achievements({ data }: { data: Profile }) {
     </section>
   );
 }
-export default function ProfileView() {
+export default function ProfileView({ publicId }: { publicId?: string }) {
   const [user, setUser] = useState<Account | null>(null),
     [data, setData] = useState<Profile>(),
     [error, warn] = useState(''),
@@ -225,6 +227,7 @@ export default function ProfileView() {
   const elapsed = useRef(0),
     sequence = useRef(0);
   const load = useCallback(async () => {
+    if (publicId) return;
     const id = ++sequence.current;
     try {
       const profile = await request<Profile>('me/dashboard/profile');
@@ -236,7 +239,7 @@ export default function ProfileView() {
       if (id === sequence.current)
         warn(e instanceof Error ? e.message : 'Không tải được hồ sơ.');
     }
-  }, []);
+  }, [publicId]);
   useEffect(() => {
     let live = true;
     function refresh() {
@@ -336,10 +339,14 @@ export default function ProfileView() {
     <div id="student">
       <Header open={open} user={user} settings={student} />
       <main id="study23" className="wrap">
-        <div className="welcome">
+        {publicId && !error && student ? <PublicProfile key={publicId} id={publicId} /> : publicId ? (
+          <p role="status">{error || 'Đang tải hồ sơ…'}</p>
+        ) : <>
+        <div className="welcome" style={{flexWrap:'wrap',gap:14}}>
           <h1>
             Hồ sơ <span>học tập</span>
           </h1>
+          <a href="/learning-profile/me"><Icon name="sliders" /> Hồ sơ công khai và quyền riêng tư</a>
           <a href="/settings">
             <Icon name="edit" /> Chỉnh sửa hồ sơ
           </a>
@@ -401,6 +408,7 @@ export default function ProfileView() {
                 </a>
               ))}
             </div>
+            <FollowList />
             {data.titles && <section id="titles" className="box">
               <h2>Bộ sưu tập danh hiệu · {data.titles.filter(t => t.unlocked).length}/{data.titles.length}</h2>
               <div className="mode41">
@@ -484,6 +492,7 @@ export default function ProfileView() {
         ) : (
           !error && <p role="status">Đang tải hồ sơ…</p>
         )}
+        </>}
       </main>
       <Footer student={student} open={open} />
       {panel &&

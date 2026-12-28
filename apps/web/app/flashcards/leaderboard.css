@@ -431,3 +431,6 @@
 @media(max-width: 850px) {
   #stats.board35 #quests { grid-template-columns: minmax(0,1fr); }
 }
+
+#stats.board35 a.profile42 { color: #006751; text-decoration: underline; text-underline-offset: 3px; }
+#stats.board35 a.profile42:hover { color: #004335; background: #d5f8ed; }

@@ -21,6 +21,9 @@ const routes: Record<string, string[]> = {
     'me/settings',
     'me/dashboard/home',
     'me/dashboard/profile',
+    'me/dashboard/privacy',
+    'me/dashboard/public/me',
+    'me/dashboard/public/:id',
     'me/dashboard/courses',
     'credentials/mine',
     'notifications',
@@ -77,6 +80,7 @@ const routes: Record<string, string[]> = {
     'auth/verify-email',
   ],
   PUT: [
+    'me/follows/:id',
     'flashcards/goal',
     'test-attempts/:id/retry/:id/answers/:id',
     'tests/:id/bookmark',
@@ -84,10 +88,11 @@ const routes: Record<string, string[]> = {
     'test-attempts/:id/answers/:id',
     'me/dashboard/goal',
     'me/dashboard/title',
+    'me/dashboard/privacy',
     'courses/:id/lessons/:id/view',
     'courses/:id/lessons/:id/complete',
   ],
-  DELETE: ['notifications/devices/:id','flashcard-decks/:id','flashcards/:id'],
+  DELETE: ['me/follows/:id','notifications/devices/:id','flashcard-decks/:id','flashcards/:id'],
   PATCH: [
     'flashcard-decks/cards/:id/deck',
     'notifications/settings',
@@ -122,6 +127,7 @@ export async function POST(req: NextRequest) {
   );
   if (
     !routes[method].includes(key) &&
+    !(method === 'GET' && /^me\/follows\?tab=(followers|following)&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^flashcards\/practice\/history\?page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(
       method === 'GET' &&
