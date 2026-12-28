@@ -15,7 +15,7 @@ import { MediaStorageService } from './media-storage.service.js';
 export const maxImageBytes = 5 * 1024 * 1024;
 export type MediaFile = { buffer: Buffer; mimetype: string };
 
-async function normalizeImage(file: MediaFile) {
+export async function normalizeImage(file: MediaFile) {
   try {
     const image = sharp(file.buffer, {
       limitInputPixels: 20000000,

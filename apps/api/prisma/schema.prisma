@@ -86,6 +86,20 @@ model FeedComment {
 }
 
 model DirectMessage {
+  reply_id BigInt?
+  reply DirectMessage? @relation("MessageReplies",fields:[reply_id],references:[id],onDelete:SetNull)
+  replies DirectMessage[] @relation("MessageReplies")
+  sender_hidden Boolean @default(false)
+  recipient_hidden Boolean @default(false)
+  recalled_at DateTime? @db.Timestamptz(3)
+  sender_reaction String?
+  recipient_reaction String?
+  @@index([reply_id])
+  file_key String?
+  file_name String?
+  file_type String?
+  file_size Int?
+  duration_ms Int?
   id BigInt @id @default(autoincrement())
   sender_id String @db.Uuid
   recipient_id String @db.Uuid

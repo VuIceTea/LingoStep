@@ -7,6 +7,7 @@ export const historyQuery = z.strictObject({ before: cursor.optional() });
 export const readSchema = z.strictObject({ through: cursor });
 export const sendSchema = z.union([
   z.strictObject({
+    reply: cursor.optional(),
     body: z
       .string()
       .trim()
@@ -14,7 +15,7 @@ export const sendSchema = z.union([
       .max(2000)
       .regex(/^[^\x00]+$/),
   }),
-  z.strictObject({ lesson: z.uuid() }),
+  z.strictObject({ lesson: z.uuid(), reply: cursor.optional() }),
 ]);
 export type SendInput = z.infer<typeof sendSchema>;
 export type ReadInput = z.infer<typeof readSchema>;
@@ -22,3 +23,16 @@ export type HistoryQuery = z.infer<typeof historyQuery>;
 
 export const typingSchema = z.strictObject({ active: z.boolean() });
 export type TypingInput = z.infer<typeof typingSchema>;
+
+export const replyQuery = z.strictObject({ reply: cursor.optional() });
+export type ReplyQuery = z.infer<typeof replyQuery>;
+export const actionSchema = z.discriminatedUnion('action', [
+  z.strictObject({
+    id: cursor,
+    action: z.literal('react'),
+    emoji: z.enum(['👍', '❤️', '😂', '😮', '😢', '👏']).nullable(),
+  }),
+  z.strictObject({ id: cursor, action: z.literal('recall') }),
+  z.strictObject({ id: cursor, action: z.literal('hide') }),
+]);
+export type MessageAction = z.infer<typeof actionSchema>;

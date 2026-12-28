@@ -3,6 +3,8 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { request } from '../student/client';
 import { icon } from './icons';
 import { useTyping } from './use-typing';
+import { Attachment, UploadTools, type ChatFile } from './attachments';
+import { MessageActions } from './message-actions';
 import './messages.css';
 
 type Peer = {
@@ -28,6 +30,11 @@ type Lesson = {
   course: { title: string };
 };
 type Message = {
+  reply: { id: string; own: boolean; text: string | null } | null;
+  mine: string | null;
+  theirs: string | null;
+  recalled: boolean;
+  file?: ChatFile | null;
   id: string;
   body: string | null;
   lesson: string | null;
@@ -90,6 +97,7 @@ export default function Messages() {
     [filter, search] = useState(''),
     [only, unread] = useState(false),
     [hide, toggle] = useState(false),
+    [replyId, replyTo] = useState(''),
     [emoji, pop] = useState(false),
     [drafts, draft] = useState<Record<string, string>>({}),
     [busy, sending] = useState(false),
@@ -107,12 +115,26 @@ export default function Messages() {
     height = useRef(0);
   const active = room?.peer.id === id ? room : undefined,
     peer = active?.peer;
+  const reply = active?.items.find((m) => m.id === replyId && !m.recalled);
+  const loaded = useRef(0);
+  useLayoutEffect(() => {
+    loaded.current = active?.items.length || 0;
+  }, [active]);
+  useEffect(() => {
+    if (replyId && !reply) replyTo('');
+  }, [replyId, reply]);
+  function answer(mid: string) {
+    replyTo(mid);
+    pop(false);
+    input.current?.focus();
+  }
   function sync() {
     refresh((v) => v + 1);
   }
   function choose(next: string) {
     if (next === id && !room) sync();
     if (next !== id) {
+      replyTo('');
       show(undefined);
       select(next);
       stick.current = true;
@@ -156,19 +178,16 @@ export default function Messages() {
       });
     if (id)
       request<Room>(url + '/' + id)
-        .then((r) => {
-          if (!live) return;
-          show((prev) => {
-            if (!prev || prev.peer.id !== id || !r.more) return r;
-            const i = prev.items.findIndex((m) => m.id === r.items[0].id);
-            return i > 0
-              ? {
-                  ...r,
-                  more: prev.more,
-                  items: [...prev.items.slice(0, i), ...r.items],
-                }
-              : r;
-          });
+        .then(async (r) => {
+          // Revalidate earlier pages too, including removed messages and reply excerpts.
+          while (live && r.more && r.items.length < loaded.current) {
+            const page = await request<History>(
+              url + '/' + id + '?before=' + r.items[0].id,
+            );
+            r.items = [...page.items, ...r.items];
+            r.more = page.more;
+          }
+          if (live) show(r);
         })
         .catch(() => {
           if (live) {
@@ -192,7 +211,9 @@ export default function Messages() {
   }, [active]);
   useEffect(() => {
     if (!active || document.hidden) return;
-    const last = active.items.filter((m) => !m.own && !m.read).at(-1);
+    const last = active.items
+      .filter((m) => !m.own && !m.recalled && !m.read)
+      .at(-1);
     if (last)
       request(url + '/' + id + '/read', 'PUT', { through: last.id }).catch(() =>
         warn('Không cập nhật được trạng thái đã đọc.'),
@@ -258,7 +279,11 @@ export default function Messages() {
     pop(false);
     open('');
     try {
-      await request(url + '/' + id, 'POST', lesson ? { lesson } : { body });
+      await request(url + '/' + id, 'POST', {
+        ...(lesson ? { lesson } : { body }),
+        reply: reply?.id,
+      });
+      replyTo('');
       if (!lesson) draft((all) => ({ ...all, [id]: '' }));
       stick.current = true;
       sync();
@@ -537,24 +562,53 @@ export default function Messages() {
                       <div className={'msg ' + (m.own ? 'own' : '')}>
                         {!m.own && avatar(peer)}
                         <div>
-                          {lesson ? (
+                          {m.reply && (
+                            <div className="quote52">
+                              <b>{m.reply.own ? 'Bạn' : peer.name}</b>
+                              <span>
+                                {m.reply.text ?? 'Tin nhắn không còn khả dụng'}
+                              </span>
+                            </div>
+                          )}
+                          {m.recalled ? (
+                            <div className="removed52">Tin nhắn đã thu hồi</div>
+                          ) : m.file ? (
+                            <Attachment
+                              file={m.file}
+                              id={m.id}
+                              loaded={() => {
+                                if (stick.current && stream.current)
+                                  stream.current.scrollTop =
+                                    stream.current.scrollHeight;
+                              }}
+                            />
+                          ) : lesson ? (
                             lessonLink(lesson)
                           ) : (
                             <div className="bubble">
                               {m.body ?? 'Bài học không còn khả dụng'}
                             </div>
                           )}
-                          <time>
-                            {time(m.at)}{' '}
-                            {m.own && (
-                              <span
-                                title={m.read ? 'Đã đọc' : 'Đã gửi'}
-                                className="green"
-                              >
-                                {icon(m.read ? 'read' : 'check', 15)}
-                              </span>
-                            )}
-                          </time>
+                          <div className="meta52">
+                            <time>
+                              {time(m.at)}{' '}
+                              {m.own && !m.recalled && (
+                                <span
+                                  title={m.read ? 'Đã đọc' : 'Đã gửi'}
+                                  className="green"
+                                >
+                                  {icon(m.read ? 'read' : 'check', 15)}
+                                </span>
+                              )}
+                            </time>
+                            <MessageActions
+                              message={m}
+                              peer={peer}
+                              answer={answer}
+                              sync={sync}
+                              warn={warn}
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -568,6 +622,24 @@ export default function Messages() {
                 </p>
               ) : (
                 <div className="composer49">
+                  {reply && (
+                    <div className="reply52">
+                      <div className="quote52">
+                        <b>Trả lời {reply.own ? 'chính bạn' : peer.name}</b>
+                        <span>
+                          {reply.body ?? reply.file?.name ?? 'Bài học'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="round"
+                        title="Hủy trả lời"
+                        onClick={() => replyTo('')}
+                      >
+                        {icon('x')}
+                      </button>
+                    </div>
+                  )}
                   {emoji && (
                     <div className="pop">
                       {Array.from('😊😂😍👍👏🎉❤️'.replace('️', '')).map((x) => (
@@ -593,14 +665,18 @@ export default function Messages() {
                       void send();
                     }}
                   >
-                    <button
-                      type="button"
-                      title="Chia sẻ bài học"
-                      className="round"
-                      onClick={() => open('share')}
-                    >
-                      {icon('clip', 20)}
-                    </button>
+                    <UploadTools
+                      reply={reply?.id}
+                      key={id}
+                      peer={id}
+                      name={peer.name}
+                      lesson={() => open('share')}
+                      sent={() => {
+                        replyTo('');
+                        stick.current = true;
+                        sync();
+                      }}
+                    />
                     <input
                       ref={input}
                       maxLength={2000}

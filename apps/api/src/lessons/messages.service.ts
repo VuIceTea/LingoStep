@@ -13,7 +13,31 @@ function shared(me: string, peer: string) {
     course: { status: 'published', AND: [enrolled(me), enrolled(peer)] },
   };
 }
-async function changed(tx: Prisma.TransactionClient, me: string, peer: string) {
+export function visiblePair(me: string, peer: string) {
+  return [
+    { sender_id: me, recipient_id: peer, sender_hidden: false },
+    { recipient_id: me, sender_id: peer, recipient_hidden: false },
+  ];
+}
+export async function replyTarget(
+  tx: Prisma.TransactionClient,
+  me: string,
+  peer: string,
+  reply?: string,
+) {
+  if (!reply) return null;
+  const result = await tx.directMessage.findFirst({
+    where: { id: BigInt(reply), recalled_at: null, OR: visiblePair(me, peer) },
+    select: { id: true },
+  });
+  if (!result) throw new NotFoundException('Tin nhắn gốc không còn khả dụng.');
+  return result.id;
+}
+export async function changed(
+  tx: Prisma.TransactionClient,
+  me: string,
+  peer: string,
+) {
   await tx.$executeRaw`SELECT pg_notify('lingostep_messages',${me}),pg_notify('lingostep_messages',${peer})`;
 }
 
@@ -29,7 +53,7 @@ export class MessagesService {
     >`
       SELECT u.id,u.display_name AS name,count(*)::int AS count
       FROM direct_messages m JOIN users u ON u.id=m.sender_id
-      WHERE recipient_id=${me}::uuid AND read_at IS NULL AND u.profile_public AND u.status='active'
+      WHERE recipient_id=${me}::uuid AND NOT recipient_hidden AND recalled_at IS NULL AND read_at IS NULL AND u.profile_public AND u.status='active'
       AND EXISTS(SELECT 1 FROM user_roles WHERE user_id=u.id AND role='student')
       GROUP BY u.id ORDER BY max(m.id) DESC`;
     return {
@@ -68,12 +92,12 @@ export class MessagesService {
     >`
  WITH history AS (
  SELECT *,CASE WHEN sender_id=${me}::uuid THEN recipient_id ELSE sender_id END peer FROM direct_messages
- WHERE sender_id=${me}::uuid OR recipient_id=${me}::uuid
+ WHERE (sender_id=${me}::uuid AND NOT sender_hidden) OR (recipient_id=${me}::uuid AND NOT recipient_hidden)
  ), latest AS (
- SELECT DISTINCT ON(peer) *, (count(*) FILTER(WHERE read_at IS NULL AND recipient_id=${me}::uuid) OVER(PARTITION BY peer))::int unread
+ SELECT DISTINCT ON(peer) *, (count(*) FILTER(WHERE recalled_at IS NULL AND read_at IS NULL AND recipient_id=${me}::uuid) OVER(PARTITION BY peer))::int unread
  FROM history ORDER BY peer,id DESC)
  SELECT u.id,u.display_name AS name,CASE WHEN u.share_avatar THEN u.avatar END avatar,
- left(m.body,120) AS preview,m.sender_id=${me}::uuid AS own,m.created_at AS at,m.unread
+ CASE WHEN m.recalled_at IS NOT NULL THEN 'Tin nhắn đã thu hồi' WHEN m.file_type LIKE 'image/%' THEN 'Đã gửi ảnh' WHEN m.file_type LIKE 'audio/%' THEN 'Tin nhắn thoại' WHEN m.file_key IS NOT NULL THEN 'Tệp: ' || m.file_name ELSE left(m.body,120) END AS preview,m.sender_id=${me}::uuid AS own,m.created_at AS at,m.unread
  FROM latest m JOIN users u ON u.id=m.peer
  WHERE u.profile_public AND u.status='active' AND EXISTS(SELECT 1 FROM user_roles WHERE user_id=u.id AND role='student')
  ORDER BY m.id DESC`;
@@ -106,11 +130,23 @@ export class MessagesService {
     const p = await this.peer(this.db, me, id);
     const messages = await this.db.directMessage.findMany({
       where: {
-        OR: [
-          { sender_id: me, recipient_id: id },
-          { sender_id: id, recipient_id: me },
-        ],
+        OR: visiblePair(me, id),
         ...(before ? { id: { lt: BigInt(before) } } : {}),
+      },
+      include: {
+        reply: {
+          select: {
+            id: true,
+            sender_id: true,
+            recipient_id: true,
+            body: true,
+            file_name: true,
+            lesson_id: true,
+            recalled_at: true,
+            sender_hidden: true,
+            recipient_hidden: true,
+          },
+        },
       },
       orderBy: { id: 'desc' },
       take: 51,
@@ -121,7 +157,40 @@ export class MessagesService {
       .map((m) => ({
         id: String(m.id),
         own: m.sender_id === me,
+        recalled: !!m.recalled_at,
+        mine: m.sender_id === me ? m.sender_reaction : m.recipient_reaction,
+        theirs: m.sender_id === me ? m.recipient_reaction : m.sender_reaction,
+        reply: m.reply
+          ? {
+              id: String(m.reply.id),
+              own: m.reply.sender_id === me,
+              text:
+                m.reply.recalled_at ||
+                !(
+                  (m.reply.sender_id === me &&
+                    m.reply.recipient_id === id &&
+                    !m.reply.sender_hidden) ||
+                  (m.reply.recipient_id === me &&
+                    m.reply.sender_id === id &&
+                    !m.reply.recipient_hidden)
+                )
+                  ? null
+                  : (
+                      m.reply.body ??
+                      m.reply.file_name ??
+                      (m.reply.lesson_id ? 'Bài học' : 'Không còn khả dụng')
+                    ).slice(0, 120),
+            }
+          : null,
         body: m.body,
+        file: m.file_key
+          ? {
+              name: m.file_name,
+              type: m.file_type,
+              size: m.file_size,
+              duration: m.duration_ms,
+            }
+          : null,
         lesson: m.lesson_id,
         at: m.created_at,
         read: !!m.read_at,
@@ -190,6 +259,7 @@ export class MessagesService {
         throw new NotFoundException();
       const msg = await tx.directMessage.create({
         data: {
+          reply_id: await replyTarget(tx, me, id, input.reply),
           sender_id: me,
           recipient_id: id,
           ...('lesson' in input
@@ -207,6 +277,8 @@ export class MessagesService {
         where: {
           sender_id: id,
           recipient_id: me,
+          recipient_hidden: false,
+          recalled_at: null,
           read_at: null,
           id: { lte: BigInt(through) },
         },

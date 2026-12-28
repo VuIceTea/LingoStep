@@ -24,6 +24,8 @@ import {
   type ReadInput,
   type HistoryQuery,
 } from './dto/messages.dto.js';
+import { MessageActionsService } from './message-actions.service.js';
+import { actionSchema, type MessageAction } from './dto/messages.dto.js';
 import { MessagesService } from './messages.service.js';
 
 @ApiBearerAuth()
@@ -31,7 +33,19 @@ import { MessagesService } from './messages.service.js';
 @Roles(Role.STUDENT)
 @Controller('me/messages')
 export class MessagesController {
-  constructor(private readonly service: MessagesService) {}
+  constructor(
+    private readonly service: MessagesService,
+    private readonly actions: MessageActionsService,
+  ) {}
+  @Put(':id/action')
+  @ApiOperation({ summary: 'Thả cảm xúc, thu hồi hoặc xóa tin nhắn phía tôi' })
+  action(
+    @CurrentUser() me: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: actionSchema }) input: MessageAction,
+  ) {
+    return this.actions.apply(me.id, id.toLowerCase(), input);
+  }
   @Get()
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Hộp thư cá nhân' })

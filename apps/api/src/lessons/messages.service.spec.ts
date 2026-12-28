@@ -80,8 +80,8 @@ describe('direct messages', () => {
       expect.objectContaining({
         where: {
           OR: [
-            { sender_id: 'a', recipient_id: 'b' },
-            { sender_id: 'b', recipient_id: 'a' },
+            { sender_id: 'a', recipient_id: 'b', sender_hidden: false },
+            { sender_id: 'b', recipient_id: 'a', recipient_hidden: false },
           ],
           id: { lt: 8n },
         },
@@ -96,6 +96,8 @@ describe('direct messages', () => {
         where: {
           sender_id: 'b',
           recipient_id: 'a',
+          recipient_hidden: false,
+          recalled_at: null,
           read_at: null,
           id: { lte: 9n },
         },

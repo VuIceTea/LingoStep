@@ -84,7 +84,7 @@ const routes: Record<string, string[]> = {
     'auth/verify-email',
   ],
   PUT: [
-    'me/messages/:id/read','me/messages/:id/typing',
+    'me/messages/:id/action','me/messages/:id/read','me/messages/:id/typing',
     'me/follows/matching',
     'me/feed/cheer',
     'me/follows/:id',
