@@ -108,6 +108,9 @@ function Activity({ item, person }: { item: Story; person: Person }) {
     active: item.active,
     cheers: item.cheers,
   });
+  useEffect(() => {
+    set({ active: item.active, cheers: item.cheers });
+  }, [item]);
   const [action, tag, title, detail, tone] = describe(item);
   async function cheer() {
     if (saving) return;
@@ -125,6 +128,7 @@ function Activity({ item, person }: { item: Story; person: Person }) {
           },
         ),
       );
+      window.dispatchEvent(new Event('feed-changed'));
     } catch (e) {
       warn(e instanceof Error ? e.message : 'Vui lòng thử lại.');
     } finally {
@@ -222,6 +226,23 @@ export function LearningFeed() {
   const [error, warn] = useState('');
   const [version, retry] = useState(0);
   const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let timer: number | undefined;
+    function refresh() {
+      if (document.hidden || timer !== undefined) return;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        retry(v => v + 1);
+      }, 350);
+    }
+    window.addEventListener('feed-changed', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('feed-changed', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
   useEffect(() => {
     let live = true;
     warn('');

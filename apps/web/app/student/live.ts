@@ -42,6 +42,9 @@ export function watchNotifications() {
       ws.onopen = () => ws.send(ticket);
       ws.onmessage = (e) => {
         if (e.data === 'ready') attempts = 0;
+        if (!stopped && (e.data === 'feed-changed' || e.data === 'ready')) {
+          window.dispatchEvent(new Event('feed-changed'));
+        }
         if (e.data === 'ready' || e.data === 'changed') changed();
       };
       ws.onclose = reconnect;

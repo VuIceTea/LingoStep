@@ -27,6 +27,11 @@ type Page = { items: Notice[]; total: number };
 const tabs = ['Tất cả', 'Chưa đọc', 'Đã đọc'],
   sorts = ['Mới nhất', 'Cũ nhất'];
 const categories: Record<string, [string, string, string, string, string]> = {
+  feed_cheer: [
+    '#995100', '#fff0d0',
+    'M3 21 8 7l9 9zM7 12l5 5M5 16l3 3M12 8q3-1 2-5M16 10l5-5M17 13q3-2 5 0M19 2v1M21 17h1M9 2v1',
+    'Hồ sơ học tập', '/learning-profile',
+  ],
   learner_follow: [
     '#006a54', '#dbf6ec', 'M15 21v-2a6 6 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 8v6m-3-3h6',
     'Xem người theo dõi', '/learning-profile#followers',

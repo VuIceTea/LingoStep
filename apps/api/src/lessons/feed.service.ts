@@ -107,14 +107,33 @@ export class FeedService {
 
   cheer(me: string, { owner, key, active }: Cheer) {
     return this.db.$transaction(async (tx) => {
-      const found = await tx.$queryRaw<{ ok: boolean }[]>`${events(me, owner)}
-        SELECT true AS ok FROM events WHERE key=${key} LIMIT 1`;
+      const found = await tx.$queryRaw<{ kind: string; label: string }[]>`${events(me, owner)}
+        SELECT kind,label FROM events WHERE key=${key} LIMIT 1`;
       if (!found.length) throw new NotFoundException();
       const event = { owner_id: owner, event_key: key };
       const row = { ...event, actor_id: me };
-      if (active)
-        await tx.feedCheer.createMany({ data: [row], skipDuplicates: true });
-      else await tx.feedCheer.deleteMany({ where: row });
+      if (active) {
+        const added = await tx.feedCheer.createMany({ data: [row], skipDuplicates: true });
+        if (added.count) {
+          const sender = await tx.user.findUniqueOrThrow({
+            where: { id: me }, select: { display_name: true },
+          });
+          const { kind, label } = found[0];
+          const activity = kind === 'level' ? 'đạt cấp ' + label
+            : kind === 'course' ? 'hoàn thành khóa học ' + label
+            : kind === 'badge' ? 'mở khóa huy hiệu mới'
+            : 'đạt cột mốc ' + label + (key.startsWith('cards:') ? ' thẻ đã ôn' : key.startsWith('tests:') ? ' lượt thi' : ' XP');
+          await tx.notification.createMany({
+            data: [{
+              user_id: owner, type: 'feed_cheer', day_key: me + ':' + key,
+              title: 'Bạn nhận được lời chúc mừng!',
+              body: sender.display_name + ' đã chúc mừng bạn ' + activity + '.',
+              data: { kind, key },
+            }],
+            skipDuplicates: true,
+          });
+        }
+      } else await tx.feedCheer.deleteMany({ where: row });
       return { active, cheers: await tx.feedCheer.count({ where: event }) };
     });
   }

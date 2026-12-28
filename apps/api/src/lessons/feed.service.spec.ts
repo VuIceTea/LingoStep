@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import { FeedService } from './feed.service.js';
+import { expect, it, vi } from 'vitest';
 import { cheerSchema, feedQuery } from './dto/feed.dto.js';
 
 it('defaults to all events on page one', () => {
@@ -23,4 +24,21 @@ it('accepts an event key but never a client supplied actor or count', () => {
   expect(cheerSchema.safeParse({ ...body, actor: 'other' }).success).toBe(
     false,
   );
+});
+
+it.each([[true,1,1],[true,0,0],[false,0,0]] as const)('cheer active=%s inserted=%i notifies %i time(s)', async (active,count,expected) => {
+  const notify = vi.fn();
+  const tx = {
+    $queryRaw: async () => [{kind:'level',label:'3'}],
+    user: {findUniqueOrThrow: async () => ({display_name:'Mai'})},
+    feedCheer: {createMany: async () => ({count}), deleteMany: vi.fn(), count: async () => Number(active)},
+    notification: {createMany:notify},
+  };
+  const feed = new FeedService({$transaction:(fn:(db:typeof tx)=>unknown)=>fn(tx)} as never);
+  await feed.cheer('viewer',{owner:'author',key:'level:3',active});
+  expect(notify).toHaveBeenCalledTimes(expected);
+  if (expected) expect(notify).toHaveBeenCalledWith({
+    skipDuplicates:true,
+    data:[expect.objectContaining({user_id:'author',type:'feed_cheer',day_key:'viewer:level:3'})],
+  });
 });
