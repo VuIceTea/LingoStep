@@ -1,3 +1,5 @@
+import { FeedController } from './feed.controller.js';
+import { FeedService } from './feed.service.js';
 import { FollowsController } from './follows.controller.js';
 import { FollowsService } from './follows.service.js';
 import { StudentHomeController } from './student-home.controller.js';
@@ -17,6 +19,7 @@ import { LessonsService } from './lessons.service.js';
 @Module({
   imports: [PrismaModule, EnrollmentsModule, MediaModule],
   controllers: [
+    FeedController,
     FollowsController,
     StudentHomeController,
     LessonsController,
@@ -25,6 +28,7 @@ import { LessonsService } from './lessons.service.js';
     DashboardController,
   ],
   providers: [
+    FeedService,
     FollowsService,
     StudentHomeService,
     LessonsService,

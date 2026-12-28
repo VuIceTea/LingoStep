@@ -79,7 +79,8 @@ export function FollowList() {
   }
   return <section id="followers" className="box" ref={ref}>
     <div className="head43">
-      <h2> Kết nối học tập</h2>
+      <h2>Kết nối học tập</h2>
+      <a href="/learning-profile/feed">Bảng tin học tập →</a>
       <div className="tabs43">
         {(['followers','following'] as const).map(key =>
           <button key={key} aria-pressed={tab === key} onClick={() => navigate(key,1)}>

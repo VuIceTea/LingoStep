@@ -104,6 +104,7 @@ export function Tools({
               <a href="/learning-profile">
                 <Icon name="chart" /> Hồ sơ học tập
               </a>
+              <a href="/learning-profile/feed"><Icon name="book" /> Bảng tin học tập</a>
               <a href="/my-courses">
                 <Icon name="book" /> Khóa học của tôi
               </a>

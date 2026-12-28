@@ -80,6 +80,7 @@ const routes: Record<string, string[]> = {
     'auth/verify-email',
   ],
   PUT: [
+    'me/feed/cheer',
     'me/follows/:id',
     'flashcards/goal',
     'test-attempts/:id/retry/:id/answers/:id',
@@ -127,6 +128,7 @@ export async function POST(req: NextRequest) {
   );
   if (
     !routes[method].includes(key) &&
+    !(method === 'GET' && /^me\/feed\?kind=(all|badge|level|course|milestone)&page=[1-9][0-9]{0,4}(&owner=[a-f0-9-]{36})?$/.test(path)) &&
     !(method === 'GET' && /^me\/follows\?tab=(followers|following)&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^flashcards\/practice\/history\?page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(

@@ -1,0 +1,121 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { scoredDays } from '../flashcards/quest.service.js';
+import { levelAt, titleAt } from '../flashcards/level.service.js';
+import { localDay } from './student-home.service.js';
+import type { Cheer, FeedQuery } from './dto/feed.dto.js';
+
+const size = 10;
+type Person = {
+  id: string;
+  name: string;
+  avatar: string | null;
+  selected: number | null;
+  xp: number | null;
+};
+type EventRow = {
+  owner: string;
+  key: string;
+  kind: string;
+  day: string;
+  label: string;
+  cheers: number;
+  active: boolean;
+};
+
+// Apply the same audience and visibility rules on reads and reactions.
+function source(me: string, owner?: string) {
+  const audience = Prisma.sql`SELECT u.id FROM learner_follows f
+    JOIN users u ON u.id=f.followed_id JOIN user_roles r ON r.user_id=u.id AND r.role='student'
+    WHERE f.follower_id=${me}::uuid AND u.status='active' AND u.profile_public
+    ${owner ? Prisma.sql`AND u.id=${owner}::uuid` : Prisma.empty}`;
+  return Prisma.sql`${scoredDays(localDay(new Date()), undefined, undefined, Prisma.sql`AND user_id IN (${audience})`)},
+    people AS (
+      SELECT id,display_name,avatar,share_avatar,share_title,share_stats,share_badges,
+        share_milestones,share_courses,selected_title_tier
+      FROM users WHERE id IN (${audience})
+    ), daily_totals AS (
+      SELECT user_id,day,sum(xp) OVER(PARTITION BY user_id ORDER BY day)::bigint AS total FROM points
+    )`;
+}
+
+function events(me: string, owner?: string) {
+  return Prisma.sql`${source(me, owner)}, counts AS (
+    SELECT user_id,day,total AS amount,'xp' AS category,1000 AS step FROM daily_totals
+    UNION ALL
+    SELECT user_id,first_day,row_number() OVER(PARTITION BY user_id ORDER BY first_day),'cards',100
+      FROM (SELECT a.user_id,a.card_id,min(day) first_day FROM flashcard_activity a
+        JOIN people p ON p.id=a.user_id WHERE reviewed AND p.share_milestones GROUP BY a.user_id,a.card_id) cards
+    UNION ALL
+    SELECT user_id,(submitted_at+interval '7 hours')::date,
+      row_number() OVER(PARTITION BY user_id ORDER BY submitted_at),'tests',10
+      FROM attempts a JOIN people p ON p.id=a.user_id WHERE submitted_at IS NOT NULL AND p.share_milestones
+  ), levels AS (
+    SELECT user_id,day,floor((1+sqrt(1+8.0*total/100))/2)::int AS lvl FROM daily_totals
+  ), changes AS (
+    SELECT *,lag(lvl,1,1) OVER(PARTITION BY user_id ORDER BY day) AS previous FROM levels
+  ), events AS (
+    SELECT p.id AS owner,'badge:'||b.code AS key,'badge' AS kind,b.earned_on AS day,b.code AS label
+      FROM people p JOIN flashcard_badges b ON b.user_id=p.id WHERE p.share_badges
+    UNION ALL
+    SELECT p.id,'course:'||e.course_id,'course',(e.completed_at+interval '7 hours')::date,c.title
+      FROM people p JOIN enrollments e ON e.user_id=p.id JOIN courses c ON c.id=e.course_id
+      WHERE p.share_courses AND e.status='completed' AND e.completed_at IS NOT NULL
+    UNION ALL
+    SELECT p.id,'level:'||n,'level',d.day,n::text FROM changes d JOIN people p ON p.id=d.user_id
+      CROSS JOIN LATERAL generate_series(d.previous+1,d.lvl) n WHERE p.share_title
+    UNION ALL
+    SELECT p.id,category||':'||(amount/step*step),'milestone',min(day),(amount/step*step)::text
+      FROM counts c JOIN people p ON p.id=c.user_id WHERE p.share_milestones AND amount>=step
+      GROUP BY p.id,category,amount/step*step
+  )`;
+}
+
+@Injectable()
+export class FeedService {
+  constructor(private readonly db: PrismaService) {}
+
+  list(me: string, query: FeedQuery) {
+    return this.db.$transaction(
+      async (tx) => {
+        const people = await tx.$queryRaw<Person[]>`${source(me)}
+        SELECT p.id,p.display_name AS name,CASE WHEN share_avatar THEN avatar END AS avatar,
+          selected_title_tier AS selected, CASE WHEN share_title THEN coalesce(t.xp,0)::int END AS xp
+        FROM people p LEFT JOIN (SELECT user_id,max(total) xp FROM daily_totals GROUP BY user_id) t ON t.user_id=p.id
+        ORDER BY name,p.id`;
+        const rows = await tx.$queryRaw<EventRow[]>`${events(me, query.owner)}
+        SELECT e.owner,e.key,e.kind,e.label,to_char(e.day,'YYYY-MM-DD') AS day,
+          count(c.actor_id)::int AS cheers, coalesce(bool_or(c.actor_id=${me}::uuid),false) AS active
+        FROM events e LEFT JOIN feed_cheers c ON c.owner_id=e.owner AND c.event_key=e.key
+        WHERE (${query.kind}='all' OR e.kind=${query.kind})
+        GROUP BY e.owner,e.key,e.kind,e.label,e.day
+        ORDER BY e.day DESC,e.owner,e.key LIMIT ${size + 1} OFFSET ${(query.page - 1) * size}`;
+        return {
+          people: people.map(({ id, name, avatar, selected, xp }) => {
+            if (xp === null) return { id, name, avatar };
+            const { level } = levelAt(xp);
+            return { id, name, avatar, level, title: titleAt(level, selected) };
+          }),
+          items: rows.slice(0, size),
+          more: rows.length > size,
+        };
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
+  }
+
+  cheer(me: string, { owner, key, active }: Cheer) {
+    return this.db.$transaction(async (tx) => {
+      const found = await tx.$queryRaw<{ ok: boolean }[]>`${events(me, owner)}
+        SELECT true AS ok FROM events WHERE key=${key} LIMIT 1`;
+      if (!found.length) throw new NotFoundException();
+      const event = { owner_id: owner, event_key: key };
+      const row = { ...event, actor_id: me };
+      if (active)
+        await tx.feedCheer.createMany({ data: [row], skipDuplicates: true });
+      else await tx.feedCheer.deleteMany({ where: row });
+      return { active, cheers: await tx.feedCheer.count({ where: event }) };
+    });
+  }
+}

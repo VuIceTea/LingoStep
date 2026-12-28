@@ -16,6 +16,7 @@ import {
 } from '../student/client';
 import '../student/student.css';
 import './profile.css';
+import { LearningFeed } from './feed/learning-feed';
 import { FollowList } from './follows';
 import { PublicProfile } from './public-profile';
 import { TitleBadge, type LearnerTitle } from '../student/learner-title';
@@ -219,7 +220,7 @@ function Achievements({ data }: { data: Profile }) {
     </section>
   );
 }
-export default function ProfileView({ publicId }: { publicId?: string }) {
+export default function ProfileView({ publicId, feed = false }: { publicId?: string; feed?: boolean }) {
   const [user, setUser] = useState<Account | null>(null),
     [data, setData] = useState<Profile>(),
     [error, warn] = useState(''),
@@ -227,7 +228,7 @@ export default function ProfileView({ publicId }: { publicId?: string }) {
   const elapsed = useRef(0),
     sequence = useRef(0);
   const load = useCallback(async () => {
-    if (publicId) return;
+    if (publicId || feed) return;
     const id = ++sequence.current;
     try {
       const profile = await request<Profile>('me/dashboard/profile');
@@ -239,7 +240,7 @@ export default function ProfileView({ publicId }: { publicId?: string }) {
       if (id === sequence.current)
         warn(e instanceof Error ? e.message : 'Không tải được hồ sơ.');
     }
-  }, [publicId]);
+  }, [publicId, feed]);
   useEffect(() => {
     let live = true;
     function refresh() {
@@ -339,7 +340,7 @@ export default function ProfileView({ publicId }: { publicId?: string }) {
     <div id="student">
       <Header open={open} user={user} settings={student} />
       <main id="study23" className="wrap">
-        {publicId && !error && student ? <PublicProfile key={publicId} id={publicId} /> : publicId ? (
+        {feed ? (student ? <LearningFeed /> : <p role="status">{error || "Đang tải bảng tin…"}</p>) : publicId && !error && student ? <PublicProfile key={publicId} id={publicId} /> : publicId ? (
           <p role="status">{error || 'Đang tải hồ sơ…'}</p>
         ) : <>
         <div className="welcome" style={{flexWrap:'wrap',gap:14}}>
