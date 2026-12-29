@@ -31,16 +31,18 @@ function mic() {
   );
 }
 export function Attachment({
+  group = false,
   file,
   id,
   loaded,
 }: {
+  group?: boolean;
   file: ChatFile;
   id: string;
   loaded: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const src = endpoint + '?id=' + id;
+  const src = endpoint + '?id=' + id + (group ? '&group=1' : '');
   const [broken, fail] = useState(false);
   const image = file.type.startsWith('image/'),
     audio = file.type.startsWith('audio/');
@@ -122,14 +124,18 @@ async function voice(blob: Blob) {
   return new File([b], 'Ghi-am.wav', { type: 'audio/wav' });
 }
 export function UploadTools({
-  reply,peer,
+  group = false,
+  reply,
+  peer,
   name,
   lesson,
   sent,
 }: {
-  reply?:string;peer: string;
+  group?: boolean;
+  reply?: string;
+  peer: string;
   name: string;
-  lesson: () => void;
+  lesson?: () => void;
   sent: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
@@ -234,10 +240,17 @@ export function UploadTools({
     try {
       const form = new FormData();
       form.append('file', file, encodeURIComponent(file.name));
-      const r = await fetch(endpoint + '?peer=' + peer+(reply?'&reply='+reply:''), {
-        method: 'POST',
-        body: form,
-      });
+      const r = await fetch(
+        endpoint +
+          '?peer=' +
+          peer +
+          (group ? '&group=1' : '') +
+          (reply ? '&reply=' + reply : ''),
+        {
+          method: 'POST',
+          body: form,
+        },
+      );
       if (!r.ok)
         throw new Error(
           r.status === 413
@@ -353,16 +366,18 @@ export function UploadTools({
             <button className="wide" type="button" onClick={record}>
               {mic()} Ghi âm tối đa 2 phút
             </button>
-            <button
-              className="wide"
-              type="button"
-              onClick={() => {
-                dialog.current?.close();
-                lesson();
-              }}
-            >
-              {icon('book')} Chia sẻ bài học
-            </button>
+            {lesson && (
+              <button
+                className="wide"
+                type="button"
+                onClick={() => {
+                  dialog.current?.close();
+                  lesson();
+                }}
+              >
+                {icon('book')} Chia sẻ bài học
+              </button>
+            )}
             <small>
               JPG, PNG, WebP, PDF, TXT, DOCX, XLSX, PPTX, MP3 hoặc WAV · tối đa
               10 MB

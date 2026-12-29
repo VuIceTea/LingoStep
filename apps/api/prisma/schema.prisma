@@ -148,6 +148,7 @@ model DirectMessage {
 }
 
 model User {
+  group_reactions StudyGroupReaction[]
   group_memberships StudyGroupMember[]
   group_messages StudyGroupMessage[]
   message_policy String @default("everyone")
@@ -923,6 +924,16 @@ model StudyGroupMember {
 }
 
 model StudyGroupMessage {
+  reply_id BigInt?
+  reply StudyGroupMessage? @relation("groupReply", fields: [reply_id], references: [id], onDelete: SetNull)
+  replies StudyGroupMessage[] @relation("groupReply")
+  file_key String?
+  file_type String?
+  file_name String?
+  file_size Int?
+  duration_ms Int?
+  reactions StudyGroupReaction[]
+  @@index([reply_id])
   id BigInt @id @default(autoincrement())
   group_id String @db.Uuid
   sender_id String @db.Uuid
@@ -932,4 +943,14 @@ model StudyGroupMessage {
   sender User @relation(fields: [sender_id], references: [id], onDelete: Cascade)
   @@index([group_id,id])
   @@map("study_group_messages")
+}
+
+model StudyGroupReaction {
+  message_id BigInt
+  user_id String @db.Uuid
+  emoji String @db.VarChar(12)
+  message StudyGroupMessage @relation(fields: [message_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([message_id,user_id])
+  @@map("study_group_reactions")
 }
