@@ -148,6 +148,7 @@ model DirectMessage {
 }
 
 model User {
+  lock_reason String? @db.VarChar(500)
   study_responses StudyResponse[]
   hidden_group_messages StudyGroupHidden[]
   group_reactions StudyGroupReaction[]
