@@ -1,8 +1,10 @@
+import { cursor } from '../../lessons/dto/messages.dto.js';
 import { z } from 'zod';
 export const create = z.strictObject({
   name: z.string().trim().min(1).max(80),
 });
 export const send = z.strictObject({
+  reply: cursor.optional(),
   body: z.string().trim().min(1).max(3000),
 });
 export const history = z.strictObject({
@@ -13,6 +15,11 @@ export const history = z.strictObject({
     .optional(),
 });
 export const command = z.discriminatedUnion('action', [
+  z.strictObject({
+    action: z.literal('react'),
+    id: cursor,
+    emoji: z.enum(['👍', '❤️', '😂', '😮', '😢', '👏']).nullable(),
+  }),
   create.extend({ action: z.literal('rename') }),
   z.strictObject({
     action: z.enum(['invite', 'remove', 'promote', 'demote', 'transfer']),

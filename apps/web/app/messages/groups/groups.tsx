@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { request } from '../../student/client';
+import { Attachment, UploadTools, type ChatFile } from '../attachments';
 import { icon } from '../icons';
 import './groups.css';
 const labels = {
@@ -16,6 +17,9 @@ type Msg = {
   name: string;
   mine: boolean;
   body: string;
+  file: ChatFile | null;
+  reply: { name: string; body: string } | null;
+  reactions: { emoji: string; mine: boolean; count: number }[];
   time: string;
 };
 type Detail = {
@@ -184,15 +188,40 @@ export default function Groups() {
 function Room({ group, close }: { group: Row; close: () => void }) {
   const path = url + '/' + group.id;
   const [data, set] = useState<Detail>(),
+    [reply, quote] = useState<Msg>(),
+    [picker, pick] = useState(''),
     [draft, write] = useState(''),
     [error, fail] = useState(''),
     [busy, lock] = useState(false),
     [people, show] = useState<Person[]>(),
     [panel, toggle] = useState(false);
   const log = useRef<HTMLDivElement>(null);
+  const changed = useRef(new Set<string>());
+  useEffect(() => {
+    function track(event: Event) {
+      const detail = (event as CustomEvent).detail;
+      if (detail?.group === group.id && detail.message)
+        changed.current.add(detail.message);
+    }
+    window.addEventListener('groups-changed', track);
+    return () => window.removeEventListener('groups-changed', track);
+  }, [group.id]);
   useLive(async () => {
     try {
+      const pending = changed.current;
+      changed.current = new Set();
       const d = await request<Detail>(path);
+      // Reactions can affect a loaded message outside the newest page.
+      const updates = new Map<string, Msg>();
+      for (const id of pending) {
+        if (d.messages.some((m) => m.id === id) || updates.has(id)) continue;
+        const index = data?.messages.findIndex((m) => m.id === id) ?? -1;
+        if (index < 0) continue;
+        const before = data?.messages[index + 1]?.id;
+        if (!before) continue;
+        const page = await request<Detail>(path + '?before=' + before);
+        for (const m of page.messages) updates.set(m.id, m);
+      }
       set((old) => {
         if (!old || !d.more) return d;
         const index = old.messages.findIndex((m) => m.id === d.messages[0].id);
@@ -201,7 +230,12 @@ function Room({ group, close }: { group: Row; close: () => void }) {
           : {
               ...d,
               more: old.more,
-              messages: [...old.messages.slice(0, index), ...d.messages],
+              messages: [
+                ...old.messages
+                  .slice(0, index)
+                  .map((m) => updates.get(m.id) ?? m),
+                ...d.messages,
+              ],
             };
       });
     } catch {
@@ -209,6 +243,19 @@ function Room({ group, close }: { group: Row; close: () => void }) {
       fail('Không thể mở cuộc trò chuyện.');
     }
   });
+  function react(m: Msg, emoji: string) {
+    pick('');
+    void run(async () => {
+      await request(path, 'PUT', {
+        action: 'react',
+        id: m.id,
+        emoji: m.reactions.some((r) => r.mine && r.emoji === emoji)
+          ? null
+          : emoji,
+      });
+      refresh();
+    });
+  }
   const last = data?.messages.at(-1)?.id;
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -319,21 +366,105 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                       month: '2-digit',
                     })}
                   </small>
-                  <span>{m.body}</span>
+                  {m.reply && (
+                    <blockquote>
+                      {m.reply.name} · {m.reply.body}
+                    </blockquote>
+                  )}
+                  {m.file ? (
+                    <Attachment
+                      group
+                      file={m.file}
+                      id={m.id}
+                      loaded={() => {
+                        if (m.id === last && log.current)
+                          log.current.scrollTop = log.current.scrollHeight;
+                      }}
+                    />
+                  ) : (
+                    <span>{m.body}</span>
+                  )}
+                  <div className="actions56">
+                    <button
+                      disabled={busy}
+                      onClick={() => {
+                        quote(m);
+                        pick('');
+                      }}
+                    >
+                      ↩ Trả lời
+                    </button>
+                    <button
+                      aria-label="Thả cảm xúc"
+                      aria-expanded={picker === m.id}
+                      onClick={() => pick(picker === m.id ? '' : m.id)}
+                    >
+                      {icon('smile', 16)}
+                    </button>
+                    {m.reactions.map((r) => (
+                      <button
+                        disabled={busy}
+                        aria-pressed={r.mine}
+                        key={r.emoji}
+                        onClick={() => react(m, r.emoji)}
+                      >
+                        {r.emoji} {r.count}
+                      </button>
+                    ))}
+                  </div>
+                  {picker === m.id && (
+                    <div className="actions56">
+                      {['👍', '❤️', '😂', '😮', '😢', '👏'].map((e) => (
+                        <button
+                          disabled={busy}
+                          key={e}
+                          onClick={() => react(m, e)}
+                        >
+                          {e}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
+            {reply && (
+              <blockquote>
+                <button
+                  aria-label="Hủy trả lời"
+                  onClick={() => quote(undefined)}
+                >
+                  ×
+                </button>
+                Trả lời {reply.name} ·{' '}
+                {reply.file?.name || reply.body.slice(0, 120)}
+              </blockquote>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 if (draft.trim())
                   void run(async () => {
-                    await request(path, 'POST', { body: draft });
+                    await request(path, 'POST', {
+                      body: draft,
+                      reply: reply?.id,
+                    });
+                    quote(undefined);
                     write('');
                     refresh();
                   });
               }}
             >
+              <UploadTools
+                group
+                peer={group.id}
+                name={group.name}
+                reply={reply?.id}
+                sent={() => {
+                  quote(undefined);
+                  refresh();
+                }}
+              />
               <input
                 placeholder="Nhắn tin cho nhóm…"
                 maxLength={3000}

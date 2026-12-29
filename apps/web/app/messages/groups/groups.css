@@ -4,6 +4,7 @@
   padding-block: 22px;
   .grid55,
   .room55 {
+    min-height: 0;
     display: grid;
     gap: 18px;
     min-width: 0;
@@ -125,6 +126,7 @@
   }
   .talk55 {
     display: flex;
+    min-height: 0;
     flex-direction: column;
     gap: 8px;
   }
@@ -139,7 +141,7 @@
     max-width: 85%;
     width: fit-content;
   }
-  .msg55 span {
+  .msg55 > span {
     display: inline-block;
     background: #eff5f3;
     border-radius: 4px 19px 19px;
@@ -151,7 +153,7 @@
     margin-left: auto;
     text-align: right;
   }
-  .own55 span {
+  .own55 > span {
     background: #007e67;
     color: white;
     border-radius: 19px 4px 19px 19px;
@@ -213,6 +215,85 @@
     .top55,
     .talk55 {
       padding: 12px;
+    }
+  }
+}
+
+#study23 #groups55 {
+  .actions56,
+  .chatRow {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+  }
+  .actions56 button {
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+  .actions56 button[aria-pressed='true'] {
+    background: #00785e;
+    color: white;
+  }
+  .own55 .actions56 {
+    justify-content: flex-end;
+  }
+  .own55 .attachment51 {
+    margin-left: auto;
+  }
+  .msg55 > span {
+    max-width: 100%;
+  }
+  blockquote {
+    margin: 4px 0;
+    background: #edf5f2;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    max-height: 86px;
+    overflow: auto;
+  }
+  blockquote button {
+    float: right;
+    padding: 2px 9px;
+  }
+  dialog {
+    margin: auto;
+    border: none;
+    border-radius: 20px;
+    padding: 20px;
+    width: min(90vw, 420px);
+    color: #103e38;
+    background: white;
+  }
+  dialog::backdrop {
+    background: #082d2a77;
+  }
+  .chatRow {
+    justify-content: space-between;
+  }
+  .wide {
+    width: 100%;
+  }
+  .round {
+    padding: 8px;
+  }
+  .zoom51 img {
+    max-width: 100%;
+  }
+  .danger {
+    color: #aa2134;
+  }
+  @media (max-width: 520px) {
+    .talk55 form {
+      gap: 4px;
+    }
+    .talk55 input {
+      padding: 9px 6px;
+    }
+    .talk55 .green {
+      padding: 8px;
     }
   }
 }

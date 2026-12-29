@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ForbiddenException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { GroupsService } from './groups.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { history, command, send } from './dto/groups.dto.js';
@@ -7,6 +7,7 @@ function fixture(role: string | null) {
   const tx = {
     $queryRaw: vi.fn(),
     $executeRaw: vi.fn(),
+    studyGroupMessage: { findFirst: vi.fn().mockResolvedValue(null) },
     studyGroupMember: {
       findUnique: vi
         .fn()
@@ -16,12 +17,48 @@ function fixture(role: string | null) {
       update: vi.fn(),
     },
   };
-  const service = new GroupsService({
-    $transaction: (fn: (t: typeof tx) => unknown) => fn(tx),
-  } as unknown as PrismaService);
+  const service = new GroupsService(
+    {
+      $transaction: (fn: (t: typeof tx) => unknown) => fn(tx),
+    } as unknown as PrismaService,
+    {} as import('../lessons/message-files.service.js').MessageFilesService,
+  );
   return { service, tx };
 }
 describe('Study groups', () => {
+  it('rejects replies outside the group', async () => {
+    const { service, tx } = fixture('member');
+    await expect(service.send('me', 'group', 'hello', '42')).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(tx.studyGroupMessage.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { group_id: 'group', id: 42n } }),
+    );
+  });
+  it('rejects reactions outside the group', async () => {
+    const { service, tx } = fixture('member');
+    await expect(
+      service.command('me', 'group', {
+        action: 'react',
+        id: '42',
+        emoji: '👍',
+      }),
+    ).rejects.toThrow(NotFoundException);
+    expect(tx.studyGroupMessage.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { group_id: 'group', id: 42n } }),
+    );
+  });
+  it('denies upload before accepting an invitation', async () => {
+    await expect(
+      fixture('invited').service.upload('me', 'group'),
+    ).rejects.toThrow(ForbiddenException);
+  });
+  it('only allows supported reactions and valid reply IDs', () => {
+    expect(
+      command.safeParse({ action: 'react', id: '1', emoji: 'invalid' }).success,
+    ).toBe(false);
+    expect(send.safeParse({ body: 'reply', reply: '0' }).success).toBe(false);
+  });
   it.each(['invited', null])(
     'denies history and sending for %s',
     async (role) => {

@@ -38,6 +38,7 @@ import { LessonsService } from './lessons.service.js';
     LessonProgressController,
     DashboardController,
   ],
+  exports: [MessageFilesService],
   providers: [
     ChatSafetyService,
     MessageActionsService,

@@ -7,6 +7,9 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { requireDelivery } from '../lessons/chat-safety.service.js';
+import { MessageFilesService } from '../lessons/message-files.service.js';
+import type { ChatUpload } from '../lessons/dto/message-file.dto.js';
+import { cursor } from '../lessons/dto/messages.dto.js';
 import type { Command } from './dto/groups.dto.js';
 type Tx = Prisma.TransactionClient;
 function key(group_id: string, user_id: string) {
@@ -19,7 +22,10 @@ async function signal(tx: Tx, id: string, removed?: string) {
 }
 @Injectable()
 export class GroupsService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly files: MessageFilesService,
+  ) {}
   async list(me: string) {
     const rows = await this.db.studyGroupMember.findMany({
       where: { user_id: me },
@@ -80,7 +86,17 @@ export class GroupsService {
         },
         orderBy: { id: 'desc' },
         take: 51,
-        include: { sender: { select: { display_name: true } } },
+        include: {
+          reactions: { select: { emoji: true, user_id: true } },
+          reply: {
+            select: {
+              body: true,
+              file_name: true,
+              sender: { select: { display_name: true } },
+            },
+          },
+          sender: { select: { display_name: true } },
+        },
       });
       return {
         me,
@@ -99,21 +115,112 @@ export class GroupsService {
             mine: m.sender_id === me,
             name: m.sender.display_name,
             body: m.body,
+            file: m.file_key
+              ? {
+                  name: m.file_name,
+                  type: m.file_type,
+                  size: m.file_size,
+                  duration: m.duration_ms,
+                }
+              : null,
+            reply: m.reply
+              ? {
+                  name: m.reply.sender.display_name,
+                  body: m.reply.file_name ?? m.reply.body.slice(0, 160),
+                }
+              : null,
+            reactions: [...new Set(m.reactions.map((r) => r.emoji))].map(
+              (emoji) => ({
+                emoji,
+                count: m.reactions.filter((r) => r.emoji === emoji).length,
+                mine: m.reactions.some(
+                  (r) => r.emoji === emoji && r.user_id === me,
+                ),
+              }),
+            ),
             time: m.created_at,
           })),
       };
     });
   }
-  send(me: string, id: string, body: string) {
+  async download(me: string, id: string) {
+    if (!cursor.safeParse(id).success) throw new NotFoundException();
+    const row = await this.db.studyGroupMessage.findFirst({
+      where: {
+        id: BigInt(id),
+        group: { members: { some: { user_id: me, role: { not: 'invited' } } } },
+      },
+    });
+    if (!row) throw new NotFoundException();
+    return this.files.stream(row);
+  }
+  async upload(me: string, id: string, file?: ChatUpload, reply?: string) {
+    await this.run(me, id, async () => undefined);
+    return this.files.store(file, (metadata) =>
+      this.send(me, id, '', reply, metadata),
+    );
+  }
+  send(
+    me: string,
+    id: string,
+    body: string,
+    reply?: string,
+    file?: {
+      key: string;
+      name: string;
+      type: string;
+      size: number;
+      duration?: number | null;
+    },
+  ) {
     return this.run(me, id, async (tx) => {
+      if (
+        reply &&
+        !(await tx.studyGroupMessage.findFirst({
+          where: { group_id: id, id: BigInt(reply) },
+          select: { id: true },
+        }))
+      )
+        throw new NotFoundException();
       const msg = await tx.studyGroupMessage.create({
-        data: { group_id: id, sender_id: me, body },
+        data: {
+          group_id: id,
+          sender_id: me,
+          body,
+          reply_id: reply ? BigInt(reply) : null,
+          file_key: file?.key,
+          file_name: file?.name,
+          file_type: file?.type,
+          file_size: file?.size,
+          duration_ms: file?.duration,
+        },
       });
       await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':groups-changed') FROM study_group_members WHERE group_id=${id}::uuid AND role <> 'invited'`;
       return { id: String(msg.id) };
     });
   }
   command(me: string, id: string, c: Command) {
+    if (c.action === 'react')
+      return this.run(me, id, async (tx) => {
+        const target = { message_id: BigInt(c.id), user_id: me };
+        if (
+          !(await tx.studyGroupMessage.findFirst({
+            where: { group_id: id, id: target.message_id },
+            select: { id: true },
+          }))
+        )
+          throw new NotFoundException();
+        if (c.emoji)
+          await tx.studyGroupReaction.upsert({
+            where: { message_id_user_id: target },
+            create: { ...target, emoji: c.emoji },
+            update: { emoji: c.emoji },
+          });
+        else await tx.studyGroupReaction.deleteMany({ where: target });
+        await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':groups-changed:' || ${id}::text || ':' || ${c.id}::text) FROM study_group_members WHERE group_id=${id}::uuid AND role <> 'invited'`;
+        return { id };
+      });
+    const keys: string[] = [];
     return this.run(
       me,
       id,
@@ -138,6 +245,11 @@ export class GroupsService {
           removed = me;
         } else if (action === 'delete' && owner) {
           await signal(tx, id);
+          const files = await tx.studyGroupMessage.findMany({
+            where: { group_id: id, file_key: { not: null } },
+            select: { file_key: true },
+          });
+          for (const f of files) if (f.file_key) keys.push(f.file_key);
           await tx.studyGroup.delete({ where: { id } });
           return { id };
         } else if (c.action === 'rename' && manager) {
@@ -195,6 +307,9 @@ export class GroupsService {
         return { id };
       },
       true,
-    );
+    ).then(async (result) => {
+      for (const key of keys) await this.files.removeFile(key);
+      return result;
+    });
   }
 }

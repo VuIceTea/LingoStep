@@ -36,6 +36,43 @@ export class MessageFilesService {
     await this.messages.peer(this.db, me, peer);
     await this.messages.peer(this.db, peer, me);
     await requireDelivery(this.db, me, peer);
+    return this.store(file, async ({ key, name, type, size, duration }) =>
+      this.db.$transaction(async (tx) => {
+        await this.messages.peer(tx, me, peer);
+        await this.messages.peer(tx, peer, me);
+        const silent = await requireDelivery(tx, me, peer);
+        const { id } = await tx.directMessage.create({
+          data: {
+            sender_id: me,
+            recipient_id: peer,
+            reply_id: await replyTarget(tx, me, peer, reply),
+            file_key: key,
+            file_name: name,
+            file_type: type,
+            file_size: size,
+            duration_ms: duration,
+          },
+          select: { id: true },
+        });
+        await changed(
+          tx,
+          me,
+          silent ? peer : [peer, 'incoming', me, id].join(':'),
+        );
+        return { id: String(id) };
+      }),
+    );
+  }
+  async store(
+    file: ChatUpload | undefined,
+    save: (metadata: {
+      key: string;
+      name: string;
+      type: string;
+      size: number;
+      duration: number | null | undefined;
+    }) => Promise<{ id: string }>,
+  ) {
     const { body, name, type, duration } = await validateAttachment(file);
     const local =
       process.env.CHAT_FILE_STORAGE === 'local' &&
@@ -49,30 +86,7 @@ export class MessageFilesService {
       await writeFile(this.localPath(key), body, { flag: 'wx', mode: 0o600 });
     } else await this.storage.putObject(key, body, 'application/octet-stream');
     try {
-      return await this.db.$transaction(async (tx) => {
-        await this.messages.peer(tx, me, peer);
-        await this.messages.peer(tx, peer, me);
-        const silent = await requireDelivery(tx, me, peer);
-        const { id } = await tx.directMessage.create({
-          data: {
-            sender_id: me,
-            recipient_id: peer,
-            reply_id: await replyTarget(tx, me, peer, reply),
-            file_key: key,
-            file_name: name,
-            file_type: type,
-            file_size: body.length,
-            duration_ms: duration,
-          },
-          select: { id: true },
-        });
-        await changed(
-          tx,
-          me,
-          silent ? peer : [peer, 'incoming', me, id].join(':'),
-        );
-        return { id: String(id) };
-      });
+      return await save({ key, name, type, size: body.length, duration });
     } catch (error) {
       await (
         local ? unlink(this.localPath(key)) : this.storage.deleteObject(key)
@@ -100,6 +114,16 @@ export class MessageFilesService {
       me,
       row.sender_id === me ? row.recipient_id : row.sender_id,
     );
+    return this.stream(row);
+  }
+  async stream(row: {
+    file_key: string | null;
+    file_type: string | null;
+    file_name: string | null;
+    file_size: number | null;
+  }) {
+    if (!row.file_key || !row.file_type || !row.file_name || !row.file_size)
+      throw new NotFoundException();
     const inline = /^(image|audio)\//.test(row.file_type);
     const name = encodeURIComponent(row.file_name).replace(
       /['()*]/g,

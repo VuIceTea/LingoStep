@@ -1,4 +1,4 @@
-#study23 #messages49 {
+#study23 :is(#messages49,#groups55) {
   .attachment51 {
     width: min(275px, 55vw);
     padding: 9px;
