@@ -1,0 +1,963 @@
+#admin14 {
+  min-height: 100dvh;
+  * {
+    box-sizing: border-box;
+  }
+  & {
+    margin: 0;
+    background: #f6f8f6;
+    color: #103d36;
+    font:
+      14px 'Be Vietnam Pro',
+      sans-serif;
+    --side: 244px;
+    --green: #008366;
+    --gray: #647b79;
+    --shadow: 0 4px 21px #153c3010;
+  }
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    outline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: 0.2s;
+  }
+  button:hover {
+    background: #e5f6ef;
+    color: #00644d;
+  }
+  svg.i {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    fill: none;
+  }
+  aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--side);
+    background: white;
+    display: flex;
+    flex-direction: column;
+    padding: 0 18px 20px;
+    overflow: auto;
+    box-shadow: 3px 0 20px #173b2f06;
+    z-index: 5;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1.4px;
+    padding-left: 9px;
+    min-height: 80px;
+  }
+  .brand svg {
+    width: 40px;
+    margin-right: 8px;
+  }
+  .brand b {
+    color: #009a75;
+  }
+  aside label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #738b87;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    display: block;
+    margin: 26px 14px 11px;
+  }
+  aside button {
+    width: 100%;
+    justify-content: start;
+    padding: 13px 15px;
+    border-radius: 14px;
+    gap: 13px;
+    color: #456560;
+    font-size: 14px;
+    margin: 2px 0;
+  }
+  aside button.active,
+  .solid {
+    background: var(--green);
+    color: white;
+    box-shadow: 0 5px 12px #00795d20;
+  }
+  .solid:hover,
+  aside .active:hover {
+    background: #006650;
+    color: white;
+  }
+  aside button em {
+    margin-left: auto;
+    background: #ffefe8;
+    color: #d14a15;
+    border-radius: 20px;
+    font:
+      600 12px 'Be Vietnam Pro',
+      sans-serif;
+    padding: 2px 8px;
+  }
+  aside .foot14 {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  aside .foot14 button {
+    background: #eff7f4;
+    color: #00785d;
+  }
+  .head14,
+  main {
+    margin-left: var(--side);
+  }
+  .head14 {
+    background: white;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    padding: 0 3%;
+    gap: 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 2;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    background: #f4f7f6;
+    border-radius: 40px;
+    gap: 10px;
+    padding: 12px 16px;
+    color: #647d78;
+    width: min(395px, 42%);
+    margin-right: auto;
+  }
+  .search input {
+    width: 100%;
+    min-width: 0;
+    outline: none;
+  }
+  .search:focus-within {
+    box-shadow: 0 0 0 2px #9ddccd;
+  }
+  .search small {
+    white-space: nowrap;
+    background: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+  .round {
+    position: relative;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    background: #f4f8f6;
+  }
+  .round:after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    background: #ff733b;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px white;
+  }
+  .user {
+    border-radius: 30px;
+    text-align: left;
+    gap: 11px;
+    padding: 4px 9px;
+  }
+  .avatar,
+  .ico {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 43px;
+    height: 43px;
+    background: #d4f4e8;
+    color: #007c5d;
+    font-weight: 700;
+    flex: none;
+  }
+  small,
+  .sub {
+    color: var(--gray);
+    font-weight: 400;
+  }
+  small {
+    font-size: 12px;
+  }
+  .user small {
+    display: block;
+    margin-top: 3px;
+  }
+  .user svg.i {
+    width: 16px;
+  }
+  main {
+    padding: 29px 3% 34px;
+    max-width: 1900px;
+  }
+  .row14,
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: 30px;
+    letter-spacing: -1.2px;
+  }
+  h2 {
+    font-size: 18px;
+    letter-spacing: -0.45px;
+  }
+  p {
+    margin-top: 7px;
+    color: var(--gray);
+    line-height: 1.55;
+  }
+  .btn {
+    border-radius: 13px;
+    padding: 13px 17px;
+    font-size: 13px;
+  }
+  .white,
+  .box {
+    background: white;
+    box-shadow: var(--shadow);
+  }
+  .box {
+    border-radius: 21px;
+    padding: 22px 24px;
+    min-width: 0;
+  }
+  .stats,
+  .grid {
+    display: grid;
+    gap: 20px;
+    margin-top: 22px;
+  }
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1.95fr) minmax(310px, 1fr);
+  }
+  .metric {
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    display: block;
+    width: 100%;
+    padding: 19px 21px;
+  }
+  .metric:hover {
+    background: white;
+    color: inherit;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 26px #0c452319;
+  }
+  .metric .row14 {
+    justify-content: start;
+    color: #526d68;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .ico {
+    width: 39px;
+    height: 39px;
+    background: var(--bg);
+    color: var(--c);
+  }
+  .ico svg.i {
+    width: 21px;
+    height: 21px;
+  }
+  .value {
+    display: block;
+    font-size: 29px;
+    letter-spacing: -0.9px;
+    margin: 10px 0 6px;
+  }
+  .trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: #007d5b;
+    background: #e6f8ef;
+    font-size: 11px;
+    padding: 4px 7px;
+    border-radius: 30px;
+  }
+  .trend .i {
+    width: 14px;
+    height: 14px;
+  }
+  .metric small {
+    font-size: 11px;
+    margin-left: 6px;
+  }
+  .spark {
+    position: absolute;
+    right: 7%;
+    top: 40%;
+    width: 37%;
+    height: 43px;
+  }
+  .link {
+    font-size: 13px;
+    color: var(--green);
+    padding: 6px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .link .i {
+    width: 16px;
+  }
+  .legend {
+    display: flex;
+    gap: 17px;
+    align-items: center;
+    margin: 16px 0 0;
+  }
+  .legend button {
+    font-size: 12px;
+    color: #526b67;
+    font-weight: 500;
+    border-radius: 20px;
+    padding: 4px 2px;
+  }
+  .dot {
+    display: inline-block;
+    border-radius: 50%;
+    background: var(--c);
+    width: 10px;
+    height: 10px;
+    flex: none;
+  }
+  .chart {
+    position: relative;
+    height: 239px;
+    margin-top: 11px;
+  }
+  .chart svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .tip {
+    position: absolute;
+    background: #103e37;
+    color: white;
+    border-radius: 13px;
+    padding: 10px 13px;
+    pointer-events: none;
+    box-shadow: 0 6px 20px #123b3526;
+    font-size: 12px;
+    line-height: 1.8;
+    min-width: 144px;
+  }
+  .tip b {
+    float: right;
+    margin-left: 12px;
+  }
+  .tip small {
+    color: #c4e3db;
+  }
+  .tip i {
+    margin-right: 6px;
+    width: 8px;
+    height: 8px;
+  }
+  .donut {
+    position: relative;
+    width: 166px;
+    margin: 18px auto;
+  }
+  .donut svg {
+    display: block;
+    transform: rotate(-90deg);
+  }
+  .donut circle {
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .donut circle:hover {
+    stroke-width: 20;
+  }
+  .center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .center strong {
+    font-size: 24px;
+    letter-spacing: -0.7px;
+  }
+  .dist button {
+    width: 100%;
+    padding: 5px 3px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 10px;
+  }
+  .dist strong {
+    margin-left: auto;
+  }
+  .dist small {
+    width: 42px;
+    text-align: right;
+  }
+  .mini {
+    padding: 8px 12px;
+    border-radius: 30px;
+    background: #f2f7f5;
+    font-size: 12px;
+  }
+  .mini .i {
+    width: 15px;
+    height: 15px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+    margin-top: 15px;
+  }
+  th {
+    font-size: 12px;
+    font-weight: 500;
+    background: #f4f8f6;
+    color: var(--gray);
+    padding: 11px;
+  }
+  td {
+    padding: 11px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  th:first-child {
+    border-radius: 10px 0 0 10px;
+  }
+  th:last-child {
+    border-radius: 0 10px 10px 0;
+  }
+  tr:hover td {
+    background: #f5faf8;
+  }
+  .course14 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .course14 img {
+    width: 62px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 9px;
+  }
+  .course14 small {
+    display: block;
+    margin-top: 4px;
+  }
+  .bar {
+    display: inline-block;
+    width: 55px;
+    height: 6px;
+    background: #e8f3ee;
+    border-radius: 8px;
+    margin-right: 8px;
+  }
+  .bar i {
+    display: block;
+    background: #13b78c;
+    height: 100%;
+    border-radius: 8px;
+  }
+  .event {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .event small {
+    display: block;
+    margin-top: 2px;
+  }
+  .event .ico {
+    width: 37px;
+    height: 37px;
+  }
+  .event .i {
+    width: 18px;
+    height: 18px;
+  }
+  .menu14 {
+    position: relative;
+  }
+  .pop {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 7px);
+    z-index: 4;
+    min-width: 175px;
+    padding: 7px;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 10px 38px #12392c24;
+  }
+  .pop button,
+  .entry {
+    width: 100%;
+    padding: 12px;
+    justify-content: start;
+    border-radius: 12px;
+    font-size: 13px;
+    text-align: left;
+  }
+  .pop button.on {
+    background: #e2f8ee;
+    color: #00694d;
+  }
+  dialog {
+    color: inherit;
+    border: none;
+    border-radius: 23px;
+    padding: 25px;
+    width: min(460px, 92vw);
+    box-shadow: var(--shadow);
+  }
+  dialog::backdrop,
+  #shade {
+    background: #0c302e55;
+    backdrop-filter: blur(3px);
+  }
+  dialog .row14 {
+    margin-bottom: 12px;
+  }
+  dialog .row14 button {
+    border-radius: 50%;
+    padding: 7px;
+  }
+  .entry {
+    background: #f5f8f7;
+    margin-top: 7px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .entry span {
+    flex: 1;
+  }
+  .entry small {
+    display: block;
+    margin-top: 4px;
+  }
+  .mobile,
+  #shade {
+    display: none;
+  }
+  .note {
+    font-size: 12px;
+    margin: 20px 0 0;
+    text-align: center;
+    color: #65807a;
+  }
+  @media (max-width: 1280px) {
+    & {
+      --side: 216px;
+    }
+    .box {
+      padding: 18px;
+    }
+    .grid,
+    .stats {
+      gap: 15px;
+    }
+    .metric .row14 {
+      font-size: 13px;
+    }
+    .bar {
+      width: 38px;
+    }
+    main {
+      padding-inline: 2%;
+    }
+    .course14 img {
+      width: 48px;
+    }
+    .brand {
+      font-size: 25px;
+    }
+    .stats small {
+      font-size: 10px;
+    }
+    td,
+    th {
+      padding: 9px 6px;
+    }
+  }
+  @media (max-width: 1100px) {
+    aside {
+      display: none;
+      width: 245px;
+    }
+    .mobile {
+      display: flex;
+      padding: 7px;
+      border-radius: 12px;
+    }
+    & {
+      --side: 0px;
+    }
+    &.open aside {
+      display: flex;
+    }
+    &.open #shade {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+    }
+    main {
+      padding-inline: 3%;
+    }
+  }
+  @media (max-width: 870px) {
+    .stats {
+      grid-template-columns: 1fr 1fr;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .title {
+      align-items: start;
+      flex-direction: column;
+    }
+    .search small,
+    .user div,
+    .user .i {
+      display: none;
+    }
+    .head14 {
+      gap: 9px;
+      padding: 0 3%;
+      height: 68px;
+    }
+    .search {
+      flex: 1;
+      width: auto;
+      padding: 9px;
+    }
+    .user {
+      padding: 0;
+    }
+    .avatar,
+    .round {
+      width: 36px;
+      height: 36px;
+    }
+    .search input {
+      font-size: 12px;
+    }
+    .box {
+      padding: 16px;
+    }
+    .chart {
+      height: 200px;
+    }
+    .donut {
+      width: 155px;
+    }
+  }
+  @media (max-width: 560px) {
+    main {
+      padding: 20px 12px;
+    }
+    .stats,
+    .grid {
+      gap: 11px;
+      margin-top: 14px;
+    }
+    .metric {
+      padding: 13px 11px;
+    }
+    .metric .row14 {
+      gap: 6px;
+      font-size: 11px;
+    }
+    .ico {
+      width: 29px;
+      height: 29px;
+    }
+    .ico svg.i {
+      width: 17px;
+    }
+    .metric small {
+      font-size: 9px;
+      margin-left: 3px;
+    }
+    .trend {
+      font-size: 10px;
+      padding: 3px;
+    }
+    .value {
+      font-size: 23px;
+    }
+    .spark {
+      height: 27px;
+      width: 32%;
+      top: 42%;
+    }
+    h1 {
+      font-size: 25px;
+    }
+    h2 {
+      font-size: 16px;
+    }
+    p {
+      font-size: 12px;
+    }
+    .btn {
+      padding: 11px 12px;
+      font-size: 12px;
+    }
+    .mini {
+      font-size: 11px;
+      padding: 7px 9px;
+    }
+    .table th:nth-child(3),
+    .table td:nth-child(3),
+    .course14 small {
+      display: none;
+    }
+    .table td,
+    .table th {
+      font-size: 11px;
+    }
+    .course14 {
+      gap: 6px;
+    }
+    .course14 img {
+      width: 37px;
+      height: 32px;
+    }
+    .bar {
+      display: none;
+    }
+    .table .link {
+      font-size: 11px;
+    }
+    .legend {
+      gap: 9px;
+    }
+    .chart {
+      height: 190px;
+    }
+    .link {
+      gap: 3px;
+    }
+    .box {
+      border-radius: 17px;
+    }
+    .title > .row14 {
+      gap: 8px;
+    }
+    .tip {
+      font-size: 10px;
+      min-width: 121px;
+    }
+    .stats .box {
+      border-radius: 16px;
+    }
+  }
+  aside .nav14 button {
+    padding-inline: 12px;
+    gap: 10px;
+  }
+  aside .nav14 button:has(em) {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  aside button em {
+    padding-inline: 6px;
+  }
+  @media (min-width: 1101px) and (max-width: 1280px) {
+    aside {
+      padding-inline: 10px;
+    }
+    aside .nav14 button {
+      gap: 7px;
+    }
+  }
+  @media (max-width: 560px) {
+    .metric small {
+      display: block;
+      margin: 4px 0 0;
+    }
+  }
+  .row14 {
+    flex-wrap: nowrap;
+  }
+  .row14,
+  .title {
+    margin: 0;
+  }
+  .legend button {
+    white-space: nowrap;
+  }
+  .brand svg {
+    height: auto;
+  }
+  .btn.white:hover,
+  .mini:hover {
+    background: #e4f5ef;
+  }
+  .ico.stat14 {
+    width: 42px;
+    height: 42px;
+  }
+  .stat14 svg {
+    width: 28px;
+    height: 28px;
+  }
+  dialog {
+    background: white;
+    max-height: 84dvh;
+    overflow: auto;
+    margin: auto;
+  }
+  dialog a {
+    display: block;
+    padding: 12px;
+    color: #00755d;
+  }
+  input {
+    font-weight: 400;
+  }
+  .head14 .user span {
+    font-size: 14px;
+  }
+  .blank14 {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 135px;
+    text-align: center;
+    color: #627c77;
+    gap: 12px;
+  }
+  .table img {
+    max-width: none;
+  }
+  .course14 {
+    text-align: left;
+  }
+  .chart svg {
+    display: block;
+  }
+  .chart text {
+    font:
+      400 11px 'Be Vietnam Pro',
+      sans-serif;
+    fill: #647b79;
+  }
+  .box .value {
+    line-height: 1.22;
+  }
+  .metric .row14 {
+    justify-content: start;
+  }
+  .dist {
+    max-height: 135px;
+    overflow: auto;
+  }
+  tr:focus-visible {
+    outline: 2px solid #008366;
+  }
+  .entry {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 560px) {
+    .ico.stat14 {
+      width: 28px;
+      height: 28px;
+    }
+    .stat14 svg {
+      width: 21px;
+      height: 21px;
+    }
+    .title > .row14 {
+      flex-wrap: wrap;
+    }
+    .table .course14 {
+      overflow-wrap: anywhere;
+    }
+    .user span.avatar {
+      font-size: 12px;
+    }
+  }
+}
+#admin14 .quiet:after {
+  display: none;
+}
+#admin14 .negative {
+  background: #ffede8;
+  color: #aa3619;
+}
+#admin14 .negative svg {
+  transform: scaleY(-1);
+}
+#admin14 .course14,
+#admin14 .event,
+#admin14 h2 {
+  overflow-wrap: anywhere;
+}
+#admin14 .head14 .avatar {
+  width: 42px;
+  height: 42px;
+}
+#admin14 .legend {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#admin14 .legend button {
+  gap: 5px;
+}
+#admin14 .spark {
+  max-width: 34%;
+}

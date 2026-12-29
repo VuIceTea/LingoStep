@@ -100,7 +100,8 @@ export function Tools({
       {popup === 'profile' && (
         <div id="profile" className="popup" onClick={() => set('')}>
           <strong>{name}</strong>
-          <small>Học viên</small>
+          <small>{account.roles?.includes('admin')?'Quản trị viên':'Học viên'}</small>
+          {account.roles?.includes('admin')&&<a href="/admin"><Icon name="chart"/> Quản trị</a>}
           {account.roles?.includes('student') && (
             <>
               <a href="/learning-profile">
