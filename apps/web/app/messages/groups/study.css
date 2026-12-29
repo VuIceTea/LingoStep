@@ -1,0 +1,79 @@
+#study23 #groups55 {
+  .tools59 {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tools59 > button {
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+  .compose59 form,
+  .pick59,
+  .study59 {
+    display: grid;
+    gap: 9px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compose59 input,
+  .study59 select {
+    width: 100%;
+    margin: 5px 0;
+  }
+  .compose59 .tools59 {
+    margin-block: 10px;
+  }
+  .pick59 {
+    max-height: 42dvh;
+    overflow: auto;
+  }
+  .pick59:empty:after {
+    content: 'Không có nội dung phù hợp.';
+  }
+  .study59 {
+    padding: 16px;
+    background: linear-gradient(125deg, #ecfaf4, #f2f4ff);
+    border-radius: 18px;
+    width: min(320px, 100%);
+    color: #124339;
+    text-align: left;
+  }
+  .study59 button,
+  .study59 select {
+    background: white;
+    color: #006954;
+    border: none;
+    border-radius: 14px;
+    padding: 11px;
+    overflow-wrap: anywhere;
+  }
+  .study59 button:hover,
+  .study59 button[aria-pressed='true'] {
+    background: #00785e;
+    color: white;
+  }
+  .study59 .flip59 {
+    width: 100%;
+    min-height: 170px;
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    background: #eff9f6;
+  }
+  .flip59 strong {
+    font-size: 22px;
+  }
+  [role='alert'] {
+    color: #ae3030;
+  }
+  .msg55:has(.study59) {
+    width: min(320px, 95%);
+    max-width: 95%;
+  }
+  @media (max-width: 480px) {
+    .tools59 > button {
+      font-size: 12px;
+      padding: 7px 8px;
+    }
+  }
+}

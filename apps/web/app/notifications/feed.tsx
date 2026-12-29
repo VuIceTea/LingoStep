@@ -15,7 +15,7 @@ import { Mark, down } from '../courses/catalog';
 import '../my-courses/my.css';
 import './feed.css';
 type Notice = {
-  data?: { owner?: string; key?: string; course_id?: string; lesson_id?: string; attempt_id?: string };
+  data?: { group_id?:string; owner?: string; key?: string; course_id?: string; lesson_id?: string; attempt_id?: string };
   id: string;
   type: string;
   title: string;
@@ -84,6 +84,7 @@ const categories: Record<string, [string, string, string, string, string]> = {
 function category(n: Notice) {
   const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
   const data = n.data;
+  if(n.type==='group_study'&&data?.group_id&&uuid.test(data.group_id))return [...categories.course_update.slice(0,3),'Xem lịch học','/messages/groups?group='+data.group_id+'&study=1']
   const thread = discussionUrl(n);
   if (thread) return ['#006a54','#dbf6ec','M4 4h16v13h-9l-6 4v-4H4zM8 9h8m-8 4h5','Xem thảo luận',thread];
   if (n.type === 'course_enrolled') return categories.course_update;

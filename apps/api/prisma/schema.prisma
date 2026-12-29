@@ -148,6 +148,7 @@ model DirectMessage {
 }
 
 model User {
+  study_responses StudyResponse[]
   hidden_group_messages StudyGroupHidden[]
   group_reactions StudyGroupReaction[]
   group_memberships StudyGroupMember[]
@@ -927,6 +928,13 @@ model StudyGroupMember {
 }
 
 model StudyGroupMessage {
+  study_kind String?
+  choices String[] @default([])
+  starts_at DateTime? @db.Timestamptz(3)
+  resource_path String?
+  responses StudyResponse[]
+  deck_snapshot GroupDeckSnapshot?
+  @@index([group_id,starts_at])
   mentions String[] @default([]) @db.Uuid
   pinned_at DateTime? @db.Timestamptz(3)
   recalled_at DateTime? @db.Timestamptz(3)
@@ -971,4 +979,23 @@ model StudyGroupHidden {
   @@id([message_id,user_id])
   @@index([user_id])
   @@map("study_group_hidden")
+}
+
+model GroupDeckSnapshot {
+ message_id BigInt @id
+ cards Json
+ message StudyGroupMessage @relation(fields:[message_id],references:[id],onDelete:Cascade)
+ @@map("group_deck_snapshots")
+}
+model StudyResponse {
+ message_id BigInt
+ user_id String @db.Uuid
+ vote Int?
+ remind_at DateTime? @db.Timestamptz(3)
+ sent_at DateTime? @db.Timestamptz(3)
+ message StudyGroupMessage @relation(fields:[message_id],references:[id],onDelete:Cascade)
+ user User @relation(fields:[user_id],references:[id],onDelete:Cascade)
+ @@id([message_id,user_id])
+ @@index([sent_at,remind_at])
+ @@map("study_responses")
 }

@@ -5,6 +5,7 @@ import type { PrismaService } from '../prisma/prisma.service.js';
 import { history, command, send } from './dto/groups.dto.js';
 function fixture(role: string | null) {
   const tx = {
+    studyResponse: { deleteMany: vi.fn() },
     $queryRaw: vi.fn(),
     $executeRaw: vi.fn(),
     studyGroupMessage: { findFirst: vi.fn().mockResolvedValue(null) },
@@ -26,6 +27,32 @@ function fixture(role: string | null) {
   return { service, tx };
 }
 describe('Study groups', () => {
+  it.each([
+    { action: 'vote', choice: 0, id: '1' },
+    { action: 'remind', minutes: 5, id: '1' },
+  ] as const)('checks group access for $action', async (c) => {
+    await expect(
+      fixture('invited').service.command('me', 'group', c),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      fixture('member').service.command('me', 'group', c),
+    ).rejects.toThrow(NotFoundException);
+  });
+  it('rejects duplicate poll labels and forged links', () => {
+    expect(
+      command.safeParse({
+        action: 'study',
+        study: { kind: 'poll', title: 'test', choices: ['A', ' a '] },
+      }).success,
+    ).toBe(false);
+    expect(
+      command.safeParse({
+        action: 'study',
+        study: { kind: 'course', resource: 'https://test.invalid' },
+      }).success,
+    ).toBe(false);
+  });
+
   it.each([
     { action: 'typing', active: true },
     { action: 'mute', active: true },
