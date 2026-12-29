@@ -42,7 +42,13 @@ export function watchNotifications() {
       ws.onopen = () => ws.send(ticket);
       ws.onmessage = (e) => {
         if(stopped||typeof e.data!=='string')return
-        const [type,peer,id]=e.data.split(':')
+        const [type,peer,id,kind]=e.data.split(':')
+        if(type==='group-typing'||type==='group-idle')window.dispatchEvent(new CustomEvent('group-typing',{detail:{group:peer,user:id,active:type==='group-typing'}}))
+        if(type==='group-summary')window.dispatchEvent(new Event('group-summary'))
+        if(type==='group-incoming'){
+          window.dispatchEvent(new CustomEvent('chat-incoming',{detail:{group:peer,id:'group-'+id,mention:kind==='mention'}}))
+          window.dispatchEvent(new Event('groups-changed'))
+        }
         if(['typing','idle','incoming'].includes(type)&&/^[a-f0-9-]{36}$/.test(peer)){
           window.dispatchEvent(new CustomEvent('chat-typing',{detail:{peer,active:type==='typing'}}))
           if(type==='incoming')window.dispatchEvent(new CustomEvent('chat-incoming',{detail:{peer,id}}))

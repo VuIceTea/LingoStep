@@ -10,7 +10,7 @@ import { requireDelivery } from '../lessons/chat-safety.service.js';
 import { MessageFilesService } from '../lessons/message-files.service.js';
 import type { ChatUpload } from '../lessons/dto/message-file.dto.js';
 import { cursor } from '../lessons/dto/messages.dto.js';
-import type { Command } from './dto/groups.dto.js';
+import type { History, Command } from './dto/groups.dto.js';
 type Tx = Prisma.TransactionClient;
 function key(group_id: string, user_id: string) {
   return { group_id_user_id: { group_id, user_id } };
@@ -27,19 +27,24 @@ export class GroupsService {
     private readonly files: MessageFilesService,
   ) {}
   async list(me: string) {
-    const rows = await this.db.studyGroupMember.findMany({
-      where: { user_id: me },
-      select: {
-        role: true,
-        group: { select: { id: true, name: true, created_at: true } },
-      },
-      orderBy: { group: { created_at: 'desc' } },
-    });
-    return rows.map(({ role, group }) => ({
-      role,
-      id: group.id,
-      name: group.name,
-    }));
+    return this.db.$queryRaw<
+      {
+        id: string;
+        name: string;
+        role: string;
+        muted: boolean;
+        unread: number;
+        mentioned: boolean;
+      }[]
+    >`
+    SELECT g.id,g.name,m.role,m.muted,count(t.id)::int unread,
+      coalesce(bool_or(m.user_id=ANY(t.mentions)),false) mentioned
+    FROM study_group_members m JOIN study_groups g ON g.id=m.group_id
+    LEFT JOIN study_group_messages t ON t.group_id=m.group_id AND m.role<>'invited'
+      AND t.id>m.read_through AND t.sender_id<>m.user_id AND t.recalled_at IS NULL
+      AND NOT EXISTS(SELECT 1 FROM study_group_hidden h WHERE h.message_id=t.id AND h.user_id=m.user_id)
+    WHERE m.user_id=${me}::uuid
+    GROUP BY g.id,m.group_id,m.user_id ORDER BY g.created_at DESC`;
   }
   create(me: string, name: string) {
     return this.db.$transaction(async (tx) => {
@@ -65,7 +70,7 @@ export class GroupsService {
       return fn(tx, row.role);
     });
   }
-  history(me: string, id: string, before?: string) {
+  history(me: string, id: string, before?: string, filter: History = {}) {
     return this.run(me, id, async (tx, role) => {
       const members = await tx.studyGroupMember.findMany({
         where: {
@@ -79,9 +84,45 @@ export class GroupsService {
         },
         orderBy: { user_id: 'asc' },
       });
+      const { kind, q } = filter;
+      const search = q?.replace(
+        /[\\%_]/g,
+        '\\      const rows = await tx.studyGroupMessage.findMany({',
+      );
+      const image = { startsWith: 'image/' },
+        audio = { startsWith: 'audio/' };
+      const category: Prisma.StudyGroupMessageWhereInput =
+        kind === 'pins'
+          ? { pinned_at: { not: null } }
+          : kind === 'images'
+            ? { file_type: image }
+            : kind === 'audio'
+              ? { file_type: audio }
+              : kind === 'files'
+                ? {
+                    file_key: { not: null },
+                    NOT: [{ file_type: image }, { file_type: audio }],
+                  }
+                : {};
       const rows = await tx.studyGroupMessage.findMany({
         where: {
           group_id: id,
+          hidden: { none: { user_id: me } },
+          ...(kind || search ? { recalled_at: null } : {}),
+          ...category,
+          ...(search
+            ? {
+                OR: [
+                  { body: { contains: search, mode: 'insensitive' as const } },
+                  {
+                    file_name: {
+                      contains: search,
+                      mode: 'insensitive' as const,
+                    },
+                  },
+                ],
+              }
+            : {}),
           ...(before ? { id: { lt: BigInt(before) } } : {}),
         },
         orderBy: { id: 'desc' },
@@ -90,6 +131,8 @@ export class GroupsService {
           reactions: { select: { emoji: true, user_id: true } },
           reply: {
             select: {
+              hidden: { where: { user_id: me }, select: { user_id: true } },
+              recalled_at: true,
               body: true,
               file_name: true,
               sender: { select: { display_name: true } },
@@ -114,6 +157,9 @@ export class GroupsService {
             id: String(m.id),
             mine: m.sender_id === me,
             name: m.sender.display_name,
+            pinned: !!m.pinned_at,
+            recalled: !!m.recalled_at,
+            mentioned: m.mentions.includes(me),
             body: m.body,
             file: m.file_key
               ? {
@@ -123,12 +169,13 @@ export class GroupsService {
                   duration: m.duration_ms,
                 }
               : null,
-            reply: m.reply
-              ? {
-                  name: m.reply.sender.display_name,
-                  body: m.reply.file_name ?? m.reply.body.slice(0, 160),
-                }
-              : null,
+            reply:
+              m.reply && !m.reply.hidden.length && !m.reply.recalled_at
+                ? {
+                    name: m.reply.sender.display_name,
+                    body: m.reply.file_name ?? m.reply.body.slice(0, 160),
+                  }
+                : null,
             reactions: [...new Set(m.reactions.map((r) => r.emoji))].map(
               (emoji) => ({
                 emoji,
@@ -148,6 +195,8 @@ export class GroupsService {
     const row = await this.db.studyGroupMessage.findFirst({
       where: {
         id: BigInt(id),
+        recalled_at: null,
+        hidden: { none: { user_id: me } },
         group: { members: { some: { user_id: me, role: { not: 'invited' } } } },
       },
     });
@@ -172,21 +221,43 @@ export class GroupsService {
       size: number;
       duration?: number | null;
     },
+    mentions: string[] = [],
   ) {
     return this.run(me, id, async (tx) => {
       if (
         reply &&
         !(await tx.studyGroupMessage.findFirst({
-          where: { group_id: id, id: BigInt(reply) },
+          where: {
+            group_id: id,
+            id: BigInt(reply),
+            recalled_at: null,
+            hidden: { none: { user_id: me } },
+          },
           select: { id: true },
         }))
       )
         throw new NotFoundException();
+      if (mentions.length) {
+        const targets = await tx.studyGroupMember.findMany({
+          where: {
+            group_id: id,
+            role: { not: 'invited' },
+            user_id: { in: mentions, not: me },
+          },
+          select: { user: { select: { display_name: true } } },
+        });
+        if (
+          targets.length !== mentions.length ||
+          targets.some((t) => !body.includes('@' + t.user.display_name))
+        )
+          throw new ForbiddenException('Lượt nhắc không hợp lệ.');
+      }
       const msg = await tx.studyGroupMessage.create({
         data: {
           group_id: id,
           sender_id: me,
           body,
+          mentions,
           reply_id: reply ? BigInt(reply) : null,
           file_key: file?.key,
           file_name: file?.name,
@@ -195,17 +266,56 @@ export class GroupsService {
           duration_ms: file?.duration,
         },
       });
-      await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':groups-changed') FROM study_group_members WHERE group_id=${id}::uuid AND role <> 'invited'`;
+      await tx.$executeRaw`SELECT pg_notify('lingostep_messages',m.user_id::text ||
+      CASE WHEN m.muted OR m.user_id=t.sender_id THEN ':groups-changed'
+        ELSE ':group-incoming:' || m.group_id::text || ':' || t.id::text ||
+        CASE WHEN m.user_id=ANY(t.mentions) THEN ':mention' ELSE ':message' END END)
+      FROM study_group_members m JOIN study_group_messages t ON t.group_id=m.group_id
+      WHERE t.id=${msg.id} AND m.role <> 'invited'`;
       return { id: String(msg.id) };
     });
   }
-  command(me: string, id: string, c: Command) {
+  async command(me: string, id: string, c: Command) {
+    if (c.action === 'read' || 'active' in c)
+      return this.run(me, id, async (tx) => {
+        if (c.action === 'typing') {
+          const type = c.active ? 'group-typing' : 'group-idle';
+          await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':' || ${type}::text || ':' || group_id::text || ':' || ${me}::text) FROM study_group_members WHERE group_id=${id}::uuid AND user_id<>${me}::uuid AND role<>'invited'`;
+          return { id };
+        }
+        if (c.action === 'read') {
+          const through = BigInt(c.through);
+          if (
+            !(await tx.studyGroupMessage.findFirst({
+              where: { id: through, group_id: id },
+              select: { id: true },
+            }))
+          )
+            throw new NotFoundException();
+          const result = await tx.studyGroupMember.updateMany({
+            where: { group_id: id, user_id: me, read_through: { lt: through } },
+            data: { read_through: through },
+          });
+          if (!result.count) return { id };
+        } else
+          await tx.studyGroupMember.update({
+            where: key(id, me),
+            data: { muted: c.active },
+          });
+        await tx.$executeRaw`SELECT pg_notify('lingostep_messages',${me}::text || ':group-summary')`;
+        return { id };
+      });
     if (c.action === 'react')
       return this.run(me, id, async (tx) => {
         const target = { message_id: BigInt(c.id), user_id: me };
         if (
           !(await tx.studyGroupMessage.findFirst({
-            where: { group_id: id, id: target.message_id },
+            where: {
+              group_id: id,
+              id: target.message_id,
+              recalled_at: null,
+              hidden: { none: { user_id: me } },
+            },
             select: { id: true },
           }))
         )
@@ -220,6 +330,58 @@ export class GroupsService {
         await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':groups-changed:' || ${id}::text || ':' || ${c.id}::text) FROM study_group_members WHERE group_id=${id}::uuid AND role <> 'invited'`;
         return { id };
       });
+    if ('id' in c) {
+      const key = await this.run(me, id, async (tx, role) => {
+        const message_id = BigInt(c.id);
+        const row = await tx.studyGroupMessage.findFirst({
+          where: {
+            group_id: id,
+            id: message_id,
+            hidden: { none: { user_id: me } },
+          },
+        });
+        if (!row) throw new NotFoundException();
+        if (c.action === 'hide') {
+          await tx.studyGroupHidden.create({
+            data: { message_id, user_id: me },
+          });
+          await tx.$executeRaw`SELECT pg_notify('lingostep_messages',${me}::text || ':groups-changed:' || ${id}::text || ':reset')`;
+          return null;
+        }
+        if (row.recalled_at) throw new NotFoundException();
+        if (c.action === 'recall') {
+          if (row.sender_id !== me) throw new ForbiddenException();
+          await tx.studyGroupReaction.deleteMany({ where: { message_id } });
+          await tx.studyGroupMessage.update({
+            where: { id: message_id },
+            data: {
+              body: '',
+              mentions: [],
+              reply_id: null,
+              pinned_at: null,
+              recalled_at: new Date(),
+              file_key: null,
+              file_name: null,
+              file_size: null,
+              file_type: null,
+              duration_ms: null,
+            },
+          });
+        } else {
+          if (role !== 'owner' && role !== 'admin')
+            throw new ForbiddenException();
+          await tx.studyGroupMessage.update({
+            where: { id: message_id },
+            data: { pinned_at: c.action === 'pin' ? new Date() : null },
+          });
+        }
+        const signal = c.action === 'recall' ? 'reset' : c.id;
+        await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':groups-changed:' || ${id}::text || ':' || ${signal}::text) FROM study_group_members WHERE group_id=${id}::uuid AND role <> 'invited'`;
+        return c.action === 'recall' ? row.file_key : null;
+      });
+      if (key) await this.files.removeFile(key);
+      return { id };
+    }
     const keys: string[] = [];
     return this.run(
       me,
@@ -235,7 +397,20 @@ export class GroupsService {
           if (role !== 'invited')
             throw new ConflictException('Lời mời không còn hiệu lực.');
           if (action === 'accept')
-            await members.update({ where: mine, data: { role: 'member' } });
+            await members.update({
+              where: mine,
+              data: {
+                role: 'member',
+                read_through:
+                  (
+                    await tx.studyGroupMessage.findFirst({
+                      where: { group_id: id },
+                      orderBy: { id: 'desc' },
+                      select: { id: true },
+                    })
+                  )?.id ?? 0n,
+              },
+            });
           else {
             await members.delete({ where: mine });
             removed = me;

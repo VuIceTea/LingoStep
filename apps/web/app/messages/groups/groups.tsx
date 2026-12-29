@@ -11,10 +11,18 @@ const labels = {
   invited: 'Đã mời',
 };
 type Person = { id: string; name: string };
-type Row = Person & { role: keyof typeof labels };
+type Row = Person & {
+  muted: boolean;
+  unread: number;
+  mentioned: boolean;
+  role: keyof typeof labels;
+};
 type Msg = {
   id: string;
   name: string;
+  mentioned: boolean;
+  pinned: boolean;
+  recalled: boolean;
   mine: boolean;
   body: string;
   file: ChatFile | null;
@@ -33,7 +41,7 @@ const url = 'me/groups';
 function refresh() {
   window.dispatchEvent(new Event('groups-changed'));
 }
-function useLive(load: () => Promise<void>) {
+function useLive(load: () => Promise<void>, summary = false) {
   const current = useRef(load);
   useEffect(() => {
     current.current = load;
@@ -55,29 +63,40 @@ function useLive(load: () => Promise<void>) {
       running = false;
     }
     void sync();
+    if (summary) window.addEventListener('group-summary', sync);
     window.addEventListener('groups-changed', sync);
     window.addEventListener('focus', sync);
     return () => {
       active = false;
+      window.removeEventListener('group-summary', sync);
       window.removeEventListener('groups-changed', sync);
       window.removeEventListener('focus', sync);
     };
-  }, []);
+  }, [summary]);
 }
 export default function Groups() {
   const [list, set] = useState<Row[]>(),
     [id, select] = useState(''),
     [error, fail] = useState(''),
     [busy, lock] = useState(false);
+  const initial = useRef(true);
   useLive(async () => {
     try {
       const rows = await request<Row[]>(url);
       set(rows);
-      select((old) => (rows.some((r) => r.id === old) ? old : ''));
+      const requested = initial.current
+        ? new URLSearchParams(location.search).get('group')
+        : null;
+      initial.current = false;
+      select(
+        (old) =>
+          rows.find((r) => r.id === (requested || old) && r.role !== 'invited')
+            ?.id || '',
+      );
     } catch {
       fail('Không tải được nhóm.');
     }
-  });
+  }, true);
   const group = list?.find((g) => g.id === id);
   async function change(action: string, gid: string, name?: string) {
     lock(true);
@@ -167,8 +186,17 @@ export default function Groups() {
                 {icon('users', 23)}
                 <span>
                   {g.name}
-                  <small>{labels[g.role]}</small>
+                  <small>
+                    {labels[g.role]}
+                    {g.muted ? ' · Đã tắt báo' : ''}
+                  </small>
                 </span>
+                {!!g.unread && (
+                  <b className="count58">
+                    {g.mentioned ? '@ ' : ''}
+                    {g.unread}
+                  </b>
+                )}
               </button>
             ))}
         </aside>
@@ -194,12 +222,64 @@ function Room({ group, close }: { group: Row; close: () => void }) {
     [error, fail] = useState(''),
     [busy, lock] = useState(false),
     [people, show] = useState<Person[]>(),
+    [library, openLibrary] = useState(false),
     [panel, toggle] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const [tags, tag] = useState<Person[]>([]),
+    [typing, setTyping] = useState<string[]>([]);
+  const needle = draft.match(/(?:^|\s)@([^@\s]*)$/u)?.[1];
+  const options =
+    needle === undefined
+      ? []
+      : (data?.members
+          .filter(
+            (p) =>
+              p.id !== data.me &&
+              p.role !== 'invited' &&
+              !tags.some((t) => t.id === p.id) &&
+              p.name.toLowerCase().includes(needle.toLowerCase()),
+          )
+          .slice(0, 6) ?? []);
+  const writers = data?.members
+    .filter((p) => typing.includes(p.id))
+    .map((p) => p.name)
+    .join(', ');
+  const idle = useRef<number | undefined>(undefined),
+    stamp = useRef(0);
+  function typingSignal(active: boolean) {
+    clearTimeout(idle.current);
+    if (!active && !stamp.current) return;
+    if (active)
+      idle.current = window.setTimeout(() => typingSignal(false), 2200);
+    if (active && Date.now() - stamp.current < 1400) return;
+    stamp.current = active ? Date.now() : 0;
+    void request(path, 'PUT', { action: 'typing', active }).catch(() => {});
+  }
+  useEffect(() => {
+    const timers = new Map<string, number>();
+    function receive(e: Event) {
+      const { group: room, user, active } = (e as CustomEvent).detail;
+      if (room !== group.id) return;
+      clearTimeout(timers.get(user));
+      const stop = () => setTyping((old) => old.filter((v) => v !== user));
+      if (!active) return stop();
+      setTyping((old) => [...old.filter((v) => v !== user), user]);
+      timers.set(user, window.setTimeout(stop, 4000));
+    }
+    window.addEventListener('group-typing', receive);
+    return () => {
+      window.removeEventListener('group-typing', receive);
+      timers.forEach((n) => clearTimeout(n));
+      clearTimeout(idle.current);
+    };
+  }, [group.id]);
   const log = useRef<HTMLDivElement>(null);
   const changed = useRef(new Set<string>());
   useEffect(() => {
     function track(event: Event) {
       const detail = (event as CustomEvent).detail;
+      if (detail?.group === group.id && detail.message === 'reset')
+        quote(undefined);
       if (detail?.group === group.id && detail.message)
         changed.current.add(detail.message);
     }
@@ -223,7 +303,7 @@ function Room({ group, close }: { group: Row; close: () => void }) {
         for (const m of page.messages) updates.set(m.id, m);
       }
       set((old) => {
-        if (!old || !d.more) return d;
+        if (pending.has('reset') || !old || !d.more) return d;
         const index = old.messages.findIndex((m) => m.id === d.messages[0].id);
         return index < 0
           ? d
@@ -260,6 +340,28 @@ function Room({ group, close }: { group: Row; close: () => void }) {
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [last]);
+  useEffect(() => {
+    function read() {
+      if (
+        !last ||
+        !group.unread ||
+        document.hidden ||
+        library ||
+        !log.current?.offsetHeight
+      )
+        return;
+      void request(path, 'PUT', { action: 'read', through: last })
+        .then(() => window.dispatchEvent(new Event('group-summary')))
+        .catch(() => {});
+    }
+    read();
+    document.addEventListener('visibilitychange', read);
+    window.addEventListener('focus', read);
+    return () => {
+      document.removeEventListener('visibilitychange', read);
+      window.removeEventListener('focus', read);
+    };
+  }, [last, group.unread, path, panel, library]);
   async function run(fn: () => Promise<void>) {
     if (busy) return;
     lock(true);
@@ -291,6 +393,27 @@ function Room({ group, close }: { group: Row; close: () => void }) {
       refresh();
     });
   }
+  function modify(m: Msg, action: string) {
+    if (
+      action === 'hide' &&
+      !confirm('Xóa tin nhắn phía bạn? Thành viên khác vẫn xem được.')
+    )
+      return;
+    if (
+      action === 'recall' &&
+      !confirm('Thu hồi tin nhắn này với tất cả thành viên?')
+    )
+      return;
+    void run(async () => {
+      await request(path, 'PUT', { id: m.id, action });
+      const reset = ['hide', 'recall'].includes(action);
+      window.dispatchEvent(
+        new CustomEvent('groups-changed', {
+          detail: { group: group.id, message: reset ? 'reset' : m.id },
+        }),
+      );
+    });
+  }
   const owner = data?.role === 'owner',
     manage = owner || data?.role === 'admin';
   return (
@@ -306,6 +429,14 @@ function Room({ group, close }: { group: Row; close: () => void }) {
             viên
           </small>
         </strong>
+        <button
+          title="Tìm kiếm và thư viện nhóm"
+          aria-label="Thư viện nhóm"
+          onClick={() => openLibrary(true)}
+        >
+          {icon('search')}
+          <span className="title57">Thư viện</span>
+        </button>
         <button className="toggle55" onClick={() => toggle(!panel)}>
           {panel ? 'Trò chuyện' : 'Thành viên'}
         </button>
@@ -323,6 +454,16 @@ function Room({ group, close }: { group: Row; close: () => void }) {
       )}
       {data && (
         <>
+          {library && (
+            <Library
+              path={path}
+              close={() => openLibrary(false)}
+              manage={manage}
+              modify={modify}
+              busy={busy}
+              error={error}
+            />
+          )}
           <div className="talk55">
             <div className="log55" ref={log} role="log">
               {data.more && (
@@ -366,65 +507,80 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                       month: '2-digit',
                     })}
                   </small>
-                  {m.reply && (
-                    <blockquote>
-                      {m.reply.name} · {m.reply.body}
-                    </blockquote>
+                  {m.pinned && (
+                    <small className="pin57">{icon('pin', 14)} Đã ghim</small>
                   )}
-                  {m.file ? (
-                    <Attachment
-                      group
-                      file={m.file}
-                      id={m.id}
-                      loaded={() => {
-                        if (m.id === last && log.current)
-                          log.current.scrollTop = log.current.scrollHeight;
-                      }}
-                    />
+                  {m.recalled ? (
+                    <em>Tin nhắn đã thu hồi</em>
                   ) : (
-                    <span>{m.body}</span>
-                  )}
-                  <div className="actions56">
-                    <button
-                      disabled={busy}
-                      onClick={() => {
-                        quote(m);
-                        pick('');
-                      }}
-                    >
-                      ↩ Trả lời
-                    </button>
-                    <button
-                      aria-label="Thả cảm xúc"
-                      aria-expanded={picker === m.id}
-                      onClick={() => pick(picker === m.id ? '' : m.id)}
-                    >
-                      {icon('smile', 16)}
-                    </button>
-                    {m.reactions.map((r) => (
-                      <button
-                        disabled={busy}
-                        aria-pressed={r.mine}
-                        key={r.emoji}
-                        onClick={() => react(m, r.emoji)}
-                      >
-                        {r.emoji} {r.count}
-                      </button>
-                    ))}
-                  </div>
-                  {picker === m.id && (
-                    <div className="actions56">
-                      {['👍', '❤️', '😂', '😮', '😢', '👏'].map((e) => (
+                    <>
+                      {m.reply && (
+                        <blockquote>
+                          {m.reply.name} · {m.reply.body}
+                        </blockquote>
+                      )}
+                      {m.file ? (
+                        <Attachment
+                          group
+                          file={m.file}
+                          id={m.id}
+                          loaded={() => {
+                            if (m.id === last && log.current)
+                              log.current.scrollTop = log.current.scrollHeight;
+                          }}
+                        />
+                      ) : (
+                        <span>
+                          {m.mentioned && (
+                            <b className="mention58">@ Đã nhắc bạn</b>
+                          )}
+                          {m.body}
+                        </span>
+                      )}
+                      <div className="actions56">
                         <button
                           disabled={busy}
-                          key={e}
-                          onClick={() => react(m, e)}
+                          onClick={() => {
+                            quote(m);
+                            pick('');
+                          }}
                         >
-                          {e}
+                          ↩ Trả lời
                         </button>
-                      ))}
-                    </div>
+                        <button
+                          aria-label="Thả cảm xúc"
+                          aria-expanded={picker === m.id}
+                          onClick={() => pick(picker === m.id ? '' : m.id)}
+                        >
+                          {icon('smile', 16)}
+                        </button>
+                        {m.reactions.map((r) => (
+                          <button
+                            disabled={busy}
+                            aria-pressed={r.mine}
+                            key={r.emoji}
+                            onClick={() => react(m, r.emoji)}
+                          >
+                            {r.emoji} {r.count}
+                          </button>
+                        ))}
+                      </div>
+                      {picker === m.id && (
+                        <div className="actions56">
+                          {['👍', '❤️', '😂', '😮', '😢', '👏'].map((e) => (
+                            <button
+                              disabled={busy}
+                              key={e}
+                              onClick={() => react(m, e)}
+                            >
+                              {e}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
                   )}
+                  <Controls m={m} manage={manage} busy={busy} modify={modify} />
                 </div>
               ))}
             </div>
@@ -440,6 +596,30 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                 {reply.file?.name || reply.body.slice(0, 120)}
               </blockquote>
             )}
+            {writers && <small role="status">{writers} đang nhập…</small>}
+            {!!options.length && (
+              <div className="suggest58">
+                {options.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      const next =
+                        draft.slice(0, draft.lastIndexOf('@')) +
+                        '@' +
+                        p.name +
+                        ' ';
+                      if (next.length <= 3000 && tags.length < 20) {
+                        write(next);
+                        tag([...tags, p]);
+                        input.current?.focus();
+                      }
+                    }}
+                  >
+                    @{p.name}
+                  </button>
+                ))}
+              </div>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -447,10 +627,21 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                   void run(async () => {
                     await request(path, 'POST', {
                       body: draft,
+                      mentions: tags
+                        .filter(
+                          (t) =>
+                            draft.includes('@' + t.name) &&
+                            data.members.some(
+                              (p) => p.id === t.id && p.role !== 'invited',
+                            ),
+                        )
+                        .map((t) => t.id),
                       reply: reply?.id,
                     });
                     quote(undefined);
                     write('');
+                    tag([]);
+                    typingSignal(false);
                     refresh();
                   });
               }}
@@ -466,11 +657,18 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                 }}
               />
               <input
+                ref={input}
+                onBlur={() => typingSignal(false)}
                 placeholder="Nhắn tin cho nhóm…"
                 maxLength={3000}
                 value={draft}
                 readOnly={busy}
-                onChange={(e) => write(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  write(value);
+                  tag((old) => old.filter((t) => value.includes('@' + t.name)));
+                  typingSignal(!!value.trim());
+                }}
               />
               <button
                 className="green"
@@ -482,6 +680,22 @@ function Room({ group, close }: { group: Row; close: () => void }) {
             </form>
           </div>
           <div className="members55">
+            <button
+              className="notify58"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await request(path, 'PUT', {
+                    action: 'mute',
+                    active: !group.muted,
+                  });
+                  window.dispatchEvent(new Event('group-summary'));
+                })
+              }
+            >
+              {icon(group.muted ? 'bell' : 'mute')}{' '}
+              {group.muted ? 'Bật thông báo' : 'Tắt thông báo'}
+            </button>
             {manage && (
               <>
                 <h3>Mời bạn học</h3>
@@ -590,5 +804,190 @@ function Room({ group, close }: { group: Row; close: () => void }) {
         </>
       )}
     </div>
+  );
+}
+
+type Tools = {
+  manage: boolean;
+  busy: boolean;
+  modify: (m: Msg, action: string) => void;
+};
+function Controls({ m, manage, busy, modify }: Tools & { m: Msg }) {
+  return (
+    <div className="actions56 options57">
+      {manage && !m.recalled && (
+        <button
+          disabled={busy}
+          onClick={() => modify(m, m.pinned ? 'unpin' : 'pin')}
+        >
+          {icon('pin', 14)} {m.pinned ? 'Bỏ ghim' : 'Ghim'}
+        </button>
+      )}
+      {m.mine && !m.recalled && (
+        <button disabled={busy} onClick={() => modify(m, 'recall')}>
+          Thu hồi
+        </button>
+      )}
+      <button disabled={busy} onClick={() => modify(m, 'hide')}>
+        Xóa phía tôi
+      </button>
+    </div>
+  );
+}
+const tabs = {
+  search: 'Tất cả',
+  pins: 'Đã ghim',
+  images: 'Hình ảnh',
+  files: 'Tài liệu',
+  audio: 'Âm thanh',
+};
+function Library({
+  path,
+  close,
+  error,
+  ...tools
+}: Tools & { path: string; close: () => void; error: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [kind, choose] = useState('search'),
+    [q, search] = useState(''),
+    [before, page] = useState<string[]>([]),
+    [result, set] = useState<Detail>(),
+    [failed, fail] = useState(false);
+  const query =
+    path +
+    '?kind=' +
+    kind +
+    '&q=' +
+    encodeURIComponent(q) +
+    (before.length ? '&before=' + before.at(-1) : '');
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  useEffect(() => {
+    let alive = true,
+      seq = 0;
+    async function load() {
+      const n = ++seq;
+      try {
+        const d = await request<Detail>(query);
+        if (alive && seq === n) {
+          set(d);
+          fail(false);
+        }
+      } catch {
+        if (alive && seq === n) {
+          set(undefined);
+          fail(true);
+        }
+      }
+    }
+    void load();
+    window.addEventListener('groups-changed', load);
+    return () => {
+      alive = false;
+      window.removeEventListener('groups-changed', load);
+    };
+  }, [query]);
+  return (
+    <dialog
+      ref={dialog}
+      className="library57"
+      onClose={close}
+      aria-label="Thư viện nhóm"
+    >
+      <div className="chatRow">
+        <h2>Thư viện nhóm</h2>
+        <button onClick={close} aria-label="Đóng thư viện">
+          ×
+        </button>
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const term = String(new FormData(e.currentTarget).get('q')).trim();
+          if (term !== q || before.length) {
+            set(undefined);
+            search(term);
+            page([]);
+          } else refresh();
+        }}
+      >
+        <input
+          name="q"
+          type="search"
+          placeholder="Tìm nội dung hoặc tên tệp"
+          maxLength={100}
+        />
+        <button className="green">Tìm kiếm</button>
+      </form>
+      <div className="tabs57">
+        {Object.entries(tabs).map(([key, label]) => (
+          <button
+            key={key}
+            aria-pressed={kind === key}
+            onClick={() => {
+              if (kind !== key) {
+                set(undefined);
+                choose(key);
+                page([]);
+              }
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="results57" key={query}>
+        {failed ? (
+          <button onClick={refresh}>Tải lại thư viện</button>
+        ) : !result ? (
+          'Đang tải…'
+        ) : !result.messages.length ? (
+          'Không tìm thấy tin nhắn.'
+        ) : (
+          result.messages
+            .slice()
+            .reverse()
+            .map((m) => (
+              <div key={m.id} className="result57">
+                <strong>{m.name}</strong>
+                <small>
+                  {new Date(m.time).toLocaleString('vi-VN')}
+                  {m.pinned ? ' · Đã ghim' : ''}
+                </small>
+                {m.file ? (
+                  <Attachment group id={m.id} file={m.file} loaded={() => {}} />
+                ) : (
+                  <p>{m.body}</p>
+                )}
+                <Controls m={m} {...tools} />
+              </div>
+            ))
+        )}
+      </div>
+      <div className="chatRow">
+        {!!before.length && (
+          <button
+            onClick={() => {
+              set(undefined);
+              page(before.slice(0, -1));
+            }}
+          >
+            Trang trước
+          </button>
+        )}
+        {result?.more && (
+          <button
+            onClick={() => {
+              set(undefined);
+              page([...before, result.messages[0].id]);
+            }}
+          >
+            Trang sau
+          </button>
+        )}
+      </div>
+    </dialog>
   );
 }

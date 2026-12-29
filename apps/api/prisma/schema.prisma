@@ -148,6 +148,7 @@ model DirectMessage {
 }
 
 model User {
+  hidden_group_messages StudyGroupHidden[]
   group_reactions StudyGroupReaction[]
   group_memberships StudyGroupMember[]
   group_messages StudyGroupMessage[]
@@ -913,6 +914,8 @@ model StudyGroup {
 }
 
 model StudyGroupMember {
+  muted Boolean @default(false)
+  read_through BigInt @default(0)
   group_id String @db.Uuid
   user_id String @db.Uuid
   role String @db.VarChar(12)
@@ -924,6 +927,11 @@ model StudyGroupMember {
 }
 
 model StudyGroupMessage {
+  mentions String[] @default([]) @db.Uuid
+  pinned_at DateTime? @db.Timestamptz(3)
+  recalled_at DateTime? @db.Timestamptz(3)
+  hidden StudyGroupHidden[]
+  @@index([group_id,pinned_at])
   reply_id BigInt?
   reply StudyGroupMessage? @relation("groupReply", fields: [reply_id], references: [id], onDelete: SetNull)
   replies StudyGroupMessage[] @relation("groupReply")
@@ -953,4 +961,14 @@ model StudyGroupReaction {
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@id([message_id,user_id])
   @@map("study_group_reactions")
+}
+
+model StudyGroupHidden {
+  message_id BigInt
+  user_id String @db.Uuid
+  message StudyGroupMessage @relation(fields: [message_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([message_id,user_id])
+  @@index([user_id])
+  @@map("study_group_hidden")
 }

@@ -50,7 +50,7 @@ export class GroupsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Query({ schema: history }) data: History,
   ) {
-    return this.groups.history(me.id, id.toLowerCase(), data.before);
+    return this.groups.history(me.id, id.toLowerCase(), data.before, data);
   }
   @Post(':id')
   @Header('Cache-Control', 'private, no-store')
@@ -59,7 +59,14 @@ export class GroupsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: send }) data: Send,
   ) {
-    return this.groups.send(me.id, id.toLowerCase(), data.body, data.reply);
+    return this.groups.send(
+      me.id,
+      id.toLowerCase(),
+      data.body,
+      data.reply,
+      undefined,
+      data.mentions,
+    );
   }
   @Put(':id')
   @Header('Cache-Control', 'private, no-store')
