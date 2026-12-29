@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { request } from '../../student/client';
 import { Attachment, UploadTools, type ChatFile } from '../attachments';
+import { StudyCard, StudyTools, type Activity } from './study';
 import { icon } from '../icons';
 import './groups.css';
 const labels = {
@@ -18,6 +19,7 @@ type Row = Person & {
   role: keyof typeof labels;
 };
 type Msg = {
+  study: Activity | null;
   id: string;
   name: string;
   mentioned: boolean;
@@ -222,7 +224,9 @@ function Room({ group, close }: { group: Row; close: () => void }) {
     [error, fail] = useState(''),
     [busy, lock] = useState(false),
     [people, show] = useState<Person[]>(),
-    [library, openLibrary] = useState(false),
+    [library, openLibrary] = useState(() =>
+      new URLSearchParams(location.search).has('study'),
+    ),
     [panel, toggle] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [tags, tag] = useState<Person[]>([]),
@@ -456,6 +460,7 @@ function Room({ group, close }: { group: Row; close: () => void }) {
         <>
           {library && (
             <Library
+              muted={group.muted}
               path={path}
               close={() => openLibrary(false)}
               manage={manage}
@@ -465,6 +470,7 @@ function Room({ group, close }: { group: Row; close: () => void }) {
             />
           )}
           <div className="talk55">
+            <StudyTools path={path} />
             <div className="log55" ref={log} role="log">
               {data.more && (
                 <button
@@ -519,7 +525,15 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                           {m.reply.name} · {m.reply.body}
                         </blockquote>
                       )}
-                      {m.file ? (
+                      {m.study ? (
+                        <StudyCard
+                          path={path}
+                          title={m.body}
+                          id={m.id}
+                          study={m.study}
+                          muted={group.muted}
+                        />
+                      ) : m.file ? (
                         <Attachment
                           group
                           file={m.file}
@@ -835,6 +849,7 @@ function Controls({ m, manage, busy, modify }: Tools & { m: Msg }) {
   );
 }
 const tabs = {
+  study: 'Học nhóm',
   search: 'Tất cả',
   pins: 'Đã ghim',
   images: 'Hình ảnh',
@@ -842,13 +857,16 @@ const tabs = {
   audio: 'Âm thanh',
 };
 function Library({
+  muted,
   path,
   close,
   error,
   ...tools
-}: Tools & { path: string; close: () => void; error: string }) {
+}: Tools & { muted: boolean; path: string; close: () => void; error: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [kind, choose] = useState('search'),
+  const [kind, choose] = useState(() =>
+      new URLSearchParams(location.search).has('study') ? 'study' : 'search',
+    ),
     [q, search] = useState(''),
     [before, page] = useState<string[]>([]),
     [result, set] = useState<Detail>(),
@@ -956,7 +974,15 @@ function Library({
                   {new Date(m.time).toLocaleString('vi-VN')}
                   {m.pinned ? ' · Đã ghim' : ''}
                 </small>
-                {m.file ? (
+                {m.study ? (
+                  <StudyCard
+                    path={path}
+                    title={m.body}
+                    id={m.id}
+                    study={m.study}
+                    muted={muted}
+                  />
+                ) : m.file ? (
                   <Attachment group id={m.id} file={m.file} loaded={() => {}} />
                 ) : (
                   <p>{m.body}</p>

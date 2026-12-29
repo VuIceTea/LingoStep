@@ -1,3 +1,4 @@
+import { AdminDashboardModule } from './admin-dashboard/admin-dashboard.module.js';
 import {DictionaryModule} from './dictionary/dictionary.module.js';
 import { CredentialsModule } from './credentials/credentials.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -49,6 +50,7 @@ import { TestsModule } from './tests/tests.module.js';
     AuthModule,
     CoursesModule,
     EnrollmentsModule,
+    AdminDashboardModule,
     GroupsModule,
     LessonsModule,
     TestsModule,

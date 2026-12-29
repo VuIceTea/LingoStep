@@ -10,7 +10,14 @@ import { requireDelivery } from '../lessons/chat-safety.service.js';
 import { MessageFilesService } from '../lessons/message-files.service.js';
 import type { ChatUpload } from '../lessons/dto/message-file.dto.js';
 import { cursor } from '../lessons/dto/messages.dto.js';
-import type { History, Command } from './dto/groups.dto.js';
+import type { Study, History, Command } from './dto/groups.dto.js';
+const publicCourse = { status: 'published', exam_type: { status: 'active' } };
+const visibleVersion = { status: 'published', published_at: { not: null } };
+const publicTest = {
+  archived_at: null,
+  exam_type: { status: 'active' },
+  testVersions: { some: visibleVersion },
+};
 type Tx = Prisma.TransactionClient;
 function key(group_id: string, user_id: string) {
   return { group_id_user_id: { group_id, user_id } };
@@ -85,25 +92,25 @@ export class GroupsService {
         orderBy: { user_id: 'asc' },
       });
       const { kind, q } = filter;
-      const search = q?.replace(
-        /[\\%_]/g,
-        '\\      const rows = await tx.studyGroupMessage.findMany({',
-      );
+      const search = q?.replace(/[\\%_]/g, (char) => '\\' + char);
+
       const image = { startsWith: 'image/' },
         audio = { startsWith: 'audio/' };
       const category: Prisma.StudyGroupMessageWhereInput =
-        kind === 'pins'
-          ? { pinned_at: { not: null } }
-          : kind === 'images'
-            ? { file_type: image }
-            : kind === 'audio'
-              ? { file_type: audio }
-              : kind === 'files'
-                ? {
-                    file_key: { not: null },
-                    NOT: [{ file_type: image }, { file_type: audio }],
-                  }
-                : {};
+        kind === 'study'
+          ? { study_kind: { not: null } }
+          : kind === 'pins'
+            ? { pinned_at: { not: null } }
+            : kind === 'images'
+              ? { file_type: image }
+              : kind === 'audio'
+                ? { file_type: audio }
+                : kind === 'files'
+                  ? {
+                      file_key: { not: null },
+                      NOT: [{ file_type: image }, { file_type: audio }],
+                    }
+                  : {};
       const rows = await tx.studyGroupMessage.findMany({
         where: {
           group_id: id,
@@ -128,6 +135,14 @@ export class GroupsService {
         orderBy: { id: 'desc' },
         take: 51,
         include: {
+          responses: {
+            select: {
+              user_id: true,
+              vote: true,
+              remind_at: true,
+              sent_at: true,
+            },
+          },
           reactions: { select: { emoji: true, user_id: true } },
           reply: {
             select: {
@@ -161,6 +176,23 @@ export class GroupsService {
             recalled: !!m.recalled_at,
             mentioned: m.mentions.includes(me),
             body: m.body,
+            study: m.study_kind
+              ? {
+                  kind: m.study_kind,
+                  start: m.starts_at,
+                  path: m.resource_path,
+                  options: m.choices.map((text, i) => ({
+                    text,
+                    count: m.responses.filter((r) => r.vote === i).length,
+                  })),
+                  choice:
+                    m.responses.find((r) => r.user_id === me)?.vote ?? null,
+                  reminder:
+                    m.responses.find((r) => r.user_id === me)?.remind_at ??
+                    null,
+                  sent: !!m.responses.find((r) => r.user_id === me)?.sent_at,
+                }
+              : null,
             file: m.file_key
               ? {
                   name: m.file_name,
@@ -189,6 +221,108 @@ export class GroupsService {
           })),
       };
     });
+  }
+  resources(me: string, id: string) {
+    return this.run(me, id, async (tx) => ({
+      course: await tx.course.findMany({
+        where: publicCourse,
+        select: { id: true, title: true },
+        orderBy: { title: 'asc' },
+      }),
+      test: (
+        await tx.test.findMany({
+          where: publicTest,
+          select: {
+            id: true,
+            testVersions: {
+              where: visibleVersion,
+              orderBy: { published_at: 'desc' },
+              take: 1,
+              select: { title_snapshot: true },
+            },
+          },
+        })
+      ).map((t) => ({ id: t.id, title: t.testVersions[0].title_snapshot })),
+      deck: (
+        await tx.flashcardDeck.findMany({
+          where: { user_id: me, cards: { some: {} } },
+          select: { id: true, name: true },
+          orderBy: { name: 'asc' },
+        })
+      ).map((d) => ({ id: d.id, title: d.name })),
+    }));
+  }
+  deck(me: string, id: string, message: string) {
+    if (!cursor.safeParse(message).success) throw new NotFoundException();
+    return this.run(me, id, async (tx) => {
+      const snapshot = await tx.groupDeckSnapshot.findFirst({
+        where: {
+          message_id: BigInt(message),
+          message: {
+            group_id: id,
+            recalled_at: null,
+            hidden: { none: { user_id: me } },
+          },
+        },
+        select: { cards: true },
+      });
+      if (!snapshot) throw new NotFoundException();
+      return snapshot;
+    });
+  }
+  private async prepare(tx: Tx, me: string, s: Study) {
+    if (s.kind === 'poll') return { body: s.title, choices: s.choices };
+    if (s.kind === 'event') {
+      const starts_at = new Date(s.start);
+      if (starts_at.getTime() <= Date.now())
+        throw new ConflictException('Lịch học đã qua.');
+      return { body: s.title, starts_at };
+    }
+    if (s.kind === 'course') {
+      const item = await tx.course.findFirst({
+        where: { id: s.resource, ...publicCourse },
+        select: { title: true, slug: true },
+      });
+      if (item)
+        return {
+          body: item.title,
+          resource_path: '/courses/' + encodeURIComponent(item.slug),
+        };
+    } else if (s.kind === 'test') {
+      const item = await tx.testVersion.findFirst({
+        where: { test_id: s.resource, ...visibleVersion, test: publicTest },
+        orderBy: { published_at: 'desc' },
+        select: { title_snapshot: true },
+      });
+      if (item)
+        return {
+          body: item.title_snapshot,
+          resource_path: '/tests/' + s.resource,
+        };
+    } else {
+      const deck = await tx.flashcardDeck.findFirst({
+        where: { id: s.resource, user_id: me },
+        select: {
+          name: true,
+          cards: {
+            orderBy: { created_at: 'asc' },
+            select: {
+              front: true,
+              back: true,
+              phonetic: true,
+              part_of_speech: true,
+              example: true,
+            },
+          },
+        },
+      });
+      if (deck?.cards.length)
+        return {
+          body: deck.name,
+          deck_snapshot: { create: { cards: deck.cards } },
+        };
+    }
+    throw new NotFoundException();
   }
   async download(me: string, id: string) {
     if (!cursor.safeParse(id).success) throw new NotFoundException();
@@ -222,6 +356,7 @@ export class GroupsService {
       duration?: number | null;
     },
     mentions: string[] = [],
+    study?: Study,
   ) {
     return this.run(me, id, async (tx) => {
       if (
@@ -252,11 +387,14 @@ export class GroupsService {
         )
           throw new ForbiddenException('Lượt nhắc không hợp lệ.');
       }
+      const extra = study ? await this.prepare(tx, me, study) : {};
       const msg = await tx.studyGroupMessage.create({
         data: {
           group_id: id,
           sender_id: me,
           body,
+          study_kind: study?.kind,
+          ...extra,
           mentions,
           reply_id: reply ? BigInt(reply) : null,
           file_key: file?.key,
@@ -276,6 +414,58 @@ export class GroupsService {
     });
   }
   async command(me: string, id: string, c: Command) {
+    if (c.action === 'study')
+      return this.send(me, id, '', undefined, undefined, [], c.study);
+    if (c.action === 'vote' || c.action === 'remind')
+      return this.run(me, id, async (tx) => {
+        const target = { message_id: BigInt(c.id), user_id: me };
+        const row = await tx.studyGroupMessage.findFirst({
+          where: {
+            id: target.message_id,
+            group_id: id,
+            recalled_at: null,
+            hidden: { none: { user_id: me } },
+            study_kind: c.action === 'vote' ? 'poll' : 'event',
+          },
+        });
+        if (!row) throw new NotFoundException();
+        const where = { message_id_user_id: target };
+        if (c.action === 'vote') {
+          if (c.choice !== null && c.choice >= row.choices.length)
+            throw new ConflictException();
+          if (c.choice === null)
+            await tx.studyResponse.deleteMany({ where: target });
+          else
+            await tx.studyResponse.upsert({
+              where,
+              create: { ...target, vote: c.choice },
+              update: { vote: c.choice },
+            });
+          await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':groups-changed:' || ${id}::text || ':' || ${c.id}::text) FROM study_group_members WHERE group_id=${id}::uuid AND role <> 'invited'`;
+        } else {
+          if (c.minutes === null)
+            await tx.studyResponse.deleteMany({
+              where: { ...target, sent_at: null },
+            });
+          else {
+            const remind_at = new Date(
+              row.starts_at!.getTime() - c.minutes * 60000,
+            );
+            if (
+              remind_at.getTime() <= Date.now() ||
+              (await tx.studyResponse.findUnique({ where }))?.sent_at
+            )
+              throw new ConflictException();
+            await tx.studyResponse.upsert({
+              where,
+              create: { ...target, remind_at },
+              update: { remind_at },
+            });
+          }
+          await tx.$executeRaw`SELECT pg_notify('lingostep_messages',${me}::text || ':groups-changed:' || ${id}::text || ':' || ${c.id}::text)`;
+        }
+        return { id };
+      });
     if (c.action === 'read' || 'active' in c)
       return this.run(me, id, async (tx) => {
         if (c.action === 'typing') {
@@ -351,11 +541,17 @@ export class GroupsService {
         if (row.recalled_at) throw new NotFoundException();
         if (c.action === 'recall') {
           if (row.sender_id !== me) throw new ForbiddenException();
+          await tx.studyResponse.deleteMany({ where: { message_id } });
+          await tx.groupDeckSnapshot.deleteMany({ where: { message_id } });
           await tx.studyGroupReaction.deleteMany({ where: { message_id } });
           await tx.studyGroupMessage.update({
             where: { id: message_id },
             data: {
               body: '',
+              study_kind: null,
+              resource_path: null,
+              starts_at: null,
+              choices: [],
               mentions: [],
               reply_id: null,
               pinned_at: null,
@@ -478,6 +674,14 @@ export class GroupsService {
             });
           } else throw new ForbiddenException();
         } else throw new ForbiddenException();
+        if (removed)
+          await tx.studyResponse.deleteMany({
+            where: {
+              user_id: removed,
+              message: { group_id: id },
+              sent_at: null,
+            },
+          });
         await signal(tx, id, removed);
         return { id };
       },

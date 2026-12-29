@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { api, origin, json, authenticated } from '../session';
 const routes: Record<string, string[]> = {
-  GET: ['me/groups','me/groups/:id',
+  GET: ['me/groups/:id/resources','me/groups','me/groups/:id',
     'me/chat-settings',
     'me/messages','me/messages/unread','me/messages/:id',
     'me/follows/matching',
@@ -137,7 +137,8 @@ export async function POST(req: NextRequest) {
   );
   if (
     !routes[method].includes(key) &&
-    !(method === 'GET' && /^me\/groups\/:id\?kind=(search|pins|images|files|audio)&q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}(?:&before=[1-9]\d{0,18})?$/.test(key)) &&
+    !(method === 'GET' && /^me\/groups\/:id\/decks\/[1-9]\d{0,18}$/.test(key)) &&
+    !(method === 'GET' && /^me\/groups\/:id\?kind=(study|search|pins|images|files|audio)&q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}(?:&before=[1-9]\d{0,18})?$/.test(key)) &&
     !(method === 'GET' && /^me\/messages\/:id\/library\?kind=(search|pins|images|files|audio)&page=[1-9]\d{0,4}&q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}$/.test(key)) &&
     !(method === 'GET' && /^me\/(?:messages|groups)\/:id\?before=[1-9]\d{0,18}$/.test(key)) &&
     !(method === 'GET' && /^me\/follows\/discover\?q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}&level=[0-4]&tier=[0-6]&follow=[0-2]&sort=[0-4]&page=[1-9][0-9]{0,4}$/.test(path)) &&

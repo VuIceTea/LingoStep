@@ -43,6 +43,23 @@ export class GroupsController {
   ) {
     return this.groups.create(me.id, data.name);
   }
+  @Get(':id/resources')
+  @Header('Cache-Control', 'private, no-store')
+  resources(
+    @CurrentUser() me: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.groups.resources(me.id, id.toLowerCase());
+  }
+  @Get(':id/decks/:message')
+  @Header('Cache-Control', 'private, no-store')
+  deck(
+    @CurrentUser() me: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('message') message: string,
+  ) {
+    return this.groups.deck(me.id, id.toLowerCase(), message);
+  }
   @Get(':id')
   @Header('Cache-Control', 'private, no-store')
   history(

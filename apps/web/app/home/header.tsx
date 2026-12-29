@@ -141,9 +141,11 @@ export function Header({
             Tra cứu
           </a>
           {settings || user?.roles.includes('student') ? null : user ? (
+            <>
+            {user.roles.includes('admin')&&<a className="mobile-login" href="/admin">Quản trị</a>}
             <button className="mobile-login" onClick={logout}>
               Đăng xuất
-            </button>
+            </button></>
           ) : (
             <button className="mobile-login" onClick={() => open('login')}>
               Đăng nhập
@@ -156,6 +158,7 @@ export function Header({
           )}
           {settings || user?.roles.includes('student') ? null : user ? (
             <>
+              {user.roles.includes("admin")&&<a href="/admin">Quản trị</a>}
               <span className="user-name">{user.displayName}</span>
               <button className="cta" onClick={logout}>
                 Đăng xuất
