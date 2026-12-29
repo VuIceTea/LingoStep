@@ -2,6 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { request } from './client';
 import './message-alerts.css';
 
+type Group = {
+  id: string;
+  name: string;
+  muted: boolean;
+  unread: number;
+  mentioned: boolean;
+};
 type Summary = {
   total: number;
   items: { id: string; name: string; count: number }[];
@@ -22,6 +29,8 @@ export default function MessageAlerts({
   expanded: boolean;
   toggle: () => void;
 }) {
+  const [groups, updateGroups] = useState<Group[]>([]);
+  const [notice, show] = useState<{ group: string; mention: boolean }>();
   const [data, set] = useState<Summary>(),
     [sound, setSound] = useState(true),
     [failed, fail] = useState(false);
@@ -89,7 +98,32 @@ export default function MessageAlerts({
         void navigator.locks.request('lingostep.messageSound', once);
       else once();
     }
+    let noticeTimer: number,
+      groupTimer: number,
+      version = 0;
+    function alertGroup(e: Event) {
+      const detail = (e as CustomEvent).detail;
+      if (!detail.group) return;
+      show(detail);
+      clearTimeout(noticeTimer);
+      noticeTimer = window.setTimeout(() => show(undefined), 4500);
+    }
+    function syncGroups() {
+      clearTimeout(groupTimer);
+      const current = ++version;
+      groupTimer = window.setTimeout(async () => {
+        try {
+          const rows = await request<Group[]>('me/groups');
+          if (version === current) updateGroups(rows.filter((g) => !g.muted));
+        } catch {}
+      }, 100);
+    }
+    syncGroups();
+    window.addEventListener('chat-incoming', alertGroup);
+    window.addEventListener('groups-changed', syncGroups);
+    window.addEventListener('group-summary', syncGroups);
     function visible() {
+      if (!document.hidden) syncGroups();
       if (!document.hidden) refresh();
     }
     const fallback = setInterval(visible, 60000);
@@ -100,6 +134,12 @@ export default function MessageAlerts({
     window.addEventListener('keydown', unlock);
     document.addEventListener('visibilitychange', visible);
     return () => {
+      version++;
+      clearTimeout(groupTimer);
+      clearTimeout(noticeTimer);
+      window.removeEventListener('chat-incoming', alertGroup);
+      window.removeEventListener('groups-changed', syncGroups);
+      window.removeEventListener('group-summary', syncGroups);
       clearInterval(fallback);
       clearTimeout(timer);
       seq.current++;
@@ -116,7 +156,8 @@ export default function MessageAlerts({
   useEffect(() => {
     void load();
   }, [expanded]);
-  const total = data?.total || 0;
+  const total = (data?.total || 0) + groups.reduce((s, g) => s + g.unread, 0);
+  const target = groups.find((g) => g.id === notice?.group);
   return (
     <>
       <button
@@ -141,9 +182,30 @@ export default function MessageAlerts({
         </svg>
         {!!total && <b aria-live="polite">{total > 99 ? '99+' : total}</b>}
       </button>
+      {target && notice && !expanded && (
+        <a
+          role="status"
+          className="groupToast58"
+          href={'/messages/groups?group=' + target.id}
+        >
+          {notice.mention ? 'Bạn được nhắc tên' : 'Tin nhắn mới'} ·{' '}
+          {target.name}
+        </a>
+      )}
       {expanded && (
         <div className="popup mailPanel50">
           <strong>Tin nhắn · {total} chưa đọc</strong>
+          {groups
+            .filter((g) => g.unread)
+            .map((g) => (
+              <a key={g.id} href={'/messages/groups?group=' + g.id}>
+                <span>
+                  {g.mentioned ? '@ Bạn · ' : 'Nhóm · '}
+                  {g.name}
+                </span>
+                <b>{g.unread}</b>
+              </a>
+            ))}
           {failed ? (
             <button onClick={load}>Không tải được. Thử lại</button>
           ) : !data ? (
@@ -176,6 +238,9 @@ export default function MessageAlerts({
             Âm báo tin nhắn
             <i />
           </button>
+          <a className="open50" href="/messages/groups">
+            Nhóm học tập →
+          </a>
           <a className="open50" href="/messages">
             Xem tất cả tin nhắn →
           </a>

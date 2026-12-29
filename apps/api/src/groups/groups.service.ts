@@ -27,19 +27,24 @@ export class GroupsService {
     private readonly files: MessageFilesService,
   ) {}
   async list(me: string) {
-    const rows = await this.db.studyGroupMember.findMany({
-      where: { user_id: me },
-      select: {
-        role: true,
-        group: { select: { id: true, name: true, created_at: true } },
-      },
-      orderBy: { group: { created_at: 'desc' } },
-    });
-    return rows.map(({ role, group }) => ({
-      role,
-      id: group.id,
-      name: group.name,
-    }));
+    return this.db.$queryRaw<
+      {
+        id: string;
+        name: string;
+        role: string;
+        muted: boolean;
+        unread: number;
+        mentioned: boolean;
+      }[]
+    >`
+    SELECT g.id,g.name,m.role,m.muted,count(t.id)::int unread,
+      coalesce(bool_or(m.user_id=ANY(t.mentions)),false) mentioned
+    FROM study_group_members m JOIN study_groups g ON g.id=m.group_id
+    LEFT JOIN study_group_messages t ON t.group_id=m.group_id AND m.role<>'invited'
+      AND t.id>m.read_through AND t.sender_id<>m.user_id AND t.recalled_at IS NULL
+      AND NOT EXISTS(SELECT 1 FROM study_group_hidden h WHERE h.message_id=t.id AND h.user_id=m.user_id)
+    WHERE m.user_id=${me}::uuid
+    GROUP BY g.id,m.group_id,m.user_id ORDER BY g.created_at DESC`;
   }
   create(me: string, name: string) {
     return this.db.$transaction(async (tx) => {
@@ -154,6 +159,7 @@ export class GroupsService {
             name: m.sender.display_name,
             pinned: !!m.pinned_at,
             recalled: !!m.recalled_at,
+            mentioned: m.mentions.includes(me),
             body: m.body,
             file: m.file_key
               ? {
@@ -215,6 +221,7 @@ export class GroupsService {
       size: number;
       duration?: number | null;
     },
+    mentions: string[] = [],
   ) {
     return this.run(me, id, async (tx) => {
       if (
@@ -230,11 +237,27 @@ export class GroupsService {
         }))
       )
         throw new NotFoundException();
+      if (mentions.length) {
+        const targets = await tx.studyGroupMember.findMany({
+          where: {
+            group_id: id,
+            role: { not: 'invited' },
+            user_id: { in: mentions, not: me },
+          },
+          select: { user: { select: { display_name: true } } },
+        });
+        if (
+          targets.length !== mentions.length ||
+          targets.some((t) => !body.includes('@' + t.user.display_name))
+        )
+          throw new ForbiddenException('Lượt nhắc không hợp lệ.');
+      }
       const msg = await tx.studyGroupMessage.create({
         data: {
           group_id: id,
           sender_id: me,
           body,
+          mentions,
           reply_id: reply ? BigInt(reply) : null,
           file_key: file?.key,
           file_name: file?.name,
@@ -243,11 +266,45 @@ export class GroupsService {
           duration_ms: file?.duration,
         },
       });
-      await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':groups-changed') FROM study_group_members WHERE group_id=${id}::uuid AND role <> 'invited'`;
+      await tx.$executeRaw`SELECT pg_notify('lingostep_messages',m.user_id::text ||
+      CASE WHEN m.muted OR m.user_id=t.sender_id THEN ':groups-changed'
+        ELSE ':group-incoming:' || m.group_id::text || ':' || t.id::text ||
+        CASE WHEN m.user_id=ANY(t.mentions) THEN ':mention' ELSE ':message' END END)
+      FROM study_group_members m JOIN study_group_messages t ON t.group_id=m.group_id
+      WHERE t.id=${msg.id} AND m.role <> 'invited'`;
       return { id: String(msg.id) };
     });
   }
   async command(me: string, id: string, c: Command) {
+    if (c.action === 'read' || 'active' in c)
+      return this.run(me, id, async (tx) => {
+        if (c.action === 'typing') {
+          const type = c.active ? 'group-typing' : 'group-idle';
+          await tx.$executeRaw`SELECT pg_notify('lingostep_messages',user_id::text || ':' || ${type}::text || ':' || group_id::text || ':' || ${me}::text) FROM study_group_members WHERE group_id=${id}::uuid AND user_id<>${me}::uuid AND role<>'invited'`;
+          return { id };
+        }
+        if (c.action === 'read') {
+          const through = BigInt(c.through);
+          if (
+            !(await tx.studyGroupMessage.findFirst({
+              where: { id: through, group_id: id },
+              select: { id: true },
+            }))
+          )
+            throw new NotFoundException();
+          const result = await tx.studyGroupMember.updateMany({
+            where: { group_id: id, user_id: me, read_through: { lt: through } },
+            data: { read_through: through },
+          });
+          if (!result.count) return { id };
+        } else
+          await tx.studyGroupMember.update({
+            where: key(id, me),
+            data: { muted: c.active },
+          });
+        await tx.$executeRaw`SELECT pg_notify('lingostep_messages',${me}::text || ':group-summary')`;
+        return { id };
+      });
     if (c.action === 'react')
       return this.run(me, id, async (tx) => {
         const target = { message_id: BigInt(c.id), user_id: me };
@@ -299,6 +356,7 @@ export class GroupsService {
             where: { id: message_id },
             data: {
               body: '',
+              mentions: [],
               reply_id: null,
               pinned_at: null,
               recalled_at: new Date(),
@@ -339,7 +397,20 @@ export class GroupsService {
           if (role !== 'invited')
             throw new ConflictException('Lời mời không còn hiệu lực.');
           if (action === 'accept')
-            await members.update({ where: mine, data: { role: 'member' } });
+            await members.update({
+              where: mine,
+              data: {
+                role: 'member',
+                read_through:
+                  (
+                    await tx.studyGroupMessage.findFirst({
+                      where: { group_id: id },
+                      orderBy: { id: 'desc' },
+                      select: { id: true },
+                    })
+                  )?.id ?? 0n,
+              },
+            });
           else {
             await members.delete({ where: mine });
             removed = me;

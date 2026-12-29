@@ -914,6 +914,8 @@ model StudyGroup {
 }
 
 model StudyGroupMember {
+  muted Boolean @default(false)
+  read_through BigInt @default(0)
   group_id String @db.Uuid
   user_id String @db.Uuid
   role String @db.VarChar(12)
@@ -925,6 +927,7 @@ model StudyGroupMember {
 }
 
 model StudyGroupMessage {
+  mentions String[] @default([]) @db.Uuid
   pinned_at DateTime? @db.Timestamptz(3)
   recalled_at DateTime? @db.Timestamptz(3)
   hidden StudyGroupHidden[]

@@ -4,6 +4,7 @@ export const create = z.strictObject({
   name: z.string().trim().min(1).max(80),
 });
 export const send = z.strictObject({
+  mentions: z.array(z.uuid().toLowerCase()).max(20).optional(),
   reply: cursor.optional(),
   body: z.string().trim().min(1).max(3000),
 });
@@ -22,6 +23,8 @@ export const history = z.strictObject({
     .optional(),
 });
 export const command = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('read'), through: cursor }),
+  z.strictObject({ action: z.enum(['typing', 'mute']), active: z.boolean() }),
   z.strictObject({
     action: z.enum(['hide', 'recall', 'pin', 'unpin']),
     id: cursor,

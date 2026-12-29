@@ -26,6 +26,32 @@ function fixture(role: string | null) {
   return { service, tx };
 }
 describe('Study groups', () => {
+  it.each([
+    { action: 'typing', active: true },
+    { action: 'mute', active: true },
+    { action: 'read', through: '1' },
+  ] as const)('rejects pending member $action', async (c) => {
+    await expect(
+      fixture('invited').service.command('me', 'group', c),
+    ).rejects.toThrow(ForbiddenException);
+  });
+  it('rejects a read cursor from another group', async () => {
+    await expect(
+      fixture('member').service.command('me', 'group', {
+        action: 'read',
+        through: '13',
+      }),
+    ).rejects.toThrow(NotFoundException);
+  });
+  it('validates mention IDs and notification changes', () => {
+    expect(send.safeParse({ body: 'test', mentions: ['abc'] }).success).toBe(
+      false,
+    );
+    expect(command.safeParse({ action: 'mute', active: 'false' }).success).toBe(
+      false,
+    );
+  });
+
   it.each(['pin', 'unpin', 'recall'] as const)(
     'denies unauthorized %s',
     async (action) => {

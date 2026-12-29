@@ -11,10 +11,16 @@ const labels = {
   invited: 'Đã mời',
 };
 type Person = { id: string; name: string };
-type Row = Person & { role: keyof typeof labels };
+type Row = Person & {
+  muted: boolean;
+  unread: number;
+  mentioned: boolean;
+  role: keyof typeof labels;
+};
 type Msg = {
   id: string;
   name: string;
+  mentioned: boolean;
   pinned: boolean;
   recalled: boolean;
   mine: boolean;
@@ -35,7 +41,7 @@ const url = 'me/groups';
 function refresh() {
   window.dispatchEvent(new Event('groups-changed'));
 }
-function useLive(load: () => Promise<void>) {
+function useLive(load: () => Promise<void>, summary = false) {
   const current = useRef(load);
   useEffect(() => {
     current.current = load;
@@ -57,29 +63,40 @@ function useLive(load: () => Promise<void>) {
       running = false;
     }
     void sync();
+    if (summary) window.addEventListener('group-summary', sync);
     window.addEventListener('groups-changed', sync);
     window.addEventListener('focus', sync);
     return () => {
       active = false;
+      window.removeEventListener('group-summary', sync);
       window.removeEventListener('groups-changed', sync);
       window.removeEventListener('focus', sync);
     };
-  }, []);
+  }, [summary]);
 }
 export default function Groups() {
   const [list, set] = useState<Row[]>(),
     [id, select] = useState(''),
     [error, fail] = useState(''),
     [busy, lock] = useState(false);
+  const initial = useRef(true);
   useLive(async () => {
     try {
       const rows = await request<Row[]>(url);
       set(rows);
-      select((old) => (rows.some((r) => r.id === old) ? old : ''));
+      const requested = initial.current
+        ? new URLSearchParams(location.search).get('group')
+        : null;
+      initial.current = false;
+      select(
+        (old) =>
+          rows.find((r) => r.id === (requested || old) && r.role !== 'invited')
+            ?.id || '',
+      );
     } catch {
       fail('Không tải được nhóm.');
     }
-  });
+  }, true);
   const group = list?.find((g) => g.id === id);
   async function change(action: string, gid: string, name?: string) {
     lock(true);
@@ -169,8 +186,17 @@ export default function Groups() {
                 {icon('users', 23)}
                 <span>
                   {g.name}
-                  <small>{labels[g.role]}</small>
+                  <small>
+                    {labels[g.role]}
+                    {g.muted ? ' · Đã tắt báo' : ''}
+                  </small>
                 </span>
+                {!!g.unread && (
+                  <b className="count58">
+                    {g.mentioned ? '@ ' : ''}
+                    {g.unread}
+                  </b>
+                )}
               </button>
             ))}
         </aside>
@@ -198,6 +224,55 @@ function Room({ group, close }: { group: Row; close: () => void }) {
     [people, show] = useState<Person[]>(),
     [library, openLibrary] = useState(false),
     [panel, toggle] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const [tags, tag] = useState<Person[]>([]),
+    [typing, setTyping] = useState<string[]>([]);
+  const needle = draft.match(/(?:^|\s)@([^@\s]*)$/u)?.[1];
+  const options =
+    needle === undefined
+      ? []
+      : (data?.members
+          .filter(
+            (p) =>
+              p.id !== data.me &&
+              p.role !== 'invited' &&
+              !tags.some((t) => t.id === p.id) &&
+              p.name.toLowerCase().includes(needle.toLowerCase()),
+          )
+          .slice(0, 6) ?? []);
+  const writers = data?.members
+    .filter((p) => typing.includes(p.id))
+    .map((p) => p.name)
+    .join(', ');
+  const idle = useRef<number | undefined>(undefined),
+    stamp = useRef(0);
+  function typingSignal(active: boolean) {
+    clearTimeout(idle.current);
+    if (!active && !stamp.current) return;
+    if (active)
+      idle.current = window.setTimeout(() => typingSignal(false), 2200);
+    if (active && Date.now() - stamp.current < 1400) return;
+    stamp.current = active ? Date.now() : 0;
+    void request(path, 'PUT', { action: 'typing', active }).catch(() => {});
+  }
+  useEffect(() => {
+    const timers = new Map<string, number>();
+    function receive(e: Event) {
+      const { group: room, user, active } = (e as CustomEvent).detail;
+      if (room !== group.id) return;
+      clearTimeout(timers.get(user));
+      const stop = () => setTyping((old) => old.filter((v) => v !== user));
+      if (!active) return stop();
+      setTyping((old) => [...old.filter((v) => v !== user), user]);
+      timers.set(user, window.setTimeout(stop, 4000));
+    }
+    window.addEventListener('group-typing', receive);
+    return () => {
+      window.removeEventListener('group-typing', receive);
+      timers.forEach((n) => clearTimeout(n));
+      clearTimeout(idle.current);
+    };
+  }, [group.id]);
   const log = useRef<HTMLDivElement>(null);
   const changed = useRef(new Set<string>());
   useEffect(() => {
@@ -265,6 +340,28 @@ function Room({ group, close }: { group: Row; close: () => void }) {
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [last]);
+  useEffect(() => {
+    function read() {
+      if (
+        !last ||
+        !group.unread ||
+        document.hidden ||
+        library ||
+        !log.current?.offsetHeight
+      )
+        return;
+      void request(path, 'PUT', { action: 'read', through: last })
+        .then(() => window.dispatchEvent(new Event('group-summary')))
+        .catch(() => {});
+    }
+    read();
+    document.addEventListener('visibilitychange', read);
+    window.addEventListener('focus', read);
+    return () => {
+      document.removeEventListener('visibilitychange', read);
+      window.removeEventListener('focus', read);
+    };
+  }, [last, group.unread, path, panel, library]);
   async function run(fn: () => Promise<void>) {
     if (busy) return;
     lock(true);
@@ -433,7 +530,12 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                           }}
                         />
                       ) : (
-                        <span>{m.body}</span>
+                        <span>
+                          {m.mentioned && (
+                            <b className="mention58">@ Đã nhắc bạn</b>
+                          )}
+                          {m.body}
+                        </span>
                       )}
                       <div className="actions56">
                         <button
@@ -494,6 +596,30 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                 {reply.file?.name || reply.body.slice(0, 120)}
               </blockquote>
             )}
+            {writers && <small role="status">{writers} đang nhập…</small>}
+            {!!options.length && (
+              <div className="suggest58">
+                {options.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      const next =
+                        draft.slice(0, draft.lastIndexOf('@')) +
+                        '@' +
+                        p.name +
+                        ' ';
+                      if (next.length <= 3000 && tags.length < 20) {
+                        write(next);
+                        tag([...tags, p]);
+                        input.current?.focus();
+                      }
+                    }}
+                  >
+                    @{p.name}
+                  </button>
+                ))}
+              </div>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -501,10 +627,21 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                   void run(async () => {
                     await request(path, 'POST', {
                       body: draft,
+                      mentions: tags
+                        .filter(
+                          (t) =>
+                            draft.includes('@' + t.name) &&
+                            data.members.some(
+                              (p) => p.id === t.id && p.role !== 'invited',
+                            ),
+                        )
+                        .map((t) => t.id),
                       reply: reply?.id,
                     });
                     quote(undefined);
                     write('');
+                    tag([]);
+                    typingSignal(false);
                     refresh();
                   });
               }}
@@ -520,11 +657,18 @@ function Room({ group, close }: { group: Row; close: () => void }) {
                 }}
               />
               <input
+                ref={input}
+                onBlur={() => typingSignal(false)}
                 placeholder="Nhắn tin cho nhóm…"
                 maxLength={3000}
                 value={draft}
                 readOnly={busy}
-                onChange={(e) => write(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  write(value);
+                  tag((old) => old.filter((t) => value.includes('@' + t.name)));
+                  typingSignal(!!value.trim());
+                }}
               />
               <button
                 className="green"
@@ -536,6 +680,22 @@ function Room({ group, close }: { group: Row; close: () => void }) {
             </form>
           </div>
           <div className="members55">
+            <button
+              className="notify58"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await request(path, 'PUT', {
+                    action: 'mute',
+                    active: !group.muted,
+                  });
+                  window.dispatchEvent(new Event('group-summary'));
+                })
+              }
+            >
+              {icon(group.muted ? 'bell' : 'mute')}{' '}
+              {group.muted ? 'Bật thông báo' : 'Tắt thông báo'}
+            </button>
             {manage && (
               <>
                 <h3>Mời bạn học</h3>

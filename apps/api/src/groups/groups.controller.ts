@@ -59,7 +59,14 @@ export class GroupsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: send }) data: Send,
   ) {
-    return this.groups.send(me.id, id.toLowerCase(), data.body, data.reply);
+    return this.groups.send(
+      me.id,
+      id.toLowerCase(),
+      data.body,
+      data.reply,
+      undefined,
+      data.mentions,
+    );
   }
   @Put(':id')
   @Header('Cache-Control', 'private, no-store')

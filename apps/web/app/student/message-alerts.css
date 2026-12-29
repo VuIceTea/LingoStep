@@ -86,3 +86,25 @@
     width: 28px;
   }
 }
+
+#student .tools a.groupToast58 {
+  position: fixed;
+  top: 88px;
+  right: 16px;
+  max-width: min(365px, 90vw);
+  background: white;
+  color: #005946;
+  box-shadow: 0 8px 30px #12382b29;
+  padding: 16px 20px;
+  border-radius: 18px;
+  z-index: 100;
+  overflow-wrap: anywhere;
+}
+#student .tools a.groupToast58:hover {
+  background: #e2faf2;
+  color: #004839;
+}
+#student .tools .mailPanel50 {
+  max-height: 70dvh;
+  overflow: auto;
+}
