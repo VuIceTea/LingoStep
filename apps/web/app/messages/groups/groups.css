@@ -297,3 +297,62 @@
     }
   }
 }
+
+#study23 #groups55 {
+  .title57 {
+    margin-left: 6px;
+  }
+  .pin57 {
+    color: #00765d;
+    font-weight: 700;
+  }
+  .options57 button {
+    background: transparent;
+    color: #526a66;
+    gap: 4px;
+  }
+  .options57 button:hover,
+  .options57 button:focus-visible,
+  .tabs57 button[aria-pressed='true'] {
+    background: #00785e;
+    color: white;
+  }
+  .library57[open] {
+    width: min(94vw, 720px);
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tabs57 {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .results57 {
+    overflow: auto;
+    min-height: 0;
+  }
+  .result57 {
+    padding: 14px;
+    background: #f6faf9;
+    border-radius: 18px;
+    margin: 8px 0;
+  }
+  .result57 p {
+    white-space: pre-wrap;
+  }
+  @media (max-width: 600px) {
+    .title57 {
+      display: none;
+    }
+    .tabs57 button,
+    .top55 button {
+      padding: 8px;
+      font-size: 13px;
+    }
+    .library57[open] {
+      padding: 14px;
+    }
+  }
+}

@@ -26,13 +26,42 @@ function fixture(role: string | null) {
   return { service, tx };
 }
 describe('Study groups', () => {
+  it.each(['pin', 'unpin', 'recall'] as const)(
+    'denies unauthorized %s',
+    async (action) => {
+      const { service, tx } = fixture('member');
+      tx.studyGroupMessage.findFirst.mockResolvedValueOnce({
+        sender_id: 'someone',
+      });
+      await expect(
+        service.command('me', 'group', { action, id: '10' }),
+      ).rejects.toThrow(ForbiddenException);
+    },
+  );
+  it.each(['hide', 'pin', 'recall'] as const)(
+    'rejects out of group %s',
+    async (action) => {
+      const { service } = fixture('owner');
+      await expect(
+        service.command('me', 'group', { action, id: '12' }),
+      ).rejects.toThrow(NotFoundException);
+    },
+  );
+
   it('rejects replies outside the group', async () => {
     const { service, tx } = fixture('member');
     await expect(service.send('me', 'group', 'hello', '42')).rejects.toThrow(
       NotFoundException,
     );
     expect(tx.studyGroupMessage.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { group_id: 'group', id: 42n } }),
+      expect.objectContaining({
+        where: {
+          group_id: 'group',
+          id: 42n,
+          recalled_at: null,
+          hidden: { none: { user_id: 'me' } },
+        },
+      }),
     );
   });
   it('rejects reactions outside the group', async () => {
@@ -45,7 +74,14 @@ describe('Study groups', () => {
       }),
     ).rejects.toThrow(NotFoundException);
     expect(tx.studyGroupMessage.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { group_id: 'group', id: 42n } }),
+      expect.objectContaining({
+        where: {
+          group_id: 'group',
+          id: 42n,
+          recalled_at: null,
+          hidden: { none: { user_id: 'me' } },
+        },
+      }),
     );
   });
   it('denies upload before accepting an invitation', async () => {

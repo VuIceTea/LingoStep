@@ -50,7 +50,7 @@ export class GroupsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Query({ schema: history }) data: History,
   ) {
-    return this.groups.history(me.id, id.toLowerCase(), data.before);
+    return this.groups.history(me.id, id.toLowerCase(), data.before, data);
   }
   @Post(':id')
   @Header('Cache-Control', 'private, no-store')
