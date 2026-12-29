@@ -82,7 +82,7 @@ export async function request<T = unknown>(
       r.status === 429
         ? 'Bạn thao tác quá nhanh. Vui lòng thử lại sau.'
         : r.status === 409
-          ? 'Dữ liệu đã thay đổi hoặc bạn đã đăng ký khóa học này.'
+          ? path.startsWith('me/groups') ? 'Thành viên hoặc lời mời đã thay đổi.' : 'Dữ liệu đã thay đổi hoặc bạn đã đăng ký khóa học này.'
           : r.status === 404
             ? 'Không tìm thấy nội dung.'
             : r.status === 403

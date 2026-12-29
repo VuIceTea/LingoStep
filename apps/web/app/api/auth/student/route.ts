@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { api, origin, json, authenticated } from '../session';
 const routes: Record<string, string[]> = {
-  GET: [
+  GET: ['me/groups','me/groups/:id',
     'me/chat-settings',
     'me/messages','me/messages/unread','me/messages/:id',
     'me/follows/matching',
@@ -50,7 +50,7 @@ const routes: Record<string, string[]> = {
     'courses/:id/lessons/:id',
     'courses/:id/lessons/:id/media-url',
   ],
-  POST: [
+  POST: ['me/groups','me/groups/:id',
     'me/chat-settings/:id/report',
     'me/messages/:id',
     'me/feed/comments',
@@ -85,7 +85,7 @@ const routes: Record<string, string[]> = {
     'me/email-verification',
     'auth/verify-email',
   ],
-  PUT: [
+  PUT: ['me/groups/:id',
     'me/chat-settings','me/chat-settings/:id',
     'me/messages/:id/action','me/messages/:id/read','me/messages/:id/typing',
     'me/follows/matching',
@@ -138,7 +138,7 @@ export async function POST(req: NextRequest) {
   if (
     !routes[method].includes(key) &&
     !(method === 'GET' && /^me\/messages\/:id\/library\?kind=(search|pins|images|files|audio)&page=[1-9]\d{0,4}&q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}$/.test(key)) &&
-    !(method === 'GET' && /^me\/messages\/:id\?before=[1-9]\d{0,18}$/.test(key)) &&
+    !(method === 'GET' && /^me\/(?:messages|groups)\/:id\?before=[1-9]\d{0,18}$/.test(key)) &&
     !(method === 'GET' && /^me\/follows\/discover\?q=(?:[a-zA-Z0-9_.!~*'()-]|%[a-fA-F0-9]{2}){0,400}&level=[0-4]&tier=[0-6]&follow=[0-2]&sort=[0-4]&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^me\/feed\/comments\?owner=[a-f0-9-]{36}&key=(badge|level|course|cards|tests|xp):[a-z0-9-]{1,80}&page=[1-9][0-9]{0,4}$/.test(path)) &&
     !(method === 'GET' && /^me\/feed\?kind=(all|badge|level|course|milestone)&page=[1-9][0-9]{0,4}(&owner=[a-f0-9-]{36})?$/.test(path)) &&

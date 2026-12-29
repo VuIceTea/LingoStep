@@ -19,6 +19,7 @@ import { requireJwtSecret } from './config/http-security.config.js';
 import { RolesGuard } from './common/guards/roles.guard.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 import { CoursesModule } from './courses/courses.module.js';
+import { GroupsModule } from './groups/groups.module.js';
 import { LessonsModule } from './lessons/lessons.module.js';
 import { MediaModule } from './media/media.module.js';
 import { TestAttemptsModule } from './test-attempts/test-attempts.module.js';
@@ -48,6 +49,7 @@ import { TestsModule } from './tests/tests.module.js';
     AuthModule,
     CoursesModule,
     EnrollmentsModule,
+    GroupsModule,
     LessonsModule,
     TestsModule,
     TestAttemptsModule,

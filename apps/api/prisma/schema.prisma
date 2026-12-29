@@ -148,6 +148,8 @@ model DirectMessage {
 }
 
 model User {
+  group_memberships StudyGroupMember[]
+  group_messages StudyGroupMessage[]
   message_policy String @default("everyone")
   chatPreferences ChatPreference[] @relation("ChatOwner")
   chatPeers ChatPreference[] @relation("ChatPeer")
@@ -898,4 +900,36 @@ model FlashcardBadge {
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@id([user_id, code])
   @@map("flashcard_badges")
+}
+
+model StudyGroup {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(80)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  members StudyGroupMember[]
+  messages StudyGroupMessage[]
+  @@map("study_groups")
+}
+
+model StudyGroupMember {
+  group_id String @db.Uuid
+  user_id String @db.Uuid
+  role String @db.VarChar(12)
+  group StudyGroup @relation(fields: [group_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([group_id,user_id])
+  @@index([user_id])
+  @@map("study_group_members")
+}
+
+model StudyGroupMessage {
+  id BigInt @id @default(autoincrement())
+  group_id String @db.Uuid
+  sender_id String @db.Uuid
+  body String @db.VarChar(3000)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  group StudyGroup @relation(fields: [group_id], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [sender_id], references: [id], onDelete: Cascade)
+  @@index([group_id,id])
+  @@map("study_group_messages")
 }

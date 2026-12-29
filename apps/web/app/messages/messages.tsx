@@ -524,6 +524,7 @@ export default function Messages() {
               {icon('edit')}
             </button>
           </div>
+          <a className="group" href="/messages/groups">{icon("users")} Nhóm học tập →</a>
           <label className="group search">
             {icon('search')}
             <input
