@@ -1,0 +1,218 @@
+#groups55 {
+  color: #103e38;
+  overflow-wrap: anywhere;
+  padding-block: 22px;
+  .grid55,
+  .room55 {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+  }
+  .grid55 {
+    margin-top: 18px;
+    grid-template-columns: minmax(260px, 26%) minmax(0, 1fr);
+    height: clamp(540px, 74dvh, 900px);
+  }
+  .room55 {
+    grid-template-columns: minmax(0, 1fr) minmax(245px, 31%);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  aside,
+  .empty55,
+  .top55,
+  .talk55,
+  .members55 {
+    background: white;
+    box-shadow: 0 6px 28px #143e3410;
+    border-radius: 22px;
+    padding: 18px;
+    min-width: 0;
+    overflow: auto;
+  }
+  h1 {
+    font-size: 23px;
+    margin: 0 0 16px;
+  }
+  h3 {
+    font-size: 18px;
+    margin: 6px 0 12px;
+  }
+  form,
+  .top55,
+  .item55 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  form {
+    margin: 12px 0;
+  }
+  button,
+  input {
+    font: inherit;
+    border: 0;
+    padding: 11px 14px;
+    border-radius: 24px;
+    color: #10443c;
+    background: #eff6f4;
+    font-size: 14px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+  button,
+  summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .green,
+  .selected,
+  button:hover,
+  button:focus-visible {
+    color: white;
+    background: #007e67;
+  }
+  .green:hover,
+  .selected:hover {
+    background: #005747;
+  }
+  button:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
+  small {
+    display: block;
+    font-weight: 500;
+    font-size: 13px;
+    margin: 4px 0;
+    opacity: 0.85;
+  }
+  .item55 {
+    width: 100%;
+    text-align: left;
+    justify-content: start;
+    margin-top: 8px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+  .empty55 {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+  .top55,
+  .err55 {
+    grid-column: 1/-1;
+  }
+  .top55 strong {
+    flex: 1;
+  }
+  .toggle55 {
+    display: none;
+  }
+  .talk55,
+  .members55 {
+    grid-row: 3;
+  }
+  .talk55 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .log55 {
+    overflow: auto;
+    flex: 1;
+    padding: 4px;
+    scrollbar-width: thin;
+  }
+  .msg55 {
+    margin-bottom: 14px;
+    max-width: 85%;
+    width: fit-content;
+  }
+  .msg55 span {
+    display: inline-block;
+    background: #eff5f3;
+    border-radius: 4px 19px 19px;
+    padding: 10px 16px;
+    white-space: pre-wrap;
+    text-align: left;
+  }
+  .own55 {
+    margin-left: auto;
+    text-align: right;
+  }
+  .own55 span {
+    background: #007e67;
+    color: white;
+    border-radius: 19px 4px 19px 19px;
+  }
+  .invite55,
+  .person55 {
+    background: #f6f8fa;
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .invite55 {
+    background: #e0f8ee;
+  }
+  .invite55 strong {
+    display: block;
+    margin-bottom: 8px;
+  }
+  .members55 button {
+    margin-block: 3px;
+    font-size: 13px;
+  }
+  summary {
+    font-size: 14px;
+    color: #00725b;
+  }
+  .danger55,
+  .err55 {
+    color: #a32332;
+    background: #fff0ee;
+  }
+  @media (max-width: 1100px) {
+    .room55 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .toggle55 {
+      display: flex;
+    }
+    .members55,
+    .panel55 .talk55 {
+      display: none;
+    }
+    .panel55 .members55 {
+      display: block;
+    }
+  }
+  @media (max-width: 780px) {
+    .grid55 {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      height: 72dvh;
+    }
+    .empty55 {
+      display: none;
+    }
+    &.opened aside {
+      display: none;
+    }
+    .top55,
+    .talk55 {
+      padding: 12px;
+    }
+  }
+}

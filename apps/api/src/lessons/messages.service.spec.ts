@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
 import { MessagesService } from './messages.service.js';
 import {
+  libraryQuery,
   typingSchema,
   sendSchema,
   historyQuery,
@@ -21,7 +22,9 @@ function setup() {
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     $executeRaw: vi.fn(),
-    $queryRaw: vi.fn(),
+    $queryRaw: vi
+      .fn()
+      .mockResolvedValue([{ allowed: true, restricted: false, silent: false }]),
   };
   const db = { ...tx, $transaction: (cb: (t: typeof tx) => unknown) => cb(tx) };
   return { tx, svc: new MessagesService(db as never, {} as never) };
@@ -80,8 +83,8 @@ describe('direct messages', () => {
       expect.objectContaining({
         where: {
           OR: [
-            { sender_id: 'a', recipient_id: 'b' },
-            { sender_id: 'b', recipient_id: 'a' },
+            { sender_id: 'a', recipient_id: 'b', sender_hidden: false },
+            { sender_id: 'b', recipient_id: 'a', recipient_hidden: false },
           ],
           id: { lt: 8n },
         },
@@ -96,6 +99,8 @@ describe('direct messages', () => {
         where: {
           sender_id: 'b',
           recipient_id: 'a',
+          recipient_hidden: false,
+          recalled_at: null,
           read_at: null,
           id: { lte: 9n },
         },
@@ -144,4 +149,39 @@ it('requires two distinct public students for typing', async () => {
   await expect(svc.typing('a', 'a', true)).rejects.toThrow(NotFoundException);
   await expect(svc.typing('a', 'b', true)).rejects.toThrow(NotFoundException);
   expect(tx.$executeRaw).not.toHaveBeenCalled();
+});
+
+it('validates library tabs, keyword limits and pages', () => {
+  for (const args of [
+    { kind: 'all' },
+    { kind: 'images', page: 0 },
+    { kind: 'search', q: 'x'.repeat(101) },
+  ])
+    expect(libraryQuery.safeParse(args).success).toBe(false);
+});
+it('normalizes Vietnamese accents and returns 12 results with a next page', async () => {
+  const { svc, tx } = setup();
+  tx.$queryRaw.mockResolvedValue(
+    Array.from({ length: 13 }, (_, i) => ({ id: String(i), body: 'Ôn tập' })),
+  );
+  const result = await svc.library('a', 'b', {
+    kind: 'search',
+    page: 2,
+    q: 'Đề Ôn tập',
+  });
+  expect(result.items).toHaveLength(12);
+  expect(result.more).toBe(true);
+  expect(
+    tx.$queryRaw.mock.calls[0].flatMap((arg) =>
+      Array.isArray(arg?.values) ? arg.values : [],
+    ),
+  ).toContain('de on tap');
+});
+it('does not search an unavailable conversation', async () => {
+  const { svc, tx } = setup();
+  tx.user.findFirst.mockResolvedValueOnce(null);
+  await expect(
+    svc.library('a', 'b', { kind: 'files', page: 1, q: '' }),
+  ).rejects.toThrow(NotFoundException);
+  expect(tx.$queryRaw).not.toHaveBeenCalled();
 });

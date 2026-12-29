@@ -85,7 +85,52 @@ model FeedComment {
   @@map("feed_comments")
 }
 
+model ChatPreference {
+  owner_id String @db.Uuid
+  peer_id String @db.Uuid
+  muted Boolean @default(false)
+  blocked Boolean @default(false)
+  owner User @relation("ChatOwner",fields:[owner_id],references:[id],onDelete:Cascade)
+  peer User @relation("ChatPeer",fields:[peer_id],references:[id],onDelete:Cascade)
+  @@id([owner_id,peer_id])
+  @@map("chat_preferences")
+}
+model ChatReport {
+  id String @id @default(uuid()) @db.Uuid
+  reporter_id String @db.Uuid
+  subject_id String @db.Uuid
+  message_id BigInt?
+  reason String
+  details String
+  evidence String?
+  status String @default("pending")
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  reviewed_at DateTime? @db.Timestamptz(3)
+  reviewer_id String? @db.Uuid
+  reporter User @relation("Reporter",fields:[reporter_id],references:[id],onDelete:Cascade)
+  subject User @relation("Subject",fields:[subject_id],references:[id],onDelete:Cascade)
+  reviewer User? @relation("Reviewer",fields:[reviewer_id],references:[id],onDelete:SetNull)
+  message DirectMessage? @relation(fields:[message_id],references:[id],onDelete:SetNull)
+  @@index([status,created_at])
+  @@map("chat_reports")
+}
 model DirectMessage {
+  reports ChatReport[]
+  pinned_at DateTime? @db.Timestamptz(3)
+  reply_id BigInt?
+  reply DirectMessage? @relation("MessageReplies",fields:[reply_id],references:[id],onDelete:SetNull)
+  replies DirectMessage[] @relation("MessageReplies")
+  sender_hidden Boolean @default(false)
+  recipient_hidden Boolean @default(false)
+  recalled_at DateTime? @db.Timestamptz(3)
+  sender_reaction String?
+  recipient_reaction String?
+  @@index([reply_id])
+  file_key String?
+  file_name String?
+  file_type String?
+  file_size Int?
+  duration_ms Int?
   id BigInt @id @default(autoincrement())
   sender_id String @db.Uuid
   recipient_id String @db.Uuid
@@ -103,6 +148,14 @@ model DirectMessage {
 }
 
 model User {
+  group_memberships StudyGroupMember[]
+  group_messages StudyGroupMessage[]
+  message_policy String @default("everyone")
+  chatPreferences ChatPreference[] @relation("ChatOwner")
+  chatPeers ChatPreference[] @relation("ChatPeer")
+  reported ChatReport[] @relation("Reporter")
+  reportsAgainst ChatReport[] @relation("Subject")
+  reviewedReports ChatReport[] @relation("Reviewer")
   sentMessages DirectMessage[] @relation("SentMessages")
   receivedMessages DirectMessage[] @relation("ReceivedMessages")
   feedComments FeedComment[] @relation("CommentAuthor")
@@ -847,4 +900,36 @@ model FlashcardBadge {
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@id([user_id, code])
   @@map("flashcard_badges")
+}
+
+model StudyGroup {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(80)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  members StudyGroupMember[]
+  messages StudyGroupMessage[]
+  @@map("study_groups")
+}
+
+model StudyGroupMember {
+  group_id String @db.Uuid
+  user_id String @db.Uuid
+  role String @db.VarChar(12)
+  group StudyGroup @relation(fields: [group_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@id([group_id,user_id])
+  @@index([user_id])
+  @@map("study_group_members")
+}
+
+model StudyGroupMessage {
+  id BigInt @id @default(autoincrement())
+  group_id String @db.Uuid
+  sender_id String @db.Uuid
+  body String @db.VarChar(3000)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  group StudyGroup @relation(fields: [group_id], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [sender_id], references: [id], onDelete: Cascade)
+  @@index([group_id,id])
+  @@map("study_group_messages")
 }

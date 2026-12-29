@@ -1,4 +1,5 @@
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { Readable } from 'node:stream';
 import { createReadStream } from 'node:fs';
 import {
   GetObjectCommand,
@@ -114,6 +115,14 @@ export class MediaStorageService
     } finally {
       stream.destroy();
     }
+  }
+  async readPrivate(key:string){
+    if(!this.client||!this.config)throw new ServiceUnavailableException()
+    try{
+      const result=await this.client.send(new GetObjectCommand({Bucket:this.config.bucket,Key:key}),{abortSignal:AbortSignal.timeout(30000)})
+      if(!(result.Body instanceof Readable))throw new Error()
+      return result.Body
+    }catch{throw new ServiceUnavailableException('Không thể đọc tệp tin nhắn.')}
   }
   async deleteObject(key: string) {
     if (!this.client || !this.config)

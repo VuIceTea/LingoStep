@@ -1,4 +1,9 @@
+import {ChatSafetyService} from './chat-safety.service.js'
+import {ChatSafetyController,ChatReportsController} from './chat-safety.controller.js'
 import {NotificationsModule} from '../notifications/notifications.module.js';
+import {MessageActionsService} from './message-actions.service.js'
+import {MessageFilesController} from './message-files.controller.js'
+import {MessageFilesService} from './message-files.service.js'
 import { MessagesController } from './messages.controller.js';
 import { MessagesService } from './messages.service.js';
 import { FeedController } from './feed.controller.js';
@@ -22,6 +27,8 @@ import { LessonsService } from './lessons.service.js';
 @Module({
   imports: [NotificationsModule, PrismaModule, EnrollmentsModule, MediaModule],
   controllers: [
+    ChatSafetyController,ChatReportsController,
+    MessageFilesController,
     MessagesController,
     FeedController,
     FollowsController,
@@ -32,6 +39,9 @@ import { LessonsService } from './lessons.service.js';
     DashboardController,
   ],
   providers: [
+    ChatSafetyService,
+    MessageActionsService,
+    MessageFilesService,
     MessagesService,
     FeedService,
     FollowsService,

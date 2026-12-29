@@ -15,6 +15,8 @@ import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import {
+  libraryQuery,
+  type LibraryQuery,
   typingSchema,
   type TypingInput,
   sendSchema,
@@ -24,6 +26,8 @@ import {
   type ReadInput,
   type HistoryQuery,
 } from './dto/messages.dto.js';
+import { MessageActionsService } from './message-actions.service.js';
+import { actionSchema, type MessageAction } from './dto/messages.dto.js';
 import { MessagesService } from './messages.service.js';
 
 @ApiBearerAuth()
@@ -31,7 +35,31 @@ import { MessagesService } from './messages.service.js';
 @Roles(Role.STUDENT)
 @Controller('me/messages')
 export class MessagesController {
-  constructor(private readonly service: MessagesService) {}
+  constructor(
+    private readonly service: MessagesService,
+    private readonly actions: MessageActionsService,
+  ) {}
+  @Get(':id/library')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Tìm tin nhắn, tin ghim và tệp đã chia sẻ' })
+  library(
+    @CurrentUser() me: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query({ schema: libraryQuery }) query: LibraryQuery,
+  ) {
+    return this.service.library(me.id, id.toLowerCase(), query);
+  }
+  @Put(':id/action')
+  @ApiOperation({
+    summary: 'Ghim, thả cảm xúc, thu hồi hoặc xóa tin nhắn phía tôi',
+  })
+  action(
+    @CurrentUser() me: CurrentAccount,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: actionSchema }) input: MessageAction,
+  ) {
+    return this.actions.apply(me.id, id.toLowerCase(), input);
+  }
   @Get()
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Hộp thư cá nhân' })

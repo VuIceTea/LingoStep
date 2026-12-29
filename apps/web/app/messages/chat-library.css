@@ -1,0 +1,166 @@
+#study23 #messages49 {
+  .pin53[aria-pressed='true'] {
+    background: #fff1d4;
+    color: #9e5700;
+  }
+  .pin53[aria-pressed='true'] svg {
+    fill: #ffd57a;
+  }
+  .links53 {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .links53 button,
+  .pinned53 button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #00634e;
+  }
+  .links53 button {
+    background: #eff8f4;
+    padding: 10px 14px;
+    border-radius: 18px;
+  }
+  .links53 button:hover {
+    background: #d9f3e8;
+  }
+  .pinned53 {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    background: #fff7e7;
+    padding: 10px 16px;
+  }
+  .pinned53 button:first-child {
+    min-width: 0;
+    color: #754900;
+  }
+  .pinned53 button:last-child {
+    flex: none;
+    font-size: 12px;
+    gap: 2px;
+  }
+  .pinned53 button:hover {
+    text-decoration: underline;
+  }
+  .library53 {
+    width: min(650px, 94vw);
+    max-height: 90dvh;
+    text-align: left;
+  }
+  .library53[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .library53 > .sub {
+    margin-top: -10px;
+  }
+  .library53 .tabs53 {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tabs53 button {
+    background: #f1f6f4;
+    border-radius: 28px;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .tabs53 button:hover,
+  .tabs53 button[aria-pressed='true'] {
+    background: #00765f;
+    color: white;
+  }
+  .library53 .results53 {
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    gap: 10px;
+    overscroll-behavior: contain;
+  }
+  .results53.photos53 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hit53 {
+    background: #f6faf8;
+    padding: 12px 16px;
+    border-radius: 18px;
+    min-width: 0;
+  }
+  .hit53 .attachment51 {
+    width: 100%;
+    background: white;
+    margin: 8px 0;
+  }
+  .hit53 .attachment51 img {
+    max-height: 160px;
+  }
+  .hit53 .attachment51 .zoom51 img {
+    max-height: 70dvh;
+  }
+  .hit53 .excerpt53 {
+    text-align: left;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    display: block;
+    padding: 7px 0;
+    width: 100%;
+  }
+  .hit53 mark {
+    background: #ffdc87;
+    color: #4a3200;
+  }
+  .hit53 .jump53 {
+    font-size: 12px;
+    color: #00775d;
+  }
+  .hit53 .jump53:hover {
+    text-decoration: underline;
+  }
+  .empty53 {
+    padding: 30px 0;
+    text-align: center;
+    color: #46695f;
+  }
+  .top .grow strong {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 600px) {
+    .library53 {
+      padding: 16px;
+    }
+    .results53.photos53 {
+      grid-template-columns: 1fr;
+    }
+    .tabs53 button {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .top {
+      gap: 5px;
+    }
+  }
+}
+
+#study23 #messages49 .library53 .search input {
+  padding: 2px 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+@media (max-width: 480px) {
+  #study23 #messages49 .tabs53 {
+    gap: 4px;
+  }
+  #study23 #messages49 .tabs53 button {
+    font-size: 11px;
+    padding: 8px 7px;
+  }
+}

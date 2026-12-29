@@ -76,12 +76,13 @@ export async function request<T = unknown>(
     location.replace('/login');
     throw new Error('Phiên đăng nhập đã hết hạn.');
   }
+  if(r.status===409&&path.endsWith('/report'))throw new Error('Báo cáo này đang chờ quản trị viên xử lý.')
   if (!r.ok)
     throw new Error(
       r.status === 429
         ? 'Bạn thao tác quá nhanh. Vui lòng thử lại sau.'
         : r.status === 409
-          ? 'Dữ liệu đã thay đổi hoặc bạn đã đăng ký khóa học này.'
+          ? path.startsWith('me/groups') ? 'Thành viên hoặc lời mời đã thay đổi.' : 'Dữ liệu đã thay đổi hoặc bạn đã đăng ký khóa học này.'
           : r.status === 404
             ? 'Không tìm thấy nội dung.'
             : r.status === 403

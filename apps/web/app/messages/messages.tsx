@@ -3,6 +3,10 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { request } from '../student/client';
 import { icon } from './icons';
 import { useTyping } from './use-typing';
+import { Attachment, UploadTools, type ChatFile } from './attachments';
+import { ChatLibrary, type Category } from './chat-library';
+import { MessageActions } from './message-actions';
+import { ChatSafety, type SafetyView } from './chat-safety';
 import './messages.css';
 
 type Peer = {
@@ -16,6 +20,8 @@ type Peer = {
   level?: number;
 };
 type Thread = Peer & {
+  muted: boolean;
+  restricted: boolean;
   unread: number;
   preview: string | null;
   own: boolean;
@@ -28,6 +34,12 @@ type Lesson = {
   course: { title: string };
 };
 type Message = {
+  pinned: boolean;
+  reply: { id: string; own: boolean; text: string | null } | null;
+  mine: string | null;
+  theirs: string | null;
+  recalled: boolean;
+  file?: ChatFile | null;
   id: string;
   body: string | null;
   lesson: string | null;
@@ -37,7 +49,12 @@ type Message = {
 };
 type History = { more: boolean; items: Message[] };
 type Room = History & {
+  pin: { id: string; label: string } | null;
   canSend: boolean;
+  muted: boolean;
+  blocked: boolean;
+  restricted: boolean;
+  publicProfile: boolean;
   sharing: boolean;
   peer: Peer;
   lessons: Lesson[];
@@ -90,11 +107,14 @@ export default function Messages() {
     [filter, search] = useState(''),
     [only, unread] = useState(false),
     [hide, toggle] = useState(false),
+    [replyId, replyTo] = useState(''),
     [emoji, pop] = useState(false),
     [drafts, draft] = useState<Record<string, string>>({}),
     [busy, sending] = useState(false),
     [error, warn] = useState(''),
     [revision, refresh] = useState(0),
+    [library, browse] = useState<Category>(),
+    [safety, manage] = useState<SafetyView>(),
     [modal, open] = useState(''),
     [term, find] = useState(''),
     [people, results] = useState<Peer[]>(),
@@ -107,12 +127,40 @@ export default function Messages() {
     height = useRef(0);
   const active = room?.peer.id === id ? room : undefined,
     peer = active?.peer;
+  const reply = active?.items.find((m) => m.id === replyId && !m.recalled);
+  const target = useRef(''),
+    loaded = useRef(0);
+  function libraryTab(tab: Category) {
+    open('');
+    browse(tab);
+  }
+  function jump(mid: string) {
+    browse(undefined);
+    target.current = mid;
+    stick.current = false;
+    warn('');
+    sync();
+  }
+  useLayoutEffect(() => {
+    loaded.current = active?.items.length || 0;
+  }, [active]);
+  useEffect(() => {
+    if (replyId && !reply) replyTo('');
+  }, [replyId, reply]);
+  function answer(mid: string) {
+    replyTo(mid);
+    pop(false);
+    input.current?.focus();
+  }
   function sync() {
     refresh((v) => v + 1);
   }
   function choose(next: string) {
     if (next === id && !room) sync();
     if (next !== id) {
+      target.current = '';
+      browse(undefined);
+      replyTo('');
       show(undefined);
       select(next);
       stick.current = true;
@@ -156,19 +204,22 @@ export default function Messages() {
       });
     if (id)
       request<Room>(url + '/' + id)
-        .then((r) => {
-          if (!live) return;
-          show((prev) => {
-            if (!prev || prev.peer.id !== id || !r.more) return r;
-            const i = prev.items.findIndex((m) => m.id === r.items[0].id);
-            return i > 0
-              ? {
-                  ...r,
-                  more: prev.more,
-                  items: [...prev.items.slice(0, i), ...r.items],
-                }
-              : r;
-          });
+        .then(async (r) => {
+          // Revalidate earlier pages too, including removed messages and reply excerpts.
+          while (
+            live &&
+            r.more &&
+            (r.items.length < loaded.current ||
+              (target.current &&
+                BigInt(r.items[0].id) > BigInt(target.current)))
+          ) {
+            const page = await request<History>(
+              url + '/' + id + '?before=' + r.items[0].id,
+            );
+            r.items = [...page.items, ...r.items];
+            r.more = page.more;
+          }
+          if (live) show(r);
         })
         .catch(() => {
           if (live) {
@@ -185,6 +236,25 @@ export default function Messages() {
   useLayoutEffect(() => {
     const el = stream.current;
     if (!el || !active) return;
+    if (target.current) {
+      const row = el.querySelector<HTMLElement>(
+        '[data-mid="' + target.current + '"]',
+      );
+      target.current = '';
+      if (!row) warn('Tin nhắn không còn khả dụng.');
+      else {
+        el.scrollTop +=
+          row.getBoundingClientRect().top -
+          el.getBoundingClientRect().top -
+          el.clientHeight / 2 +
+          row.clientHeight / 2;
+        row.animate(
+          [{ backgroundColor: '#ffedb5' }, { backgroundColor: 'transparent' }],
+          { duration: 2200 },
+        );
+      }
+      return;
+    }
     if (height.current) {
       el.scrollTop += el.scrollHeight - height.current;
       height.current = 0;
@@ -192,7 +262,9 @@ export default function Messages() {
   }, [active]);
   useEffect(() => {
     if (!active || document.hidden) return;
-    const last = active.items.filter((m) => !m.own && !m.read).at(-1);
+    const last = active.items
+      .filter((m) => !m.own && !m.recalled && !m.read)
+      .at(-1);
     if (last)
       request(url + '/' + id + '/read', 'PUT', { through: last.id }).catch(() =>
         warn('Không cập nhật được trạng thái đã đọc.'),
@@ -258,7 +330,11 @@ export default function Messages() {
     pop(false);
     open('');
     try {
-      await request(url + '/' + id, 'POST', lesson ? { lesson } : { body });
+      await request(url + '/' + id, 'POST', {
+        ...(lesson ? { lesson } : { body }),
+        reply: reply?.id,
+      });
+      replyTo('');
       if (!lesson) draft((all) => ({ ...all, [id]: '' }));
       stick.current = true;
       sync();
@@ -314,6 +390,35 @@ export default function Messages() {
       >
         Xem hồ sơ
       </a>
+      <div className="safetyLinks54">
+        <button
+          onClick={() => {
+            open('');
+            manage({ kind: 'mute', peer, active: !active.muted });
+          }}
+        >
+          {icon(active.muted ? 'bell' : 'mute')}
+          {active.muted ? 'Bật thông báo' : 'Tắt thông báo'}
+        </button>
+        <button
+          onClick={() => {
+            open('');
+            manage({ kind: 'report', peer });
+          }}
+        >
+          {icon('flag')}Báo cáo vi phạm
+        </button>
+        <button
+          className="danger54"
+          onClick={() => {
+            open('');
+            manage({ kind: 'block', peer, active: !active.blocked });
+          }}
+        >
+          {icon('block')}
+          {active.blocked ? 'Bỏ chặn học viên' : 'Chặn học viên'}
+        </button>
+      </div>
       <h3>Thông tin học tập</h3>
       {peer.goal && (
         <div className="group fact">
@@ -352,7 +457,19 @@ export default function Messages() {
               ).join(', ') || 'Chưa có khóa học chung'}
         </div>
       </div>
-      <h3>Đã chia sẻ</h3>
+      <h3>Kho trò chuyện</h3>
+      <div className="links53">
+        <button onClick={() => libraryTab('pins')}>
+          {icon('pin')}Tin đã ghim
+        </button>
+        <button onClick={() => libraryTab('images')}>
+          {icon('gallery')}Ảnh đã chia sẻ
+        </button>
+        <button onClick={() => libraryTab('files')}>
+          {icon('clip')}Tệp và âm thanh
+        </button>
+      </div>
+      <h3>Bài học đã chia sẻ</h3>
       {shared.length ? (
         shared.map(lessonLink)
       ) : (
@@ -383,12 +500,22 @@ export default function Messages() {
           </button>
         </div>
       )}
+      {safety && (
+        <ChatSafety view={safety} close={() => manage(undefined)} sync={sync} />
+      )}
       <div className="layout49">
         <aside>
           <div className="chatRow">
             <h1>
               Tin nhắn {!!total && <span className="count">{total}</span>}
             </h1>
+            <button
+              className="round"
+              title="Quyền riêng tư tin nhắn"
+              onClick={() => manage({ kind: 'settings' })}
+            >
+              {icon('shield')}
+            </button>
             <button
               className="round solid"
               onClick={compose}
@@ -397,6 +524,7 @@ export default function Messages() {
               {icon('edit')}
             </button>
           </div>
+          <a className="group" href="/messages/groups">{icon("users")} Nhóm học tập →</a>
           <label className="group search">
             {icon('search')}
             <input
@@ -436,6 +564,18 @@ export default function Messages() {
                 <div className="grow">
                   <div className="chatRow">
                     <b className="clip">{t.name}</b>
+                    {(t.muted || t.restricted) && (
+                      <span
+                        className="muted54"
+                        title={
+                          t.restricted
+                            ? 'Không thể liên lạc'
+                            : 'Đã tắt thông báo'
+                        }
+                      >
+                        {icon(t.restricted ? 'block' : 'mute', 15)}
+                      </span>
+                    )}
                     <time>
                       {day(t.at) === day(new Date().toISOString())
                         ? time(t.at)
@@ -484,7 +624,9 @@ export default function Messages() {
                 <div className="grow">
                   <strong>{peer.name}</strong>
                   <div className={'sub ' + (peer.online ? 'green' : '')}>
-                    {typing ? (
+                    {active.restricted ? (
+                      'Không thể liên lạc'
+                    ) : typing ? (
                       <span role="status" className="typing50">
                         Đang nhập<span>•••</span>
                       </span>
@@ -497,6 +639,13 @@ export default function Messages() {
                 </div>
                 <button
                   className="round"
+                  title="Tìm trong cuộc trò chuyện"
+                  onClick={() => libraryTab('search')}
+                >
+                  {icon('search', 19)}
+                </button>
+                <button
+                  className="round"
                   title="Thông tin"
                   onClick={() =>
                     innerWidth > 1090 ? toggle(!hide) : open('info')
@@ -505,6 +654,28 @@ export default function Messages() {
                   {icon('info', 20)}
                 </button>
               </div>
+              {active.pin && (
+                <div className="pinned53">
+                  <button onClick={() => jump(active.pin!.id)}>
+                    {icon('pin')}
+                    <span className="clip">{active.pin.label}</span>
+                  </button>
+                  <button onClick={() => libraryTab('pins')}>
+                    Tin đã ghim {icon('right', 13)}
+                  </button>
+                </div>
+              )}
+              {library && (
+                <ChatLibrary
+                  key={id}
+                  peer={peer}
+                  tab={library}
+                  close={() => browse(undefined)}
+                  jump={jump}
+                  revision={revision}
+                  sync={sync}
+                />
+              )}
               <div
                 className="stream"
                 ref={stream}
@@ -526,7 +697,7 @@ export default function Messages() {
                 {active.items.map((m, i) => {
                   const lesson = active.lessons.find((l) => l.id === m.lesson);
                   return (
-                    <div key={m.id}>
+                    <div data-mid={m.id} key={m.id}>
                       {(!i || day(active.items[i - 1].at) !== day(m.at)) && (
                         <span className="day">
                           {day(m.at) === day(new Date().toISOString())
@@ -537,24 +708,57 @@ export default function Messages() {
                       <div className={'msg ' + (m.own ? 'own' : '')}>
                         {!m.own && avatar(peer)}
                         <div>
-                          {lesson ? (
+                          {m.reply && (
+                            <div className="quote52">
+                              <b>{m.reply.own ? 'Bạn' : peer.name}</b>
+                              <span>
+                                {m.reply.text ?? 'Tin nhắn không còn khả dụng'}
+                              </span>
+                            </div>
+                          )}
+                          {m.recalled ? (
+                            <div className="removed52">Tin nhắn đã thu hồi</div>
+                          ) : m.file ? (
+                            <Attachment
+                              file={m.file}
+                              id={m.id}
+                              loaded={() => {
+                                if (stick.current && stream.current)
+                                  stream.current.scrollTop =
+                                    stream.current.scrollHeight;
+                              }}
+                            />
+                          ) : lesson ? (
                             lessonLink(lesson)
                           ) : (
                             <div className="bubble">
                               {m.body ?? 'Bài học không còn khả dụng'}
                             </div>
                           )}
-                          <time>
-                            {time(m.at)}{' '}
-                            {m.own && (
-                              <span
-                                title={m.read ? 'Đã đọc' : 'Đã gửi'}
-                                className="green"
-                              >
-                                {icon(m.read ? 'read' : 'check', 15)}
-                              </span>
-                            )}
-                          </time>
+                          <div className="meta52">
+                            <time>
+                              {time(m.at)}{' '}
+                              {m.own && !m.recalled && (
+                                <span
+                                  title={m.read ? 'Đã đọc' : 'Đã gửi'}
+                                  className="green"
+                                >
+                                  {icon(m.read ? 'read' : 'check', 15)}
+                                </span>
+                              )}
+                            </time>
+                            <MessageActions
+                              canSend={active.canSend}
+                              report={() =>
+                                manage({ kind: 'report', peer, message: m.id })
+                              }
+                              message={m}
+                              peer={peer}
+                              answer={answer}
+                              sync={sync}
+                              warn={warn}
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -563,11 +767,43 @@ export default function Messages() {
               </div>
               {!active.canSend ? (
                 <p className="note">
-                  Để gửi và nhận tin, hãy{' '}
-                  <a href="/learning-profile/me">bật hồ sơ công khai</a>.
+                  {active.blocked ? (
+                    <button
+                      onClick={() =>
+                        manage({ kind: 'block', peer, active: false })
+                      }
+                    >
+                      Bạn đã chặn học viên này. Bỏ chặn
+                    </button>
+                  ) : !active.publicProfile ? (
+                    <>
+                      Để gửi và nhận tin, hãy{' '}
+                      <a href="/learning-profile/me">bật hồ sơ công khai</a>.
+                    </>
+                  ) : (
+                    'Hiện bạn không thể nhắn tin cho học viên này.'
+                  )}
                 </p>
               ) : (
                 <div className="composer49">
+                  {reply && (
+                    <div className="reply52">
+                      <div className="quote52">
+                        <b>Trả lời {reply.own ? 'chính bạn' : peer.name}</b>
+                        <span>
+                          {reply.body ?? reply.file?.name ?? 'Bài học'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="round"
+                        title="Hủy trả lời"
+                        onClick={() => replyTo('')}
+                      >
+                        {icon('x')}
+                      </button>
+                    </div>
+                  )}
                   {emoji && (
                     <div className="pop">
                       {Array.from('😊😂😍👍👏🎉❤️'.replace('️', '')).map((x) => (
@@ -593,14 +829,18 @@ export default function Messages() {
                       void send();
                     }}
                   >
-                    <button
-                      type="button"
-                      title="Chia sẻ bài học"
-                      className="round"
-                      onClick={() => open('share')}
-                    >
-                      {icon('clip', 20)}
-                    </button>
+                    <UploadTools
+                      reply={reply?.id}
+                      key={id}
+                      peer={id}
+                      name={peer.name}
+                      lesson={() => open('share')}
+                      sent={() => {
+                        replyTo('');
+                        stick.current = true;
+                        sync();
+                      }}
+                    />
                     <input
                       ref={input}
                       maxLength={2000}

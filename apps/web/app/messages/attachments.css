@@ -1,0 +1,89 @@
+#study23 #messages49 {
+  .attachment51 {
+    width: min(275px, 55vw);
+    padding: 9px;
+    background: #eff7f3;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+  }
+  .attachment51 img,
+  .preview51 img {
+    max-width: 100%;
+    display: block;
+    border-radius: 12px;
+    max-height: 260px;
+    object-fit: contain;
+    margin: auto;
+  }
+  .attachment51 > button {
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+  }
+  .attachment51 audio,
+  .preview51 audio {
+    width: 100%;
+    display: block;
+  }
+  .download51,
+  .upload51 .wide {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #00644e;
+    padding: 10px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .download51 small {
+    display: block;
+  }
+  .download51:hover {
+    background: #d8f2e9;
+    text-decoration: none;
+  }
+  .zoom51 {
+    width: min(90vw, 850px);
+  }
+  .zoom51 img {
+    max-height: 72dvh;
+    margin-top: 10px;
+  }
+  .upload51 p {
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+  }
+  .upload51 .wide {
+    margin: 10px 0;
+    justify-content: center;
+  }
+  .upload51 .wide.solid,
+  .upload51 .wide:hover {
+    background: #00795e;
+    color: white;
+  }
+  .upload51 .stop51 {
+    background: #ffe6e5;
+    color: #ad2626;
+  }
+  .preview51 {
+    text-align: center;
+  }
+  .composer49 input[hidden] {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .composer49 .round {
+      width: 31px;
+      height: 34px;
+    }
+    .composer49 form {
+      padding: 6px;
+    }
+    .composer49 input {
+      padding: 3px;
+      font-size: 13px;
+    }
+  }
+}

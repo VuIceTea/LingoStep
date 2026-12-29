@@ -74,6 +74,7 @@ export async function authenticated(
   req: NextRequest,
   run: (token: string) => Promise<Response>,
   required = false,
+  binary = false,
 ) {
   const access = req.cookies.get('ls_access')?.value,
     refresh = req.cookies.get('ls_refresh')?.value;
@@ -81,6 +82,11 @@ export async function authenticated(
   if (!refresh) return empty();
   async function forward(res: Response) {
     if (!res.ok) return json({}, res.status);
+    if(binary){
+      const headers=new Headers({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin'})
+      for(const key of ['content-type','content-length','content-disposition']){const value=res.headers.get(key);if(value)headers.set(key,value)}
+      return new NextResponse(res.body,{headers})
+    }
     const data = await res.text();
     return json(data ? JSON.parse(data) : {});
   }

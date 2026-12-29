@@ -1,0 +1,111 @@
+#study23 #messages49 {
+  .meta52,
+  .reply52,
+  .choices52 {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .meta52 {
+    margin-top: 3px;
+  }
+  .own .meta52 {
+    justify-content: flex-end;
+  }
+  .meta52 time {
+    margin: 0 4px;
+  }
+  .tool52,
+  .react52 {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    color: #52756e;
+    border-radius: 20px;
+    font-size: 11px;
+  }
+  .react52 {
+    display: flex;
+    background: #e8f6ef;
+    padding: 3px 8px;
+    font-size: 14px;
+  }
+  .tool52:hover,
+  .tool52:focus-visible,
+  .react52:hover {
+    background: #d5f4e7;
+    color: #005845;
+  }
+  .removed52 {
+    color: #58716b;
+    background: #f4f6f5;
+    border-radius: 15px;
+    padding: 10px 14px;
+    font-style: italic;
+  }
+  .quote52 {
+    padding: 8px 13px;
+    border-radius: 12px;
+    background: #e4f5f0;
+    color: #075b4e;
+    font-size: 12px;
+    min-width: 0;
+    margin-bottom: 4px;
+  }
+  .quote52 span {
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    max-height: 3em;
+    overflow: hidden;
+    color: #46615c;
+  }
+  .reply52 {
+    flex-wrap: nowrap;
+    gap: 9px;
+    margin-bottom: 5px;
+  }
+  .reply52 .quote52 {
+    flex: 1;
+  }
+  .actions52 {
+    color: #103e36;
+    text-align: left;
+    width: min(390px, 94vw);
+    font-size: 14px;
+  }
+  .actions52 .wide {
+    margin-top: 12px;
+  }
+  .actions52 p {
+    margin: 14px 0;
+  }
+  .actions52 .confirm52 {
+    background: #be372e;
+    color: white;
+  }
+  .actions52 .confirm52:hover {
+    background: #94271f;
+    color: white;
+  }
+  .choices52 {
+    justify-content: space-between;
+    margin-top: 15px;
+  }
+  .choices52 button {
+    font-size: clamp(19px, 5.8vw, 26px);
+    border-radius: 50%;
+    padding: 5px;
+  }
+  .choices52 button:is(:hover, [aria-pressed='true']) {
+    background: #c8f4e6;
+  }
+  @media (max-width: 480px) {
+    .tool52 {
+      height: 31px;
+      min-width: 31px;
+    }
+  }
+}

@@ -48,6 +48,7 @@ export function watchNotifications() {
           if(type==='incoming')window.dispatchEvent(new CustomEvent('chat-incoming',{detail:{peer,id}}))
         }
         if(['ready','messages-changed','incoming'].includes(type))window.dispatchEvent(new Event('messages-changed'));
+        if(['ready','messages-changed','groups-changed'].includes(type))window.dispatchEvent(new Event('groups-changed'));
         if (e.data === 'ready') attempts = 0;
         if (!stopped && (e.data === 'feed-changed' || e.data === 'ready')) {
           window.dispatchEvent(new Event('feed-changed'));
