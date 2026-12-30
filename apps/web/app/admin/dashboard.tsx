@@ -312,6 +312,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
   }
   function go(i: number) {
     toggle(false);
+    if (i === 6) return location.assign('/admin/flashcards');
     if (i === 12) return location.assign('/admin/attempts');
     if (i === 5) return location.assign('/admin/question-bank');
     if (i === 3) return location.assign('/admin/exam-types');
@@ -336,9 +337,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
     panel(
       navs[i],
       <p>
-        {i === 6
-          ? fmt(d.decks) + ' bộ Flashcard trên hệ thống'
-          : fmt(d.pending) + ' báo cáo đang chờ xử lý'}
+        {fmt(d.pending) + ' báo cáo đang chờ xử lý'}
       </p>,
     );
   }

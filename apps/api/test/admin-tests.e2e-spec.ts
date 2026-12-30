@@ -227,6 +227,28 @@ describe('/api/v1/admin/tests', () => {
     ]);
   });
 
+  describe('admin flashcards', () => {
+    const base = '/api/v1/admin/flashcards';
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
+      for (const path of [base, base + '/export', base + '/template']) {
+        await request(app.getHttpServer()).get(path)
+          .set('Authorization', 'Bearer ' + tokens.get(role)).expect(403);
+      }
+      await request(app.getHttpServer()).post(base)
+        .set('Authorization', 'Bearer ' + tokens.get(role)).send({}).expect(403);
+    });
+    it('validates flashcard mutations', async () => {
+      await request(app.getHttpServer()).post(base)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({action:'remove',id:randomUUID()}).expect(400);
+    });
+    it('downloads Excel template', async () => {
+      await request(app.getHttpServer()).get(base + '/template')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .expect('Content-Type', /spreadsheetml/).expect(200);
+    });
+  });
+
   describe('admin attempts', () => {
     const base = '/api/v1/admin/attempts';
     it.each([Role.STUDENT, Role.TEACHER])('rejects %s for list and detail', async (role) => {

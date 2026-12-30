@@ -55,7 +55,7 @@ export class FlashcardDecksService {
     });
   }
   async library(userId: string) {
-    const [decks, cards] = await this.prisma.$transaction(
+    const [decks, cards, published] = await this.prisma.$transaction(
       [
         this.prisma.flashcardDeck.findMany({
           where: { user_id: userId },
@@ -68,6 +68,7 @@ export class FlashcardDecksService {
             topic: true,
             saved: true,
             template: true,
+            cover_id: true,
           },
         }),
         this.prisma.flashCard.findMany({
@@ -80,6 +81,8 @@ export class FlashcardDecksService {
             back: true,
             phonetic: true,
             part_of_speech: true,
+            image_id: true,
+            audio_id: true,
             example: true,
             interval_days: true,
             created_at: true,
@@ -87,10 +90,15 @@ export class FlashcardDecksService {
             last_reviewed_at: true,
           },
         }),
+        this.prisma.deckTemplate.findMany({
+          where: { published: true },
+          select: publishedFields,
+          orderBy: { updated_at: 'desc' },
+        }),
       ],
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
-    const templates = starters.filter(
+    const templates = [...published.map(asStarter), ...starters].filter(
       (t) => !decks.some((d) => d.template === t.template),
     );
     return { decks, cards, templates, now: new Date() };
@@ -110,7 +118,15 @@ export class FlashcardDecksService {
     });
   }
   async starter(userId: string, slug: string) {
-    const source = starters.find((d) => d.template === slug);
+    const custom = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(slug)
+      ? await this.prisma.deckTemplate.findFirst({
+          where: { id: slug, published: true },
+          select: publishedFields,
+        })
+      : null;
+    const source = custom
+      ? asStarter(custom)
+      : starters.find((d) => d.template === slug);
     if (!source) throw new NotFoundException('Bộ thẻ không tồn tại.');
     const { cards, ...fields } = source;
     return this.prisma.$transaction(async (tx) => {
@@ -204,6 +220,8 @@ export class FlashcardDecksService {
               back: true,
               phonetic: true,
               part_of_speech: true,
+              image_id: true,
+              audio_id: true,
               example: true,
               due_at: true,
               interval_days: true,
@@ -231,6 +249,8 @@ export class FlashcardDecksService {
             back: true,
             phonetic: true,
             part_of_speech: true,
+            image_id: true,
+            audio_id: true,
             example: true,
             due_at: true,
             interval_days: true,
@@ -267,4 +287,35 @@ export class FlashcardDecksService {
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
   }
+}
+
+const publishedFields = {
+  id: true,
+  name: true,
+  category: true,
+  cover_id: true,
+  words: {
+    orderBy: { normalized: 'asc' },
+    select: {
+      front: true,
+      back: true,
+      phonetic: true,
+      part_of_speech: true,
+      example: true,
+      image_id: true,
+      audio_id: true,
+    },
+  },
+} as const;
+function asStarter(
+  d: Prisma.DeckTemplateGetPayload<{ select: typeof publishedFields }>,
+) {
+  return {
+    template: d.id,
+    category: d.category,
+    topic: 'Khác',
+    name: d.name,
+    cover_id: d.cover_id,
+    cards: d.words,
+  };
 }

@@ -319,7 +319,7 @@ export function FlashcardLibrary({ leaderboard = false, awards = false, goal = f
             )}
             <div className="bar6">
               <div className="tabs6" id="types6">
-                {['', 'TOEIC', 'IELTS', 'saved', 'Của tôi'].map((t) => (
+                {['', 'TOEIC', 'IELTS','Giao tiếp', 'saved', 'Của tôi'].map((t) => (
                   <button
                     key={t}
                     className={tab === t ? 'on6' : ''}
@@ -472,6 +472,7 @@ export function FlashcardLibrary({ leaderboard = false, awards = false, goal = f
                           } as CSSProperties
                         }
                       >
+                        {d.cover_id&&<img alt="" style={{width:"100%",height:100,borderRadius:15,objectFit:"cover"}} src={"/api/auth/flashcard-media?id="+d.cover_id}/>}
                         <div className="line9">
                           <strong className="flex9">
                             <span className="ico9">

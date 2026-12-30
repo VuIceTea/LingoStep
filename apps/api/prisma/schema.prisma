@@ -503,6 +503,12 @@ model QuestionGroup {
 }
 
 model MediaAsset {
+  templateCovers DeckTemplate[] @relation("templateCover")
+  templateImages TemplateWord[] @relation("templateImage")
+  templateAudio TemplateWord[] @relation("templateAudio")
+  deckCovers FlashcardDeck[] @relation("deckCover")
+  cardImages FlashCard[] @relation("cardImage")
+  cardAudio FlashCard[] @relation("cardAudio")
   filename String?
   documents LessonDocument[]
   id          String   @id @default(uuid()) @db.Uuid
@@ -697,6 +703,10 @@ model DictionaryWord {
 }
 
 model FlashCard {
+  image_id String? @db.Uuid
+  audio_id String? @db.Uuid
+  image MediaAsset? @relation("cardImage",fields:[image_id],references:[id],onDelete:Restrict)
+  audio MediaAsset? @relation("cardAudio",fields:[audio_id],references:[id],onDelete:Restrict)
   phonetic String?
   part_of_speech String?
   example String?
@@ -781,6 +791,8 @@ model FlashCardReview {
 }
 
 model FlashcardDeck {
+  cover_id String? @db.Uuid
+  cover MediaAsset? @relation("deckCover",fields:[cover_id],references:[id],onDelete:Restrict)
   category String @default("Của tôi")
   topic String @default("Khác")
   saved Boolean @default(false)
@@ -1049,4 +1061,34 @@ model StudyResponse {
  @@id([message_id,user_id])
  @@index([sent_at,remind_at])
  @@map("study_responses")
+}
+
+model DeckTemplate {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  category String
+  published Boolean @default(false)
+  revision Int @default(1)
+  cover_id String? @db.Uuid
+  cover MediaAsset? @relation("templateCover",fields:[cover_id],references:[id],onDelete:Restrict)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  words TemplateWord[]
+  @@map("deck_templates")
+}
+model TemplateWord {
+  id String @id @default(uuid()) @db.Uuid
+  deck_id String @db.Uuid
+  deck DeckTemplate @relation(fields:[deck_id],references:[id],onDelete:Cascade)
+  normalized String
+  front String
+  back String
+  phonetic String
+  part_of_speech String
+  example String
+  image_id String? @db.Uuid
+  audio_id String? @db.Uuid
+  image MediaAsset? @relation("templateImage",fields:[image_id],references:[id],onDelete:Restrict)
+  audio MediaAsset? @relation("templateAudio",fields:[audio_id],references:[id],onDelete:Restrict)
+  @@unique([deck_id,normalized])
+  @@map("template_words")
 }

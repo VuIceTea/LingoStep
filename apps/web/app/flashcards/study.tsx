@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { request } from '../student/client';
 import { icon } from '../tests/icons';
 export type Card = {
+  image_id?:string|null;audio_id?:string|null;
   id: string;
   deck_id: string | null;
   front: string;
@@ -156,7 +157,7 @@ export function Study({
             {c.part_of_speech && (
               <span className="pos14">{c.part_of_speech}</span>
             )}
-            <strong lang="en">{c.front}</strong>
+            {c.image_id&&<img src={"/api/auth/flashcard-media?id="+c.image_id} alt="" style={{maxWidth:"75%",height:76,objectFit:"contain"}}/>}<strong lang="en">{c.front}</strong>
             {c.phonetic && <span className="ipa14">{c.phonetic}</span>}
             <small>{icon('history')} Nhấn để lật thẻ</small>
           </span>
@@ -170,6 +171,7 @@ export function Study({
           </span>
         </span>
       </button>
+      {c.audio_id&&<audio key={c.audio_id} controls src={"/api/auth/flashcard-media?id="+c.audio_id}/>}
       {back &&
         (due ? (
           <div className="line9">
