@@ -54,7 +54,23 @@ export class TestsService {
       [
         this.prisma.test.findMany({
           where,
-          select: adminSummary,
+          select: {
+            ...adminSummary,
+            testVersions: {
+              orderBy: { version_no: 'desc' },
+              take: 1,
+              select: {
+                version_no: true,
+                testSections: {
+                  select: {
+                    questionGroups: {
+                      select: { _count: { select: { questions: true } } },
+                    },
+                  },
+                },
+              },
+            },
+          },
           skip: (page - 1) * limit,
           take: limit,
           orderBy: [{ created_at: 'desc' }, { id: 'asc' }],
@@ -65,7 +81,20 @@ export class TestsService {
     );
     const totalPages = Math.ceil(total / limit);
     return {
-      data,
+      data: data.map(({ testVersions, ...test }) => {
+        const latest = testVersions[0],
+          sections = latest?.testSections ?? [];
+        return {
+          ...test,
+          version_no: latest?.version_no ?? null,
+          section_count: sections.length,
+          question_count: sections.reduce(
+            (sum, s) =>
+              s.questionGroups.reduce((n, g) => n + g._count.questions, sum),
+            0,
+          ),
+        };
+      }),
       meta: {
         page,
         limit,

@@ -324,7 +324,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
       return;
     }
     if (i === 6) return detail(3);
-    if (i === 4) return tests();
+    if (i === 4) return location.assign('/admin/tests');
     if (i === 8) return panel('Hoạt động gần đây', events());
     if (i === 10) return account();
     panel(
