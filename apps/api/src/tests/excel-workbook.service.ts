@@ -202,6 +202,7 @@ export async function readRows(
   file?: Upload,
   sheetName = 'DeThi',
   columns = headers,
+  optionalLastColumn?: string,
 ): Promise<Row[]> {
   const issue = (message: string) => [
     { line: 0, values: [], errors: [message] },
@@ -226,6 +227,11 @@ export async function readRows(
     });
     const sheet = book.getWorksheet(sheetName);
     if (!sheet) return issue('Thiếu trang ' + sheetName + '. Hãy tải mẫu mới.');
+    if (
+      optionalLastColumn &&
+      sheet.getRow(1).getCell(columns.length + 1).value === optionalLastColumn
+    )
+      columns = [...columns, optionalLastColumn];
     if (sheet.rowCount > maxRows + 1)
       return issue('Chỉ nhập tối đa 1.000 câu.');
     const rows: Row[] = [];

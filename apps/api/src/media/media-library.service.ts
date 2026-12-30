@@ -31,6 +31,12 @@ const usage = {
     questionGroups: true,
     questions: true,
     attemptAnswers: true,
+    templateCovers: true,
+    templateImages: true,
+    templateAudio: true,
+    deckCovers: true,
+    cardImages: true,
+    cardAudio: true,
   },
 } as const;
 function serialize(

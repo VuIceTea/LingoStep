@@ -227,6 +227,60 @@ describe('/api/v1/admin/tests', () => {
     ]);
   });
 
+  describe('admin notifications', () => {
+    const path = '/api/v1/admin/notifications';
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
+      const auth = 'Bearer ' + tokens.get(role);
+      await request(app.getHttpServer()).get(path).set('Authorization', auth).expect(403);
+      await request(app.getHttpServer()).post(path).set('Authorization', auth).send({}).expect(403);
+    });
+    it('rejects incomplete campaign', async () => {
+      await request(app.getHttpServer()).post(path)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({action: 'send'}).expect(400);
+    });
+  });
+
+  describe('admin credentials', () => {
+    const base = '/api/v1/admin/credentials';
+    it.each([Role.STUDENT, Role.TEACHER])('denies %s access', async (role) => {
+      const auth = 'Bearer ' + tokens.get(role);
+      for (const path of ['', '/eligible', '/lookup/' + 'x'.repeat(32), '/' + randomUUID()]) {
+        await request(app.getHttpServer()).get(base + path).set('Authorization', auth).expect(403);
+      }
+      for (const action of ['issue', 'revoke']) {
+        await request(app.getHttpServer()).post(base + '/' + randomUUID() + '/' + action)
+          .set('Authorization', auth).send({ reason: 'Kiểm tra quyền' }).expect(403);
+      }
+    });
+    it.each(['?page=0', '?chain=invalid', '/lookup/bad', '?course=bad'])('validates %s', async suffix => {
+      await request(app.getHttpServer()).get(base + suffix)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN)).expect(400);
+    });
+  });
+
+  describe('admin flashcards', () => {
+    const base = '/api/v1/admin/flashcards';
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
+      for (const path of [base, base + '/export', base + '/template']) {
+        await request(app.getHttpServer()).get(path)
+          .set('Authorization', 'Bearer ' + tokens.get(role)).expect(403);
+      }
+      await request(app.getHttpServer()).post(base)
+        .set('Authorization', 'Bearer ' + tokens.get(role)).send({}).expect(403);
+    });
+    it('validates flashcard mutations', async () => {
+      await request(app.getHttpServer()).post(base)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({action:'remove',id:randomUUID()}).expect(400);
+    });
+    it('downloads Excel template', async () => {
+      await request(app.getHttpServer()).get(base + '/template')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .expect('Content-Type', /spreadsheetml/).expect(200);
+    });
+  });
+
   describe('admin attempts', () => {
     const base = '/api/v1/admin/attempts';
     it.each([Role.STUDENT, Role.TEACHER])('rejects %s for list and detail', async (role) => {

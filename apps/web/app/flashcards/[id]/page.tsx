@@ -70,6 +70,7 @@ function Detail({ id }: { id: string }) {
     [toast, say] = useState('');
   const elapsed = useRef(0),
     dialog = useRef<HTMLDialogElement>(null),
+    player = useRef<HTMLAudioElement | null>(null),
     offset = useRef(0),
     stage = useRef<HTMLElement>(null);
   const cards = deck?.cards ?? [],
@@ -108,7 +109,8 @@ function Detail({ id }: { id: string }) {
     const timer = setInterval(() => tick(Date.now() + offset.current), 10000);
     return () => {
       clearInterval(timer);
-      window.speechSynthesis?.cancel();
+      player.current?.pause();
+    window.speechSynthesis?.cancel();
     };
   }, [id]);
   useEffect(() => {
@@ -124,6 +126,14 @@ function Detail({ id }: { id: string }) {
     else setPanel(v);
   }
   function speak(item: Card) {
+    player.current?.pause();
+    window.speechSynthesis?.cancel();
+    if (item.audio_id) {
+      const audio = new Audio('/api/auth/flashcard-media?id=' + item.audio_id);
+      player.current = audio;
+      void audio.play().catch(() => say('Không phát được audio.'));
+      return;
+    }
     if (!window.speechSynthesis) {
       say('Trình duyệt chưa hỗ trợ phát âm.');
       return;
@@ -141,6 +151,7 @@ function Detail({ id }: { id: string }) {
     speechSynthesis.speak(voice);
   }
   function move(i: number) {
+    player.current?.pause();
     window.speechSynthesis?.cancel();
     go((i + n) % n);
     flip(false);
@@ -304,6 +315,7 @@ function Detail({ id }: { id: string }) {
                             {c.part_of_speech && (
                               <span className="chip15">{c.part_of_speech}</span>
                             )}
+                            {c.image_id && <img src={'/api/auth/flashcard-media?id='+c.image_id} alt="" style={{height:76,maxWidth:'75%',objectFit:'contain'}}/>}
                             <strong lang="en">{c.front}</strong>
                             <span className="ipa15">{c.phonetic}</span>
                             <small>{ic('repeat', 16)} Nhấn để lật thẻ</small>

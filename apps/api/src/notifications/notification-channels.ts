@@ -36,12 +36,24 @@ export function channelsFor(p: Pref | null) {
   };
 }
 export function pushAllowed(
-  n: { type: string; web_push: boolean },
+  n: { type: string; web_push: boolean; data?: unknown },
   provider: string,
-  p: (Pick<Pref, 'flashcard_reminders' | 'muted_web'> & { streak_warning?: boolean }) | null,
+  p:
+    | (Pick<Pref, 'flashcard_reminders' | 'muted_web'> & {
+        streak_warning?: boolean;
+      })
+    | null,
 ) {
+  if (n.type === 'admin_campaign') {
+    if (provider !== 'web_push') return false;
+    const pref = (n.data as { preference?: string } | null)?.preference;
+    if (pref && p?.muted_web.includes(pref)) return false;
+    if (pref === 'flashcards_due' && p?.flashcard_reminders === false)
+      return false;
+  }
   const type = n.type === 'flashcards_streak' ? 'flashcards_due' : n.type;
-  if (n.type === 'flashcards_streak' && p?.streak_warning === false) return false;
+  if (n.type === 'flashcards_streak' && p?.streak_warning === false)
+    return false;
   if (type === 'flashcards_due' && p?.flashcard_reminders === false)
     return false;
   return (

@@ -59,6 +59,7 @@ const routes: Record<string, string[]> = {
     'dictionary/mine',
     'flashcard-decks',
     'flashcard-decks/:id/cards',
+    'flashcard-decks/starter/:id',
     ...[
       'business',
       'academic',

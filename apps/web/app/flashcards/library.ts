@@ -1,5 +1,6 @@
 import type { Card } from './study';
 export type Deck = {
+  cover_id?:string|null;
   id: string;
   name: string;
   description?: string | null;

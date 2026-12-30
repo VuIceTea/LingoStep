@@ -66,10 +66,19 @@ try {
   const course = await prisma.course.create({ data: { exam_type_id: exam.id, owner_id: admin.id, slug: suffix, title: 'Smoke course', description: 'Local test', status: 'published' } });
   const lesson = await prisma.lesson.create({ data: { course_id: course.id, position: 1, title: 'Smoke lesson', content_md: 'Test', is_required: true } });
   const enrollment = await prisma.enrollment.create({ data: { user_id: student.id, course_id: course.id, status: 'active', completed_at: null } });
-  await prisma.lessonProgress.create({ data: { enrollment_id: enrollment.id, course_id: course.id, lesson_id: lesson.id, status: 'completed' } });
+  const { AdminCredentialsService } = await import('../src/credentials/admin-credentials.service.ts');
   const credentials = new CredentialsService(prisma);
+  const registry = new AdminCredentialsService(prisma, credentials);
+  assert.equal((await registry.eligible()).length, 0);
+  await prisma.lessonProgress.create({ data: { enrollment_id: enrollment.id, course_id: course.id, lesson_id: lesson.id, status: 'completed' } });
+  assert.equal((await registry.eligible())[0].id, enrollment.id);
+  const certificate = await registry.issue(enrollment.id);
+  assert.equal(certificate.signature, true);
+  assert.equal((await registry.eligible()).length, 0);
+  assert.equal((await registry.list({ page: 1, chain: 'pending', search: 'student' })).total, 1);
   const worker = new CredentialAnchorService(prisma);
   const issued = await credentials.issue(student.id, enrollment.id);
+  assert.equal(issued.id, certificate.id);
   assert.equal(issued.status, 'pending_anchor');
   assert.equal((await credentials.verify(issued.public_code)).valid, false);
   async function processJob(action) {
@@ -84,9 +93,15 @@ try {
   }
   await processJob('anchor');
   assert.equal((await credentials.verify(issued.public_code)).valid, true);
+  assert.equal((await registry.lookup(issued.public_code)).valid, true);
+  assert.equal((await registry.list({ page: 1, course: course.id, chain: 'anchored' })).total, 1);
   await credentials.revoke(issued.id, admin.id, 'Local smoke test revocation');
   assert.equal((await credentials.verify(issued.public_code)).valid, false);
+  assert.equal((await registry.lookup(issued.public_code)).valid, false);
+  assert.equal((await registry.detail(issued.id)).chain, 'revoking');
   await processJob('revoke');
+  assert.equal((await registry.lookup(issued.public_code)).live, 'revoked');
+  assert.equal((await registry.list({ page: 1, chain: 'revoked' })).total, 1);
   const verified = await credentials.verify(issued.public_code);
   assert.equal(verified.chain_status, 'revoked');
   assert.equal(verified.valid, false);

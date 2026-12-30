@@ -60,7 +60,7 @@ export class PushDeliveryService {
       where: { id, lease_token: token }, data: { ...data, lease_token: null, lease_until: null },
     });
     const pref = await this.prisma.notificationPreference.findUnique({ where: { user_id: job.notification.user_id } });
-    if (job.device.disabled_at || job.notification.read_at ||
+    if (job.device.disabled_at || (job.notification.read_at && job.notification.type !== 'admin_campaign') ||
       !pushAllowed(job.notification,job.device.provider,pref) ||
       now.getTime() - job.created_at.getTime() >= 86400000) {
       await finish({ status: 'cancelled', last_error_code: 'expired_or_disabled' }); return true;

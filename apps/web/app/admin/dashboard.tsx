@@ -312,6 +312,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
   }
   function go(i: number) {
     toggle(false);
+    if (i === 6) return location.assign('/admin/flashcards');
     if (i === 12) return location.assign('/admin/attempts');
     if (i === 5) return location.assign('/admin/question-bank');
     if (i === 3) return location.assign('/admin/exam-types');
@@ -329,16 +330,14 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
       window.scrollTo(0, 0);
       return;
     }
-    if (i === 7) return detail(3);
+    if (i === 7) return location.assign('/admin/credentials');
     if (i === 4) return location.assign('/admin/tests');
-    if (i === 9) return panel('Hoạt động gần đây', events());
+    if (i === 9) return location.assign('/admin/notifications');
     if (i === 11) return account();
     panel(
       navs[i],
       <p>
-        {i === 6
-          ? fmt(d.decks) + ' bộ Flashcard trên hệ thống'
-          : fmt(d.pending) + ' báo cáo đang chờ xử lý'}
+        {fmt(d.pending) + ' báo cáo đang chờ xử lý'}
       </p>,
     );
   }
