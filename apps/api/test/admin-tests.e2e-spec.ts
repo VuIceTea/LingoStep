@@ -227,6 +227,69 @@ describe('/api/v1/admin/tests', () => {
     ]);
   });
 
+  describe('admin question bank', () => {
+    const base = '/api/v1/admin/question-bank';
+    const input = {
+      title: 'Mock',
+      minutes: 30,
+      items: [
+        { id: 1, revision: 1 },
+        { id: 2, revision: 1 },
+      ],
+    };
+    const post = (body: unknown) =>
+      request(app.getHttpServer())
+        .post(base + '/draft')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send(body as object);
+    it('restricts answer access and draft creation to admins', async () => {
+      await request(app.getHttpServer()).get(base).expect(401);
+      await request(app.getHttpServer())
+        .get(base)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.STUDENT))
+        .expect(403);
+      await request(app.getHttpServer())
+        .post(base + '/draft')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.TEACHER))
+        .send(input)
+        .expect(403);
+    });
+    it('rejects repeated questions', async () => {
+      await post({ ...input, items: [input.items[0], input.items[0]] }).expect(
+        400,
+      );
+    });
+    it('rejects stale selections', async () => {
+      prisma.$transaction.mockImplementationOnce((fn) =>
+        fn({ bankQuestion: { findMany: async () => [] } }),
+      );
+      await post(input).expect(409);
+    });
+    it('cannot mix exam types', async () => {
+      prisma.$transaction.mockImplementationOnce((fn) =>
+        fn({
+          bankQuestion: {
+            findMany: async () =>
+              input.items.map((r) => ({
+                ...r,
+                exam_type_id: randomUUID(),
+                skill: 'reading',
+                content: {
+                  text: 'Hello',
+                  answers: ['yes', 'no'],
+                  correct: 1,
+                  kind: 'single',
+                  why: '',
+                  points: 1,
+                  image: null,
+                },
+              })),
+          },
+        }),
+      );
+      await post(input).expect(400);
+    });
+  });
   describe('Excel import', () => {
     const path = url + '/excel';
     it('requires an admin for each Excel operation', async () => {

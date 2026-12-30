@@ -1,0 +1,34 @@
+import { z } from 'zod';
+import { structureQuestionSchema } from './structure.dto.js';
+import { createTestSectionSchema } from './create-test-section.dto.js';
+const skill = createTestSectionSchema.shape.skill;
+const difficulty = z.enum(['easy', 'medium', 'hard']);
+const positive = z.number().int().positive().max(2147483647);
+export const bankInput = z.strictObject({
+  examTypeId: z.uuid(),
+  skill,
+  difficulty,
+  question: structureQuestionSchema.refine((q) => !q.id && !q.image),
+});
+export const bankEdit = bankInput.extend({ revision: positive });
+export const bankQuery = z.strictObject({
+  search: z.string().trim().max(200).optional(),
+  examTypeId: z.uuid().optional(),
+  skill: skill.optional(),
+  difficulty: difficulty.optional(),
+  kind: z.enum(['single', 'multiple', 'fill_blank', 'essay']).optional(),
+  page: z.coerce.number().int().min(1).max(1000000).default(1),
+});
+export const bankBuild = z.strictObject({
+  title: z.string().trim().min(1).max(200),
+  minutes: z.number().int().min(1).max(1440),
+  items: z
+    .array(z.strictObject({ id: positive, revision: positive }))
+    .min(1)
+    .max(500)
+    .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length),
+});
+export type BankInput = z.infer<typeof bankInput>;
+export type BankEdit = z.infer<typeof bankEdit>;
+export type BankQuery = z.infer<typeof bankQuery>;
+export type BankBuild = z.infer<typeof bankBuild>;

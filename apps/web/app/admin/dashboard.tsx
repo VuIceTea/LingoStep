@@ -31,6 +31,7 @@ const navs = [
   'Khóa học',
   'Danh mục kỳ thi',
   'Đề thi',
+  'Ngân hàng câu hỏi',
   'Flashcard',
   'Chứng chỉ',
   'Thư viện media',
@@ -44,6 +45,7 @@ const symbols: SymbolName[] = [
   'book',
   'layers',
   'test',
+  'layers',
   'cards',
   'award',
   'media',
@@ -308,8 +310,9 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
   }
   function go(i: number) {
     toggle(false);
+    if (i === 5) return location.assign('/admin/question-bank');
     if (i === 3) return location.assign('/admin/exam-types');
-    if (i === 7) return location.assign('/admin/media');
+    if (i === 8) return location.assign('/admin/media');
     if (i === 1 || i === 2) {
       location.assign(i===1?'/admin/users':'/admin/courses');
       return;
@@ -323,14 +326,14 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
       window.scrollTo(0, 0);
       return;
     }
-    if (i === 6) return detail(3);
+    if (i === 7) return detail(3);
     if (i === 4) return location.assign('/admin/tests');
-    if (i === 8) return panel('Hoạt động gần đây', events());
-    if (i === 10) return account();
+    if (i === 9) return panel('Hoạt động gần đây', events());
+    if (i === 11) return account();
     panel(
       navs[i],
       <p>
-        {i === 5
+        {i === 6
           ? fmt(d.decks) + ' bộ Flashcard trên hệ thống'
           : fmt(d.pending) + ' báo cáo đang chờ xử lý'}
       </p>,
@@ -387,7 +390,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
         <div className="nav14" role="navigation">
           {navs.map((n, i) => (
             <div key={n}>
-              {[0, 2, 8].includes(i) && (
+              {[0, 2, 9].includes(i) && (
                 <label>
                   {i === 0
                     ? 'Điều hành'
@@ -402,7 +405,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
               >
                 <Icon n={symbols[i]} />
                 {n}
-                {i === 9 && d.pending > 0 && <em>{d.pending}</em>}
+                {i === 10 && d.pending > 0 && <em>{d.pending}</em>}
               </button>
             </div>
           ))}
@@ -449,7 +452,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
             panel(
               'Thông báo',
               <>
-                <button className="entry" onClick={() => go(9)}>
+                <button className="entry" onClick={() => go(10)}>
                   {d.pending} báo cáo chờ xử lý
                 </button>
                 {events(5)}
@@ -592,7 +595,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
             <section className="box">
               <div className="row14">
                 <h2>Hoạt động gần đây</h2>
-                <button className="link" onClick={() => go(8)}>
+                <button className="link" onClick={() => go(9)}>
                   Xem tất cả <Icon n="arrow" />
                 </button>
               </div>

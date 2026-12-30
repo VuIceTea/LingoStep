@@ -1,3 +1,5 @@
+import { BankService } from './bank.service.js';
+import { AdminBankController } from './admin-bank.controller.js';
 import { AdminExcelController } from './admin-excel.controller.js';
 import { ExcelImportService } from './excel-import.service.js';
 import { Module } from '@nestjs/common';
@@ -20,6 +22,7 @@ import { TestsService } from './tests.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [
+    AdminBankController,
     AdminExcelController,
     TestsController,
     AdminTestsController,
@@ -30,6 +33,7 @@ import { TestsService } from './tests.service.js';
     AdminAnswerKeysController,
   ],
   providers: [
+    BankService,
     ExcelImportService,
     TestLibraryService,
     TestsService,

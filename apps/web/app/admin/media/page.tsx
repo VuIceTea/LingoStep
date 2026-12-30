@@ -6,7 +6,7 @@ export const metadata = {
 };
 export default function Page() {
   return (
-    <Dashboard active={7}>
+    <Dashboard active={8}>
       <Library />
     </Dashboard>
   );
