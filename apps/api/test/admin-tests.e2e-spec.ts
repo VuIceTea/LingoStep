@@ -227,6 +227,23 @@ describe('/api/v1/admin/tests', () => {
     ]);
   });
 
+  describe('admin attempts', () => {
+    const base = '/api/v1/admin/attempts';
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s for list and detail', async (role) => {
+      for (const path of [base, base + '/' + randomUUID()]) {
+        await request(app.getHttpServer())
+          .get(path)
+          .set('Authorization', 'Bearer ' + tokens.get(role))
+          .expect(403);
+      }
+    });
+    it.each(['?page=0', '?version=invalid', '?status=bad', '/bad'])('validates %s', async (suffix) => {
+      await request(app.getHttpServer())
+        .get(base + suffix)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .expect(400);
+    });
+  });
   describe('admin question bank', () => {
     const base = '/api/v1/admin/question-bank';
     const input = {

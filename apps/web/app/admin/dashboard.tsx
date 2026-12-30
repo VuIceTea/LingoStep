@@ -38,6 +38,7 @@ const navs = [
   'Thông báo',
   'Báo cáo vi phạm',
   'Cài đặt',
+  'Lượt thi',
 ];
 const symbols: SymbolName[] = [
   'home',
@@ -52,6 +53,7 @@ const symbols: SymbolName[] = [
   'bell',
   'flag',
   'settings',
+  'chart',
 ];
 const ranges = [7, 30, 90],
   metrics = [
@@ -310,6 +312,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
   }
   function go(i: number) {
     toggle(false);
+    if (i === 12) return location.assign('/admin/attempts');
     if (i === 5) return location.assign('/admin/question-bank');
     if (i === 3) return location.assign('/admin/exam-types');
     if (i === 8) return location.assign('/admin/media');
@@ -388,8 +391,8 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
       <aside>
         <Logo />
         <div className="nav14" role="navigation">
-          {navs.map((n, i) => (
-            <div key={n}>
+          {[0,1,2,3,4,5,12,6,7,8,9,10,11].map(i => (
+            <div key={navs[i]}>
               {[0, 2, 9].includes(i) && (
                 <label>
                   {i === 0
@@ -404,7 +407,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
                 onClick={() => go(i)}
               >
                 <Icon n={symbols[i]} />
-                {n}
+                {navs[i]}
                 {i === 10 && d.pending > 0 && <em>{d.pending}</em>}
               </button>
             </div>
