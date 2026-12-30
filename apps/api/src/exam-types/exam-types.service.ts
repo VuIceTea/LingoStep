@@ -7,6 +7,11 @@ import type { UpdateExamTypeDto } from './dto/update-exam-type.dto.js';
 import type { UpdateExamTypeStatusDto } from './dto/update-exam-type-status.dto.js';
 import { QueryExamTypeDto } from './dto/query-exam-type.dto.js';
 
+const adminSelect = {
+  id: true, code: true, name: true, status: true, created_at: true, updated_at: true,
+  _count: { select: { courses: true, tests: true } },
+} satisfies Prisma.ExamTypeSelect;
+
 @Injectable()
 export class ExamTypesService {
   constructor(private readonly prisma: PrismaService) { }
@@ -81,14 +86,7 @@ export class ExamTypesService {
         where,
         skip,
         take: limit,
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          status: true,
-          created_at: true,
-          updated_at: true
-        },
+        select: adminSelect,
         orderBy: [
           { name: 'asc' },
           { id: 'asc' }
@@ -118,14 +116,7 @@ export class ExamTypesService {
       where: {
         id
       },
-      select: {
-        id: true,
-        code: true,
-        name: true,
-        status: true,
-        created_at: true,
-        updated_at: true,
-      }
+      select: adminSelect
     })
     if (!examType) {
       throw new NotFoundException('Không tìm thấy loại kỳ thi.',);
@@ -140,14 +131,7 @@ export class ExamTypesService {
           id,
         },
         data: dto,
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          status: true,
-          created_at: true,
-          updated_at: true,
-        },
+        select: adminSelect,
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -167,14 +151,7 @@ export class ExamTypesService {
       return await this.prisma.examType.update({
         where: { id },
         data: { status: dto.status },
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          status: true,
-          created_at: true,
-          updated_at: true,
-        }
+        select: adminSelect
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
