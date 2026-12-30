@@ -310,7 +310,10 @@ model LessonDocument {
   lesson_id String @db.Uuid
   lesson Lesson @relation(fields:[lesson_id], references:[id], onDelete:Cascade)
   name String
-  object_key String @unique
+  object_key String
+  asset MediaAsset @relation(fields:[object_key],references:[object_key],onDelete:Restrict)
+  @@unique([lesson_id, object_key])
+  @@index([object_key])
   size Int
   created_at DateTime @default(now()) @db.Timestamptz(3)
   @@index([lesson_id])
@@ -468,6 +471,8 @@ model QuestionGroup {
 }
 
 model MediaAsset {
+  filename String?
+  documents LessonDocument[]
   id          String   @id @default(uuid()) @db.Uuid
   uploader_id String   @db.Uuid
   object_key  String   @unique

@@ -1,3 +1,17 @@
+import { validateDocument, type DocumentUpload } from './dto/document.dto.js';
+function filename(file: { originalname?: string }) {
+  if (!file.originalname) return undefined;
+  let name = file.originalname;
+  try {
+    name = decodeURIComponent(name);
+  } catch {}
+  return (
+    name
+      .replace(/[\\/\x00-\x1f\x7f]/g, '')
+      .trim()
+      .slice(0, 220) || undefined
+  );
+}
 import { unlink } from 'node:fs/promises';
 import { inspectVideo, type VideoFile } from './video.js';
 import { inspectAudio } from './audio.js';
@@ -13,7 +27,11 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { MediaStorageService } from './media-storage.service.js';
 
 export const maxImageBytes = 5 * 1024 * 1024;
-export type MediaFile = { buffer: Buffer; mimetype: string };
+export type MediaFile = {
+  originalname?: string;
+  buffer: Buffer;
+  mimetype: string;
+};
 
 export async function normalizeImage(file: MediaFile) {
   try {
@@ -46,21 +64,55 @@ export class MediaService {
   ) {}
   async uploadCover(file?: MediaFile) {
     if (!file?.buffer?.length) throw new BadRequestException('Thiếu ảnh bìa.');
-    if (file.buffer.length > maxImageBytes) throw new PayloadTooLargeException();
+    if (file.buffer.length > maxImageBytes)
+      throw new PayloadTooLargeException();
     const { body } = await normalizeImage(file);
-    const image = await sharp(body).resize({width:1600,height:1000,fit:'inside',withoutEnlargement:true}).webp({quality:86}).toBuffer();
+    const image = await sharp(body)
+      .resize({
+        width: 1600,
+        height: 1000,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 86 })
+      .toBuffer();
     const cover = 'cover-' + randomUUID();
-    await this.storage.putObject('course-covers/' + cover + '.webp', image, 'image/webp');
+    await this.storage.putObject(
+      'course-covers/' + cover + '.webp',
+      image,
+      'image/webp',
+    );
     return { cover };
   }
 
+  async uploadDocument(user: string, file?: DocumentUpload) {
+    const f = validateDocument(file);
+    const key = 'documents/' + randomUUID();
+    await this.storage.putObject(key, f.body, 'application/octet-stream');
+    return this.record(
+      user,
+      key,
+      'document',
+      'application/octet-stream',
+      f.body.length,
+      undefined,
+      f.name,
+    );
+  }
   async uploadImage(uploaderId: string, file?: MediaFile) {
     if (!file?.buffer?.length) throw new BadRequestException('Thiếu file ảnh.');
     if (file.buffer.length > maxImageBytes)
       throw new PayloadTooLargeException();
     const { body, extension } = await normalizeImage(file);
     if (body.length > maxImageBytes) throw new PayloadTooLargeException();
-    return this.save(uploaderId, body, file.mimetype, extension);
+    return this.save(
+      uploaderId,
+      body,
+      file.mimetype,
+      extension,
+      undefined,
+      filename(file),
+    );
   }
   async uploadAudio(uploaderId: string, file?: MediaFile) {
     if (!file?.buffer?.length)
@@ -69,9 +121,19 @@ export class MediaService {
       file.buffer,
       file.mimetype,
     );
-    return this.save(uploaderId, file.buffer, mimeType, extension, durationMs);
+    return this.save(
+      uploaderId,
+      file.buffer,
+      mimeType,
+      extension,
+      durationMs,
+      filename(file),
+    );
   }
-  async uploadVideo(uploaderId: string, file?: VideoFile) {
+  async uploadVideo(
+    uploaderId: string,
+    file?: VideoFile & { originalname?: string },
+  ) {
     if (!file?.path) throw new BadRequestException('Thiếu file video.');
     try {
       const durationMs = await inspectVideo(file);
@@ -84,6 +146,7 @@ export class MediaService {
         'video/mp4',
         file.size,
         durationMs,
+        filename(file),
       );
     } finally {
       await unlink(file.path).catch(() =>
@@ -97,6 +160,7 @@ export class MediaService {
     mimeType: string,
     extension: string,
     durationMs?: number,
+    name?: string,
   ) {
     const audio = durationMs !== undefined;
     const key = (audio ? 'audio/' : 'images/') + randomUUID() + '.' + extension;
@@ -108,20 +172,23 @@ export class MediaService {
       mimeType,
       body.length,
       durationMs,
+      name,
     );
   }
   private async record(
     uploaderId: string,
     key: string,
-    kind: 'video' | 'audio' | 'image',
+    kind: 'video' | 'audio' | 'image' | 'document',
     mimeType: string,
     size: number,
     durationMs?: number,
+    name?: string,
   ) {
     try {
       const asset = await this.prisma.mediaAsset.create({
         data: {
           uploader_id: uploaderId,
+          filename: name,
           object_key: key,
           kind,
           ...(durationMs !== undefined ? { duration_ms: durationMs } : {}),

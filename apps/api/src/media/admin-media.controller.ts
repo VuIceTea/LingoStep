@@ -1,3 +1,5 @@
+import { FileInterceptor } from '@nestjs/platform-express';
+import { fileLimit, type DocumentUpload } from './dto/document.dto.js';
 import { mediaUpload, UploadCapacityInterceptor } from './upload-policy.js';
 import { type VideoFile } from './video.js';
 import {
@@ -33,12 +35,41 @@ import { MediaService, type MediaFile } from './media.service.js';
 export class AdminMediaController {
   constructor(private readonly media: MediaService) {}
   @Post('course-covers')
-  @ApiOperation({summary:'Tải ảnh bìa công khai JPEG, PNG hoặc WebP, tối đa 5 MiB'})
+  @ApiOperation({
+    summary: 'Tải ảnh bìa công khai JPEG, PNG hoặc WebP, tối đa 5 MiB',
+  })
   @ApiConsumes('multipart/form-data')
-  @ApiBody({schema:{type:'object',required:['file'],properties:{file:{type:'string',format:'binary'}}}})
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
   @UseInterceptors(mediaUpload('image'))
   uploadCover(@UploadedFile() file?: MediaFile) {
     return this.media.uploadCover(file);
+  }
+
+  @Post('documents')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { files: 1, fields: 0, fileSize: fileLimit + 1 },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  uploadDocument(
+    @CurrentUser() user: CurrentAccount,
+    @UploadedFile() file?: DocumentUpload,
+  ) {
+    return this.media.uploadDocument(user.id, file);
   }
 
   @Post('images')

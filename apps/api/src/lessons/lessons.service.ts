@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
-import { validateAttachment, type ChatUpload } from './dto/message-file.dto.js';
+import {
+  validateDocument,
+  type DocumentUpload,
+} from '../media/dto/document.dto.js';
 import { documents, type ContentInput } from './dto/lesson-content.dto.js';
 import { isReadyMedia, mediaSelect } from '../media/media-link.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
@@ -332,14 +335,17 @@ export class LessonsService {
       });
   }
 
-  async saveContent(course_id: string, dto: ContentInput, files: ChatUpload[]) {
+  async saveContent(
+    course_id: string,
+    dto: ContentInput,
+    files: DocumentUpload[],
+    uploaderId: string,
+  ) {
     const added: { name: string; size: number; object_key: string }[] = [];
-    const removed: string[] = [];
+
     try {
       for (const file of files) {
-        const f = await validateAttachment(file);
-        if (!/\.(pdf|docx|xlsx|pptx)$/i.test(f.name))
-          throw new BadRequestException('Tài liệu không hợp lệ.');
+        const f = validateDocument(file);
         const key = 'lessons/' + course_id + '/' + randomUUID();
         await this.storage.putObject(key, f.body, 'application/octet-stream');
         added.push({ object_key: key, name: f.name, size: f.body.length });
@@ -364,7 +370,7 @@ export class LessonsService {
           const obsolete = docs.filter((d) => dto.remove.includes(d.id));
           if (docs.length - obsolete.length + added.length > 20)
             throw new BadRequestException('Tối đa 20 tài liệu.');
-          removed.push(...obsolete.map((d) => d.object_key));
+
           await tx.lessonDocument.deleteMany({
             where: { lesson_id: old.id, id: { in: dto.remove } },
           });
@@ -390,15 +396,27 @@ export class LessonsService {
               },
               select: { id: true },
             });
-        if (added.length)
+        if (added.length) {
+          await tx.mediaAsset.createMany({
+            data: added.map((d) => ({
+              object_key: d.object_key,
+              filename: d.name,
+              uploader_id: uploaderId,
+              kind: 'document',
+              mime_type: 'application/octet-stream',
+              status: 'ready',
+              size_bytes: BigInt(d.size),
+            })),
+          });
           await tx.lessonDocument.createMany({
             data: added.map((d) => ({ ...d, lesson_id: row.id })),
           });
+        }
         ids.splice(dto.position - 1, 0, row.id);
         await this.renumber(tx, course_id, ids);
         return row;
       });
-      await this.cleanup(removed);
+
       return result;
     } catch (e) {
       await this.cleanup(added.map((d) => d.object_key));
@@ -407,13 +425,13 @@ export class LessonsService {
   }
 
   async removeContent(course_id: string, id: string) {
-    const keys = await this.writeCourse(course_id, async (tx) => {
+    await this.writeCourse(course_id, async (tx) => {
       const lesson = await this.getLesson(
         course_id,
         id,
         {
           course: { select: { status: true } },
-          documents: { select: { object_key: true } },
+
           _count: { select: { lessonProgresses: true } },
         },
         tx.lesson,
@@ -434,9 +452,8 @@ export class LessonsService {
         course_id,
         rest.map((r) => r.id),
       );
-      return lesson.documents.map((d) => d.object_key);
     });
-    await this.cleanup(keys);
+
     return { id };
   }
 

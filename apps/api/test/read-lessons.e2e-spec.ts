@@ -110,7 +110,7 @@ describe('Lesson reads (e2e)', () => {
     prisma.$transaction.mockImplementationOnce(async work=>work({
       course:{findUnique:async()=>({exam_type_id:randomUUID()})},
       lesson:{findMany:async()=>[],create:async()=>({id:lessonId})},
-      lessonDocument:{createMany},
+      mediaAsset:{createMany:vi.fn()},lessonDocument:{createMany},
     }));
     await request(app.getHttpServer()).post(content).auth(tokens.get(Role.ADMIN)!,{type:'bearer'})
       .field('lesson',JSON.stringify({title:'Reading',contentMd:'Practice',position:1}))

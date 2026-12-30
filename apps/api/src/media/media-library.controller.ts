@@ -1,5 +1,8 @@
 import {
   Controller,
+  Post,
+  Body,
+  StreamableFile,
   Delete,
   Get,
   Header,
@@ -21,6 +24,8 @@ import { Role } from '../common/enums/role.enum.js';
 import { MediaLibraryService } from './media-library.service.js';
 import {
   libraryQuery,
+  reuseSchema,
+  type ReuseInput,
   type LibraryQuery,
   assetDetail,
   assetPage,
@@ -58,6 +63,26 @@ export class MediaLibraryController {
   @ApiResponse({ status: 503, description: 'Không thể cấp link' })
   preview(@Param('id', ParseUUIDPipe) id: string) {
     return this.library.preview(id);
+  }
+  @Post('reuse')
+  @ApiOperation({ summary: 'Gắn học liệu vào bài học' })
+  reuse(@Body({ schema: reuseSchema }) input: ReuseInput) {
+    return this.library.reuse(input);
+  }
+  @Get(':id/references')
+  references(@Param('id', ParseUUIDPipe) id: string) {
+    return this.library.references(id);
+  }
+  @Get(':id/download')
+  @Header('Cache-Control', 'private, no-store')
+  async download(@Param('id', ParseUUIDPipe) id: string) {
+    const file = await this.library.download(id);
+    return new StreamableFile(file.stream, {
+      type: 'application/octet-stream',
+      disposition:
+        "attachment; filename*=UTF-8''" +
+        encodeURIComponent(file.name).replace(/'/g, '%27'),
+    });
   }
   @Delete(':id')
   @HttpCode(204)
