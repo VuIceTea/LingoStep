@@ -58,16 +58,18 @@ export async function readStructure(
           id: p.id,
           name: p.title,
           skill: p.skill,
+          manual:
+            p.grading_mode === 'manual' &&
+            !p.questionGroups.some((g) =>
+              g.questions.some((q) => q.type === 'essay'),
+            ),
           groups: p.questionGroups.map((g) => ({
             id: g.id,
             name: g.prompt_md ?? '',
             audio: g.audio_id,
             qs: g.questions.map((q) => {
-              if (
-                q.type !== 'choice' ||
-                q.subtype !== 'single' ||
-                p.grading_mode !== 'auto'
-              )
+              const kind = q.type === 'choice' ? q.subtype : q.type;
+              if (!['single', 'multiple', 'essay', 'fill_blank'].includes(kind))
                 supported = false;
               const a = q.answerKeys[0],
                 key = answerKeyResponse.shape.key_data.safeParse(
@@ -76,11 +78,25 @@ export async function readStructure(
               return {
                 id: q.id,
                 text: q.prompt_md,
+                kind,
                 answers:
-                  createdQuestion.shape.choice_config.safeParse(q.choice_config)
-                    .data?.choices ?? [],
+                  kind === 'fill_blank'
+                    ? key && 'acceptedAnswers' in key
+                      ? key.acceptedAnswers
+                      : ['']
+                    : (createdQuestion.shape.choice_config.safeParse(
+                        q.choice_config,
+                      ).data?.choices ?? []),
                 correct:
-                  key && 'correctIndexes' in key ? key.correctIndexes[0] : -1,
+                  kind === 'multiple'
+                    ? key && 'correctIndexes' in key
+                      ? key.correctIndexes
+                      : []
+                    : kind === 'single'
+                      ? key && 'correctIndexes' in key
+                        ? key.correctIndexes[0]
+                        : -1
+                      : null,
                 why: a?.explanation_md ?? '',
                 image: q.image_id,
                 points: Number(q.max_points),
@@ -180,36 +196,71 @@ export async function saveStructure(
           items: Prisma.QuestionCreateManyInput[] = [],
           keys: Prisma.AnswerKeyCreateManyInput[] = [];
         const removed: string[] = [];
-        if (d.parts.length < v.testSections.length) conflict();
+        // Free only occupied positions that move. Negative positions remain inside this transaction.
+        function match<T extends { id: string; position: number }>(
+          stored: T[],
+          incoming: { id?: string }[],
+          allowDelete = false,
+        ) {
+          const byId = new Map(stored.map((x) => [x.id, x]));
+          const moved: string[] = [];
+          const rows = incoming.map((x, n) => {
+            if (!d.versionId || !x.id) return undefined;
+            const row = byId.get(x.id) ?? conflict();
+            byId.delete(x.id);
+            if (row.position !== n + 1) moved.push(row.id);
+            return row;
+          });
+          if (!allowDelete && byId.size) conflict();
+          return { rows, moved, deleted: [...byId.keys()] };
+        }
+        const parts = match(v.testSections, d.parts);
+        if (parts.moved.length)
+          await tx.testSection.updateMany({
+            where: { id: { in: parts.moved } },
+            data: { position: { multiply: -1 } },
+          });
         for (const [i, p] of d.parts.entries()) {
-          const old = v.testSections[i];
-          if (d.versionId && p.id !== old?.id) conflict();
-          if (
-            old &&
-            (old.grading_mode !== 'auto' ||
-              p.groups.length < old.questionGroups.length)
-          )
-            conflict();
+          const old = parts.rows[i];
+          const grading_mode =
+            p.manual ||
+            p.groups.some((g) => g.qs.some((q) => q.kind === 'essay'))
+              ? 'manual'
+              : 'auto';
           const sid = old?.id ?? randomUUID();
           if (!old)
             sections.push({
               id: sid,
               test_version_id: v.id,
-              position:
-                (v.testSections.at(-1)?.position ?? 0) + sections.length + 1,
+              position: i + 1,
               code: 'P-' + sid.slice(0, 12),
               title: p.name,
               skill: p.skill,
-              grading_mode: 'auto',
+              grading_mode,
             });
-          else if (old.title !== p.name || old.skill !== p.skill)
+          else if (
+            old.title !== p.name ||
+            old.skill !== p.skill ||
+            old.grading_mode !== grading_mode ||
+            old.position !== i + 1
+          )
             await tx.testSection.update({
               where: { id: sid },
-              data: { title: p.name, skill: p.skill },
+              data: {
+                title: p.name,
+                skill: p.skill,
+                grading_mode,
+                position: i + 1,
+              },
+            });
+          const grouped = match(old?.questionGroups ?? [], p.groups);
+          if (grouped.moved.length)
+            await tx.questionGroup.updateMany({
+              where: { id: { in: grouped.moved } },
+              data: { position: { multiply: -1 } },
             });
           for (const [j, g] of p.groups.entries()) {
-            const prev = old?.questionGroups[j];
-            if (d.versionId && g.id !== prev?.id) conflict();
+            const prev = grouped.rows[j];
             const gid = prev?.id ?? randomUUID(),
               prompt = g.name.trim() || null;
             if (!prev)
@@ -217,50 +268,70 @@ export async function saveStructure(
                 id: gid,
                 test_version_id: v.id,
                 section_id: sid,
-                position: (old?.questionGroups.at(-1)?.position ?? 0) + j + 1,
+                position: j + 1,
                 prompt_md: prompt,
                 audio_id: g.audio,
               });
-            else if (prev.prompt_md !== prompt || prev.audio_id !== g.audio)
+            else if (
+              prev.prompt_md !== prompt ||
+              prev.audio_id !== g.audio ||
+              prev.position !== j + 1
+            )
               await tx.questionGroup.update({
                 where: { id: gid },
-                data: { prompt_md: prompt, audio_id: g.audio },
+                data: { prompt_md: prompt, audio_id: g.audio, position: j + 1 },
               });
-            const existing = new Map(prev?.questions.map((q) => [q.id, q]));
-            if (
-              prev?.questions.some(
-                (q) => q.type !== 'choice' || q.subtype !== 'single',
-              )
-            )
-              conflict();
-            let pos = prev?.questions.at(-1)?.position ?? 0;
-            for (const q of g.qs) {
-              const prior =
-                d.versionId && q.id ? existing.get(q.id) : undefined;
-              if (d.versionId && q.id && !prior) conflict();
-              const id = prior?.id ?? randomUUID(),
-                fields = {
-                  prompt_md: q.text,
-                  choice_config: { choices: q.answers },
-                  image_id: q.image,
-                  max_points: q.points,
-                },
-                answer = {
-                  key_data: { correctIndexes: [q.correct] },
-                  explanation_md: q.why.trim() || null,
-                };
+            const sorted = match(prev?.questions ?? [], g.qs, true);
+            const displaced = [...sorted.moved, ...sorted.deleted];
+            if (displaced.length)
+              await tx.question.updateMany({
+                where: { id: { in: displaced } },
+                data: { position: { multiply: -1 } },
+              });
+            removed.push(...sorted.deleted);
+            for (const [n, q] of g.qs.entries()) {
+              const prior = sorted.rows[n],
+                id = prior?.id ?? randomUUID();
+              const choice = q.kind === 'single' || q.kind === 'multiple';
+              const fields = {
+                type: choice ? 'choice' : q.kind,
+                subtype: choice ? q.kind : 'text',
+                position: n + 1,
+                prompt_md: q.text,
+                choice_config: choice ? { choices: q.answers } : Prisma.DbNull,
+                image_id: q.image,
+                max_points: q.points,
+              };
+              const answer =
+                q.kind === 'essay'
+                  ? null
+                  : {
+                      key_data:
+                        q.kind === 'fill_blank'
+                          ? { acceptedAnswers: q.answers }
+                          : {
+                              correctIndexes:
+                                q.kind === 'single' ? [q.correct] : q.correct,
+                            },
+                      explanation_md: q.why.trim() || null,
+                    };
               if (prior) {
-                existing.delete(id);
                 if (
+                  prior.position !== n + 1 ||
+                  prior.type !== fields.type ||
+                  prior.subtype !== fields.subtype ||
                   prior.prompt_md !== q.text ||
                   prior.image_id !== q.image ||
                   Number(prior.max_points) !== q.points ||
                   JSON.stringify(prior.choice_config) !==
-                    JSON.stringify(fields.choice_config)
+                    JSON.stringify(choice ? fields.choice_config : null)
                 )
                   await tx.question.update({ where: { id }, data: fields });
                 const a = prior.answerKeys[0];
-                if (
+                if (!answer) {
+                  if (a)
+                    await tx.answerKey.delete({ where: { question_id: id } });
+                } else if (
                   !a ||
                   a.explanation_md !== answer.explanation_md ||
                   JSON.stringify(a.key_data) !== JSON.stringify(answer.key_data)
@@ -274,17 +345,13 @@ export async function saveStructure(
                 items.push({
                   id,
                   ...fields,
-                  type: 'choice',
-                  subtype: 'single',
-                  position: ++pos,
                   test_version_id: v.id,
                   section_id: sid,
                   group_id: gid,
                 });
-                keys.push({ question_id: id, ...answer });
+                if (answer) keys.push({ question_id: id, ...answer });
               }
             }
-            removed.push(...existing.keys());
           }
         }
         if (removed.length) {
@@ -299,7 +366,7 @@ export async function saveStructure(
           await tx.questionGroup.createMany({ data: bundles });
         if (items.length) {
           await tx.question.createMany({ data: items });
-          await tx.answerKey.createMany({ data: keys });
+          if (keys.length) await tx.answerKey.createMany({ data: keys });
         }
         return { id: v.id };
       },

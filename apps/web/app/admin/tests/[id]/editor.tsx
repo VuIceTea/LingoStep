@@ -1,6 +1,8 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { Icon } from '../../icons';
+import { Answers, Preview, invalid } from './answers';
+import { sortable } from './sortable';
 import { Media } from './media';
 import { count, question, request, type Structure, type Group } from './client';
 import './structure.css';
@@ -19,8 +21,7 @@ export default function Editor({ id }: { id: string }) {
     [dirty, mark] = useState(false),
     [msg, report] = useState(''),
     [[i, j, k], select] = useState([0, 0, 0]),
-    [mode, show] = useState(''),
-    [answer, choose] = useState(-1);
+    [mode, show] = useState('');
   const modal = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     let live = true;
@@ -73,8 +74,26 @@ export default function Editor({ id }: { id: string }) {
     set(next);
     mark(true);
   }
+  const { attributes, handle } = sortable(lock || busy, (level, from, to) => {
+    const depth = level === 'part' ? 0 : level === 'group' ? 1 : 2;
+    const selection: [number, number, number] = [i, j, k];
+    const rows = depth === 0 ? parts : depth === 1 ? p.groups : g.qs;
+    if (from === to || to < 0 || to >= rows.length) return;
+    const active = rows[selection[depth]];
+    function reorder<T>(list: T[]) {
+      list.splice(to, 0, ...list.splice(from, 1));
+    }
+    const order: unknown[] = [...rows];
+    reorder(order);
+    selection[depth] = order.indexOf(active);
+    change((next, y) => {
+      if (depth === 0) reorder(next.parts);
+      else if (depth === 1) reorder(next.parts[i].groups);
+      else reorder(y.qs);
+    });
+    select(selection);
+  });
   function open(m: string) {
-    choose(-1);
     show(m);
   }
   function close() {
@@ -101,17 +120,10 @@ export default function Editor({ id }: { id: string }) {
             if (action === 'publish' && !y.qs.length)
               throw Error('Nhóm ' + (b + 1) + ' chưa có câu hỏi.');
             for (const [c, z] of y.qs.entries()) {
-              if (
-                !z.text.trim() ||
-                z.correct < 0 ||
-                z.answers.some((t) => !t.trim()) ||
-                new Set(z.answers.map((t) => t.trim())).size !==
-                  z.answers.length
-              ) {
+              const message = invalid(z);
+              if (message) {
                 select([a, b, c]);
-                throw Error(
-                  'Nhập câu hỏi, các lựa chọn khác nhau và chọn đáp án đúng.',
-                );
+                throw Error(message);
               }
             }
           }
@@ -242,8 +254,8 @@ export default function Editor({ id }: { id: string }) {
         </div>
         {!d.supported ? (
           <p>
-            Phiên bản có dạng câu hỏi hoặc chế độ chấm ngoài phạm vi trắc nghiệm
-            một đáp án. Chỉnh sửa đã được khóa để bảo toàn dữ liệu.
+            Đề chứa dạng câu hỏi chưa hỗ trợ. Chỉnh sửa đã được khóa để bảo toàn
+            dữ liệu.
           </p>
         ) : (
           <div className="grid48">
@@ -262,9 +274,11 @@ export default function Editor({ id }: { id: string }) {
               {parts.map((x, a) => (
                 <div key={a}>
                   <button
+                    {...attributes('part', a)}
                     className={'part48 ' + (i === a ? 'sel48' : '')}
                     onClick={() => select([a, 0, 0])}
                   >
+                    {handle('part', a)}
                     <span className="num48">
                       {String(a + 1).padStart(2, '0')}
                     </span>
@@ -283,11 +297,11 @@ export default function Editor({ id }: { id: string }) {
                       {x.groups.map((y, b) => (
                         <button
                           key={b}
+                          {...attributes('group', b)}
                           className={'group48 ' + (j === b ? 'sel48' : '')}
                           onClick={() => select([a, b, 0])}
                         >
-                          <Icon n="layers" />
-                          Nhóm {b + 1}
+                          {handle('group', b)} Nhóm {b + 1}
                           <span className="end48">{y.qs.length} câu</span>
                         </button>
                       ))}
@@ -365,6 +379,15 @@ export default function Editor({ id }: { id: string }) {
                         <>
                           {media()}
                           <div className="bar48" />
+                          {(p.manual ||
+                            p.groups.some((y) =>
+                              y.qs.some((z) => z.kind === 'essay'),
+                            )) && (
+                            <p className="manual49">
+                              Part này được chấm thủ công, kể cả các câu trắc
+                              nghiệm và điền từ.
+                            </p>
+                          )}
                           <div className="tabs48">
                             {g.qs.map((_, c) => (
                               <button
@@ -372,9 +395,10 @@ export default function Editor({ id }: { id: string }) {
                                 className={
                                   'b48 ' + (c === k ? 'current48' : '')
                                 }
+                                {...attributes('question', c)}
                                 onClick={() => select([i, j, c])}
                               >
-                                Câu {start + c}
+                                {handle('question', c)} Câu {start + c}
                               </button>
                             ))}
                           </div>
@@ -391,63 +415,11 @@ export default function Editor({ id }: { id: string }) {
                               change((_, y) => (y.qs[k].text = e.target.value))
                             }
                           />
-                          <div
-                            className="flex48"
-                            style={{ margin: '15px 0 10px' }}
-                          >
-                            <h3>Đáp án</h3>
-                            <small className="end48">
-                              Chọn chữ cái để đánh dấu đáp án đúng
-                            </small>
-                          </div>
-                          {q.answers.map((a, c) => (
-                            <div
-                              key={c}
-                              className={
-                                'ans48 ' + (q.correct === c ? 'good48' : '')
-                              }
-                            >
-                              <button
-                                className="let48"
-                                disabled={lock}
-                                aria-pressed={q.correct === c}
-                                onClick={() =>
-                                  change((_, y) => (y.qs[k].correct = c))
-                                }
-                              >
-                                {String.fromCharCode(65 + c)}
-                              </button>
-                              <input
-                                spellCheck={false}
-                                aria-label={'Đáp án ' + (c + 1)}
-                                readOnly={lock}
-                                value={a}
-                                placeholder="Nhập đáp án"
-                                onChange={(e) =>
-                                  change(
-                                    (_, y) =>
-                                      (y.qs[k].answers[c] = e.target.value),
-                                  )
-                                }
-                              />
-                              {q.correct === c && (
-                                <>
-                                  <small>Đáp án đúng</small>
-                                  <Icon n="check" />
-                                </>
-                              )}
-                            </div>
-                          ))}
-                          <label className="caption48" htmlFor="why">
-                            Giải thích đáp án
-                          </label>
-                          <textarea
-                            id="why"
-                            rows={2}
-                            readOnly={lock}
-                            value={q.why}
-                            onChange={(e) =>
-                              change((_, y) => (y.qs[k].why = e.target.value))
+                          <Answers
+                            lock={lock}
+                            q={q}
+                            update={(values) =>
+                              change((_, y) => Object.assign(y.qs[k], values))
                             }
                           />
                           {!lock && (
@@ -482,20 +454,7 @@ export default function Editor({ id }: { id: string }) {
           <>
             {media(true)}
             <p>{q.text}</p>
-            {q.answers.map((a, c) => (
-              <button
-                key={c}
-                className={'ans48 ' + (answer === c ? 'good48' : '')}
-                onClick={() => choose(c)}
-              >
-                {String.fromCharCode(65 + c)}. {a}
-              </button>
-            ))}
-            {answer >= 0 && (
-              <p>
-                {answer === q.correct ? 'Chính xác!' : 'Chưa đúng.'} {q.why}
-              </p>
-            )}
+            <Preview q={q} />
           </>
         ) : mode === 'Xuất bản' || mode === 'Tạo phiên bản' ? (
           <>

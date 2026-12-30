@@ -2,7 +2,8 @@ export type Question = {
   id?: string;
   text: string;
   answers: string[];
-  correct: number;
+  kind: 'single' | 'multiple' | 'essay' | 'fill_blank';
+  correct: number | number[] | null;
   why: string;
   points: number;
   image: string | null;
@@ -17,6 +18,7 @@ export type Part = {
   id?: string;
   name: string;
   skill: string;
+  manual?: boolean;
   groups: Group[];
 };
 export type Structure = {
@@ -33,6 +35,7 @@ export const count = (p: Part) => p.groups.reduce((n, g) => n + g.qs.length, 0);
 export const question = (): Question => ({
   text: '',
   answers: ['', '', '', ''],
+  kind: 'single',
   correct: -1,
   why: '',
   points: 1,

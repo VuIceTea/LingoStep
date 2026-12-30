@@ -442,3 +442,58 @@
     width: max-content;
   }
 }
+
+#admin14 #structure48 {
+  [data-level] {
+    cursor: grab;
+    user-select: none;
+  }
+  [data-level].drop49 {
+    background: #c4f4e6;
+    color: #00503d;
+    box-shadow: inset 0 0 0 2px #049977;
+  }
+  .grip49 {
+    display: inline-flex;
+    touch-action: none;
+    cursor: grab;
+    padding: 7px 4px;
+    margin: -6px -4px;
+    opacity: 0.75;
+  }
+  .grip49 svg {
+    width: 16px;
+    height: 19px;
+    pointer-events: none;
+  }
+  .kind49 {
+    margin: 16px 0;
+    font-weight: 650;
+  }
+  .add49 {
+    margin-top: 12px;
+  }
+  .ans48 .remove49 {
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: #456861;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+  }
+  .manual49 {
+    background: #fff3d9;
+    color: #794300;
+    padding: 12px 16px;
+    border-radius: 14px;
+  }
+  dialog .ans48.good48 {
+    background: #cef5e5;
+    color: #08503e;
+  }
+  dialog .ans48:hover {
+    background: #dff6ee;
+    color: #005340;
+  }
+}
