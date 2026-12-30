@@ -16,6 +16,7 @@ import Modal, { type Mode } from './modal';
 import '../users/accounts.css';
 import '../exam-types/types.css';
 import './bank.css';
+import Tools from './tools';
 const empty = {
   search: '',
   examTypeId: '',
@@ -131,6 +132,16 @@ export default function Bank() {
           </button>
         </div>
       </div>
+      <Tools
+        exams={active}
+        params={params}
+        count={n}
+        done={(n) => {
+          reset();
+          reload((v) => v + 1);
+          notify('Đã thêm ' + n + ' câu hỏi vào ngân hàng.');
+        }}
+      />
       <section className="stats">
         {['', ...Object.keys(levels)].map((level, i) => (
           <button

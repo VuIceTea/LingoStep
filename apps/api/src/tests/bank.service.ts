@@ -26,7 +26,7 @@ const changed = () =>
 @Injectable()
 export class BankService {
   constructor(private readonly db: PrismaService) {}
-  async list({ page, search, skill, examTypeId, difficulty, kind }: BankQuery) {
+  static where({ search, skill, examTypeId, difficulty, kind }: BankQuery) {
     const where: Prisma.BankQuestionWhereInput = {
       skill,
       exam_type_id: examTypeId,
@@ -45,6 +45,11 @@ export class BankService {
       ];
       if (number > 0 && number <= 2147483647) where.OR.push({ id: number });
     }
+    return where;
+  }
+  async list(input: BankQuery) {
+    const { page } = input,
+      where = BankService.where(input);
     const [data, total, stats] = await this.db.$transaction(
       [
         this.db.bankQuestion.findMany({

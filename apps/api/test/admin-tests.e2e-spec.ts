@@ -290,6 +290,31 @@ describe('/api/v1/admin/tests', () => {
       await post(input).expect(400);
     });
   });
+  describe('bank tools', () => {
+    const base = '/api/v1/admin/question-bank/tools/';
+    it('requires admin permissions for export and sampling', async () => {
+      await request(app.getHttpServer())
+        .get(base + 'export')
+        .expect(401);
+      await request(app.getHttpServer())
+        .post(base + 'sample')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.STUDENT))
+        .send({})
+        .expect(403);
+    });
+    it('rejects incorrect percentages', async () => {
+      await request(app.getHttpServer())
+        .post(base + 'sample')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({
+          examTypeId: randomUUID(),
+          skills: [{ skill: 'reading', count: 1 }],
+          count: 1,
+          ratios: { easy: 25, medium: 25, hard: 25 },
+        })
+        .expect(400);
+    });
+  });
   describe('Excel import', () => {
     const path = url + '/excel';
     it('requires an admin for each Excel operation', async () => {

@@ -198,7 +198,11 @@ async function checkArchive(buffer: Buffer) {
     zip.close();
   }
 }
-export async function readRows(file?: Upload): Promise<Row[]> {
+export async function readRows(
+  file?: Upload,
+  sheetName = 'DeThi',
+  columns = headers,
+): Promise<Row[]> {
   const issue = (message: string) => [
     { line: 0, values: [], errors: [message] },
   ];
@@ -220,17 +224,17 @@ export async function readRows(file?: Upload): Promise<Row[]> {
         'mergeCells',
       ],
     });
-    const sheet = book.getWorksheet('DeThi');
-    if (!sheet) return issue('Thiếu trang DeThi. Hãy tải mẫu mới.');
+    const sheet = book.getWorksheet(sheetName);
+    if (!sheet) return issue('Thiếu trang ' + sheetName + '. Hãy tải mẫu mới.');
     if (sheet.rowCount > maxRows + 1)
       return issue('Chỉ nhập tối đa 1.000 câu.');
     const rows: Row[] = [];
     sheet.eachRow((row, line) => {
       const errors: string[] = [],
-        values = headers.map(() => '');
+        values = columns.map(() => '');
       row.eachCell((cell, col) => {
         if (cell.value === null) return;
-        if (col > headers.length) {
+        if (col > columns.length) {
           errors.push('Thừa cột ' + col);
           return;
         }
@@ -240,7 +244,7 @@ export async function readRows(file?: Upload): Promise<Row[]> {
           cell.type !== ExcelJS.ValueType.RichText
         ) {
           errors.push(
-            headers[col - 1] + ': chỉ nhận chữ hoặc số, không dùng công thức.',
+            columns[col - 1] + ': chỉ nhận chữ hoặc số, không dùng công thức.',
           );
           return;
         }
@@ -253,7 +257,7 @@ export async function readRows(file?: Upload): Promise<Row[]> {
     if (
       header?.line !== 1 ||
       header.errors.length ||
-      headers.some((h, i) => h !== header.values[i])
+      columns.some((h, i) => h !== header.values[i])
     )
       return [
         {
@@ -262,7 +266,9 @@ export async function readRows(file?: Upload): Promise<Row[]> {
           errors: ['Tiêu đề cột sai. Hãy giữ nguyên dòng 1 của mẫu.'],
         },
       ];
-    return rows.length ? rows : issue('Chưa có câu hỏi trong trang DeThi.');
+    return rows.length
+      ? rows
+      : issue('Chưa có câu hỏi trong trang ' + sheetName + '.');
   } catch {
     return issue(
       'Không đọc được tệp. Dùng mẫu .xlsx, không gộp ô, nhúng ảnh hoặc đặt mật khẩu. Giới hạn 1.000 câu.',

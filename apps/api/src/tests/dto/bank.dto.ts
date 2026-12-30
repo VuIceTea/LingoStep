@@ -32,3 +32,26 @@ export type BankInput = z.infer<typeof bankInput>;
 export type BankEdit = z.infer<typeof bankEdit>;
 export type BankQuery = z.infer<typeof bankQuery>;
 export type BankBuild = z.infer<typeof bankBuild>;
+
+const percentage = z.number().int().min(0).max(100);
+export const sampleSchema = z
+  .strictObject({
+    examTypeId: z.uuid(),
+    count: positive.max(500),
+    skills: z
+      .array(z.strictObject({ skill, count: positive.max(500) }))
+      .min(1)
+      .max(6),
+    ratios: z.strictObject({
+      easy: percentage,
+      medium: percentage,
+      hard: percentage,
+    }),
+  })
+  .refine(
+    (v) =>
+      new Set(v.skills.map((s) => s.skill)).size === v.skills.length &&
+      v.skills.reduce((n, x) => n + x.count, 0) === v.count &&
+      Object.values(v.ratios).reduce((a, b) => a + b, 0) === 100,
+  );
+export type SampleInput = z.infer<typeof sampleSchema>;

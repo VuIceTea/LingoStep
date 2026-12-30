@@ -1,3 +1,6 @@
+import { BankSampleService } from './bank-sample.service.js';
+import { BankExcelService } from './bank-excel.service.js';
+import { AdminBankToolsController } from './admin-bank-tools.controller.js';
 import { BankService } from './bank.service.js';
 import { AdminBankController } from './admin-bank.controller.js';
 import { AdminExcelController } from './admin-excel.controller.js';
@@ -22,6 +25,7 @@ import { TestsService } from './tests.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [
+    AdminBankToolsController,
     AdminBankController,
     AdminExcelController,
     TestsController,
@@ -33,6 +37,8 @@ import { TestsService } from './tests.service.js';
     AdminAnswerKeysController,
   ],
   providers: [
+    BankExcelService,
+    BankSampleService,
     BankService,
     ExcelImportService,
     TestLibraryService,
