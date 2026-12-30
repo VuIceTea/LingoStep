@@ -1,3 +1,5 @@
+import { AdminExcelController } from './admin-excel.controller.js';
+import { ExcelImportService } from './excel-import.service.js';
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { AdminAnswerKeysController } from './admin-answer-keys.controller.js';
@@ -18,6 +20,7 @@ import { TestsService } from './tests.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [
+    AdminExcelController,
     TestsController,
     AdminTestsController,
     AdminTestVersionsController,
@@ -27,6 +30,7 @@ import { TestsService } from './tests.service.js';
     AdminAnswerKeysController,
   ],
   providers: [
+    ExcelImportService,
     TestLibraryService,
     TestsService,
     TestVersionsService,

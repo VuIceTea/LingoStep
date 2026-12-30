@@ -59,8 +59,8 @@ describe('/api/v1/admin/tests', () => {
 
   const tx = {
     answerKey: { upsert: vi.fn(), deleteMany: vi.fn() },
-    examType: { findUnique: vi.fn() },
-    test: { create: vi.fn(), findUnique: vi.fn() },
+    examType: { findUnique: vi.fn(), findMany: vi.fn() },
+    test: { create: vi.fn(), findUnique: vi.fn(), findMany: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
     mediaAsset: { findUnique: vi.fn() },
     question: {
@@ -85,6 +85,7 @@ describe('/api/v1/admin/tests', () => {
     },
   };
   const prisma = {
+    examType: { findFirst: vi.fn() },
     answerKey: { findUnique: vi.fn() },
     question: { findUnique: vi.fn() },
     questionGroup: { findUnique: vi.fn() },
@@ -226,6 +227,51 @@ describe('/api/v1/admin/tests', () => {
     ]);
   });
 
+  describe('Excel import', () => {
+    const path = url + '/excel';
+    it('requires an admin for each Excel operation', async () => {
+      await request(app.getHttpServer())
+        .get(path + '/template')
+        .expect(401);
+      for (const action of ['preview', 'import'])
+        await request(app.getHttpServer())
+          .post(path + '/' + action)
+          .set('Authorization', 'Bearer ' + tokens.get(Role.STUDENT))
+          .expect(403);
+    });
+    it('downloads and previews a template without writes and blocks duplicates on commit', async () => {
+      prisma.examType.findFirst.mockResolvedValue({ code: 'TOEIC' });
+      tx.examType.findMany.mockResolvedValue([
+        { id: input.examTypeId, code: 'TOEIC' },
+      ]);
+      tx.test.findMany.mockResolvedValue([]);
+      const auth = 'Bearer ' + tokens.get(Role.ADMIN);
+      const { body } = await request(app.getHttpServer())
+        .get(path + '/template')
+        .set('Authorization', auth)
+        .buffer(true)
+        .parse((res, cb) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk) => chunks.push(chunk));
+          res.on('end', () => cb(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+      const send = (action: string) =>
+        request(app.getHttpServer())
+          .post(path + '/' + action)
+          .set('Authorization', auth)
+          .attach('file', body, 'sample.xlsx')
+          .expect(201);
+      const preview = await send('preview');
+      expect(preview.body).toMatchObject({ count: 1, created: [] });
+      tx.test.findMany.mockResolvedValue([
+        { slug: 'english-practice-01', exam_type: { code: 'TOEIC' } },
+      ]);
+      const blocked = await send('import');
+      expect(blocked.body.rows[0].errors[0]).toContain('đã tồn tại');
+      expect(tx.test.create).not.toHaveBeenCalled();
+    });
+  });
   describe('admin test reads', () => {
     const id = randomUUID();
     const row = {

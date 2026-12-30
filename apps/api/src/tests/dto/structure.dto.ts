@@ -11,7 +11,7 @@ const common = {
 };
 const choices = createdQuestion.shape.choice_config.unwrap().shape.choices;
 const index = z.number().int().nonnegative();
-const question = z.union([
+export const structureQuestionSchema = z.union([
   z
     .strictObject({
       ...common,
@@ -53,7 +53,7 @@ const group = z.strictObject({
   id,
   name: z.string(),
   audio: z.uuid().nullable(),
-  qs: z.array(question),
+  qs: z.array(structureQuestionSchema),
 });
 const part = z.strictObject({
   id,

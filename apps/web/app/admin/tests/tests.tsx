@@ -7,6 +7,7 @@ import Modal, { type Mode, Mark, Pill, Switch } from './modal';
 import '../users/accounts.css';
 import '../exam-types/types.css';
 import './tests.css';
+import ExcelImport from './excel-import';
 import {
   list as categories,
   type Exam as Category,
@@ -174,6 +175,13 @@ export default function Tests() {
           <p>Tạo, phân loại và quản lý nội dung đề thi trên LingoStep.</p>
         </div>
         <div className="row14">
+          <ExcelImport
+            done={(count) => {
+              reset();
+              notify('Đã nhập ' + count + ' đề thi dưới dạng bản nháp.');
+              retry();
+            }}
+          />
           <button
             className="btn white"
             onClick={() => csv(rows)}
