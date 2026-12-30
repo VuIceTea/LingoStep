@@ -330,7 +330,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
       window.scrollTo(0, 0);
       return;
     }
-    if (i === 7) return detail(3);
+    if (i === 7) return location.assign('/admin/credentials');
     if (i === 4) return location.assign('/admin/tests');
     if (i === 9) return panel('Hoạt động gần đây', events());
     if (i === 11) return account();

@@ -227,6 +227,24 @@ describe('/api/v1/admin/tests', () => {
     ]);
   });
 
+  describe('admin credentials', () => {
+    const base = '/api/v1/admin/credentials';
+    it.each([Role.STUDENT, Role.TEACHER])('denies %s access', async (role) => {
+      const auth = 'Bearer ' + tokens.get(role);
+      for (const path of ['', '/eligible', '/lookup/' + 'x'.repeat(32), '/' + randomUUID()]) {
+        await request(app.getHttpServer()).get(base + path).set('Authorization', auth).expect(403);
+      }
+      for (const action of ['issue', 'revoke']) {
+        await request(app.getHttpServer()).post(base + '/' + randomUUID() + '/' + action)
+          .set('Authorization', auth).send({ reason: 'Kiểm tra quyền' }).expect(403);
+      }
+    });
+    it.each(['?page=0', '?chain=invalid', '/lookup/bad', '?course=bad'])('validates %s', async suffix => {
+      await request(app.getHttpServer()).get(base + suffix)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN)).expect(400);
+    });
+  });
+
   describe('admin flashcards', () => {
     const base = '/api/v1/admin/flashcards';
     it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
