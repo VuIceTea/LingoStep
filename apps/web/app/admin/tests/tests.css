@@ -8,7 +8,10 @@
   border-radius: 13px;
 }
 #admin14 #directory14.types46[data-tests] {
-  .status.off {background:#fff2db;color:#935200;}
+  .status.off {
+    background: #fff2db;
+    color: #935200;
+  }
   .filters142,
   .filterLeft {
     flex-wrap: wrap;

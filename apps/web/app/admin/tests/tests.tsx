@@ -325,9 +325,18 @@ export default function Tests() {
                     <div className="ops" onClick={(e) => e.stopPropagation()}>
                       <button
                         title="Xem chi tiết"
+                        aria-label="Xem chi tiết"
                         onClick={() => show({ mode: 'detail', row })}
                       >
                         <Icon n="eye" />
+                      </button>
+                      <button
+                        title="Cấu trúc đề thi"
+                        onClick={() =>
+                          location.assign('/admin/tests/' + row.id)
+                        }
+                      >
+                        <Icon n="layers" />
                       </button>
                       <button
                         disabled={!!row.archived_at}

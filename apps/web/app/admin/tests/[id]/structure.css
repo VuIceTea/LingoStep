@@ -1,0 +1,444 @@
+#admin14 #structure48 a {
+  color: #007b63;
+  text-decoration: none;
+  font-weight: 650;
+}
+#admin14 #structure48 a:hover {
+  text-decoration: underline;
+}
+#admin14 #structure48 {
+  --ink: #113d34;
+  --green: #00866b;
+  color: var(--ink);
+  font-size: 14px;
+}
+#admin14 #structure48 .flex48,
+.flex48 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#admin14 #structure48 h1 {
+  margin: 10px 0 3px;
+}
+#admin14 #structure48 h2 {
+  font-size: 18px;
+  margin: 0;
+}
+#admin14 #structure48 h3 {
+  font-size: 15px;
+  margin: 0;
+}
+#admin14 #structure48 small,
+.soft48 {
+  color: #5e776f;
+  font-size: 13px;
+}
+#admin14 #structure48 .end48 {
+  margin-left: auto;
+}
+#admin14 #structure48 button,
+#admin14 #structure48 dialog button {
+  transition: 0.18s;
+}
+#admin14 #structure48 .b48,
+#admin14 #structure48 dialog .b48 {
+  background: #edf6f2;
+  color: #126250;
+  border-radius: 30px;
+  padding: 10px 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 650;
+}
+#admin14 #structure48 .b48:hover,
+#admin14 #structure48 dialog .b48:hover {
+  background: #d2f6e8;
+  color: #004e40;
+}
+#admin14 #structure48 button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#admin14 #structure48 .chip48 {
+  background: #fff1d4;
+  color: #935400;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 30px;
+}
+#admin14 #structure48 .strip48,
+.card48 {
+  border-radius: 21px;
+  background: white;
+  box-shadow: 0 6px 26px #153e3209;
+  padding: 22px;
+  min-width: 0;
+}
+#admin14 #structure48 .strip48 {
+  margin: 22px 0 18px;
+  padding: 15px 20px;
+}
+#admin14 #structure48 .grid48 {
+  display: grid;
+  grid-template-columns: minmax(265px, 28%) minmax(0, 1fr);
+  gap: 19px;
+  align-items: start;
+}
+#admin14 #structure48 .tree48 {
+  padding: 20px 14px;
+}
+#admin14 #structure48 .part48,
+#admin14 #structure48 .group48 {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  border-radius: 14px;
+  padding: 13px 10px;
+  margin-top: 6px;
+  color: var(--ink);
+  background: white;
+  font-size: 14px;
+}
+#admin14 #structure48 .part48:hover,
+#admin14 #structure48 .group48:hover,
+#admin14 #structure48 .sel48 {
+  background: #e4f8f0;
+  color: #006b55;
+}
+#admin14 #structure48 .part48 small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+  font-size: 12px;
+}
+#admin14 #structure48 .group48 {
+  font-size: 13px;
+  padding: 10px 12px;
+  margin-left: 12%;
+  width: 88%;
+  color: #587069;
+}
+#admin14 #structure48 .group48.sel48 {
+  background: #00856b;
+  color: white;
+}
+#admin14 #structure48 .num48,
+.let48 {
+  display: grid;
+  place-items: center;
+  background: #edf5f2;
+  color: #355e53;
+  font-size: 13px;
+  font-weight: 750;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex: none;
+}
+#admin14 #structure48 .sel48 .num48 {
+  background: white;
+  color: #00846a;
+}
+#admin14 #structure48 .media48 {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  gap: 16px;
+  margin: 20px 0;
+}
+#admin14 #structure48 .photo48 {
+  position: relative;
+  background: #eef5f1;
+  border-radius: 16px;
+  overflow: hidden;
+  min-height: 164px;
+}
+.photo48 img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 85% center;
+  inset: 0;
+}
+#admin14 #structure48 .photo48 button {
+  position: absolute;
+  bottom: 11px;
+  left: 11px;
+  background: white;
+  padding: 8px 12px;
+}
+.sound48 {
+  background: linear-gradient(112deg, #e4f8f1, #f0faf8);
+  border-radius: 16px;
+  padding: 18px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.sound48 audio {
+  width: 100%;
+  height: 39px;
+}
+#admin14 #structure48 .sound48 button {
+  background: white;
+}
+#admin14 #structure48 .tabs48 {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+#admin14 #structure48 .tabs48 .current48 {
+  background: #00856b;
+  color: white;
+}
+#admin14 #structure48 input:not([type='file']),
+#admin14 #structure48 textarea,
+#admin14 #structure48 select,
+#admin14 #structure48 dialog .field48 {
+  font: inherit;
+  color: #143e35;
+  border: 0;
+  border-radius: 12px;
+  background: #f3f7f5;
+  padding: 13px;
+  min-width: 0;
+  max-width: 100%;
+}
+#admin14 #structure48 select {
+  font-weight: 650;
+  cursor: pointer;
+}
+#admin14 #structure48 textarea,
+#admin14 #structure48 dialog .field48 {
+  width: 100%;
+  resize: vertical;
+}
+#admin14 #structure48 .ans48,
+.ans48 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f5f8f7;
+  padding: 9px 12px;
+  border-radius: 15px;
+  margin-top: 9px;
+  color: #1f443c;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#admin14 #structure48 .ans48 input {
+  padding: 5px;
+  flex: 1;
+  background: transparent;
+}
+#admin14 #structure48 .ans48.good48,
+.good48 {
+  background: #e2f8ee;
+  color: #006e52;
+}
+#admin14 #structure48 .good48 .let48,
+.good48 .let48 {
+  background: #00896b;
+  color: white;
+}
+#admin14 #structure48 .ans48 button {
+  padding: 0;
+}
+#admin14 #structure48 .ans48 button:hover {
+  background: #bcecdc;
+  color: #005638;
+}
+#admin14 #structure48 .i {
+  width: 17px;
+  height: 17px;
+}
+#admin14 #structure48 .bar48 {
+  margin: 18px 0;
+  background: #edf3f0;
+  height: 1px;
+}
+#admin14 #structure48 .caption48 {
+  font-weight: 650;
+  display: block;
+  margin: 17px 0 8px;
+}
+#admin14 #structure48 b {
+  overflow-wrap: anywhere;
+}
+#admin14 #structure48 dialog .field48 {
+  margin: 8px 0 16px;
+}
+@media (max-width: 1090px) {
+  #admin14 #structure48 .grid48 {
+    grid-template-columns: 245px minmax(0, 1fr);
+  }
+  #admin14 #structure48 .media48 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 780px) {
+  #admin14 #structure48 .grid48 {
+    display: flex;
+    flex-direction: column;
+  }
+  #admin14 #structure48 .card48 {
+    width: 100%;
+    padding: 15px;
+  }
+  #admin14 #structure48 .tree48 {
+    max-height: 310px;
+    overflow: auto;
+  }
+  #admin14 #structure48 .end48 {
+    margin-left: 0;
+  }
+  #admin14 #structure48 .strip48 {
+    padding: 13px;
+  }
+  #admin14 #structure48 .title {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #admin14 #structure48 .part48 .end48 {
+    margin-left: auto;
+  }
+  #admin14 #structure48 .ans48 small {
+    display: none;
+  }
+}
+
+#admin14 #structure48 {
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  dialog {
+    border: 0;
+    color: inherit;
+    width: min(530px, 94vw);
+    padding: 25px;
+    border-radius: 24px;
+    max-height: 90dvh;
+    overflow: auto;
+    margin: auto;
+  }
+  dialog::backdrop {
+    background: #12392f66;
+    backdrop-filter: blur(4px);
+  }
+  dialog h2,
+  dialog p {
+    margin-bottom: 15px;
+  }
+  dialog label {
+    display: block;
+    margin: 14px 0;
+  }
+  dialog input,
+  dialog select {
+    width: 100%;
+  }
+  .photo48 {
+    display: grid;
+    place-items: center;
+    color: #59736d;
+  }
+  .wave48 {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+    align-items: center;
+  }
+  .wave48 i {
+    background: #16b698;
+    border-radius: 8px;
+    flex: 1;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none !important;
+    border: none !important;
+    box-shadow: 0 0 0 3px #00a88226;
+    background: #f0faf7;
+  }
+  .ans48 input:focus {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent;
+  }
+  .ans48:focus-within {
+    background: #e7f7f1;
+    box-shadow: 0 0 0 3px #00997325;
+  }
+  .ans48.good48:focus-within {
+    background: #d4f7e8;
+  }
+  .ans48 button.let48 {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+  }
+  .ans48:not(.good48) .let48 {
+    color: #24554b;
+    background: #e6efec;
+  }
+  .ans48 input {
+    width: 0;
+  }
+  .part48 b {
+    min-width: 0;
+  }
+  .flex48 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tree48 .part48 {
+    white-space: normal;
+  }
+  .bar48 {
+    height: 1px;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+  }
+  .notice48 {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #104b3e;
+    color: white;
+    padding: 15px 24px;
+    border-radius: 16px;
+    z-index: 100;
+    max-width: 90vw;
+    width: max-content;
+  }
+}

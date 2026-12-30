@@ -120,12 +120,10 @@ describe('/api/v1/admin/tests', () => {
     setupSwagger(app);
     await app.init();
     for (const account of accounts) {
-      const { accessToken } = await app
-        .get(TokenService)
-        .issue(account.id, {
-          method: 'password',
-          claims: { sessionKey: randomUUID() },
-        });
+      const { accessToken } = await app.get(TokenService).issue(account.id, {
+        method: 'password',
+        claims: { sessionKey: randomUUID() },
+      });
       tokens.set(account.roles[0].role, accessToken);
     }
   });
@@ -252,13 +250,64 @@ describe('/api/v1/admin/tests', () => {
       prisma.test.findMany.mockResolvedValue([]);
       prisma.test.count.mockResolvedValue(0);
     });
-    it.each([url, detail])('protects %s', async (path) => {
-      await get(path, null).expect(401);
-      await get(path, Role.STUDENT).expect(403);
-      await get(path, Role.TEACHER).expect(403);
-      expect(prisma.test.findMany).not.toHaveBeenCalled();
-      expect(prisma.test.findUnique).not.toHaveBeenCalled();
+    it('opens an empty structure for a new exam', async () => {
+      tx.test.findUnique.mockResolvedValue({
+        title: row.title,
+        archived_at: null,
+        testVersions: [],
+      });
+      const { body } = await get(detail + '/structure').expect(200);
+      expect(body).toMatchObject({
+        title: row.title,
+        parts: [],
+        versionId: null,
+        versions: [],
+      });
     });
+    it('rejects invalid correct indexes before writing the structure', async () => {
+      await request(app.getHttpServer())
+        .patch(detail + '/structure')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({
+          versionId: null,
+          revision: null,
+          seconds: 120,
+          parts: [
+            {
+              name: 'Part 1',
+              skill: 'reading',
+              groups: [
+                {
+                  name: 'Example',
+                  audio: null,
+                  qs: [
+                    {
+                      text: 'Question',
+                      image: null,
+                      answers: ['A', 'B'],
+                      correct: 2,
+                      why: '',
+                      points: 1,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        })
+        .expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([url, detail, detail + '/structure'])(
+      'protects %s',
+      async (path) => {
+        await get(path, null).expect(401);
+        await get(path, Role.STUDENT).expect(403);
+        await get(path, Role.TEACHER).expect(403);
+        expect(prisma.test.findMany).not.toHaveBeenCalled();
+        expect(prisma.test.findUnique).not.toHaveBeenCalled();
+      },
+    );
     it('lists all archive states by default with stable ordering', async () => {
       const { body } = await get(url).expect(200);
       expect(body).toEqual({
