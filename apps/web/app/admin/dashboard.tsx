@@ -306,6 +306,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
   }
   function go(i: number) {
     toggle(false);
+    if(i===6){location.assign('/admin/media');return}
     if (i === 1 || i === 2) {
       location.assign(i===1?'/admin/users':'/admin/courses');
       return;

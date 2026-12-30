@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import {
   Output,
   BufferTarget,
@@ -28,6 +29,7 @@ import sharp from 'sharp';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { MediaStorageService } from '../src/media/media-storage.service.js';
 const storage = {
+  readPrivate: vi.fn(),
   signReadUrl: vi.fn(),
   putVideo: vi.fn(),
   putObject: vi.fn(),
@@ -161,13 +163,20 @@ describe('AdminMedia (e2e)', () => {
     return { req: post().auth(await loginAs(Role.ADMIN), { type: 'bearer' }) };
   }
   it('restricts course cover uploads to admins and stores a WebP', async () => {
-    const uploadCover = () => request(app.getHttpServer()).post('/api/v1/admin/media/course-covers');
-    await uploadCover().auth(await loginAs(Role.STUDENT), {type:'bearer'}).expect(403);
-    const res = await uploadCover().auth(await loginAs(Role.ADMIN), {type:'bearer'})
-      .attach('file', png, 'cover.png').expect(201);
+    const uploadCover = () =>
+      request(app.getHttpServer()).post('/api/v1/admin/media/course-covers');
+    await uploadCover()
+      .auth(await loginAs(Role.STUDENT), { type: 'bearer' })
+      .expect(403);
+    const res = await uploadCover()
+      .auth(await loginAs(Role.ADMIN), { type: 'bearer' })
+      .attach('file', png, 'cover.png')
+      .expect(201);
     expect(res.body.cover).toMatch(/^cover-[a-f0-9-]{36}$/);
     expect(storage.putObject).toHaveBeenCalledWith(
-      'course-covers/' + res.body.cover + '.webp', expect.any(Buffer), 'image/webp'
+      'course-covers/' + res.body.cover + '.webp',
+      expect.any(Buffer),
+      'image/webp',
     );
   });
   it('requires login', async () => {
@@ -221,6 +230,7 @@ describe('AdminMedia (e2e)', () => {
       expect(key).toMatch(/^images\/[a-f0-9-]{36}\.(png|jpg|webp)$/);
       expect(mime).toBe('image/' + format);
       expect(mockPrisma.mediaAsset.create.mock.calls[0][0].data).toEqual({
+        filename: 'x.' + format,
         object_key: key,
         kind: 'image',
         mime_type: mime,
@@ -324,6 +334,7 @@ describe('AdminMedia (e2e)', () => {
             data: {
               object_key: key,
               uploader_id: accounts[1].id,
+              filename: 'clip.' + ext,
               kind: 'audio',
               mime_type: mime,
               status: 'ready',
@@ -394,6 +405,7 @@ describe('AdminMedia (e2e)', () => {
       expect(existsSync(path)).toBe(false);
       expect(key).toMatch(/^videos\/[a-f0-9-]{36}\.mp4$/);
       expect(mockPrisma.mediaAsset.create.mock.calls[0][0].data).toEqual({
+        filename: 'clip.mp4',
         kind: 'video',
         mime_type: 'video/mp4',
         duration_ms: 1000,
@@ -485,6 +497,7 @@ describe('AdminMedia (e2e)', () => {
       id = randomUUID(),
       path = base + '/' + id;
     const usage = {
+      documents: 0,
       lessons: 0,
       questionGroups: 0,
       questions: 0,
@@ -505,13 +518,94 @@ describe('AdminMedia (e2e)', () => {
     });
     it('denies anonymous and student requests', async () => {
       const token = await loginAs(Role.STUDENT);
-      for (const url of [base, path, path + '/preview']) {
+      for (const url of [
+        base,
+        path,
+        path + '/preview',
+        path + '/download',
+        path + '/references',
+      ]) {
         await http().get(url).expect(401);
         await http().get(url).auth(token, { type: 'bearer' }).expect(403);
       }
       await http().delete(path).expect(401);
       await http().delete(path).auth(token, { type: 'bearer' }).expect(403);
       expect(storage.deleteObject).not.toHaveBeenCalled();
+    });
+    it('streams a document under its original Vietnamese name', async () => {
+      db.findUnique.mockResolvedValue({
+        filename: 'Bài tập.pdf',
+        object_key: 'documents/demo',
+      });
+      const pdf = Buffer.from('%PDF-1.4\n%%EOF');
+      storage.readPrivate.mockResolvedValue(Readable.from([pdf]));
+      const result = await http()
+        .get(path + '/download')
+        .auth(await admin(), { type: 'bearer' })
+        .expect(200);
+      expect(result.headers['content-disposition']).toContain(
+        encodeURIComponent('Bài tập.pdf'),
+      );
+      expect(result.body).toEqual(pdf);
+    });
+    it('registers uploaded documents for reuse', async () => {
+      const pdf = Buffer.from('%PDF-1.4\n%%EOF');
+      db.create.mockResolvedValue({ id, size_bytes: BigInt(pdf.length) });
+      await http()
+        .post(base + '/documents')
+        .auth(await admin(), { type: 'bearer' })
+        .attach('file', pdf, 'sample.pdf')
+        .expect(201);
+      expect(db.create.mock.calls[0][0].data).toMatchObject({
+        kind: 'document',
+        filename: 'sample.pdf',
+      });
+    });
+    it('attaches a shared document without uploading it again', async () => {
+      const token = await admin(),
+        lessonId = randomUUID(),
+        courseId = randomUUID(),
+        createMany = vi.fn();
+      mockPrisma.$transaction.mockImplementationOnce((fn) =>
+        fn({
+          lesson: {
+            findUnique: async () => ({
+              id: lessonId,
+              media_id: null,
+              documents: [],
+            }),
+            update: vi.fn(),
+          },
+          mediaAsset: {
+            findMany: async () => [
+              {
+                id,
+                kind: 'document',
+                object_key: 'documents/demo',
+                filename: 'demo.pdf',
+                size_bytes: 123n,
+              },
+            ],
+          },
+          lessonDocument: { createMany },
+        }),
+      );
+      await http()
+        .post(base + '/reuse')
+        .auth(token, { type: 'bearer' })
+        .send({ courseId, lessonId, previous: null, ids: [id] })
+        .expect(201);
+      expect(createMany).toHaveBeenCalledWith({
+        data: [
+          {
+            lesson_id: lessonId,
+            object_key: 'documents/demo',
+            name: 'demo.pdf',
+            size: 123,
+          },
+        ],
+      });
+      expect(storage.putObject).not.toHaveBeenCalled();
     });
     it('filters and paginates with matching counts', async () => {
       db.findMany.mockResolvedValue([row]);
@@ -544,6 +638,7 @@ describe('AdminMedia (e2e)', () => {
           kind: 'audio',
           status: 'ready',
           OR: [
+            { filename: { contains: 'clip' } },
             { object_key: { contains: 'clip' } },
             { mime_type: { contains: 'clip' } },
           ],

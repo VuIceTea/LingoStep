@@ -62,8 +62,9 @@ export class LessonContentController {
     @Param('courseId', ParseUUIDPipe) course: string,
     @Body('lesson', { schema: contentSchema }) input: ContentInput,
     @UploadedFiles() files: ChatUpload[],
+    @CurrentUser() user: CurrentAccount,
   ) {
-    return this.lessons.saveContent(course, input, files || []);
+    return this.lessons.saveContent(course, input, files || [], user.id);
   }
   @Roles(Role.ADMIN)
   @Delete(':id')

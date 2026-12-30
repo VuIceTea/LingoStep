@@ -543,8 +543,7 @@ export default function Lessons({ course }: { course: string }) {
             ) : (
               <>
                 <p>
-                  Xóa “{cur.title}” và các tài liệu đính kèm? Thao tác này không
-                  thể hoàn tác.
+                  Xóa vĩnh viễn bài “{cur.title}”? Các tệp đính kèm vẫn được giữ trong thư viện media.
                 </p>
                 <div className="actions44">
                   <button className="btn white" disabled={busy} onClick={close}>

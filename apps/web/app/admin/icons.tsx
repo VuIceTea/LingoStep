@@ -1,4 +1,6 @@
 const icons = {
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 6h2m4 0h12M3 12h2m4 0h12M3 18h2m4 0h12',folder:'M3 5h7l2 3h9v12H3zM3 10h18',disk:'M3 13l3-9h12l3 9v7H3zM3 13h18M6 16h2m8 0h1',sound:'M3 10v4M7 6v12M12 3v18M17 7v10M21 10v4',filter:'M3 7h5m4 0h9M3 17h10m4 0h4M8 4v6h4V4zM13 14v6h4v-6z',
+
 drag:'M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1',play:'M7 4L20 12L7 20Z',video:'M3 5h13v14H3zM16 10l5-3v10l-5-3',paper:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5',upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',rise:'M5 15l7-7 7 7',del:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   create:'M12 4v16M4 12h16',archive:'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
   plus: 'M10 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M1 21v-2a6 5 0 0 1 12 0v2M18 7v10m-5-5h10',
