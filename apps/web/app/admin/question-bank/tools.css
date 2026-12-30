@@ -1,0 +1,123 @@
+#admin14 #directory14.bank51 {
+  .tools52 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 18px 0;
+  }
+  .tools52 .btn {
+    padding: 11px 16px;
+    font-size: 13px;
+  }
+  .tools52 .solid {
+    margin-left: auto;
+  }
+  #bankModal.panel52 {
+    width: min(680px, 95vw);
+    overflow-wrap: anywhere;
+  }
+  .panel52 .matrix52 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 10px 0 16px;
+  }
+  #bankModal.panel52 .matrix52 .field51 {
+    min-width: 0;
+    margin: 0;
+  }
+  .panel52 .skill52 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    border-radius: 15px;
+    background: #f3f7f5;
+    padding: 10px;
+    min-height: 55px;
+  }
+  .panel52 .skill52 label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .panel52 .yes52 {
+    background: #e2f8ef;
+  }
+  #bankModal.panel52 .skill52 input {
+    margin: 0;
+    width: 58px;
+    padding: 8px 4px;
+    background: white;
+    text-align: center;
+    font-size: 14px;
+  }
+  #bankModal.panel52 .skill52 input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    accent-color: #00856b;
+    padding: 0;
+  }
+  #bankModal.panel52 .stock52 b {
+    min-width: 0;
+    overflow-wrap: normal;
+  }
+  .panel52 .stock52 {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(3, 1fr);
+    font-size: 13px;
+    padding-top: 7px;
+  }
+  .panel52 .list52 {
+    max-height: 33vh;
+    overflow: auto;
+    margin: 12px 0;
+  }
+  .panel52 summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #bankModal.panel52 .invalid52 {
+    background: #fff0ee;
+  }
+  .panel52 .invalid52 span {
+    display: block;
+    color: #ab3723;
+    font-weight: 500;
+  }
+  .panel52 a {
+    color: #007358;
+    text-decoration: underline;
+  }
+  @media (max-width: 650px) {
+    .panel52 .skill52 {
+      flex-direction: column;
+      justify-content: center;
+    }
+    .tools52 .solid {
+      margin-left: 0;
+    }
+    .panel52 .stock52 {
+      font-size: 11px;
+    }
+    .panel52 .matrix52 {
+      gap: 5px;
+    }
+    .panel52 .tag51 {
+      padding: 7px;
+      font-size: 11px;
+    }
+    .panel52 .bars51 {
+      display: none;
+    }
+    .panel52 .skill52 label {
+      font-size: 12px;
+    }
+    .tools52 .btn {
+      flex: auto;
+    }
+  }
+}

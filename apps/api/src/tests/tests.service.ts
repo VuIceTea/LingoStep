@@ -3,6 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { readStructure, saveStructure } from './structure.service.js';
+import type { StructureDto } from './dto/structure.dto.js';
 import { CourseStatus } from '../common/enums/course-status.enum.js';
 import { ExamTypeStatus } from '../common/enums/exam-type-status.enum.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -34,6 +36,12 @@ const adminSummary = {
 export class TestsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  structure(id: string, versionId?: string) {
+    return readStructure(this.prisma, id, versionId);
+  }
+  saveStructure(id: string, input: StructureDto) {
+    return saveStructure(this.prisma, id, input);
+  }
   async findAllForAdmin({
     search,
     examTypeId,

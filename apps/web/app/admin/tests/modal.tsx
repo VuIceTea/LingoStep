@@ -184,6 +184,12 @@ export default function Modal({
           ))}
           <div className="actions46">
             <button
+              className="btn white"
+              onClick={() => location.assign('/admin/tests/' + row.id)}
+            >
+              <Icon n="layers" /> Cấu trúc đề
+            </button>
+            <button
               className={'btn ' + (active ? 'warn46' : 'white')}
               onClick={() => open('status')}
             >

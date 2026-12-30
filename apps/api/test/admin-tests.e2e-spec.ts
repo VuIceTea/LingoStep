@@ -59,8 +59,8 @@ describe('/api/v1/admin/tests', () => {
 
   const tx = {
     answerKey: { upsert: vi.fn(), deleteMany: vi.fn() },
-    examType: { findUnique: vi.fn() },
-    test: { create: vi.fn(), findUnique: vi.fn() },
+    examType: { findUnique: vi.fn(), findMany: vi.fn() },
+    test: { create: vi.fn(), findUnique: vi.fn(), findMany: vi.fn() },
     testVersion: { create: vi.fn(), update: vi.fn() },
     mediaAsset: { findUnique: vi.fn() },
     question: {
@@ -85,6 +85,7 @@ describe('/api/v1/admin/tests', () => {
     },
   };
   const prisma = {
+    examType: { findFirst: vi.fn() },
     answerKey: { findUnique: vi.fn() },
     question: { findUnique: vi.fn() },
     questionGroup: { findUnique: vi.fn() },
@@ -120,12 +121,10 @@ describe('/api/v1/admin/tests', () => {
     setupSwagger(app);
     await app.init();
     for (const account of accounts) {
-      const { accessToken } = await app
-        .get(TokenService)
-        .issue(account.id, {
-          method: 'password',
-          claims: { sessionKey: randomUUID() },
-        });
+      const { accessToken } = await app.get(TokenService).issue(account.id, {
+        method: 'password',
+        claims: { sessionKey: randomUUID() },
+      });
       tokens.set(account.roles[0].role, accessToken);
     }
   });
@@ -228,6 +227,156 @@ describe('/api/v1/admin/tests', () => {
     ]);
   });
 
+  describe('admin attempts', () => {
+    const base = '/api/v1/admin/attempts';
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s for list and detail', async (role) => {
+      for (const path of [base, base + '/' + randomUUID()]) {
+        await request(app.getHttpServer())
+          .get(path)
+          .set('Authorization', 'Bearer ' + tokens.get(role))
+          .expect(403);
+      }
+    });
+    it.each(['?page=0', '?version=invalid', '?status=bad', '/bad'])('validates %s', async (suffix) => {
+      await request(app.getHttpServer())
+        .get(base + suffix)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .expect(400);
+    });
+  });
+  describe('admin question bank', () => {
+    const base = '/api/v1/admin/question-bank';
+    const input = {
+      title: 'Mock',
+      minutes: 30,
+      items: [
+        { id: 1, revision: 1 },
+        { id: 2, revision: 1 },
+      ],
+    };
+    const post = (body: unknown) =>
+      request(app.getHttpServer())
+        .post(base + '/draft')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send(body as object);
+    it('restricts answer access and draft creation to admins', async () => {
+      await request(app.getHttpServer()).get(base).expect(401);
+      await request(app.getHttpServer())
+        .get(base)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.STUDENT))
+        .expect(403);
+      await request(app.getHttpServer())
+        .post(base + '/draft')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.TEACHER))
+        .send(input)
+        .expect(403);
+    });
+    it('rejects repeated questions', async () => {
+      await post({ ...input, items: [input.items[0], input.items[0]] }).expect(
+        400,
+      );
+    });
+    it('rejects stale selections', async () => {
+      prisma.$transaction.mockImplementationOnce((fn) =>
+        fn({ bankQuestion: { findMany: async () => [] } }),
+      );
+      await post(input).expect(409);
+    });
+    it('cannot mix exam types', async () => {
+      prisma.$transaction.mockImplementationOnce((fn) =>
+        fn({
+          bankQuestion: {
+            findMany: async () =>
+              input.items.map((r) => ({
+                ...r,
+                exam_type_id: randomUUID(),
+                skill: 'reading',
+                content: {
+                  text: 'Hello',
+                  answers: ['yes', 'no'],
+                  correct: 1,
+                  kind: 'single',
+                  why: '',
+                  points: 1,
+                  image: null,
+                },
+              })),
+          },
+        }),
+      );
+      await post(input).expect(400);
+    });
+  });
+  describe('bank tools', () => {
+    const base = '/api/v1/admin/question-bank/tools/';
+    it('requires admin permissions for export and sampling', async () => {
+      await request(app.getHttpServer())
+        .get(base + 'export')
+        .expect(401);
+      await request(app.getHttpServer())
+        .post(base + 'sample')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.STUDENT))
+        .send({})
+        .expect(403);
+    });
+    it('rejects incorrect percentages', async () => {
+      await request(app.getHttpServer())
+        .post(base + 'sample')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({
+          examTypeId: randomUUID(),
+          skills: [{ skill: 'reading', count: 1 }],
+          count: 1,
+          ratios: { easy: 25, medium: 25, hard: 25 },
+        })
+        .expect(400);
+    });
+  });
+  describe('Excel import', () => {
+    const path = url + '/excel';
+    it('requires an admin for each Excel operation', async () => {
+      await request(app.getHttpServer())
+        .get(path + '/template')
+        .expect(401);
+      for (const action of ['preview', 'import'])
+        await request(app.getHttpServer())
+          .post(path + '/' + action)
+          .set('Authorization', 'Bearer ' + tokens.get(Role.STUDENT))
+          .expect(403);
+    });
+    it('downloads and previews a template without writes and blocks duplicates on commit', async () => {
+      prisma.examType.findFirst.mockResolvedValue({ code: 'TOEIC' });
+      tx.examType.findMany.mockResolvedValue([
+        { id: input.examTypeId, code: 'TOEIC' },
+      ]);
+      tx.test.findMany.mockResolvedValue([]);
+      const auth = 'Bearer ' + tokens.get(Role.ADMIN);
+      const { body } = await request(app.getHttpServer())
+        .get(path + '/template')
+        .set('Authorization', auth)
+        .buffer(true)
+        .parse((res, cb) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk) => chunks.push(chunk));
+          res.on('end', () => cb(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+      const send = (action: string) =>
+        request(app.getHttpServer())
+          .post(path + '/' + action)
+          .set('Authorization', auth)
+          .attach('file', body, 'sample.xlsx')
+          .expect(201);
+      const preview = await send('preview');
+      expect(preview.body).toMatchObject({ count: 1, created: [] });
+      tx.test.findMany.mockResolvedValue([
+        { slug: 'english-practice-01', exam_type: { code: 'TOEIC' } },
+      ]);
+      const blocked = await send('import');
+      expect(blocked.body.rows[0].errors[0]).toContain('đã tồn tại');
+      expect(tx.test.create).not.toHaveBeenCalled();
+    });
+  });
   describe('admin test reads', () => {
     const id = randomUUID();
     const row = {
@@ -252,13 +401,64 @@ describe('/api/v1/admin/tests', () => {
       prisma.test.findMany.mockResolvedValue([]);
       prisma.test.count.mockResolvedValue(0);
     });
-    it.each([url, detail])('protects %s', async (path) => {
-      await get(path, null).expect(401);
-      await get(path, Role.STUDENT).expect(403);
-      await get(path, Role.TEACHER).expect(403);
-      expect(prisma.test.findMany).not.toHaveBeenCalled();
-      expect(prisma.test.findUnique).not.toHaveBeenCalled();
+    it('opens an empty structure for a new exam', async () => {
+      tx.test.findUnique.mockResolvedValue({
+        title: row.title,
+        archived_at: null,
+        testVersions: [],
+      });
+      const { body } = await get(detail + '/structure').expect(200);
+      expect(body).toMatchObject({
+        title: row.title,
+        parts: [],
+        versionId: null,
+        versions: [],
+      });
     });
+    it('rejects invalid correct indexes before writing the structure', async () => {
+      await request(app.getHttpServer())
+        .patch(detail + '/structure')
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({
+          versionId: null,
+          revision: null,
+          seconds: 120,
+          parts: [
+            {
+              name: 'Part 1',
+              skill: 'reading',
+              groups: [
+                {
+                  name: 'Example',
+                  audio: null,
+                  qs: [
+                    {
+                      text: 'Question',
+                      image: null,
+                      answers: ['A', 'B'],
+                      correct: 2,
+                      why: '',
+                      points: 1,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        })
+        .expect(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+    it.each([url, detail, detail + '/structure'])(
+      'protects %s',
+      async (path) => {
+        await get(path, null).expect(401);
+        await get(path, Role.STUDENT).expect(403);
+        await get(path, Role.TEACHER).expect(403);
+        expect(prisma.test.findMany).not.toHaveBeenCalled();
+        expect(prisma.test.findUnique).not.toHaveBeenCalled();
+      },
+    );
     it('lists all archive states by default with stable ordering', async () => {
       const { body } = await get(url).expect(200);
       expect(body).toEqual({

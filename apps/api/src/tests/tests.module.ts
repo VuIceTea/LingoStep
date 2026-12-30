@@ -1,3 +1,10 @@
+import { BankSampleService } from './bank-sample.service.js';
+import { BankExcelService } from './bank-excel.service.js';
+import { AdminBankToolsController } from './admin-bank-tools.controller.js';
+import { BankService } from './bank.service.js';
+import { AdminBankController } from './admin-bank.controller.js';
+import { AdminExcelController } from './admin-excel.controller.js';
+import { ExcelImportService } from './excel-import.service.js';
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { AdminAnswerKeysController } from './admin-answer-keys.controller.js';
@@ -18,6 +25,9 @@ import { TestsService } from './tests.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [
+    AdminBankToolsController,
+    AdminBankController,
+    AdminExcelController,
     TestsController,
     AdminTestsController,
     AdminTestVersionsController,
@@ -27,6 +37,10 @@ import { TestsService } from './tests.service.js';
     AdminAnswerKeysController,
   ],
   providers: [
+    BankExcelService,
+    BankSampleService,
+    BankService,
+    ExcelImportService,
     TestLibraryService,
     TestsService,
     TestVersionsService,

@@ -37,6 +37,7 @@ import {
   adminTestDetail,
 } from './dto/test.responses.js';
 import { updateTestSchema, type UpdateTestDto } from './dto/update-test.dto.js';
+import { structureSchema, type StructureDto } from './dto/structure.dto.js';
 import { TestsService } from './tests.service.js';
 
 @ApiTags('Admin - Tests')
@@ -48,6 +49,23 @@ import { TestsService } from './tests.service.js';
 export class AdminTestsController {
   constructor(private readonly tests: TestsService) {}
 
+  @Get(':id/structure')
+  @ApiOperation({ summary: 'Đọc cấu trúc phiên bản đề thi' })
+  structure(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('versionId', new ParseUUIDPipe({ optional: true }))
+    versionId?: string,
+  ) {
+    return this.tests.structure(id, versionId);
+  }
+  @Patch(':id/structure')
+  @ApiOperation({ summary: 'Lưu cấu trúc bản nháp trắc nghiệm đơn' })
+  saveStructure(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: structureSchema }) body: StructureDto,
+  ) {
+    return this.tests.saveStructure(id, body);
+  }
   @Get()
   @ApiOperation({
     summary: 'Lấy danh sách đề thi dành cho quản trị viên',
