@@ -1,4 +1,5 @@
 const icons = {
+drag:'M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1',play:'M7 4L20 12L7 20Z',video:'M3 5h13v14H3zM16 10l5-3v10l-5-3',paper:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5',upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',rise:'M5 15l7-7 7 7',del:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   create:'M12 4v16M4 12h16',archive:'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
   plus: 'M10 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M1 21v-2a6 5 0 0 1 12 0v2M18 7v10m-5-5h10',
   sort: 'M8 20V4L4 8m12-4v16l4-4',

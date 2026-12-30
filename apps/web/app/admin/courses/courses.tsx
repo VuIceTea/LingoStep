@@ -305,6 +305,7 @@ export default function Courses() {
                 </td>
                 <td>
                   <div className="ops">
+                    <button title="Quản lý nội dung" aria-label="Quản lý nội dung" onClick={e=>{e.stopPropagation();location.assign('/admin/courses/'+c.id+'/lessons')}}><Icon n="book"/></button>
                     {(['view', 'edit', 'state'] as const).map((mode, i) => (
                       <button
                         key={mode}

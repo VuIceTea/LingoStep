@@ -148,6 +148,7 @@ export default function CourseModal({
             </div>
           ))}
           <div className="courseActions">
+            <button className="btn solid" onClick={()=>location.assign('/admin/courses/'+c.id+'/lessons')}><Icon n="book"/>Quản lý nội dung</button>
             <button className="btn white" onClick={() => open('state')}>
               Đổi trạng thái
             </button>

@@ -35,4 +35,4 @@ export const adminLessonSummary = createdLesson.omit({
 export const studentLessonDetail = createdLesson.omit({
   created_at: true,
   updated_at: true,
-});
+}).extend({documents:z.array(z.object({id:z.uuid(),name:z.string(),size:z.number()}))});

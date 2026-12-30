@@ -1,3 +1,7 @@
+import { randomUUID } from 'node:crypto';
+import { Logger } from '@nestjs/common';
+import { validateAttachment, type ChatUpload } from './dto/message-file.dto.js';
+import { documents, type ContentInput } from './dto/lesson-content.dto.js';
 import { isReadyMedia, mediaSelect } from '../media/media-link.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
 import {
@@ -41,7 +45,7 @@ export class LessonsService {
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
     private readonly enrollments: EnrollmentsService,
-  ) { }
+  ) {}
 
   private withCourseAccess<T>(
     userId: string,
@@ -83,7 +87,7 @@ export class LessonsService {
 
   findOne(userId: string, courseId: string, lessonId: string) {
     return this.withCourseAccess(userId, courseId, (lessons) =>
-      this.getLesson(courseId, lessonId, detail, lessons),
+      this.getLesson(courseId, lessonId, { ...detail, documents }, lessons),
     );
   }
 
@@ -144,10 +148,14 @@ export class LessonsService {
         select: { exam_type_id: true },
       });
       if (!test) {
-        throw new NotFoundException('Không tìm thấy đề luyện tập đang hoạt động.',);
+        throw new NotFoundException(
+          'Không tìm thấy đề luyện tập đang hoạt động.',
+        );
       }
       if (test.exam_type_id !== examTypeId) {
-        throw new ConflictException('Đề luyện tập và khóa học phải cùng loại kỳ thi.',);
+        throw new ConflictException(
+          'Đề luyện tập và khóa học phải cùng loại kỳ thi.',
+        );
       }
     }
   }
@@ -236,6 +244,202 @@ export class LessonsService {
     });
   }
 
+  async content(courseId: string) {
+    const c = await this.prisma.course.findUnique({
+      where: { id: courseId },
+      select: {
+        title: true,
+        cover: true,
+        status: true,
+        _count: { select: { enrollments: true } },
+        lessions: {
+          orderBy: { position: 'asc' },
+          select: { ...adminSummary, ...detail, documents },
+        },
+      },
+    });
+    if (!c) throw new NotFoundException();
+    return c;
+  }
+
+  async preview(course: string, id: string) {
+    const { media } = await this.getLesson(course, id, {
+      media: { select: { ...mediaSelect, object_key: true } },
+    });
+    if (!media?.object_key || !isReadyMedia(media))
+      throw new NotFoundException();
+    return this.storage.signReadUrl(media.object_key);
+  }
+
+  async downloadDocument(
+    course: string,
+    id: string,
+    doc: string,
+    student?: string,
+  ) {
+    const read = (lessons: Prisma.TransactionClient['lesson']) =>
+      this.getLesson(
+        course,
+        id,
+        {
+          documents: {
+            where: { id: doc },
+            select: { name: true, object_key: true },
+          },
+        },
+        lessons,
+      );
+    const row = student
+      ? await this.withCourseAccess(student, course, read)
+      : await read(this.prisma.lesson);
+    const file = row.documents[0];
+    if (!file) throw new NotFoundException();
+    return {
+      name: file.name,
+      stream: await this.storage.readPrivate(file.object_key),
+    };
+  }
+
+  private async cleanup(keys: string[]) {
+    for (const k of keys)
+      try {
+        await this.storage.deleteObject(k);
+      } catch {
+        Logger.warn('Chưa dọn được tài liệu ' + k);
+      }
+  }
+
+  private async renumber(
+    tx: Prisma.TransactionClient,
+    course_id: string,
+    ids: string[],
+  ) {
+    const rows = await tx.lesson.findMany({
+      where: { course_id },
+      select: { id: true, position: true },
+    });
+    const moves = rows.filter((r) => ids[r.position - 1] !== r.id);
+    if (!moves.length) return;
+    await tx.lesson.updateMany({
+      where: { course_id, id: { in: moves.map((r) => r.id) } },
+      data: { position: { multiply: -1 } },
+    });
+    const positions = new Map(ids.map((id, i) => [id, i + 1]));
+    for (const r of moves)
+      await tx.lesson.update({
+        where: { id: r.id },
+        data: { position: positions.get(r.id)!, updated_at: new Date() },
+      });
+  }
+
+  async saveContent(course_id: string, dto: ContentInput, files: ChatUpload[]) {
+    const added: { name: string; size: number; object_key: string }[] = [];
+    const removed: string[] = [];
+    try {
+      for (const file of files) {
+        const f = await validateAttachment(file);
+        if (!/\.(pdf|docx|xlsx|pptx)$/i.test(f.name))
+          throw new BadRequestException('Tài liệu không hợp lệ.');
+        const key = 'lessons/' + course_id + '/' + randomUUID();
+        await this.storage.putObject(key, f.body, 'application/octet-stream');
+        added.push({ object_key: key, name: f.name, size: f.body.length });
+      }
+      const result = await this.writeCourse(course_id, async (tx, exam) => {
+        await this.validateLinks(tx, exam, dto);
+        const rows = await tx.lesson.findMany({
+          where: { course_id },
+          orderBy: { position: 'asc' },
+          select: { id: true, position: true, updated_at: true },
+        });
+        const old = rows.find((r) => r.id === dto.id);
+        if (dto.id && !old) throw new NotFoundException();
+        if (old && old.updated_at.toISOString() !== dto.updatedAt)
+          throw new ConflictException();
+        const ids = rows.map((r) => r.id).filter((id) => id !== dto.id);
+        if (dto.position > ids.length + 1) throw new ConflictException();
+        if (old) {
+          const docs = await tx.lessonDocument.findMany({
+            where: { lesson_id: old.id },
+          });
+          const obsolete = docs.filter((d) => dto.remove.includes(d.id));
+          if (docs.length - obsolete.length + added.length > 20)
+            throw new BadRequestException('Tối đa 20 tài liệu.');
+          removed.push(...obsolete.map((d) => d.object_key));
+          await tx.lessonDocument.deleteMany({
+            where: { lesson_id: old.id, id: { in: dto.remove } },
+          });
+        }
+        const data = {
+          title: dto.title,
+          content_md: dto.contentMd,
+          is_required: dto.isRequired,
+          media_id: dto.mediaId,
+          updated_at: new Date(),
+        };
+        const row = old
+          ? await tx.lesson.update({
+              where: { id: old.id },
+              data,
+              select: { id: true },
+            })
+          : await tx.lesson.create({
+              data: {
+                ...data,
+                course_id,
+                position: (rows.at(-1)?.position ?? 0) + 1,
+              },
+              select: { id: true },
+            });
+        if (added.length)
+          await tx.lessonDocument.createMany({
+            data: added.map((d) => ({ ...d, lesson_id: row.id })),
+          });
+        ids.splice(dto.position - 1, 0, row.id);
+        await this.renumber(tx, course_id, ids);
+        return row;
+      });
+      await this.cleanup(removed);
+      return result;
+    } catch (e) {
+      await this.cleanup(added.map((d) => d.object_key));
+      throw e;
+    }
+  }
+
+  async removeContent(course_id: string, id: string) {
+    const keys = await this.writeCourse(course_id, async (tx) => {
+      const lesson = await this.getLesson(
+        course_id,
+        id,
+        {
+          course: { select: { status: true } },
+          documents: { select: { object_key: true } },
+          _count: { select: { lessonProgresses: true } },
+        },
+        tx.lesson,
+      );
+      const rest = await tx.lesson.findMany({
+        where: { course_id, id: { not: id } },
+        orderBy: { position: 'asc' },
+        select: { id: true },
+      });
+      if (
+        lesson._count.lessonProgresses ||
+        (!rest.length && lesson.course.status === 'published')
+      )
+        throw new ConflictException();
+      await tx.lesson.delete({ where: { id } });
+      await this.renumber(
+        tx,
+        course_id,
+        rest.map((r) => r.id),
+      );
+      return lesson.documents.map((d) => d.object_key);
+    });
+    await this.cleanup(keys);
+    return { id };
+  }
+
   private async writeCourse<T>(
     courseId: string,
     write: (tx: Prisma.TransactionClient, examTypeId: string) => Promise<T>,
@@ -255,12 +459,18 @@ export class LessonsService {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2025')
-          throw new NotFoundException('Không tìm thấy bài học trong khóa học này.',);
+          throw new NotFoundException(
+            'Không tìm thấy bài học trong khóa học này.',
+          );
         if (error.code === 'P2002') {
-          throw new ConflictException('Vị trí bài học đã tồn tại trong khóa học này.',);
+          throw new ConflictException(
+            'Vị trí bài học đã tồn tại trong khóa học này.',
+          );
         }
         if (error.code === 'P2003' || error.code === 'P2034') {
-          throw new ConflictException('Dữ liệu liên quan vừa thay đổi. Vui lòng thử lại.',);
+          throw new ConflictException(
+            'Dữ liệu liên quan vừa thay đổi. Vui lòng thử lại.',
+          );
         }
       }
       throw error;

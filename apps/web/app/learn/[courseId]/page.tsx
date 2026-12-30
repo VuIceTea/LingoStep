@@ -1,4 +1,5 @@
 'use client';
+import {downloadDoc,type Doc} from '../../admin/courses/[id]/lessons/client';
 import { useParams } from 'next/navigation';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Header } from '../../home/header';
@@ -66,7 +67,7 @@ export default function Classroom() {
     [failure, fail] = useState(''),
     [message, say] = useState(''),
     [tab, show] = useState(0),
-    [content, read] = useState<string>(),
+    [docs,setDocs]=useState<Doc[]>([]),[content, read] = useState<string>(),
     [note, write] = useState(''),
     [busy, wait] = useState(false),
     [practice, active] = useState(false),
@@ -121,10 +122,10 @@ export default function Classroom() {
     if (!unit) return;
     let live = true;
     async function load() {
-      const data = await request<{ content_md: string }>(path);
+      const data = await request<{ content_md: string; documents:Doc[] }>(path);
       if (!live) return;
       await request(path + '/view', 'PUT');
-      if (live) read(data.content_md);
+      if (live){read(data.content_md);setDocs(data.documents||[])}
     }
     load().catch((e) => {
       if (live) say(e.message);
@@ -308,6 +309,7 @@ export default function Classroom() {
               <div id="body8">
                 {tab === 0 && (
                   <div className="rich8">
+                    {content!==undefined&&docs.length>0&&<section><h3>Tài liệu đính kèm</h3>{docs.map(d=><button key={d.id} style={{display:'block',padding:10,borderRadius:14,marginBottom:6,background:'#e1f8ef',color:'#00634c',overflowWrap:'anywhere'}} onClick={()=>downloadDoc(courseId,unit.id,d).catch(e=>say(e.message))}>↓ {d.name}</button>)}</section>}
                     {content === undefined
                       ? message
                         ? ''

@@ -1,3 +1,4 @@
+import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { MediaStorageService } from '../src/media/media-storage.service.js';
 import { randomUUID } from 'node:crypto';
 import { TokenService } from '@nestjs/authentication';
@@ -43,7 +44,7 @@ describe('Lesson reads (e2e)', () => {
     email_verified_at: null,
   }));
   const tokens = new Map<Role, string>();
-  const signReadUrl = vi.fn();
+  const signReadUrl = vi.fn(),putObject=vi.fn(),deleteObject=vi.fn();
   const lesson = { findMany: vi.fn(), findUnique: vi.fn() };
   const enrollment = { findFirst: vi.fn(), updateMany: vi.fn() };
   const course = { findUnique: vi.fn() };
@@ -70,10 +71,11 @@ describe('Lesson reads (e2e)', () => {
       .overrideProvider(PrismaService)
       .useValue(prisma)
       .overrideProvider(MediaStorageService)
-      .useValue({ signReadUrl })
+      .useValue({ signReadUrl,putObject,deleteObject })
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api/v1');
+    app.useGlobalPipes(new StandardSchemaValidationPipe());
     setupSwagger(app);
     await app.init();
     for (const account of accounts) {
@@ -96,6 +98,32 @@ describe('Lesson reads (e2e)', () => {
     if (role) req.set('Authorization', 'Bearer ' + tokens.get(role));
     return req;
   }
+  const content='/api/v1/courses/'+courseId+'/content';
+  it('protects the content editor and checks enrollment for document downloads',async()=>{
+    await get(content, Role.STUDENT).expect(403);
+    enrollment.findFirst.mockResolvedValue(null);
+    await get(content+'/'+lessonId+'/documents/'+randomUUID(), Role.STUDENT).expect(403);
+    expect(lesson.findUnique).not.toHaveBeenCalled();
+  });
+  it('saves scoped documents with a multipart lesson',async()=>{
+    const createMany=vi.fn().mockResolvedValue({count:1});
+    prisma.$transaction.mockImplementationOnce(async work=>work({
+      course:{findUnique:async()=>({exam_type_id:randomUUID()})},
+      lesson:{findMany:async()=>[],create:async()=>({id:lessonId})},
+      lessonDocument:{createMany},
+    }));
+    await request(app.getHttpServer()).post(content).auth(tokens.get(Role.ADMIN)!,{type:'bearer'})
+      .field('lesson',JSON.stringify({title:'Reading',contentMd:'Practice',position:1}))
+      .attach('files',Buffer.from('%PDF-1.4\n%%EOF'),'reading.pdf').expect(201,{id:lessonId});
+    expect(putObject).toHaveBeenCalledTimes(1);
+    expect(createMany.mock.calls[0][0].data[0]).toMatchObject({lesson_id:lessonId,name:'reading.pdf'});
+  });
+  it('rejects fake PDFs before storage',async()=>{
+    await request(app.getHttpServer()).post(content).auth(tokens.get(Role.ADMIN)!,{type:'bearer'})
+      .field('lesson',JSON.stringify({title:'Test',contentMd:'Practice',position:1}))
+      .attach('files',Buffer.from('invalid'),'test.pdf').expect(400);
+    expect(putObject).not.toHaveBeenCalled()
+  });
   it('orders student summaries without loading the Markdown or attachments', async () => {
     lesson.findMany.mockResolvedValue([summary]);
     await get(student, Role.STUDENT).expect(200, [summary]);
@@ -241,7 +269,7 @@ describe('Lesson reads (e2e)', () => {
     const path = base + '/' + lessonId;
     it('loads the scoped lesson and role-specific fields', async () => {
       const isAdmin = role === Role.ADMIN;
-      const row = isAdmin ? { ...detail, ...dates } : detail;
+      const row = isAdmin ? { ...detail, ...dates } : {...detail,documents:[]};
       lesson.findUnique.mockResolvedValue(row);
       await get(path, role).expect(200, row);
       const args = lesson.findUnique.mock.calls[0][0];
@@ -251,6 +279,7 @@ describe('Lesson reads (e2e)', () => {
       expect(args.select.media.select).toEqual({
         kind: true, mime_type: true, duration_ms: true, status: true,
       });
+      if (!isAdmin) expect(args.select.documents.select).toEqual({id:true,name:true,size:true});
       expect(Object.keys(args.select).sort()).toEqual(Object.keys(row).sort());
       if (isAdmin) expect(enrollment.findFirst).not.toHaveBeenCalled();
     });

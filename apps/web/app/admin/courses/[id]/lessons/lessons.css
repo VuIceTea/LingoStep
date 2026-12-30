@@ -1,0 +1,639 @@
+#admin14 #lm {
+  & {
+    max-width: 1780px;
+  }
+  & .trail,
+  .flex,
+  .meta,
+  .lmtools,
+  .actions,
+  .lrow,
+  .doc,
+  .tag,
+  .lmhead,
+  .lmstat,
+  .pick,
+  .learn,
+  .fileline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .trail {
+    color: #71867e;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  & a {
+    color: #007b62;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  & .trail svg {
+    width: 14px;
+  }
+  & .title {
+    margin-bottom: 22px;
+  }
+  & .btn {
+    white-space: nowrap;
+  }
+  & .coursebar {
+    display: flex;
+    align-items: center;
+    gap: 21px;
+    padding: 19px 22px;
+    margin-bottom: 22px;
+    background: linear-gradient(108deg, white 52%, #ecfaf4);
+  }
+  .coursebar img {
+    width: 140px;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 15px;
+  }
+  & h2 {
+    font-size: 18px;
+    letter-spacing: -0.55px;
+    margin: 0;
+  }
+  & .coursebar h2 {
+    font-size: 20px;
+    margin: 7px 0;
+  }
+  .tag {
+    display: inline-flex;
+    border-radius: 30px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #007555;
+    background: #dcf7ec;
+  }
+  .meta {
+    font-size: 12px;
+    color: #607a72;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .meta svg {
+    width: 16px;
+    height: 16px;
+  }
+  .lmstat {
+    margin-left: auto;
+    gap: clamp(18px, 3vw, 64px);
+    text-align: center;
+    padding-right: 12px;
+  }
+  .lmstat b {
+    display: block;
+    font-size: 23px;
+  }
+  .lmstat small {
+    font-size: 12px;
+    color: #5d776f;
+  }
+  .lmstat svg {
+    color: var(--i);
+    margin: 0 auto 4px;
+    display: block;
+  }
+  & .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(335px, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  & .lmcard {
+    padding: 22px;
+    min-width: 0;
+  }
+  .lmhead {
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .lmhead em {
+    font-style: normal;
+    color: #007960;
+    font-size: 12px;
+    padding: 4px 9px;
+    background: #e2f8ef;
+    border-radius: 18px;
+    vertical-align: middle;
+  }
+  .lmhead .link {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .lmtools {
+    margin-bottom: 10px;
+  }
+  .lmtools .search {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #f4f7f6;
+    border-radius: 13px;
+    padding: 0 13px;
+    height: 42px;
+    color: #718780;
+  }
+  .lmtools input {
+    background: none;
+    border: none;
+    outline: 0;
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    font-size: 13px;
+  }
+  .lmtools .mini {
+    height: 42px;
+  }
+  .lmtools .pop {
+    right: 0;
+    z-index: 5;
+  }
+  & .lrow {
+    padding: 14px 9px;
+    border-radius: 15px;
+    gap: 12px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background 0.18s;
+  }
+  .lrow:hover {
+    background: #f6f9f8;
+  }
+  & .lrow.focus {
+    background: #e6f8f1;
+  }
+  .lrow.over {
+    box-shadow: inset 0 3px #00ae82;
+  }
+  .grip {
+    cursor: grab;
+    color: #859c94;
+    display: flex;
+  }
+  .grip svg {
+    stroke-width: 3.1;
+    width: 16px;
+  }
+  & .thumb {
+    width: 76px;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  & .textbtn {
+    display: block;
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #103d36;
+    background: none;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+  }
+  .textbtn:hover {
+    color: #008366 !important;
+  }
+  .textbtn .meta {
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .focus .textbtn {
+    color: #007359 !important;
+  }
+  .actions {
+    gap: 5px;
+  }
+  .actions button,
+  .lmhead .sq,
+  .fileline button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f1f6f4;
+    color: #335f54;
+    padding: 0;
+  }
+  .focus .actions button {
+    background: white;
+  }
+  .actions button:hover,
+  .lmhead .sq:hover,
+  .fileline button:hover {
+    color: white;
+    background: #008366;
+  }
+  .actions svg,
+  .lmhead .sq svg {
+    width: 16px;
+  }
+  .tip44 {
+    font-size: 12px;
+    color: #697f78;
+    margin-top: 16px;
+    line-height: 1.65;
+  }
+  .learn {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16/9;
+    border-radius: 16px;
+    background: #0e3832;
+    justify-content: center;
+  }
+  .learn img,
+  .learn video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .learn video {
+    object-fit: contain;
+  }
+  .learn img {
+    opacity: 0.73;
+  }
+  .learn .play {
+    position: absolute;
+    background: #008569;
+    color: white;
+    border-radius: 100%;
+    height: 52px;
+    width: 52px;
+    display: grid;
+    place-items: center;
+  }
+  .learn .play:hover {
+    background: #00634c;
+  }
+  .play svg {
+    fill: white;
+  }
+  .learn time {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    color: white;
+    background: #102723cc;
+    font-size: 11px;
+  }
+  & h3,
+  #dialog h3 {
+    font-size: 16px;
+    margin: 20px 0 10px;
+  }
+  & .desc,
+  #dialog .desc {
+    color: #627970;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .doc,
+  .fileline {
+    background: #f6f8f7;
+    border-radius: 13px;
+    padding: 11px;
+    margin-top: 8px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    text-align: left;
+    width: 100%;
+  }
+  .doc strong,
+  .fileline span {
+    flex: 1;
+  }
+  .doc small {
+    display: block;
+    font-weight: 400;
+    color: #61796f;
+    margin-top: 4px;
+  }
+  .doc > svg:first-child {
+    color: #df5454;
+    width: 23px;
+    height: 23px;
+  }
+  .doc:hover {
+    background: #e0f7ed;
+    color: #005946;
+  }
+  & .wide {
+    width: 100%;
+    margin-top: 17px;
+    background: #e2f7ef;
+    color: #006c55;
+  }
+  & .wide:hover {
+    background: #007b63;
+    color: white;
+  }
+  #dialog {
+    width: min(690px, 94vw);
+    max-height: 92dvh;
+    margin: auto;
+    inset: 0;
+    overflow: auto;
+    padding: 26px;
+  }
+  #dialog .row {
+    justify-content: space-between;
+  }
+  #dialog .form label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 16px 0 7px;
+  }
+  #dialog textarea {
+    font: inherit;
+    background: #f4f7f6;
+    padding: 13px;
+    border: 0;
+    border-radius: 12px;
+    width: 100%;
+    height: 86px;
+    resize: vertical;
+  }
+  #dialog .pick {
+    padding: 19px 10px;
+    background: #e9f9f3;
+    color: #007b5c;
+    border-radius: 16px;
+    text-align: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 100%;
+    font-size: 13px;
+    gap: 6px;
+  }
+  #dialog .pick:hover,
+  #dialog .pick.over {
+    background: #d5f4e8;
+    color: #005540;
+  }
+  .pick svg {
+    width: 28px;
+    height: 28px;
+  }
+  .pick small {
+    color: #46695d;
+    font-weight: 400;
+  }
+  .dual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 15px;
+  }
+  #dialog .form input[type='checkbox'] {
+    width: 17px;
+    height: 17px;
+    accent-color: #008366;
+  }
+  #dialog .form .required {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #dialog .actions44 {
+    padding: 0;
+    background: none;
+    display: flex;
+    gap: 10px;
+    justify-content: end;
+    margin: 20px 0 0;
+  }
+  #dialog .actions44 .white {
+    color: #154c41;
+  }
+  #dialog .actions44 .white:hover {
+    background: #eaf7f2;
+  }
+  .fileline svg {
+    flex-shrink: 0;
+  }
+  .fileline span {
+    min-width: 0;
+  }
+  #dialog .fileline button {
+    flex-shrink: 0;
+  }
+  .fileline small {
+    color: #52736a;
+  }
+  .warn {
+    color: #bc3643;
+    font-size: 13px;
+  }
+  @media (max-width: 1280px) {
+    & .workspace {
+      gap: 15px;
+      grid-template-columns: minmax(0, 1.55fr) minmax(302px, 1fr);
+    }
+    & .lmcard {
+      padding: 16px;
+    }
+    & .lrow {
+      gap: 8px;
+    }
+    & .thumb {
+      width: 60px;
+    }
+    .lmstat {
+      gap: 18px;
+    }
+    & .coursebar img {
+      width: 112px;
+    }
+  }
+  @media (max-width: 1090px) {
+    & .workspace {
+      grid-template-columns: 1fr;
+    }
+    & .coursebar {
+      flex-wrap: wrap;
+    }
+    .lmstat {
+      flex: 1;
+      justify-content: space-evenly;
+    }
+    .lmstat > * {
+      white-space: nowrap;
+    }
+    & .learn {
+      max-height: 380px;
+    }
+  }
+  @media (max-width: 640px) {
+    & .title {
+      align-items: start;
+      flex-direction: column;
+      gap: 14px;
+    }
+    & h1 {
+      font-size: 23px;
+    }
+    & .title .btn {
+      font-size: 12px;
+      padding: 10px;
+    }
+    & .coursebar {
+      padding: 14px;
+      gap: 12px;
+    }
+    & .coursebar img {
+      width: 83px;
+      height: 78px;
+    }
+    .coursebar > div:nth-child(2) {
+      flex: 1;
+    }
+    & .coursebar h2 {
+      font-size: 15px;
+    }
+    .lmstat {
+      flex-basis: 100%;
+      padding: 8px 0 0;
+    }
+    .lmstat b {
+      font-size: 18px;
+    }
+    & .lmcard {
+      padding: 12px;
+    }
+    & .lrow {
+      padding: 12px 6px;
+      gap: 6px;
+    }
+    & .thumb {
+      display: none;
+    }
+    & .textbtn {
+      font-size: 13px;
+    }
+    .actions {
+      gap: 3px;
+    }
+    .actions button {
+      width: 28px;
+      height: 28px;
+    }
+    .lmtools .mini {
+      font-size: 11px;
+      padding: 6px;
+    }
+    .lmtools .mini svg:first-child {
+      display: none;
+    }
+    & h2 {
+      font-size: 16px;
+    }
+    .lmhead .link {
+      font-size: 11px;
+    }
+    .dual {
+      grid-template-columns: 1fr;
+    }
+    #dialog {
+      padding: 17px;
+    }
+    .lmstat svg {
+      display: none;
+    }
+  }
+
+  .lmstat > div:nth-child(1) {
+    --i: #00866b;
+  }
+  .lmstat > div:nth-child(2) {
+    --i: #367be4;
+  }
+  .lmstat > div:nth-child(3) {
+    --i: #8056db;
+  }
+  .coursebar h2,
+  h3 {
+    overflow-wrap: anywhere;
+  }
+  .coursebar > div:nth-child(2) {
+    min-width: 0;
+  }
+  .grip svg {
+    stroke-width: 3.2;
+  }
+  .actions button:last-child svg {
+    stroke-width: 2;
+  }
+  .tag.draft {
+    color: #965900;
+    background: #fff2d9;
+  }
+  .tag.archived {
+    background: #f1edfc;
+    color: #6853a2;
+  }
+  #dialog fieldset {
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    border: 0;
+  }
+  #dialog .form :is(input:not([type='checkbox']), select) {
+    font: inherit;
+    padding: 13px;
+    width: 100%;
+    background: #f2f6f4;
+    border: none;
+    border-radius: 12px;
+  }
+  #dialog input[hidden] {
+    display: none;
+  }
+  #dialog .actions44 .white {
+    background: #f0f6f3;
+    color: #103d36;
+  }
+  #dialog .actions44 .white:hover {
+    background: #e0f6ed;
+    color: #00634c;
+  }
+  .toast44 {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #103d36;
+    color: white;
+    border-radius: 18px;
+    padding: 12px 20px;
+    z-index: 10;
+  }
+  .learn .play:hover {
+    color: white;
+  }
+  .lmtools .mini {
+    white-space: nowrap;
+  }
+  .lrow .actions {
+    flex-shrink: 0;
+  }
+}
