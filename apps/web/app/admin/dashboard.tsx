@@ -332,7 +332,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
     }
     if (i === 7) return location.assign('/admin/credentials');
     if (i === 4) return location.assign('/admin/tests');
-    if (i === 9) return panel('Hoạt động gần đây', events());
+    if (i === 9) return location.assign('/admin/notifications');
     if (i === 11) return account();
     panel(
       navs[i],

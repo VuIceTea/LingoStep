@@ -1,3 +1,6 @@
+import { AdminCampaignsController } from './admin-campaigns.controller.js';
+import { CampaignWorker } from './campaign.worker.js';
+import { AdminCampaignsService } from './admin-campaigns.service.js';
 import { PushDevicesController } from './push-devices.controller.js';
 import { PushDevicesService } from './push-devices.service.js';
 import { PushDeliveryService } from './push-delivery.service.js';
@@ -11,14 +14,17 @@ import { NotificationsService } from './notifications.service.js';
 import { FlashcardReminderWorker } from './flashcard-reminder.worker.js';
 import { NotificationLiveService } from './notification-live.service.js';
 @Module({
-  exports:[NotificationLiveService],
+  exports: [NotificationLiveService],
   imports: [PrismaModule],
   controllers: [
+    AdminCampaignsController,
     NotificationsController,
     PushDevicesController,
     AdminPushDeliveriesController,
   ],
   providers: [
+    CampaignWorker,
+    AdminCampaignsService,
     NotificationLiveService,
     AdminPushDeliveriesService,
     NotificationsService,
