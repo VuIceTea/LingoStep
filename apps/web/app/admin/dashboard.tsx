@@ -29,6 +29,7 @@ const navs = [
   'Tổng quan',
   'Học viên',
   'Khóa học',
+  'Danh mục kỳ thi',
   'Đề thi',
   'Flashcard',
   'Chứng chỉ',
@@ -41,6 +42,7 @@ const symbols: SymbolName[] = [
   'home',
   'users',
   'book',
+  'layers',
   'test',
   'cards',
   'award',
@@ -306,7 +308,8 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
   }
   function go(i: number) {
     toggle(false);
-    if(i===6){location.assign('/admin/media');return}
+    if (i === 3) return location.assign('/admin/exam-types');
+    if (i === 7) return location.assign('/admin/media');
     if (i === 1 || i === 2) {
       location.assign(i===1?'/admin/users':'/admin/courses');
       return;
@@ -320,27 +323,16 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
       window.scrollTo(0, 0);
       return;
     }
-    if (i === 5) return detail(3);
-    if (i === 2)
-      return panel(
-        'Khóa học nổi bật',
-        d.top.length ? (
-          d.top.map(entry)
-        ) : (
-          <Blank>Chưa có khóa học đang mở.</Blank>
-        ),
-      );
-    if (i === 3) return tests();
-    if (i === 7) return panel('Hoạt động gần đây', events());
-    if (i === 9) return account();
+    if (i === 6) return detail(3);
+    if (i === 4) return tests();
+    if (i === 8) return panel('Hoạt động gần đây', events());
+    if (i === 10) return account();
     panel(
       navs[i],
       <p>
-        {i === 4
+        {i === 5
           ? fmt(d.decks) + ' bộ Flashcard trên hệ thống'
-          : i === 6
-            ? fmt(d.media) + ' tệp trong thư viện'
-            : fmt(d.pending) + ' báo cáo đang chờ xử lý'}
+          : fmt(d.pending) + ' báo cáo đang chờ xử lý'}
       </p>,
     );
   }
@@ -395,7 +387,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
         <div className="nav14" role="navigation">
           {navs.map((n, i) => (
             <div key={n}>
-              {[0, 2, 7].includes(i) && (
+              {[0, 2, 8].includes(i) && (
                 <label>
                   {i === 0
                     ? 'Điều hành'
@@ -410,7 +402,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
               >
                 <Icon n={symbols[i]} />
                 {n}
-                {i === 8 && d.pending > 0 && <em>{d.pending}</em>}
+                {i === 9 && d.pending > 0 && <em>{d.pending}</em>}
               </button>
             </div>
           ))}
@@ -457,7 +449,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
             panel(
               'Thông báo',
               <>
-                <button className="entry" onClick={() => go(8)}>
+                <button className="entry" onClick={() => go(9)}>
                   {d.pending} báo cáo chờ xử lý
                 </button>
                 {events(5)}
@@ -600,7 +592,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
             <section className="box">
               <div className="row14">
                 <h2>Hoạt động gần đây</h2>
-                <button className="link" onClick={() => go(7)}>
+                <button className="link" onClick={() => go(8)}>
                   Xem tất cả <Icon n="arrow" />
                 </button>
               </div>

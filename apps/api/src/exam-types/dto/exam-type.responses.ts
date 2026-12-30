@@ -11,6 +11,7 @@ export const createdExamType = publicExamType.extend({
   status: z.enum(ExamTypeStatus).meta({ example: ExamTypeStatus.ACTIVE }),
 });
 export const adminExamType = createdExamType.extend({
+  _count: z.object({ courses: z.number().int().nonnegative(), tests: z.number().int().nonnegative() }),
   created_at: z.iso.datetime().meta({ example: '2026-12-16T07:28:21.451Z' }),
   updated_at: z.iso.datetime().meta({ example: '2026-12-17T08:30:00.000Z' }),
 });

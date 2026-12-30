@@ -1,0 +1,409 @@
+#admin14 #directory14.types46 {
+  & .stats button {
+    display: flex;
+  }
+  & .stats .ico {
+    margin: 0;
+  }
+  & .stats small {
+    margin: 0;
+    display: block;
+  }
+  & .title .btn {
+    white-space: nowrap;
+  }
+  & .tabs {
+    padding-bottom: 10px;
+  }
+  & .filters142 {
+    padding-top: 8px;
+  }
+  & .search {
+    max-width: 430px;
+    flex: 1;
+  }
+  & .status:before {
+    content: none;
+  }
+  & .status {
+    padding: 7px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  & .off,
+  .off {
+    background: #eff1f4;
+    color: #5e6878;
+  }
+  & .mini {
+    white-space: nowrap;
+  }
+  & .person {
+    gap: 12px;
+  }
+  & .person small {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.55px;
+    color: #6b817c;
+  }
+  & .person div {
+    max-width: 260px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .mark46 {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--t);
+    color: var(--c);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+  .mark46 .i {
+    width: 23px;
+    height: 23px;
+  }
+  & th,
+  & td {
+    text-align: left;
+    padding-block: 14px;
+  }
+  & th:last-child {
+    text-align: right;
+  }
+  & .ops {
+    align-items: center;
+    justify-content: end;
+  }
+  & .ops button.toggle,
+  button.toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: start;
+    width: 42px;
+    height: 24px;
+    padding: 3px;
+    background: #c6d2d1;
+    border-radius: 40px;
+    transition: background 0.2s;
+    margin-left: 6px;
+  }
+  button.toggle i {
+    display: block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 5px #122e2a33;
+    transition: transform 0.2s;
+  }
+  & .ops .toggle[aria-checked='true'],
+  button.toggle[aria-checked='true'] {
+    background: #009775;
+  }
+  button.toggle[aria-checked='true'] i {
+    transform: translateX(18px);
+  }
+  & .ops .toggle:hover {
+    filter: brightness(0.91);
+  }
+  & .ops .toggle:focus-visible {
+    outline: 3px solid #efa22d;
+  }
+  & td:nth-child(5),
+  & th:nth-child(5) {
+    display: table-cell;
+  }
+  & .ops button:nth-child(2) {
+    display: inline-flex;
+    justify-content: center;
+  }
+  .metric46 {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #214b42;
+    font-weight: 650;
+  }
+  .metric46 .i {
+    width: 16px;
+    height: 16px;
+    color: #78928c;
+  }
+  & .mini:hover,
+  & .person:hover,
+  & .link:hover {
+    color: #00604d;
+  }
+  & .person:hover {
+    background: transparent;
+  }
+  #dialog {
+    width: min(510px, 94vw);
+    padding: 26px;
+    max-height: 92dvh;
+    overflow: auto;
+  }
+  #dialog .row14 {
+    justify-content: space-between;
+  }
+  #dialog h2 {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+  #dialog .intro46 {
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-radius: 17px;
+    background: #f4f8f6;
+    margin: 18px 0;
+    overflow-wrap: anywhere;
+  }
+  #dialog .intro46 small {
+    display: block;
+    margin-top: 5px;
+    color: #637a73;
+  }
+  #dialog .intro46 .mark46 {
+    width: 52px;
+    height: 52px;
+  }
+  #dialog .form label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  #dialog .form input {
+    width: 100%;
+  }
+  #dialog .form small {
+    display: block;
+    font-size: 12px;
+    color: #5d776e;
+    margin: 7px 0;
+    line-height: 1.65;
+  }
+  #dialog .actions46 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: end;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+  #dialog .actions46 .white {
+    background: #eff5f2;
+    color: #1c5044;
+  }
+  #dialog .actions46 .white:hover {
+    background: #def7ee;
+    color: #006650;
+  }
+  #dialog .pair {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  #dialog .warn46 {
+    color: #b54028;
+    background: #fff1e6;
+  }
+  #dialog .warn46:hover {
+    background: #a93f28;
+    color: white;
+  }
+  #dialog p {
+    line-height: 1.7;
+    font-size: 14px;
+  }
+  #dialog .error46 {
+    color: #c02f32;
+  }
+  #dialog .status:before {
+    content: none;
+  }
+  @media (max-width: 1250px) {
+    & .person div {
+      max-width: 175px;
+    }
+    & th,
+    & td {
+      padding-inline: 7px;
+      font-size: 12px;
+    }
+    & td:first-child,
+    & th:first-child {
+      padding-left: 16px;
+    }
+    & td:last-child,
+    & th:last-child {
+      padding-right: 16px;
+    }
+    & .person {
+      font-size: 13px;
+    }
+    .mark46 {
+      width: 37px;
+      height: 37px;
+    }
+    & .status {
+      font-size: 11px;
+      padding: 6px 9px;
+    }
+  }
+  @media (max-width: 980px) {
+    & .filters142 {
+      flex-wrap: wrap;
+    }
+    & .search {
+      flex-basis: 100%;
+      max-width: none;
+    }
+  }
+  @media (max-width: 760px) {
+    & h1 {
+      font-size: 23px;
+    }
+    & .tabs h2 {
+      font-size: 15px;
+    }
+    & .tabs .link {
+      font-size: 11px;
+    }
+    & .filterLeft {
+      flex-wrap: wrap;
+    }
+    & .directory .mini {
+      padding: 9px 10px;
+      font-size: 11px;
+    }
+    & .mini .i:first-child {
+      display: none;
+    }
+    & .menu14:last-child .pop {
+      left: auto;
+      right: 0;
+    }
+    & .directory tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 4px;
+      padding: 17px 14px;
+    }
+    & .directory tr td {
+      display: flex;
+      align-items: center;
+      grid-column: auto;
+      grid-row: auto;
+      padding: 0;
+      width: auto;
+      text-align: left;
+    }
+    & .directory tr td:first-child {
+      grid-column: 1/-1;
+    }
+    & .directory tr td:nth-child(2):after {
+      content: 'khóa học';
+      margin-left: 5px;
+    }
+    & .directory tr td:nth-child(3):after {
+      content: 'đề thi';
+      margin-left: 5px;
+    }
+    & .directory tr td:nth-child(3),
+    & .directory tr td:nth-child(5) {
+      justify-content: end;
+    }
+    & .directory tr td:last-child {
+      grid-column: 1/-1;
+      justify-content: end;
+    }
+    & .person div {
+      max-width: 240px;
+    }
+    & .person {
+      font-size: 14px;
+    }
+    & .title .btn {
+      padding: 11px;
+      font-size: 12px;
+    }
+    & .pager {
+      flex-wrap: wrap;
+    }
+  }
+  & .directory tr td:nth-child(4):after {
+    content: none;
+  }
+  #dialog .form input:focus {
+    outline: 0;
+    box-shadow: 0 0 0 3px #00997730;
+    background: #f1faf6;
+  }
+  .ops button.toggle:hover {
+    background: #9fafad;
+  }
+  .ops button.toggle[aria-checked='true']:hover {
+    background: #008469;
+  }
+  .ops button:nth-child(2) {
+    display: inline-flex;
+  }
+  #dialog .row14 {
+    justify-content: space-between;
+  }
+  #dialog .actions46 .btn {
+    width: auto;
+    margin: 0;
+  }
+  #dialog .intro46 small {
+    overflow-wrap: anywhere;
+  }
+  #dialog .form label {
+    margin-bottom: 7px;
+  }
+  #dialog .pair b {
+    overflow-wrap: anywhere;
+  }
+  #dialog .pair .bar46 {
+    flex: 1;
+    background: #edf5f1;
+    border-radius: 8px;
+  }
+  .bar46 i {
+    display: block;
+    height: 8px;
+    border-radius: 8px;
+  }
+  #dialog .warn46 {
+    color: #a13623;
+  }
+  .filterLeft .menu14 .pop {
+    max-height: 300px;
+    overflow: auto;
+  }
+  @media (max-width: 760px) {
+    .filters142 .search {
+      flex-basis: 100%;
+    }
+    .tabs {
+      flex-wrap: wrap;
+    }
+    .filterLeft {
+      max-width: 100%;
+    }
+    .pager {
+      gap: 12px;
+    }
+    .title .row14 {
+      flex-wrap: wrap;
+    }
+  }
+}

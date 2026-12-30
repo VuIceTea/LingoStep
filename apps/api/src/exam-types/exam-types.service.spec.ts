@@ -80,6 +80,17 @@ describe('ExamTypesService', () => {
   });
 
   describe('findAllForAdmin', () => {
+    it('includes linked course and test counts in admin lists and details', async () => {
+      const row = { id: 'example', _count: { courses: 2, tests: 3 } };
+      mockPrisma.$transaction.mockResolvedValue([[row], 1]);
+      mockPrisma.examType.findUnique.mockResolvedValue(row);
+      const page = await service.findAllForAdmin({ page: 1, limit: 20 });
+      expect(page.data[0]._count).toEqual(row._count);
+      expect(await service.findOneForAdmin(row.id)).toEqual(row);
+      for (const call of [mockPrisma.examType.findMany, mockPrisma.examType.findUnique]) {
+        expect(call.mock.calls[0][0].select._count.select).toEqual({ courses: true, tests: true });
+      }
+    });
     it('should search by code or name independently', async () => {
       const examTypes = [
         {
