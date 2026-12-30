@@ -15,6 +15,17 @@ const input = {
 };
 
 describe('Course input schemas', () => {
+  it('accepts generated cover keys in both create and edit', () => {
+    const cover = 'cover-' + randomUUID();
+    expect(createCourseSchema.parse({ ...input, cover }).cover).toBe(cover);
+    expect(updateCourseSchema.parse({ cover }).cover).toBe(cover);
+  });
+  it.each(['../private', 'cover-not-a-uuid', 'https://example.com/image.jpg'])(
+    'rejects arbitrary cover %s',
+    (cover) => {
+      expect(updateCourseSchema.safeParse({ cover }).success).toBe(false);
+    },
+  );
   it('normalizes the title, slug and description', () => {
     expect(
       createCourseSchema.parse({

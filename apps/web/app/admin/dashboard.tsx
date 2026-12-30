@@ -86,6 +86,7 @@ function csv(d: Overview) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 function cover(c: Course) {
+  if(c.cover?.startsWith('cover-')) return '/home/'+c.cover+'.webp';
   const img =
     c.cover &&
     [
@@ -117,7 +118,7 @@ function Blank({ children }: { children: ReactNode }) {
     </div>
   );
 }
-export default function Dashboard({ children }: { children?: ReactNode }) {
+export default function Dashboard({ children, active=1 }: { children?: ReactNode; active?: number }) {
   const [range, change] = useState(0),
     [retry, reload] = useState(0),
     [data, set] = useState<Overview>(),
@@ -305,8 +306,8 @@ export default function Dashboard({ children }: { children?: ReactNode }) {
   }
   function go(i: number) {
     toggle(false);
-    if (i === 1) {
-      location.assign('/admin/users');
+    if (i === 1 || i === 2) {
+      location.assign(i===1?'/admin/users':'/admin/courses');
       return;
     }
     if (!i) {
@@ -403,7 +404,7 @@ export default function Dashboard({ children }: { children?: ReactNode }) {
                 </label>
               )}
               <button
-                className={i === (children ? 1 : 0) ? 'active' : ''}
+                className={i === (children ? active : 0) ? 'active' : ''}
                 onClick={() => go(i)}
               >
                 <Icon n={symbols[i]} />

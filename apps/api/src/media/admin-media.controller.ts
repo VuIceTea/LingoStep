@@ -32,6 +32,15 @@ import { MediaService, type MediaFile } from './media.service.js';
 @Controller('admin/media')
 export class AdminMediaController {
   constructor(private readonly media: MediaService) {}
+  @Post('course-covers')
+  @ApiOperation({summary:'Tải ảnh bìa công khai JPEG, PNG hoặc WebP, tối đa 5 MiB'})
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({schema:{type:'object',required:['file'],properties:{file:{type:'string',format:'binary'}}}})
+  @UseInterceptors(mediaUpload('image'))
+  uploadCover(@UploadedFile() file?: MediaFile) {
+    return this.media.uploadCover(file);
+  }
+
   @Post('images')
   @ApiOperation({
     summary:
