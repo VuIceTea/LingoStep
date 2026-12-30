@@ -19,15 +19,28 @@ export const bankQuery = z.strictObject({
   kind: z.enum(['single', 'multiple', 'fill_blank', 'essay']).optional(),
   page: z.coerce.number().int().min(1).max(1000000).default(1),
 });
-export const bankBuild = z.strictObject({
-  title: z.string().trim().min(1).max(200),
-  minutes: z.number().int().min(1).max(1440),
-  items: z
-    .array(z.strictObject({ id: positive, revision: positive }))
-    .min(1)
-    .max(500)
-    .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length),
-});
+const variants = {
+  copies: z.number().int().min(1).max(10).optional(),
+  shuffleQuestions: z.boolean().optional(),
+  shuffleAnswers: z.boolean().optional(),
+};
+export const bankBuild = z
+  .strictObject({
+    ...variants,
+    title: z.string().trim().min(1).max(200),
+    minutes: z.number().int().min(1).max(1440),
+    items: z
+      .array(z.strictObject({ id: positive, revision: positive }))
+      .min(1)
+      .max(500)
+      .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length),
+  })
+  .refine(
+    (v) =>
+      (v.copies ?? 1) * v.items.length <= 1000 &&
+      ((v.copies ?? 1) === 1 ||
+        (v.title.length <= 190 && (v.shuffleQuestions || v.shuffleAnswers))),
+  );
 export type BankInput = z.infer<typeof bankInput>;
 export type BankEdit = z.infer<typeof bankEdit>;
 export type BankQuery = z.infer<typeof bankQuery>;
@@ -55,3 +68,19 @@ export const sampleSchema = z
       Object.values(v.ratios).reduce((a, b) => a + b, 0) === 100,
   );
 export type SampleInput = z.infer<typeof sampleSchema>;
+
+export const presetSchema = z
+  .strictObject({
+    name: z.string().trim().min(1).max(80),
+    config: z.strictObject({
+      ...variants,
+      sample: sampleSchema,
+      minutes: bankBuild.shape.minutes,
+    }),
+  })
+  .refine(
+    ({ config: c }) =>
+      (c.copies ?? 1) * c.sample.count <= 1000 &&
+      ((c.copies ?? 1) === 1 || c.shuffleQuestions || c.shuffleAnswers),
+  );
+export type PresetInput = z.infer<typeof presetSchema>;

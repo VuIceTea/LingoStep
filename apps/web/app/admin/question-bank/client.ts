@@ -46,6 +46,14 @@ export async function request<T>(
     cache: 'no-store',
   });
   if (res.status === 401) location.replace('/login');
+  if (res.status === 400) {
+    const data = await res.json().catch(() => null);
+    if (
+      typeof data?.message === 'string' &&
+      data.message.startsWith('Không đủ cách đảo')
+    )
+      throw Error(data.message);
+  }
   if (!res.ok)
     throw Error(
       res.status === 403

@@ -148,6 +148,7 @@ model DirectMessage {
 }
 
 model User {
+  bank_presets BankPreset[]
   bank_questions BankQuestion[]
   lock_reason String? @db.VarChar(500)
   study_responses StudyResponse[]
@@ -264,6 +265,16 @@ model RefreshToken {
   @@index([session_id])
   @@index([expires_at])
   @@map("refresh_tokens")
+}
+
+model BankPreset {
+  id String @id @default(uuid()) @db.Uuid
+  author_id String @db.Uuid
+  author User @relation(fields: [author_id], references: [id], onDelete: Cascade)
+  name String
+  config Json
+  @@unique([author_id, name])
+  @@map("bank_presets")
 }
 
 model BankQuestion {

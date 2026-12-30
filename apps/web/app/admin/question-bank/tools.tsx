@@ -292,6 +292,23 @@ function Import({ done, wait }: { done: Props['done']; wait: Wait }) {
     </>
   );
 }
+type Preset = {
+  id: string;
+  name: string;
+  config: {
+    sample: {
+      examTypeId: string;
+      count: number;
+      skills: { skill: string; count: number }[];
+      ratios: Record<string, number>;
+    };
+    minutes: number;
+    copies: number;
+    shuffleQuestions: boolean;
+    shuffleAnswers: boolean;
+  };
+};
+type Draft = { id: string; title: string };
 function Random({
   exams,
   initial,
@@ -313,12 +330,37 @@ function Random({
     [result, set] = useState<Sample>(),
     [title, name] = useState(''),
     [minutes, duration] = useState(45);
+  const [list, update] = useState<Preset[]>([]),
+    [key, rename] = useState(''),
+    [copies, setCopies] = useState(1),
+    [shuffleQuestions, questions] = useState(true),
+    [shuffleAnswers, answers] = useState(true),
+    [created, show] = useState<Draft[]>([]),
+    [notice, info] = useState('');
+  useEffect(() => {
+    const ac = new AbortController();
+    request<Preset[]>(undefined, '?presets=1', ac.signal)
+      .then((rows) => update((old) => (old.length ? old : rows)))
+      .catch(() => {
+        if (!ac.signal.aborted) fail('Không tải được cấu hình.');
+      });
+    return () => ac.abort();
+  }, []);
   const selected = Object.entries(mix)
     .filter(([, n]) => n > 0)
     .map(([skill, count]) => ({ skill, count }));
   const sum = (a: Record<string, number>) =>
     Object.values(a).reduce((x, y) => x + y, 0);
   const valid =
+    !!exams[exam] &&
+    Number.isInteger(minutes) &&
+    minutes >= 1 &&
+    minutes <= 1440 &&
+    Number.isInteger(copies) &&
+    copies >= 1 &&
+    copies <= 10 &&
+    copies * count <= 1000 &&
+    (copies === 1 || shuffleQuestions || shuffleAnswers) &&
     count >= 1 &&
     count <= 500 &&
     sum(mix) === count &&
@@ -326,6 +368,48 @@ function Random({
     [...Object.values(mix), ...Object.values(ratios)].every(
       (n) => Number.isInteger(n) && n >= 0,
     );
+  async function save() {
+    wait(true);
+    fail('');
+    info('');
+    try {
+      const row = await request<Preset>({
+        action: 'presets',
+        body: {
+          name: key.trim(),
+          config: {
+            minutes,
+            copies,
+            shuffleQuestions,
+            shuffleAnswers,
+            sample: { examTypeId: exam, count, skills: selected, ratios },
+          },
+        },
+      });
+      update((old) => [row, ...old.filter((x) => x.id !== row.id)]);
+      info('Đã lưu cấu hình ' + row.name);
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  function load(id: string) {
+    const row = list.find((x) => x.id === id);
+    if (!row) return;
+    const c = row.config;
+    clear();
+    info('');
+    rename(row.name);
+    change(c.sample.examTypeId);
+    total(c.sample.count);
+    adjust(Object.fromEntries(c.sample.skills.map((x) => [x.skill, x.count])));
+    ratio(c.sample.ratios);
+    duration(c.minutes);
+    setCopies(c.copies ?? 1);
+    questions(!!c.shuffleQuestions);
+    answers(!!c.shuffleAnswers);
+  }
   function clear() {
     set(undefined);
     fail('');
@@ -362,22 +446,51 @@ function Random({
     fail('');
     wait(true);
     try {
-      const test = await request<{ id: string }>({
+      const test = await request<{ id: string; tests?: Draft[] }>({
         action: 'draft',
         body: {
           title: title.trim(),
+          copies,
+          shuffleQuestions,
+          shuffleAnswers,
           minutes,
           items: result.data.map(({ id, revision }) => ({ id, revision })),
         },
       });
+      if (test.tests) {
+        show(test.tests);
+        wait(false);
+        return;
+      }
       location.assign('/admin/tests/' + test.id);
     } catch (e) {
       fail((e as Error).message);
       wait(false);
     }
   }
+  if (created.length)
+    return (
+      <>
+        <h3>Đã tạo {created.length} mã đề nháp</h3>
+        {created.map((d) => (
+          <a key={d.id} className="item51" href={'/admin/tests/' + d.id}>
+            {d.title} →
+          </a>
+        ))}
+      </>
+    );
   return (
     <>
+      {list.length > 0 && (
+        <Dropdown
+          icon="book"
+          label="Cấu hình đã lưu"
+          options={Object.fromEntries(list.map((x) => [x.id, x.name]))}
+          value=""
+          placeholder="Áp dụng cấu hình đã lưu"
+          change={load}
+        />
+      )}
       <div className="options51">
         <div className="field51">
           Kỳ thi
@@ -476,6 +589,75 @@ function Random({
           </label>
         ))}
       </div>
+      <div className="options51">
+        {' '}
+        <label className="field51">
+          Thời gian (phút)
+          <input
+            type="number"
+            min={1}
+            max={1440}
+            value={minutes || ''}
+            onChange={(e) => duration(Number(e.target.value))}
+          />
+        </label>
+        <label className="field51">
+          Số mã đề (1–10)
+          <input
+            type="number"
+            min={1}
+            max={10}
+            value={copies || ''}
+            onChange={(e) => setCopies(Number(e.target.value))}
+          />
+        </label>
+      </div>
+      <div className="options51">
+        <label className="skill52">
+          <input
+            type="checkbox"
+            checked={shuffleQuestions}
+            onChange={(e) => questions(e.target.checked)}
+          />{' '}
+          Đảo câu trong Part
+        </label>
+        <label className="skill52">
+          <input
+            type="checkbox"
+            checked={shuffleAnswers}
+            onChange={(e) => answers(e.target.checked)}
+          />{' '}
+          Đảo đáp án trắc nghiệm
+        </label>
+      </div>
+      <p>
+        Các mã dùng chung bộ câu hỏi. Tối đa 1.000 câu cho cả đợt. Khi tạo nhiều
+        mã, hãy chọn ít nhất một cách đảo.
+      </p>
+      <div className="head51">
+        <label className="field51">
+          Tên cấu hình
+          <input
+            placeholder="Ví dụ: TOEIC 45 phút"
+            maxLength={80}
+            value={key}
+            onChange={(e) => {
+              rename(e.target.value);
+              info('');
+            }}
+          />
+        </label>
+        <button
+          className="btn white"
+          disabled={!key.trim() || !valid || Object.values(mix).includes(0)}
+          onClick={save}
+        >
+          {list.some((x) => x.name === key.trim())
+            ? 'Cập nhật cấu hình'
+            : 'Lưu cấu hình'}
+        </button>
+      </div>
+      {notice && <p role="status">{notice}</p>}
       {!valid || Object.values(mix).includes(0) ? (
         <p role="alert">
           Nhập 1–500 câu, mỗi kỹ năng đã chọn ít nhất một câu, tổng số câu phải
@@ -543,34 +725,28 @@ function Random({
               <label className="field51">
                 Tên đề thi
                 <input
-                  maxLength={200}
+                  maxLength={copies > 1 ? 190 : 200}
                   placeholder="Ví dụ: TOEIC Mini Test 01"
                   value={title}
                   onChange={(e) => name(e.target.value)}
-                />
-              </label>
-              <label className="field51">
-                Thời gian (phút)
-                <input
-                  type="number"
-                  min={1}
-                  max={1440}
-                  value={minutes || ''}
-                  onChange={(e) => duration(Number(e.target.value))}
                 />
               </label>
               <div className="actions51">
                 <button
                   className="btn solid"
                   disabled={
+                    !valid ||
                     !title.trim() ||
+                    (copies > 1 && title.trim().length > 190) ||
                     minutes < 1 ||
                     minutes > 1440 ||
                     !Number.isInteger(minutes)
                   }
                   onClick={create}
                 >
-                  Tạo đề nháp
+                  {copies === 1
+                    ? 'Tạo đề nháp'
+                    : 'Tạo ' + copies + ' mã đề nháp'}
                 </button>
               </div>
             </>

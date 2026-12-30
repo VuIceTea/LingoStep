@@ -15,6 +15,8 @@ import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { BankService } from './bank.service.js';
 import {
+  presetSchema,
+  type PresetInput,
   bankInput,
   bankEdit,
   bankBuild,
@@ -51,6 +53,19 @@ export class AdminBankController {
     @CurrentUser() user: CurrentAccount,
   ) {
     return this.bank.write(body, user.id, { id, revision: body.revision });
+  }
+  @Get('presets')
+  @ApiOperation({ summary: 'Danh sách cấu hình tạo đề cá nhân' })
+  presets(@CurrentUser() user: CurrentAccount) {
+    return this.bank.presets(user.id);
+  }
+  @Post('presets')
+  @ApiOperation({ summary: 'Lưu cấu hình tạo đề theo tên' })
+  savePreset(
+    @Body({ schema: presetSchema }) input: PresetInput,
+    @CurrentUser() user: CurrentAccount,
+  ) {
+    return this.bank.savePreset(user.id, input);
   }
   @Post('draft')
   @ApiOperation({ summary: 'Tạo đề nháp từ các câu đã chọn' })
