@@ -18,7 +18,13 @@ const adminTestSummary = adminTest.extend({
   owner: z.object({ id: z.uuid(), display_name: z.string() }),
 });
 export const adminTestPage = z.object({
-  data: adminTestSummary.array(),
+  data: adminTestSummary
+    .extend({
+      version_no: z.number().int().nullable(),
+      section_count: z.number().int().nonnegative(),
+      question_count: z.number().int().nonnegative(),
+    })
+    .array(),
   meta: paginationMetaSchema,
 });
 export const adminTestDetail = adminTestSummary.extend({

@@ -122,7 +122,10 @@ describe('/api/v1/admin/tests', () => {
     for (const account of accounts) {
       const { accessToken } = await app
         .get(TokenService)
-        .issue(account.id, { method: 'password', claims: { sessionKey: randomUUID() } });
+        .issue(account.id, {
+          method: 'password',
+          claims: { sessionKey: randomUUID() },
+        });
       tokens.set(account.roles[0].role, accessToken);
     }
   });
@@ -279,7 +282,25 @@ describe('/api/v1/admin/tests', () => {
       );
     });
     it('filters both rows and total by title, exam type and non-archived status', async () => {
-      prisma.test.findMany.mockResolvedValue([row]);
+      prisma.test.findMany.mockResolvedValue([
+        {
+          ...row,
+          testVersions: [
+            {
+              version_no: 2,
+              testSections: [
+                {
+                  questionGroups: [
+                    { _count: { questions: 4 } },
+                    { _count: { questions: 1 } },
+                  ],
+                },
+                { questionGroups: [{ _count: { questions: 2 } }] },
+              ],
+            },
+          ],
+        },
+      ]);
       prisma.test.count.mockResolvedValue(11);
       const { body } = await get(url)
         .query({
@@ -292,7 +313,7 @@ describe('/api/v1/admin/tests', () => {
         .expect(200);
       expect(adminTestPage.parse(body)).toEqual(body);
       expect(body).toEqual({
-        data: [row],
+        data: [{ ...row, version_no: 2, section_count: 2, question_count: 7 }],
         meta: {
           page: 2,
           limit: 10,

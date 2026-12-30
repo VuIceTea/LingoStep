@@ -1,0 +1,35 @@
+#dialog #exam47 {
+  width: 100%;
+  font: inherit;
+  background: #f3f7f5;
+  color: #103f35;
+  border: 0;
+  padding: 14px;
+  border-radius: 13px;
+}
+#admin14 #directory14.types46[data-tests] {
+  .status.off {background:#fff2db;color:#935200;}
+  .filters142,
+  .filterLeft {
+    flex-wrap: wrap;
+  }
+  .menu14 .pop {
+    max-height: 260px;
+    overflow: auto;
+  }
+  .person div {
+    overflow-wrap: anywhere;
+  }
+  .ops button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  @media (max-width: 760px) {
+    .directory tr td:nth-child(2):after {
+      content: 'phần';
+    }
+    .directory tr td:nth-child(3):after {
+      content: 'câu hỏi';
+    }
+  }
+}
