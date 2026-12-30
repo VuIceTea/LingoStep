@@ -160,6 +160,16 @@ describe('AdminMedia (e2e)', () => {
   async function upload() {
     return { req: post().auth(await loginAs(Role.ADMIN), { type: 'bearer' }) };
   }
+  it('restricts course cover uploads to admins and stores a WebP', async () => {
+    const uploadCover = () => request(app.getHttpServer()).post('/api/v1/admin/media/course-covers');
+    await uploadCover().auth(await loginAs(Role.STUDENT), {type:'bearer'}).expect(403);
+    const res = await uploadCover().auth(await loginAs(Role.ADMIN), {type:'bearer'})
+      .attach('file', png, 'cover.png').expect(201);
+    expect(res.body.cover).toMatch(/^cover-[a-f0-9-]{36}$/);
+    expect(storage.putObject).toHaveBeenCalledWith(
+      'course-covers/' + res.body.cover + '.webp', expect.any(Buffer), 'image/webp'
+    );
+  });
   it('requires login', async () => {
     await post().expect(401);
   });

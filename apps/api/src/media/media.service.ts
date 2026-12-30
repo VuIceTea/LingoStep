@@ -44,6 +44,16 @@ export class MediaService {
     private readonly prisma: PrismaService,
     private readonly storage: MediaStorageService,
   ) {}
+  async uploadCover(file?: MediaFile) {
+    if (!file?.buffer?.length) throw new BadRequestException('Thiếu ảnh bìa.');
+    if (file.buffer.length > maxImageBytes) throw new PayloadTooLargeException();
+    const { body } = await normalizeImage(file);
+    const image = await sharp(body).resize({width:1600,height:1000,fit:'inside',withoutEnlargement:true}).webp({quality:86}).toBuffer();
+    const cover = 'cover-' + randomUUID();
+    await this.storage.putObject('course-covers/' + cover + '.webp', image, 'image/webp');
+    return { cover };
+  }
+
   async uploadImage(uploaderId: string, file?: MediaFile) {
     if (!file?.buffer?.length) throw new BadRequestException('Thiếu file ảnh.');
     if (file.buffer.length > maxImageBytes)

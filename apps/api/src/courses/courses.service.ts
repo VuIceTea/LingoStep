@@ -156,6 +156,8 @@ export class CoursesService {
                     title: true,
                     slug: true,
                     description: true,
+                    cover: true, level: true, price: true,
+                    _count: { select: { lessions: true, enrollments: true } },
                     status: true,
                     created_at: true,
                     updated_at: true,

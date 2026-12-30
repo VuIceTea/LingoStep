@@ -9,7 +9,7 @@ export const createCourseSchema = z.strictObject({
     price: z.number().int().min(0).max(2147483647).nullable().optional(),
     level: z.number().int().min(1).max(3).nullable().optional(),
     skills: z.array(z.enum(['listening','reading','writing','speaking','vocabulary','grammar'])).max(6).optional(),
-    cover: z.enum(['office','listening','foundation','essay','writing','campus','flashcard','login']).nullable().optional(),
+    cover: z.enum(['office','listening','foundation','essay','writing','campus','flashcard','login']).or(z.templateLiteral(['cover-', z.uuid()])).nullable().optional(),
     description: z.string().trim().min(10).max(5000),
 }).meta({
     example: {

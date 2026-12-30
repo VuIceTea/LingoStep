@@ -1,3 +1,4 @@
+import { CourseCoverController } from './course-cover.controller.js';
 import { MediaLibraryController } from './media-library.controller.js';
 import { MediaLibraryService } from './media-library.service.js';
 import { Module } from '@nestjs/common';
@@ -7,7 +8,7 @@ import { MediaService } from './media.service.js';
 import { MediaStorageService } from './media-storage.service.js';
 @Module({
   imports: [PrismaModule],
-  controllers: [AdminMediaController, MediaLibraryController],
+  controllers: [CourseCoverController, AdminMediaController, MediaLibraryController],
   providers: [MediaStorageService, MediaService, MediaLibraryService],
   exports: [MediaStorageService],
 })
