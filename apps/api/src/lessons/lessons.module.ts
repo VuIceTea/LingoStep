@@ -1,3 +1,4 @@
+import {LessonContentController} from './lesson-content.controller.js'
 import {ChatSafetyService} from './chat-safety.service.js'
 import {ChatSafetyController,ChatReportsController} from './chat-safety.controller.js'
 import {NotificationsModule} from '../notifications/notifications.module.js';
@@ -26,7 +27,7 @@ import { LessonsService } from './lessons.service.js';
 
 @Module({
   imports: [NotificationsModule, PrismaModule, EnrollmentsModule, MediaModule],
-  controllers: [
+  controllers: [LessonContentController,
     ChatSafetyController,ChatReportsController,
     MessageFilesController,
     MessagesController,

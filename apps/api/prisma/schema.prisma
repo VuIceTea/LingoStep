@@ -305,7 +305,20 @@ model Course {
   @@map("courses")
 }
 
+model LessonDocument {
+  id String @id @default(uuid()) @db.Uuid
+  lesson_id String @db.Uuid
+  lesson Lesson @relation(fields:[lesson_id], references:[id], onDelete:Cascade)
+  name String
+  object_key String @unique
+  size Int
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  @@index([lesson_id])
+  @@map("lesson_documents")
+}
+
 model Lesson {
+  documents LessonDocument[]
   sharedMessages DirectMessage[]
   announcement_pending Boolean @default(false)
   id               String           @id @default(uuid()) @db.Uuid
