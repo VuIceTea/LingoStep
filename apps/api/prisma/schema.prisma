@@ -1240,3 +1240,24 @@ model OrderTransaction {
  @@index([created_at])
  @@map("order_transactions")
 }
+
+model AdminAudit {
+ id String @id @default(uuid()) @db.Uuid
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ actorId String @db.Uuid
+ actor String
+ email String
+ role String
+ area String
+ action String
+ target String
+ resource String
+ success Boolean
+ status Int
+ changes Json
+ ip String
+ agent String
+ @@index([createdAt])
+ @@index([actorId,createdAt])
+ @@map("admin_audit")
+}

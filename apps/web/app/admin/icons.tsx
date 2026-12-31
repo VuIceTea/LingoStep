@@ -1,6 +1,7 @@
 'use client';
 import {SiteLogo} from '../site';
 const icons = {
+ history30:'M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v6l4 2',
  flash28:'M14 2 4 14h7l-1 8 10-13h-7z',
 promo:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM9 15l6-6M9 9h.2M15 15h.2',
 receipt24:'M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2zM9 9h6m-6 5h4',clock24:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',return24:'M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-3',
