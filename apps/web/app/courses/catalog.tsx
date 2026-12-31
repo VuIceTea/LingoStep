@@ -8,6 +8,7 @@ import { StudentDialog } from '../student/dialog';
 import type { Account } from '../student/client';
 import '../student/student.css';
 import './courses.css';
+import {DiscountBadge,useOffers,SalePrice} from './offers';
 
 export type Card = {
   id: string;
@@ -97,12 +98,12 @@ function Price({ value }: { value: number | null }) {
   );
 }
 export function Tile({
-  card: c,
+  card: c, offer,
   show,
   children,
   badge,
 }: {
-  card: Pick<
+  offer?:React.ReactNode;card: Pick<
     Card,
     'title' | 'cover' | 'exam_type' | 'level' | '_count' | 'price'
   >;
@@ -129,7 +130,7 @@ export function Tile({
               ][t]
             }
           />
-          {c.exam_type.name}
+          <span title={c.exam_type.name}>{c.exam_type.name}</span>
         </b>
         {badge}
       </div>
@@ -140,9 +141,10 @@ export function Tile({
           {c._count.lessions} bài học
         </div>
         <h3>{c.title}</h3>
+        {offer}
         {show ? (
           <div className="price6">
-            <Price value={c.price} />
+            {!offer&&<Price value={c.price} />}
             <button onClick={show} aria-label={'Xem chi tiết ' + c.title}>
               Xem chi tiết →
             </button>
@@ -154,6 +156,27 @@ export function Tile({
     </div>
   );
 }
+function TuitionField({value,min,max,upper,update}:{value:number;min:number;max:number;upper:boolean;update:(price:number)=>void}) {
+  const [draft,setDraft]=useState<string|null>(null);
+  return <span>
+    <input type="text" inputMode="numeric" autoComplete="off"
+      aria-label={upper?'Học phí tối đa':'Học phí tối thiểu'}
+      value={draft??value.toLocaleString('vi-VN')}
+      onFocus={e=>e.currentTarget.select()}
+      onChange={e=>{
+        const raw=e.target.value.replace(/[^0-9]/g,'').slice(0,10);
+        setDraft(raw);
+        if(raw && +raw>=min && +raw<=max) update(+raw);
+      }}
+      onBlur={()=>{
+        if(draft!==null) update(draft===''?(upper?max:min):Math.min(max,Math.max(min,+draft)));
+        setDraft(null);
+      }}
+      onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}}}
+    />₫
+  </span>
+}
+
 export default function Catalog({ cards }: { cards: Card[] | null }) {
   const [user, setUser] = useState<Account | null>(null),
     [panel, setPanel] = useState(''),
@@ -196,7 +219,8 @@ export default function Catalog({ cards }: { cards: Card[] | null }) {
   const types = [
     ...new Map(cards?.map((c) => [c.exam_type.code, c.exam_type.name])),
   ];
-  const filtered = (cards || []).filter((c) => {
+  const offers=useOffers();
+  const filtered = (cards || []).map(c=>({...c,price:offers.get(c.id)?.amount??c.price})).filter((c) => {
     if (type && type !== c.exam_type.code) return false;
     if (!c.title.toLowerCase().includes(search.trim().toLowerCase()))
       return false;
@@ -338,9 +362,11 @@ export default function Catalog({ cards }: { cards: Card[] | null }) {
                 </summary>
                 {g === 1 && (
                   <>
-                    <output>
-                      <span>{money(lo)}</span> – <span>{money(hi)}</span>
-                    </output>
+                    <div className="tuition6">
+                      <TuitionField value={lo} min={0} max={hi} upper={false} update={v=>{low(v);go(1)}}/>
+                      –
+                      <TuitionField value={hi} min={lo} max={max} upper update={v=>{high(v);go(1)}}/>
+                    </div>
                     <div
                       className="track6"
                       style={
@@ -356,7 +382,7 @@ export default function Catalog({ cards }: { cards: Card[] | null }) {
                           type="range"
                           min={0}
                           max={max}
-                          step={1000}
+                          step={1}
                           value={v}
                           aria-label={i ? 'Giá cao nhất' : 'Giá thấp nhất'}
                           aria-valuetext={money(v)}
@@ -414,6 +440,8 @@ export default function Catalog({ cards }: { cards: Card[] | null }) {
                 <Tile
                   key={c.id}
                   card={c}
+                  badge={<DiscountBadge offer={offers.get(c.id)} />}
+                  offer={offers.has(c.id) ? <SalePrice compact offer={offers.get(c.id)!} /> : null}
                   show={() =>
                     location.assign('/courses/' + encodeURIComponent(c.slug))
                   }

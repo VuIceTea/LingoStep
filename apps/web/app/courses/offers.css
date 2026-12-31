@@ -1,0 +1,161 @@
+.shelf29 {
+  margin: 32px auto;
+  container-type: inline-size;
+}
+.shelf29 .head29,
+.sale29 > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.shelf29 .head29 {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.shelf29 .head29 a {
+  color: #007a60;
+  font-weight: 600;
+}
+.shelf29 .grid29 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+}
+.shelf29 .grid29 > a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  background: linear-gradient(115deg, #fff, #fff7ed);
+  color: #103e36;
+  box-shadow: 0 6px 26px #103e360d;
+  border-radius: 22px;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+.shelf29 .grid29 > a:hover {
+  transform: translateY(-3px);
+}
+.shelf29 .grid29 img {
+  width: 30%;
+  max-width: 200px;
+  height: 138px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.shelf29 .grid29 h3 {
+  font-size: 17px;
+  line-height: 1.35;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.sale29 {
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: #103e36;
+  font-weight: 600;
+  text-align: left;
+}
+.sale29 .badge29 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffead6;
+  color: #a43c05;
+  font-size: 12px;
+  font-weight: 750;
+  padding: 5px 10px;
+  border-radius: 40px;
+}
+.sale29 time {
+  font-variant-numeric: tabular-nums;
+  color: #9f380d;
+  font-size: 15px;
+  font-weight: 750;
+}
+.sale29 > div + div {
+  margin: 7px 0 2px;
+}
+.sale29 > div > b {
+  color: #c52340;
+  font-size: 21px;
+  font-weight: 800;
+}
+.sale29 del {
+  color: #677973;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sale29 .left29 {
+  color: #007258;
+  font-size: 13px;
+}
+.tile6 .sale29 {
+  margin-top: auto;
+}
+.tile6 .sale29 + .price6 {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+.price7 .sale29 {
+  background: #fff7ec;
+  border-radius: 16px;
+  padding: 16px;
+}
+.price7 .sale29 > div > b {
+  font-size: 26px;
+}
+@container (max-width:360px) {
+  .shelf29 .grid29 img {
+    display: none;
+  }
+}
+
+#catalog .photo6:has(.discount29) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px;
+  gap: 6px;
+}
+#catalog .photo6:has(.discount29) > b {
+  position: static;
+  min-width: 0;
+  gap: 4px;
+  padding: 4px 8px 4px 4px;
+  line-height: 1.25;
+}
+#catalog .photo6 > b svg {
+  flex: none;
+}
+#catalog .discount29 {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: linear-gradient(115deg, #e63340, #c51136);
+  color: white;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 30px;
+  box-shadow: 0 3px 12px #60102130;
+}
+#catalog .sale29 .stock29 {
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 9px;
+}
+#catalog .stock29 time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  padding: 5px 9px;
+  border-radius: 24px;
+  background: #fff0df;
+  white-space: nowrap;
+}

@@ -11,6 +11,7 @@ import type { Card } from '../catalog';
 import { icon as i } from './detail-icons';
 import '../../student/student.css';
 import './detail.css';
+import {SalePrice,useOffers} from '../offers';
 
 type Course = Omit<Card, '_count'> & {
   lessions: { id: string; title: string; position: number }[];
@@ -46,6 +47,7 @@ function outline(c: Course) {
   return sections;
 }
 export default function Detail({ course: c }: { course: Course }) {
+  const offer=useOffers().get(c.id);
   const [user, setUser] = useState<Account | null>(null),
     [access, allow] = useState(false),
     [loading, load] = useState(true),
@@ -362,7 +364,7 @@ await request('enrollments', 'POST', { courseId: c.id });
             )}
             <div className="pay7">
               <div className={'price7 ' + (!c.price ? 'free' : '')}>
-                {price}
+                {offer&&!access?<SalePrice offer={offer}/>:price}
               </div>
               <button
                 className="cta7"

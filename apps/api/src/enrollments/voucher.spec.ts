@@ -129,3 +129,35 @@ it('accepts Vietnamese promotion names and rejects unknown kinds', () => {
     false,
   );
 });
+
+it('shows the best automatic price and falls back when the last flash seat is held', async () => {
+  const base = { ...input, id: 'sale', kind: 'sale', end: new Date(input.end) };
+  let reserved = 0;
+  const db = {
+    voucher: {
+      findMany: async () => [
+        base,
+        { ...base, id: 'flash', kind: 'flash', value: 30, quota: 2 },
+      ],
+    },
+    courseOrder: {
+      groupBy: async () => [{ voucherId: 'flash', _count: reserved }],
+    },
+    course: {
+      findMany: async () => [
+        { id: courseId, price: 150000 },
+        { id: 'unrelated', price: 150000 },
+      ],
+    },
+    enrollment: { findMany: async () => [{ course_id: courseId }] },
+  };
+  const service = new VnpayService(db as never);
+  expect((await service.offers()).items).toMatchObject([
+    { kind: 'flash', remaining: 2, amount: 105000 },
+  ]);
+  reserved = 2;
+  expect((await service.offers()).items).toMatchObject([
+    { kind: 'sale', remaining: 10, amount: 120000 },
+  ]);
+  expect((await service.offers('enrolled')).items).toEqual([]);
+});

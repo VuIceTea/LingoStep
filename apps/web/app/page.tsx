@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { SaleShelf } from './courses/offers';
 import { Dashboard } from './student/dashboard';
 import type { Account } from './student/client';
 import { Header } from './home/header';
@@ -76,6 +77,7 @@ export default function Home() {
             </button>
           </div>
         </section>
+        <div className="wrap"><SaleShelf/></div>
         <section className="wrap section" id="courses">
           <div className="line">
             <h2>Khám phá khóa học</h2>

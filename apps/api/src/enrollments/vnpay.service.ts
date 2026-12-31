@@ -116,41 +116,80 @@ export class VnpayService {
       );
     const all = await counts(false),
       mine = await counts(true);
-    let valid = !code;
-    let best: {
-      amount: number;
-      discount: number;
-      voucherId?: string;
-      voucherCode?: string;
-    } = { amount: price, discount: 0 };
-    for (const r of candidates) {
-      if (
-        +r.end <= Date.now() ||
-        (all.get(r.id) ?? 0) >= r.quota ||
-        (mine.get(r.id) ?? 0) >= r.perUser
-      )
-        continue;
-      const discount = r.percent
-        ? Math.min(r.cap, Math.floor((price * r.value) / 100))
-        : r.value;
-      if (!discount || price - discount < 5000) continue;
-      if (r.kind === 'voucher') valid = true;
-      if (
-        discount > best.discount ||
-        (discount === best.discount && r.kind !== 'voucher')
-      )
-        best = {
-          amount: price - discount,
-          discount,
-          voucherId: r.id,
-          voucherCode: r.code,
-        };
-    }
-    if (!valid)
-      return {
-        error: 'Mã không hợp lệ, hết lượt hoặc không đủ điều kiện.',
-      } as const;
-    return best;
+    return selectOffer(candidates, price, all, mine, code);
+  }
+  async offers(user_id?: string) {
+    const now = new Date();
+    const deals = await this.db.voucher.findMany({
+      where: {
+        kind: { in: ['sale', 'flash'] },
+        paused: false,
+        start: { lte: now },
+        end: { gt: now },
+      },
+      orderBy: { id: 'asc' },
+    });
+    if (!deals.length) return { now, items: [] };
+    const counts = async (user?: string) =>
+      new Map(
+        (
+          await this.db.courseOrder.groupBy({
+            by: ['voucherId'],
+            where: {
+              voucherId: { in: deals.map((d) => d.id) },
+              ...occupied(),
+              ...(user ? { user_id: user } : {}),
+            },
+            _count: true,
+          })
+        ).map((g) => [g.voucherId, g._count]),
+      );
+    const [all, mine, courses, excluded] = await Promise.all([
+      counts(),
+      user_id ? counts(user_id) : new Map<string, number>(),
+      this.db.course.findMany({
+        where: {
+          status: 'published',
+          exam_type: { status: 'active' },
+          price: { gt: 0 },
+          ...(deals.some((r) => !r.courseId)
+            ? {}
+            : { id: { in: deals.map((r) => r.courseId!) } }),
+        },
+        select: { id: true, title: true, slug: true, price: true, cover: true },
+      }),
+      user_id
+        ? this.db.enrollment.findMany({
+            where: { user_id, status: { in: ['active', 'completed'] } },
+            select: { course_id: true },
+          })
+        : [],
+    ]);
+    const skip = new Set(excluded.map((e) => e.course_id));
+    const items = courses.flatMap((c) => {
+      if (skip.has(c.id) || !c.price) return [];
+      const result = selectOffer(
+        deals.filter(
+          (r) => (!r.courseId || r.courseId === c.id) && r.minimum <= c.price!,
+        ),
+        c.price,
+        all,
+        mine,
+      );
+      if ('error' in result || !result.voucherId) return [];
+      const deal = deals.find((d) => d.id === result.voucherId)!;
+      return [
+        {
+          ...c,
+          kind: deal.kind,
+          name: deal.code,
+          end: deal.end,
+          amount: result.amount,
+          remaining: deal.quota - (all.get(deal.id) ?? 0),
+        },
+      ];
+    });
+    return { now: new Date(), items };
   }
   quote(user_id: string, d: Checkout) {
     return this.db.$transaction(async (tx) => {
@@ -410,4 +449,48 @@ export class VnpayService {
       return reply('99', 'Retry later');
     }
   }
+}
+
+function selectOffer(
+  candidates: import('../generated/prisma/client.js').Voucher[],
+  price: number,
+  all: ReadonlyMap<string | null, number>,
+  mine: ReadonlyMap<string | null, number>,
+  code?: string,
+) {
+  let valid = !code;
+  let best: {
+    amount: number;
+    discount: number;
+    voucherId?: string;
+    voucherCode?: string;
+  } = { amount: price, discount: 0 };
+  for (const r of candidates) {
+    if (
+      +r.end <= Date.now() ||
+      (all.get(r.id) ?? 0) >= r.quota ||
+      (mine.get(r.id) ?? 0) >= r.perUser
+    )
+      continue;
+    const discount = r.percent
+      ? Math.min(r.cap, Math.floor((price * r.value) / 100))
+      : r.value;
+    if (!discount || price - discount < 5000) continue;
+    if (r.kind === 'voucher') valid = true;
+    if (
+      discount > best.discount ||
+      (discount === best.discount && r.kind !== 'voucher')
+    )
+      best = {
+        amount: price - discount,
+        discount,
+        voucherId: r.id,
+        voucherCode: r.code,
+      };
+  }
+  if (!valid)
+    return {
+      error: 'Mã không hợp lệ, hết lượt hoặc không đủ điều kiện.',
+    } as const;
+  return best;
 }
