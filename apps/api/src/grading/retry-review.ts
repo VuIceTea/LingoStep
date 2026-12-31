@@ -20,7 +20,7 @@ export async function reviewRetryAnswer(
   const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM retry_sessions WHERE id = ${retryId}::uuid FOR UPDATE`;
   if (!locked.length) throw new NotFoundException('Không tìm thấy lượt ôn.');
   const session = await tx.retrySession.findFirst({
-    where: { id: retryId, ...(!admin && { sourceAttempt: { testVersion: { test: { owner_id: reviewerId } } } }) },
+    where: { id: retryId, ...(!admin && { sourceAttempt: { enrollment: { course: { assignments: { some: { teacher_id: reviewerId,rights:{hasEvery:['course.read','grade']} } } } } } }) },
     select: { status: true, result: true },
   });
   if (!session) throw new NotFoundException('Không tìm thấy lượt ôn.');

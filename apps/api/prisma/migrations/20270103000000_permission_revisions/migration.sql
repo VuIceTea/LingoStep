@@ -1,0 +1,1 @@
+CREATE TABLE permission_revisions(id serial PRIMARY KEY,actor uuid NOT NULL,name text NOT NULL, grants jsonb NOT NULL, changes jsonb NOT NULL,created_at timestamptz(3) NOT NULL DEFAULT now());

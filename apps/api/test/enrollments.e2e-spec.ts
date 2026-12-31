@@ -65,7 +65,7 @@ describe('Enrollments (e2e)', () => {
     );
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue(prisma)
+      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');

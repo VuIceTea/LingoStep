@@ -35,6 +35,7 @@ describe('Course management (e2e)', () => {
 
   const course = { findUnique: vi.fn(), update: vi.fn(), create: vi.fn() };
   const prisma = {
+    courseAssignment:{findUnique:async()=>null,findFirst:async()=>null},
     course,
     examType: { findUnique: vi.fn() },
     user: {
@@ -54,7 +55,7 @@ describe('Course management (e2e)', () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue(prisma)
+      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');

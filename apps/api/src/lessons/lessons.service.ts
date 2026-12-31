@@ -1,3 +1,5 @@
+import {grants} from '../admin-dashboard/dto/permissions.dto.js';
+import {ForbiddenException as ScopeDenied} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import {
@@ -340,6 +342,7 @@ export class LessonsService {
     dto: ContentInput,
     files: DocumentUpload[],
     uploaderId: string,
+    scoped=false,
   ) {
     const added: { name: string; size: number; object_key: string }[] = [];
 
@@ -355,10 +358,18 @@ export class LessonsService {
         const rows = await tx.lesson.findMany({
           where: { course_id },
           orderBy: { position: 'asc' },
-          select: { id: true, position: true, updated_at: true },
+          select: { id: true, position: true, updated_at: true,media_id:true },
         });
         const old = rows.find((r) => r.id === dto.id);
-        if (dto.id && !old) throw new NotFoundException();
+        if(scoped){
+const assignment=await tx.courseAssignment.findUnique({where:{course_id_teacher_id:{course_id,teacher_id:uploaderId}}})
+const policy=grants((await tx.permissionRevision.findFirst({orderBy:{id:'desc'}}))?.grants).teacher
+const needed=['course.read','course.edit']
+if(files.length||dto.remove.length||(dto.mediaId!==undefined&&dto.mediaId!==(old?.media_id??null)))needed.push('media.upload')
+if(!needed.every(k=>assignment?.rights.includes(k)&&policy.includes(k)))throw new ScopeDenied()
+if(dto.mediaId&&dto.mediaId!==old?.media_id&&!await tx.mediaAsset.findFirst({where:{id:dto.mediaId,uploader_id:uploaderId,kind:'video'}}))throw new ScopeDenied()
+}
+if (dto.id && !old) throw new NotFoundException();
         if (old && old.updated_at.toISOString() !== dto.updatedAt)
           throw new ConflictException();
         const ids = rows.map((r) => r.id).filter((id) => id !== dto.id);

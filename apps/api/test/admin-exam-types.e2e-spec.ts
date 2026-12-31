@@ -54,7 +54,7 @@ describe('AdminExamTypes (e2e)', () => {
       imports: [AppModule],
     })
       .overrideProvider(PrismaService)
-      .useValue(mockPrisma)
+      .useValue(Object.assign(mockPrisma, { permissionRevision: { findFirst: async () => null } }))
       .compile();
 
     app = moduleFixture.createNestApplication();

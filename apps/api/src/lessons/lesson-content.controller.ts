@@ -64,7 +64,7 @@ export class LessonContentController {
     @UploadedFiles() files: ChatUpload[],
     @CurrentUser() user: CurrentAccount,
   ) {
-    return this.lessons.saveContent(course, input, files || [], user.id);
+    return this.lessons.saveContent(course, input, files || [], user.id,!user.roles.includes(Role.ADMIN));
   }
   @Roles(Role.ADMIN)
   @Delete(':id')
@@ -94,7 +94,7 @@ export class LessonContentController {
       course,
       id,
       doc,
-      user.roles.includes(Role.ADMIN) ? undefined : user.id,
+      user.roles.includes(Role.ADMIN)||user.assignedDocument ? undefined : user.id,
     );
     return new StreamableFile(file.stream, {
       type: 'application/octet-stream',

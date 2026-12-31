@@ -4,6 +4,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { z } from 'zod';
 
 export type CurrentAccount = {
+    assignedDocument?:boolean;
     id: string,
     email: string,
     displayName: string,

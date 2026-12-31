@@ -1,0 +1,306 @@
+#admin14 #roles20.assign21 .grid20 {
+  grid-template-columns: minmax(290px, 30%) minmax(0, 1fr);
+}
+#admin14 #roles20.assign21 .rolecard {
+  cursor: default;
+}
+#admin14 #roles20.assign21 .rolecard:hover {
+  transform: none;
+}
+#admin14 #roles20.assign21 .rolecard b {
+  font-size: 26px;
+}
+#admin14 #roles20.assign21 .rolecard small {
+  margin: 0 0 4px;
+}
+#admin14 #roles20.assign21 .side20 .search {
+  width: 100%;
+  margin: 0 0 14px;
+}
+#admin14 #roles20.assign21 .cat20 {
+  transition: none;
+  padding: 14px 11px;
+  align-items: center;
+  gap: 10px;
+}
+#admin14 #roles20.assign21 .cat20 b {
+  line-height: 1.45;
+}
+#admin14 #roles20.assign21 .cat20.active small {
+  color: #dcfff5;
+}
+#admin14 #roles20.assign21 .cat20 span {
+  margin: 0 0 0 auto;
+}
+#admin14 #roles20.assign21 .cat20 .book21 {
+  margin: 0;
+  background: #e6f6f0;
+  color: #00775d;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 42px;
+  flex: none;
+  border-radius: 10px;
+}
+#admin14 #roles20.assign21 .cat20.active .book21 {
+  background: #ffffff25;
+  color: white;
+}
+#admin14 #roles20.assign21 .row21 {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 0;
+  box-shadow: 0 1px #edf3f0;
+  flex-wrap: wrap;
+}
+.avatar21 {
+  font-size: 15px;
+  background: #ede8ff;
+  color: #6a47bf;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  flex: none;
+}
+.row21 .name21 {
+  flex: 1;
+  min-width: 155px;
+}
+#admin14 #roles20.assign21 .row21 .name21 button {
+  padding: 0;
+  background: none;
+  color: #123f37;
+  font-size: 16px;
+  font-weight: 700;
+}
+#admin14 #roles20.assign21 .row21 .name21 button:hover {
+  color: #008469;
+}
+#admin14 #roles20.assign21 .row21 .round:hover {
+  background: #dff4eb;
+  color: #00664c;
+}
+.pills21 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+.pills21 span {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+  background: #edf4ff;
+  color: #315ca3;
+}
+#admin14 #roles20.assign21 .group20 {
+  margin-top: 22px;
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.note21 {
+  padding: 16px;
+  background: #e6f7f0;
+  color: #16604f;
+  font-size: 13px;
+  line-height: 1.65;
+  border-radius: 16px;
+  margin-top: 22px;
+}
+#admin14 #review21 {
+  width: min(620px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+}
+#admin14 #review21 label {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  margin: 14px 0 7px;
+}
+#admin14 #review21 .menu,
+#admin14 #review21 .menu > .btn {
+  width: 100%;
+}
+#admin14 #review21 .menu > .btn {
+  justify-content: space-between;
+  background: #f1f6f4;
+  color: #164539;
+}
+#admin14 #review21 .pop {
+  max-height: 180px;
+  overflow: auto;
+  left: 0;
+  right: auto;
+  width: 100%;
+  z-index: 12;
+}
+#admin14 #review21 .opt21 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #f3f7f5;
+  border-radius: 14px;
+  margin: 7px 0;
+  cursor: pointer;
+}
+#admin14 #review21 .opt21:has(:checked) {
+  background: #e4f7ef;
+  color: #006b50;
+}
+#admin14 #review21 .opt21 input {
+  width: 18px;
+  height: 18px;
+  accent-color: #00856d;
+  flex: none;
+}
+#admin14 #review21 .opt21:has(:disabled) {
+  opacity: 0.68;
+  cursor: default;
+}
+#admin14 #review21 .opt21 small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 400;
+}
+#admin14 #review21 .foot16 {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: end;
+  margin-top: 18px;
+}
+#admin14 #review21 .danger21 {
+  background: #b52e32;
+  color: white;
+}
+#admin14 #review21 .change21 {
+  line-height: 1.6;
+}
+#msg21 {
+  color: #00755d;
+  font-size: 14px;
+}
+@media (max-width: 1100px) {
+  #admin14 #roles20.assign21 .grid20 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #admin14 #roles20.assign21 .side20 h2 {
+    display: block;
+  }
+  #admin14 #roles20.assign21 .cat20 {
+    max-width: 80vw;
+    white-space: normal;
+  }
+}
+@media (max-width: 700px) {
+  #admin14 #roles20.assign21 .rolecard b {
+    font-size: 20px;
+  }
+  #admin14 #roles20.assign21 .row21 {
+    gap: 9px;
+  }
+  .row21 .name21 {
+    min-width: 145px;
+  }
+  #admin14 #roles20.assign21 .row21 .actions21 {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  #admin14 #roles20.assign21 .title h1 {
+    font-size: 24px;
+  }
+}
+
+#admin14 #roles20.assign21 .cat20 {
+  white-space: normal;
+}
+#admin14 #roles20.assign21 .cat20 div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#admin14 #roles20.assign21 .rolecard {
+  background: white;
+  box-shadow: 0 6px 24px #103e3609;
+}
+#admin14 #roles20.assign21 .row21 .actions21 {
+  display: flex;
+}
+#admin14 #review21 .drop51 {
+  width: 100%;
+  position: relative;
+}
+#admin14 #review21 .trigger51 {
+  width: 100%;
+  color: #123f37;
+  background: #f1f6f4;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 14px;
+  text-align: left;
+}
+#admin14 #review21 [role='listbox'] {
+  background: white;
+  box-shadow: 0 8px 28px #123f3730;
+  padding: 8px;
+  position: absolute;
+  width: 100%;
+  border-radius: 14px;
+  z-index: 30;
+  max-height: 200px;
+  overflow: auto;
+}
+#admin14 #review21 [role='option'] {
+  display: flex;
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: left;
+}
+#admin14 #review21 [role='option']:hover {
+  background: #e0f8ee;
+  color: #00665a;
+}
+#admin14 #review21 .opt21 input {
+  appearance: auto;
+  display: block;
+}
+#admin14 #review21 .change21 {
+  background: #f5f8f6;
+  padding: 15px;
+  margin-top: 10px;
+  border-radius: 14px;
+}
+#admin14 #review21 .change21 small {
+  display: block;
+  margin-top: 7px;
+}
+#admin14 #review21 .foot16 {
+  justify-content: flex-end;
+}
+#admin14 #roles20.assign21 [role='alert'] {
+  color: #a62d26;
+}
+#admin14 #roles20.assign21 .grid20 > .side20 {
+  min-width: 0;
+}
+#admin14 #roles20.assign21 .rolegrid .rolecard {
+  display: flex;
+}
+@media (max-width: 1100px) {
+  #admin14 #roles20.assign21 .cat20 {
+    width: 240px;
+  }
+}
+
+#admin14 .assign21 .round::after {
+  display: none;
+}

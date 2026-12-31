@@ -48,7 +48,7 @@ describe('Course lists (e2e)', () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue(prisma)
+      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');

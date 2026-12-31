@@ -24,7 +24,7 @@ describe('retry review', () => {
     const { tx, db } = setup(); tx.retrySession.findFirst.mockResolvedValueOnce(null);
     await expect(reviewRetryAnswer(db, 'teacher', 'r', 'a', { awardedPoints: 5, feedback: 'Good' }, false)).rejects.toThrow(NotFoundException);
     expect(tx.retrySession.findFirst).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: 'r', sourceAttempt: { testVersion: { test: { owner_id: 'teacher' } } } },
+      where: { id: 'r', sourceAttempt: { enrollment: { course: { assignments: { some: { teacher_id: 'teacher',rights:{hasEvery:['course.read','grade']} } } } } } },
     }));
     expect(tx.retryReview.create).not.toHaveBeenCalled();
   });

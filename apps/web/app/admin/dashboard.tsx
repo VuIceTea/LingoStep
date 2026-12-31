@@ -13,6 +13,8 @@ type Course = {
   lessons: number;
 };
 type Overview = {
+  sections?: number[];
+  assigned?: { id: string; title: string; count: number; rights: string[] }[];
   name: string;
   students: number;
   courses: number;
@@ -39,6 +41,8 @@ const navs = [
   'Báo cáo vi phạm',
   'Cài đặt',
   'Lượt thi',
+  'Vai trò & phân quyền',
+  'Phân công giáo viên',
 ];
 const symbols: SymbolName[] = [
   'home',
@@ -54,6 +58,8 @@ const symbols: SymbolName[] = [
   'flag',
   'settings',
   'chart',
+  'shield',
+  'users',
 ];
 const ranges = [7, 30, 90],
   metrics = [
@@ -216,6 +222,34 @@ export default function Dashboard({
     .map((v) => v[0])
     .join('')
     .toUpperCase();
+  async function progress(id: string, title: string, count: number) {
+    try {
+      const r = await fetch('/api/auth/teacher-progress?course=' + id, {
+        cache: 'no-store',
+      });
+      if (!r.ok) throw Error();
+      const rows: {
+        id: string;
+        user: { display_name: string };
+        _count: { lessonProgresses: number };
+      }[] = await r.json();
+      panel(
+        title,
+        rows.length ? (
+          rows.map((x) => (
+            <div className="event" key={x.id}>
+              {x.user.display_name} · {x._count.lessonProgresses}/{count} bài
+              học
+            </div>
+          ))
+        ) : (
+          <p>Chưa có học viên.</p>
+        ),
+      );
+    } catch {
+      panel(title, <p>Không thể truy cập tiến độ.</p>);
+    }
+  }
   function events(limit = 15) {
     const names = [
       'đã ghi danh',
@@ -340,6 +374,8 @@ export default function Dashboard({
     if (i === 4) return location.assign('/admin/tests');
     if (i === 9) return location.assign('/admin/notifications');
     if (i === 10) return location.assign('/admin/reports');
+    if (i === 14) return location.assign('/admin/assignments');
+    if (i === 13) return location.assign('/admin/permissions');
     if (i === 11) return location.assign('/admin/settings');
     panel(navs[i], <p>{fmt(d.pending) + ' báo cáo đang chờ xử lý'}</p>);
   }
@@ -347,7 +383,7 @@ export default function Dashboard({
     panel(
       d.name,
       <>
-        <p>Quản trị viên LingoStep</p>
+        <p>{d.sections ? 'Giáo viên' : 'Quản trị viên'} LingoStep</p>
         <a href="/settings">Cài đặt tài khoản →</a>
         <button
           className="entry"
@@ -392,27 +428,30 @@ export default function Dashboard({
       <aside>
         <Logo />
         <div className="nav14" role="navigation">
-          {[0, 1, 2, 3, 4, 5, 12, 6, 7, 8, 9, 10, 11].map((i) => (
-            <div key={navs[i]}>
-              {[0, 2, 9].includes(i) && (
-                <label>
-                  {i === 0
-                    ? 'Điều hành'
-                    : i === 2
-                      ? 'Quản lý học tập'
-                      : 'Hệ thống'}
-                </label>
-              )}
-              <button
-                className={i === (children ? active : 0) ? 'active' : ''}
-                onClick={() => go(i)}
-              >
-                <Icon n={symbols[i]} />
-                {navs[i]}
-                {i === 10 && d.pending > 0 && <em>{d.pending}</em>}
-              </button>
-            </div>
-          ))}
+          {[0, 1, 2, 14, 3, 4, 5, 12, 6, 7, 8, 9, 10, 13, 11]
+            .filter((i) => !d.sections || d.sections.includes(i))
+            .map((i) => (
+              <div key={navs[i]}>
+                {[0, 2, 9].includes(i) && (
+                  <label>
+                    {i === 0
+                      ? 'Điều hành'
+                      : i === 2
+                        ? 'Quản lý học tập'
+                        : 'Hệ thống'}
+                  </label>
+                )}
+                <button
+                  data-nav={i}
+                  className={i === (children ? active : 0) ? 'active' : ''}
+                  onClick={() => go(i)}
+                >
+                  <Icon n={symbols[i]} />
+                  {navs[i]}
+                  {i === 10 && d.pending > 0 && <em>{d.pending}</em>}
+                </button>
+              </div>
+            ))}
         </div>
         <div className="foot14">
           <button onClick={() => location.assign('/')}>
@@ -470,147 +509,191 @@ export default function Dashboard({
           <span className="avatar">{initials}</span>
           <div>
             {d.name}
-            <small>Quản trị viên</small>
+            <small>{d.sections ? 'Giáo viên' : 'Quản trị viên'}</small>
           </div>
           <Icon n="down" />
         </button>
       </div>
-      {children ?? (
+      {d.assigned && active === 2 && location.pathname === '/admin/courses' ? (
         <main>
-          <div className="title">
-            <div>
-              <h1>Tổng quan</h1>
-              <p>Chào {d.name}, đây là tình hình học tập trên LingoStep.</p>
-            </div>
-            <div className="row14">
-              <Select
-                white
-                items={ranges.map((v) => v + ' ngày qua')}
-                value={range}
-                change={(i) => {
-                  if (i !== range) {
-                    set(undefined);
-                    change(i);
-                  }
-                }}
-              />
-              <button className="btn solid" onClick={() => csv(d)}>
-                <Icon n="download" /> Xuất báo cáo
+          <h1>Khóa học được phân công</h1>
+          {!d.assigned.length && <p>Chưa có khóa học được giao.</p>}
+          {d.assigned.map((x) => (
+            <section
+              key={x.id}
+              className="box"
+              style={{ padding: 20, marginTop: 18 }}
+            >
+              <h2>{x.title}</h2>
+              <button
+                className="btn white"
+                onClick={() =>
+                  location.assign('/admin/courses/' + x.id + '/lessons')
+                }
+              >
+                Nội dung khóa học
               </button>
-            </div>
-          </div>
-          <section className="stats">
-            {metrics.map((title, i) => {
-              const field = fields[i],
-                current = total(d.daily, field),
-                prev = total(d.previous, field),
-                pct = prev
-                  ? Math.round(((current - prev) * 1000) / prev) / 10
-                  : null;
-              return (
+              {x.rights.includes('course.progress') && (
                 <button
-                  key={title}
-                  className="metric box"
-                  title={labels[i] + ' trong kỳ'}
-                  onClick={() => detail(i)}
+                  className="btn solid"
+                  onClick={() => progress(x.id, x.title, x.count)}
                 >
-                  <div className="row14">
-                    <StatIcon index={i} />
-                    {title}
-                  </div>
-                  <b className="value">{fmt(values[i])}</b>
-                  <Spark values={d.daily.map((day) => day[field])} i={i} />
-                  <span
-                    className={
-                      'trend ' +
-                      (i > 1 && pct !== null && pct < 0 ? 'negative' : '')
-                    }
-                  >
-                    {i < 2 || pct === null ? (
-                      '+' + fmt(current)
-                    ) : (
-                      <>
-                        {pct !== 0 && <Icon n="up" />}
-                        {fmt(Math.abs(pct))}%
-                      </>
-                    )}
-                  </span>
-                  <small>
-                    {i < 2 || pct === null ? 'mới trong kỳ' : 'so với kỳ trước'}
-                  </small>
+                  Xem tiến độ
                 </button>
-              );
-            })}
-          </section>
-          <div className="grid">
-            <Chart daily={d.daily} />
-            <Ring items={d.distribution} show={tests} />
-          </div>
-          <div className="grid">
-            <section className="box table">
-              <div className="row14">
-                <h2>Khóa học nổi bật</h2>
-                <button className="link" onClick={() => go(2)}>
-                  Xem tất cả <Icon n="arrow" />
-                </button>
-              </div>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Khóa học</th>
-                    <th>Ghi danh</th>
-                    <th>Hoàn thành</th>
-                    <th>Bài học</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.top.slice(0, 4).map((c) => (
-                    <tr
-                      key={c.slug}
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') course(c);
-                      }}
-                      onClick={() => course(c)}
-                    >
-                      <td>
-                        <div className="course14">
-                          <img alt="" src={cover(c)} />
-                          <div>
-                            {c.title}
-                            <small>{c.exam}</small>
-                          </div>
-                        </div>
-                      </td>
-                      <td>{fmt(c.count)}</td>
-                      <td>
-                        <i className="bar">
-                          <i style={{ width: completion(c) + '%' }} />
-                        </i>
-                        {c.count ? completion(c) + '%' : '—'}
-                      </td>
-                      <td>{c.lessons}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {!d.top.length && <Blank>Chưa có khóa học đang mở.</Blank>}
+              )}
             </section>
-            <section className="box">
-              <div className="row14">
-                <h2>Hoạt động gần đây</h2>
-                <button className="link" onClick={() => go(9)}>
-                  Xem tất cả <Icon n="arrow" />
-                </button>
-              </div>
-              {events(4)}
-            </section>
-          </div>
-          <div className="note">
-            Thống kê theo giờ Việt Nam · {d.daily[0].date} –{' '}
-            {d.daily.at(-1)!.date}
-          </div>
+          ))}
         </main>
+      ) : d.sections && !d.sections.includes(children ? active : 0) ? (
+        <main>
+          <h1>Khu vực giảng dạy</h1>
+          <p>Chọn chức năng được cấp quyền.</p>
+          {d.sections.map((i) => (
+            <button className="btn white" key={i} onClick={() => go(i)}>
+              {navs[i]}
+            </button>
+          ))}
+        </main>
+      ) : (
+        (children ?? (
+          <main>
+            <div className="title">
+              <div>
+                <h1>Tổng quan</h1>
+                <p>Chào {d.name}, đây là tình hình học tập trên LingoStep.</p>
+              </div>
+              <div className="row14">
+                <Select
+                  white
+                  items={ranges.map((v) => v + ' ngày qua')}
+                  value={range}
+                  change={(i) => {
+                    if (i !== range) {
+                      set(undefined);
+                      change(i);
+                    }
+                  }}
+                />
+                <button className="btn solid" onClick={() => csv(d)}>
+                  <Icon n="download" /> Xuất báo cáo
+                </button>
+              </div>
+            </div>
+            <section className="stats">
+              {metrics.map((title, i) => {
+                const field = fields[i],
+                  current = total(d.daily, field),
+                  prev = total(d.previous, field),
+                  pct = prev
+                    ? Math.round(((current - prev) * 1000) / prev) / 10
+                    : null;
+                return (
+                  <button
+                    key={title}
+                    className="metric box"
+                    title={labels[i] + ' trong kỳ'}
+                    onClick={() => detail(i)}
+                  >
+                    <div className="row14">
+                      <StatIcon index={i} />
+                      {title}
+                    </div>
+                    <b className="value">{fmt(values[i])}</b>
+                    <Spark values={d.daily.map((day) => day[field])} i={i} />
+                    <span
+                      className={
+                        'trend ' +
+                        (i > 1 && pct !== null && pct < 0 ? 'negative' : '')
+                      }
+                    >
+                      {i < 2 || pct === null ? (
+                        '+' + fmt(current)
+                      ) : (
+                        <>
+                          {pct !== 0 && <Icon n="up" />}
+                          {fmt(Math.abs(pct))}%
+                        </>
+                      )}
+                    </span>
+                    <small>
+                      {i < 2 || pct === null
+                        ? 'mới trong kỳ'
+                        : 'so với kỳ trước'}
+                    </small>
+                  </button>
+                );
+              })}
+            </section>
+            <div className="grid">
+              <Chart daily={d.daily} />
+              <Ring items={d.distribution} show={tests} />
+            </div>
+            <div className="grid">
+              <section className="box table">
+                <div className="row14">
+                  <h2>Khóa học nổi bật</h2>
+                  <button className="link" onClick={() => go(2)}>
+                    Xem tất cả <Icon n="arrow" />
+                  </button>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Khóa học</th>
+                      <th>Ghi danh</th>
+                      <th>Hoàn thành</th>
+                      <th>Bài học</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.top.slice(0, 4).map((c) => (
+                      <tr
+                        key={c.slug}
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') course(c);
+                        }}
+                        onClick={() => course(c)}
+                      >
+                        <td>
+                          <div className="course14">
+                            <img alt="" src={cover(c)} />
+                            <div>
+                              {c.title}
+                              <small>{c.exam}</small>
+                            </div>
+                          </div>
+                        </td>
+                        <td>{fmt(c.count)}</td>
+                        <td>
+                          <i className="bar">
+                            <i style={{ width: completion(c) + '%' }} />
+                          </i>
+                          {c.count ? completion(c) + '%' : '—'}
+                        </td>
+                        <td>{c.lessons}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {!d.top.length && <Blank>Chưa có khóa học đang mở.</Blank>}
+              </section>
+              <section className="box">
+                <div className="row14">
+                  <h2>Hoạt động gần đây</h2>
+                  <button className="link" onClick={() => go(9)}>
+                    Xem tất cả <Icon n="arrow" />
+                  </button>
+                </div>
+                {events(4)}
+              </section>
+            </div>
+            <div className="note">
+              Thống kê theo giờ Việt Nam · {d.daily[0].date} –{' '}
+              {d.daily.at(-1)!.date}
+            </div>
+          </main>
+        ))
       )}
       <dialog ref={dialog}>
         <div className="row14">

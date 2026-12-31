@@ -1,0 +1,382 @@
+#admin14 #roles20 {
+  max-width: 1800px;
+  --green: #00856c;
+}
+#admin14 #roles20 .flex20,
+.flex20 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.between20 {
+  justify-content: space-between;
+}
+#admin14 #roles20 .rolegrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 24px 0;
+}
+#admin14 #roles20 .rolecard {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 15px;
+  padding: 22px;
+  text-align: left;
+  white-space: normal;
+  background: white;
+  color: #123f37;
+  transition: transform 0.18s;
+}
+#admin14 #roles20 .rolecard:hover {
+  transform: translateY(-3px);
+}
+#admin14 #roles20 .rolecard[aria-pressed='true'] {
+  background: linear-gradient(110deg, #d8f7ec, #effbf6);
+  box-shadow:
+    inset 0 -3px #009875,
+    0 7px 22px #1964490d;
+}
+#admin14 #roles20 .symbol20 {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+}
+.symbol20 svg.i {
+  width: 27px;
+  height: 27px;
+}
+#admin14 #roles20 .rolecard b {
+  font-size: 19px;
+}
+#admin14 #roles20 small {
+  display: block;
+  font-size: 13px;
+  color: #5d7771;
+  font-weight: 500;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+#admin14 #roles20 .rolecard em {
+  margin-left: auto;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 11px;
+}
+#admin14 #roles20 .grid20 {
+  display: grid;
+  grid-template-columns: minmax(245px, 26%) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+#admin14 #roles20 .side20 {
+  padding: 20px 14px;
+}
+#admin14 #roles20 h2 {
+  font-size: 20px;
+}
+#admin14 #roles20 .side20 h2 {
+  padding: 3px 10px 16px;
+}
+#admin14 #roles20 .cat20 {
+  transition: none;
+  width: 100%;
+  justify-content: flex-start;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 15px 12px;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #43625c;
+  background: white;
+  white-space: normal;
+  text-align: left;
+  margin-bottom: 4px;
+}
+#admin14 #roles20 .cat20 span {
+  margin-left: auto;
+  font-size: 12px;
+}
+#admin14 #roles20 .cat20:hover {
+  background: #eff8f4;
+  color: #006953;
+}
+#admin14 #roles20 .cat20.active {
+  background: #00856c;
+  color: white;
+}
+#admin14 #roles20 .body20 {
+  padding: 24px;
+  min-width: 0;
+}
+#admin14 #roles20 .tools20 {
+  margin: 20px 0 12px;
+}
+#admin14 #roles20 .search {
+  background: #f3f7f5;
+  max-width: 100%;
+  width: 305px;
+  padding: 0 15px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  border-radius: 40px;
+  height: 44px;
+}
+#admin14 #roles20 input {
+  background: none;
+  border: none;
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  font-size: 14px;
+}
+#admin14 #roles20 .search:focus-within {
+  box-shadow: 0 0 0 3px #23ad872e;
+}
+#admin14 #roles20 .group20 {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  background: #f1f7f4;
+  border-radius: 14px;
+  color: #46665f;
+  padding: 13px 15px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#admin14 #roles20 .perm20 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 14px;
+  box-shadow: 0 1px #edf3f0;
+  font-size: 15px;
+}
+#admin14 #roles20 .perm20 > div {
+  flex: 1;
+}
+#admin14 #roles20 .sw20 {
+  box-shadow: none;
+  display: flex;
+  justify-content: flex-start;
+  flex: none;
+  width: 45px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 22px;
+  background: #c9d7d3;
+  transition: background 0.2s;
+}
+#admin14 #roles20 .sw20:before {
+  content: '';
+  display: block;
+  background: white;
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 2px 5px #0002;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+#admin14 #roles20 .sw20[aria-checked='true'] {
+  background: #009674;
+}
+#admin14 #roles20 .sw20[aria-checked='true']:before {
+  transform: translateX(19px);
+}
+#admin14 #roles20 .sw20:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+#admin14 #roles20 .seg20 {
+  background: #f1f6f4;
+  display: flex;
+  padding: 4px;
+  border-radius: 25px;
+}
+#admin14 #roles20 .seg20 button {
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 22px;
+  color: #42625b;
+  background: none;
+}
+#admin14 #roles20 .seg20 button:hover,
+#admin14 #roles20 .seg20 button.active {
+  background: white;
+  color: #006a55;
+  box-shadow: 0 3px 10px #17382d12;
+}
+.warn20,
+.good20,
+.red20 {
+  display: inline-block;
+  border-radius: 24px;
+  background: #fff2da;
+  color: #93501a;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.good20 {
+  background: #d9f8ed;
+  color: #006a52;
+}
+.red20 {
+  background: #ffe8e5;
+  color: #a43730;
+}
+#admin14 #roles20 .end20 {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #56746c;
+}
+#admin14 #roles20 .tip20 {
+  margin: 18px 6px;
+  line-height: 1.6;
+  color: #627b74;
+  font-size: 13px;
+}
+#review20 {
+  max-width: min(94vw, 640px);
+}
+.change20 {
+  padding: 14px;
+  background: #f4f8f6;
+  border-radius: 16px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.change20 small {
+  display: block;
+  margin-bottom: 5px;
+}
+@media (max-width: 1100px) {
+  #admin14 #roles20 .rolecard {
+    padding: 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #admin14 #roles20 .rolecard em {
+    margin-left: 0;
+  }
+  #admin14 #roles20 .grid20 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #admin14 #roles20 #categories20 {
+    display: flex;
+    overflow: auto;
+    gap: 6px;
+  }
+  #admin14 #roles20 .cat20 {
+    white-space: nowrap;
+    width: auto;
+    flex: none;
+  }
+  #admin14 #roles20 .side20 {
+    min-width: 0;
+    padding: 12px;
+  }
+  #admin14 #roles20 .side20 h2 {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  #admin14 #roles20 .rolegrid {
+    gap: 6px;
+  }
+  #admin14 #roles20 .rolecard {
+    padding: 14px 3px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    text-align: center;
+    gap: 6px;
+    border-radius: 17px;
+  }
+  #admin14 #roles20 .symbol20 {
+    width: 36px;
+    height: 36px;
+  }
+  #admin14 #roles20 .rolecard b {
+    font-size: 14px;
+  }
+  #admin14 #roles20 .rolecard small {
+    font-size: 11px;
+  }
+  #admin14 #roles20 .rolecard em {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  #admin14 #roles20 .body20 {
+    padding: 14px;
+  }
+  #admin14 #roles20 .perm20 {
+    padding: 14px 3px;
+    font-size: 14px;
+  }
+  #admin14 #roles20 .title .flex20 {
+    margin-top: 14px;
+  }
+  #admin14 #roles20 .seg20 button {
+    padding: 9px;
+  }
+  #admin14 #roles20 .search {
+    width: 100%;
+  }
+}
+
+#admin14 #roles20 .flex20 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#admin14 #roles20 .sw20 {
+  min-height: 26px;
+}
+#admin14 #roles20 .group20 {
+  align-items: center;
+}
+#admin14 #roles20 .rolecard em {
+  font-style: normal;
+}
+#admin14 #roles20 .perm20 b {
+  margin-right: 7px;
+}
+#admin14 #roles20 .cat20.active span {
+  color: white;
+}
+#admin14 #roles20 .cat20 svg {
+  flex: none;
+}
+#admin14 #roles20 dialog {
+  width: 94vw;
+  max-height: 85vh;
+  overflow: auto;
+}
+#admin14 #roles20 .change20 {
+  color: #103d35;
+}
+#admin14 #roles20 .foot20 {
+  justify-content: end;
+  margin-top: 18px;
+}
+#admin14 #roles20 [role='alert'] {
+  color: #ac2317;
+}
+#admin14 #roles20 .rolecard em {
+  white-space: nowrap;
+}

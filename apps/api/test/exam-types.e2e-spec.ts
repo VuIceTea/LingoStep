@@ -18,7 +18,7 @@ describe('ExamTypes (e2e)', () => {
     beforeAll(async () => {
         const moduleFixture = await Test.createTestingModule({ imports: [AppModule] })
             .overrideProvider(PrismaService)
-            .useValue(mockPrisma)
+            .useValue(Object.assign(mockPrisma, { permissionRevision: { findFirst: async () => null } }))
             .compile();
         app = moduleFixture.createNestApplication();
         app.setGlobalPrefix('api/v1');

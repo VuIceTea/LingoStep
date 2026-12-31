@@ -142,10 +142,11 @@ export class CoursesService {
         return course;
     }
 
-    async findAllForAdmin(query: QueryAdminCourseDto) {
+    async findAllForAdmin(query: QueryAdminCourseDto, teacher_id?:string) {
         const { page, limit } = query;
         const skip = (page - 1) * limit;
         const where = this.buildAdminCourseWhere(query);
+        if(teacher_id)where.assignments={some:{teacher_id,rights:{has:'course.read'}}};
         const [data, total] = await this.prisma.$transaction([
             this.prisma.course.findMany({
                 where,

@@ -56,8 +56,8 @@ export class AdminCoursesController {
             'page: Too small: expected number to be >=1',
         ]),
     )
-    findAllForAdmin(@Query({ schema: queryAdminCourseSchema }) query: QueryAdminCourseDto) {
-        return this.coursesService.findAllForAdmin(query);
+    findAllForAdmin(@Query({ schema: queryAdminCourseSchema }) query: QueryAdminCourseDto, @CurrentUser() user:CurrentAccount) {
+        return user.roles.includes(Role.ADMIN) ? this.coursesService.findAllForAdmin(query) : this.coursesService.findAllForAdmin(query,user.id);
     }
 
     @Get(':id')
