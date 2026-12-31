@@ -23,6 +23,7 @@ const methods: Record<string, string> = {
   bank: 'Chuyển khoản',
   momo: 'MoMo',
   vnpay: 'VNPay',
+  vnpay_test: 'VNPay Sandbox',
 };
 @Injectable()
 export class OrdersService {
@@ -65,6 +66,10 @@ export class OrdersService {
         }
         const o = await tx.courseOrder.findUnique({ where: { id: d.id } });
         if (!o) throw new NotFoundException();
+        if (o.method === 'vnpay_test')
+          throw new ConflictException(
+            'Đơn Sandbox chỉ được xác nhận bởi VNPay.',
+          );
         const refund = d.kind === 'refund';
         if (
           refund
@@ -134,7 +139,7 @@ export class OrdersService {
     const rows = orders
       .flatMap((o) => {
         const current = o.created_at >= from;
-        if (current) {
+        if (current && o.method !== 'vnpay_test') {
           stats.orders++;
           if (o.status === 'pending') {
             stats.pending += o.amount;
@@ -143,6 +148,7 @@ export class OrdersService {
         }
         const events = o.transactions.filter((t) => t.created_at >= from);
         for (const t of events) {
+          if (o.method === 'vnpay_test') continue;
           if (t.kind === 'paid') {
             stats.paid += t.amount;
             stats.paidCount++;

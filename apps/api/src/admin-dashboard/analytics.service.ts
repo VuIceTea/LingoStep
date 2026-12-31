@@ -23,25 +23,27 @@ export function calendar(p: AnalyticsQuery['period'], now = new Date()) {
 @Injectable()
 export class AnalyticsService {
   constructor(private db: PrismaService) {}
-  async report({ period, q }: AnalyticsQuery) {
+  async report({ period, q, source }: AnalyticsQuery) {
     const { previous, end, starts } = calendar(period),
       from = starts[0];
     const stamp = (s: string) => s + 'T00:00:00+07:00';
     const until = new Date(Date.parse(stamp(end)) + day).toISOString();
+    const sandbox = source === 'sandbox';
     const [daily, courses] = await this.db.$transaction(
       [
         this.db.$queryRaw<
           Daily[]
         >`WITH bounds AS (SELECT ${stamp(previous)}::timestamptz lo,${until}::timestamptz hi),
 events AS (
-SELECT enrolled_at t,1 k,coalesce(c.price,0) price FROM enrollments e JOIN courses c ON e.course_id=c.id CROSS JOIN bounds WHERE e.status IN ('active','completed') AND enrolled_at>=lo AND enrolled_at<hi
+SELECT enrolled_at t,1 k,0 price FROM enrollments e JOIN courses c ON e.course_id=c.id CROSS JOIN bounds WHERE e.status IN ('active','completed') AND enrolled_at>=lo AND enrolled_at<hi
+UNION ALL SELECT t.created_at,4,CASE WHEN t.kind='refund' THEN -t.amount ELSE t.amount END FROM order_transactions t JOIN course_orders o ON o.id=t.order_id CROSS JOIN bounds WHERE (o.method='vnpay_test')=${sandbox} AND t.kind IN ('paid','refund') AND t.created_at>=lo AND t.created_at<hi
 UNION ALL SELECT completed_at,2,0 FROM lesson_progress,bounds WHERE status='completed' AND completed_at>=lo AND completed_at<hi
 UNION ALL SELECT submitted_at AT TIME ZONE 'UTC',3,0 FROM attempts,bounds WHERE submitted_at>=lo AT TIME ZONE 'UTC' AND submitted_at<hi AT TIME ZONE 'UTC')
 SELECT to_char(t AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM-DD') AS day,
 (count(*) filter(where k=1))::int enrolled,(count(*) filter(where k=2))::int lessons,(count(*) filter(where k=3))::int tests,sum(price)::float8 revenue FROM events GROUP BY 1`,
         this.db.$queryRaw<
           Summary[]
-        >`SELECT c.title,count(e.id)::int enrolled,(count(*) filter(where e.status='completed'))::int completed,(count(e.id)*coalesce(c.price,0))::float8 revenue
+        >`SELECT c.title,count(e.id)::int enrolled,(count(*) filter(where e.status='completed'))::int completed,(SELECT coalesce(sum(CASE WHEN t.kind='refund' THEN -t.amount ELSE t.amount END),0)::float8 FROM course_orders o JOIN order_transactions t ON t.order_id=o.id WHERE o.course_id=c.id AND (o.method='vnpay_test')=${sandbox} AND t.kind IN ('paid','refund') AND t.created_at>=${stamp(from)}::timestamptz AND t.created_at<${until}::timestamptz) revenue
 FROM courses c LEFT JOIN enrollments e ON c.id=e.course_id AND e.status IN ('active','completed') AND e.enrolled_at>=${stamp(from)}::timestamptz AND e.enrolled_at<${until}::timestamptz
 GROUP BY c.id ORDER BY enrolled DESC,c.title,c.id`,
       ],
@@ -80,7 +82,7 @@ GROUP BY c.id ORDER BY enrolled DESC,c.title,c.id`,
       'Ghi danh',
       'Bài học hoàn thành',
       'Lượt nộp bài',
-      'Doanh thu ước tính (₫)',
+      query.source === 'sandbox' ? 'VNPay Sandbox (₫)' : 'Thực thu (₫)',
     ];
     const values = (r: typeof data.current) => [
       r.enrolled,
@@ -118,7 +120,9 @@ GROUP BY c.id ORDER BY enrolled DESC,c.title,c.id`,
       ],
     );
     summary.addRow([
-      'Ước tính theo học phí hiện tại của ghi danh còn hiệu lực hoặc đã hoàn thành, chưa đối soát thanh toán.',
+      query.source === 'sandbox'
+        ? 'VNPay Sandbox · tiền thử nghiệm'
+        : 'Giao dịch đã thu trừ hoàn tiền trong kỳ, loại trừ Sandbox.',
     ]);
     sheet(
       'Theo thời gian',

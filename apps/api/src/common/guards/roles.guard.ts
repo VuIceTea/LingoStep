@@ -69,7 +69,7 @@ export function permissionKeys(
     ];
   if (base === 'courses/:courseId/lessons' && path.endsWith('/media-url'))
     return ['course.study', 'media.read'];
-  if (base === 'enrollments' || base.startsWith('courses/:courseId'))
+  if (base === 'payments/vnpay' || base === 'enrollments' || base.startsWith('courses/:courseId'))
     return ['course.study'];
   if (base.startsWith('admin/question-bank')) return ['bank.edit'];
   if (

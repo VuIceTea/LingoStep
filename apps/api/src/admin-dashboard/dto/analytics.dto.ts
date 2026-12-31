@@ -1,5 +1,6 @@
 import { z } from 'zod';
 export const analyticsQuery = z.strictObject({
+  source:z.enum(['real','sandbox']).optional(),
   period: z.enum(['7', '30', '12m']).default('30'),
   q: z.string().max(200).default(''),
 });

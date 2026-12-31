@@ -105,7 +105,12 @@ export default function Detail({ course: c }: { course: Course }) {
     if (busy) return;
     setBusy(true);
     try {
-      await request('enrollments', 'POST', { courseId: c.id });
+      if(c.price && c.price>0){
+ const {url}=await request<{url:string}>('payments/vnpay/checkout','POST',{courseId:c.id,amount:c.price})
+ if(new URL(url).origin!=='https://sandbox.vnpayment.vn')throw Error('Địa chỉ thanh toán không hợp lệ.')
+ location.assign(url);return
+}
+await request('enrollments', 'POST', { courseId: c.id });
       allow(true);
       dialog.current?.close();
     } catch (e) {
@@ -409,11 +414,9 @@ export default function Detail({ course: c }: { course: Course }) {
               <p>{c.title}</p>
               <strong>Học phí · {price}</strong>
               <p>
-                Xác nhận sẽ ghi danh tài khoản của bạn. Bản đồ án chưa hỗ trợ
-                thanh toán và không thu tiền.
-              </p>
+                {c.price?'Bạn sẽ được chuyển đến VNPay Sandbox. Chỉ sử dụng thẻ thử nghiệm. Khóa học mở sau khi VNPay xác nhận.':'Xác nhận để ghi danh miễn phí.'}</p>
               <button className="cta7" disabled={busy} onClick={enroll}>
-                {busy ? 'Đang ghi danh…' : 'Xác nhận ghi danh'}
+                {busy ? 'Đang xử lý…' : c.price?'Thanh toán VNPay Sandbox':'Xác nhận ghi danh'}
               </button>
             </>
           )}

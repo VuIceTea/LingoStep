@@ -413,7 +413,11 @@ export default function Orders() {
           </div>
           <div className="orderControls24">
             <Pick
-              items={{ '': 'Phương thức', ...methods }}
+              items={{
+                '': 'Phương thức',
+                ...methods,
+                vnpay_test: 'VNPay Sandbox',
+              }}
               value={method}
               onPick={(v) => {
                 filter(v);
@@ -490,7 +494,13 @@ export default function Orders() {
                     </td>
                     <td>{tab ? code(o) : o.title}</td>
                     <td className="amount">{money(amount)}</td>
-                    <td>{reason && tab === 2 ? reason : methods[o.method]}</td>
+                    <td>
+                      {reason && tab === 2
+                        ? reason
+                        : o.method === 'vnpay_test'
+                          ? 'VNPay Sandbox'
+                          : methods[o.method]}
+                    </td>
                     <td>
                       <Tag status={status} tab={tab} />
                     </td>
@@ -539,8 +549,9 @@ export default function Orders() {
         </div>
       </section>
       <p className="note24">
-        Đối soát thủ công · Chỉ ghi nhận giao dịch đã thực hiện bên ngoài
-        LingoStep. Quyền truy cập khóa học được quản lý tại Ghi danh học viên.
+        Thống kê trên không tính Sandbox. Đối soát thủ công · Chỉ ghi nhận giao
+        dịch đã thực hiện bên ngoài LingoStep. Quyền truy cập khóa học được quản
+        lý tại Ghi danh học viên.
       </p>
       <dialog
         ref={dialog}
@@ -570,7 +581,12 @@ export default function Orders() {
                 ['Email', order.user.email],
                 ['Khóa học', order.title],
                 ['Ngày tạo', date(order.created_at)],
-                ['Phương thức', methods[order.method]],
+                [
+                  'Phương thức',
+                  order.method === 'vnpay_test'
+                    ? 'VNPay Sandbox'
+                    : methods[order.method],
+                ],
               ].map(([k, v]) => (
                 <div key={k} className="pair24">
                   <span>{k}</span>
@@ -615,11 +631,13 @@ export default function Orders() {
                   <small>Chưa ghi nhận giao dịch.</small>
                 )}
                 <div className="actions24">
-                  {(order.status === 'pending'
-                    ? ['failed', 'paid']
-                    : ['paid', 'partial'].includes(order.status)
-                      ? ['refund']
-                      : []
+                  {(order.method === 'vnpay_test'
+                    ? []
+                    : order.status === 'pending'
+                      ? ['failed', 'paid']
+                      : ['paid', 'partial'].includes(order.status)
+                        ? ['refund']
+                        : []
                   ).map((k) => (
                     <button
                       key={k}
