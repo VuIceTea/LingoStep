@@ -1,0 +1,49 @@
+
+#reports .rack,#reports .graphs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px}
+#reports .graphs{grid-template-columns:1.15fr 1fr}
+#reports section{min-width:0;background:white;border-radius:22px;box-shadow:0 7px 28px #16453509;padding:22px}
+#reports h2{font-size:19px;letter-spacing:-.5px}
+#reports .r23{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#reports .k{display:flex;align-items:center;gap:12px;color:#526d69;font-weight:600}
+#reports .k i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:var(--t);background:color-mix(in srgb,var(--t) 12%,white)}
+#reports .k i svg{width:23px;height:23px}
+#reports strong{display:block;font-size:clamp(21px,1.8vw,32px);letter-spacing:-1px;margin:15px 0 8px}
+#reports small{font-size:12px;color:#647b79}
+#reports small b{color:#008164;margin-right:6px}
+#reports .title{margin-bottom:24px;flex-wrap:wrap;gap:14px}
+#reports .picks{position:relative}#reports .picks div{position:absolute;right:0;top:110%;background:white;padding:7px;border-radius:17px;box-shadow:0 10px 36px #133c3524;z-index:3;width:190px}
+#reports .picks div button{display:block;width:100%;padding:12px;text-align:left;border-radius:12px;color:#143e36}
+#reports .picks div button:hover,#reports .picks div button.on{background:#e0f7ef;color:#00745c}
+#reports .plot{width:100%;display:block;margin-top:16px;overflow:visible}
+#reports .plot text{fill:#617c77;font:12px 'Be Vietnam Pro'}
+#reports .plot g:hover rect,#reports .plot g:focus rect{opacity:.72}
+#reports .plot g:hover circle{r:7}
+#reports .scroll23{overflow:auto}
+#reports table{width:100%;min-width:690px;text-align:left;border-collapse:collapse;margin-top:20px;white-space:nowrap}
+#reports td,#reports th{padding:16px 13px;border:none;text-align:right}
+#reports th{background:#f0f7f4;color:#4d6864;font-size:13px}
+#reports tr+tr{border-top:1px solid #eff4f2}
+#reports :is(td,th):first-child{text-align:left;border-radius:12px 0 0 12px;font-weight:600}
+#reports th:last-child{border-radius:0 12px 12px 0}
+#reports td:last-child{color:#007c63;font-weight:700}
+#reports progress{width:74px;height:7px;appearance:none;margin-right:10px;vertical-align:middle}
+#reports progress::-webkit-progress-bar{background:#e6f3ef;border-radius:10px}#reports progress::-webkit-progress-value{background:#15ba92;border-radius:10px}
+#reports .hint{margin:10px 0 0;color:#607873;font-size:13px;min-height:20px}
+@media(max-width:1150px){#reports .rack{grid-template-columns:repeat(2,1fr)}#reports .graphs{grid-template-columns:1fr}}
+@media(max-width:620px){#reports section{padding:13px}#reports .rack{gap:9px}#reports .k{font-size:12px;gap:6px}#reports .k i{width:29px;height:29px}#reports .k i svg{width:17px;height:17px}#reports small{font-size:11px}#reports .btn{padding:11px;font-size:13px}#reports strong{font-size:18px}#reports .picks div{left:0;right:auto}#reports .plot text{font-size:15px}}
+#reports .seg20{display:flex;gap:3px;background:#eff6f4;border-radius:30px;padding:4px}#reports .seg20 button{padding:8px 13px;font-size:13px;font-weight:600;border-radius:24px}#reports .graphs #reports .r23{min-height:44px}
+#admin14 #reports .btn{display:flex;align-items:center;gap:9px;padding:13px 17px;background:white;color:#13443b;font-weight:600;border-radius:14px;box-shadow:0 5px 18px #123e350c}
+#admin14 #reports .solid,#admin14 #reports .btn:hover,#admin14 #reports .seg20 button[aria-pressed=true]{background:#008568;color:white}
+#admin14 #reports .solid:hover{background:#006951}
+#reports .picks{z-index:4}
+#reports .seg20 button{color:#315d55;background:transparent}
+#admin14 #reports .red,#admin14 #reports td:last-child{color:#c9253c}
+#reports .v23{position:relative}
+#reports .v23 output{position:absolute;pointer-events:none;transform:translate(-50%,-118%);background:white;border-radius:10px;padding:6px 10px;box-shadow:0 4px 18px #103e3626;font-weight:700;font-size:13px;white-space:nowrap}
+#admin14 #reports .plot g[role=button]{cursor:pointer;outline:none!important}
+#reports .plot g:focus-visible .guide{stroke:#176a60;stroke-dasharray:4}
+#reports strong{overflow-wrap:anywhere}
+#reports .seg20 button:hover{background:#d8eee8;color:#06443a}
+#reports .rack section{container-type:inline-size}
+#reports .rack strong.red{font-size:min(30px,12cqw)}
+#reports .r23 .search23{background:#f1f7f5;padding:10px 14px;border-radius:24px;outline:none;border:none;max-width:100%}

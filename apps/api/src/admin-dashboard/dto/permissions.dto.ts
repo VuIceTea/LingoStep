@@ -74,6 +74,15 @@ export const groups = [
     name: 'Tài khoản',
     items: [
       {
+        key: 'enrollments',
+        label: 'Quản lý ghi danh',
+        desc: 'Ghi danh, hủy và xem tiến độ học viên.',
+        roles: ['admin'],
+        defaults: ['admin'],
+        fixed: false,
+        risk: true,
+      },
+      {
         key: 'assignments',
         label: 'Phân công giáo viên',
         desc: 'Giao khóa học và quyền trong từng khóa.',

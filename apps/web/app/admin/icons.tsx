@@ -1,6 +1,9 @@
 'use client';
 import {SiteLogo} from '../site';
 const icons = {
+trend23:'M3 4v16h18M6 15l5-6 4 3 6-8m-5 0h5v5',
+cal23:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18',
+cash23:'M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14q0 2 2 2h15V7m1 5h-6v4h6z',
   send:'M21 3L3 10l8 3 3 8 7-18ZM11 13 21 3',
   screen:'M3 4h18v13H3zM8 21h8M12 17v4',
 

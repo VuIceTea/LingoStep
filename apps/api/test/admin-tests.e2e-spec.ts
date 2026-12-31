@@ -260,6 +260,23 @@ await read(assignedId).expect(403)
     });
   });
 
+  it.each([Role.STUDENT, Role.TEACHER])('protects analytics from %s', async role=>{
+    for(const suffix of ['', '/excel']) await request(app.getHttpServer()).get('/api/v1/admin/analytics'+suffix).set('Authorization','Bearer '+tokens.get(role)).expect(403)
+  })
+  describe('admin enrollments', () => {
+    const path = '/api/v1/admin/enrollments';
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
+      const auth = 'Bearer ' + tokens.get(role);
+      await request(app.getHttpServer()).get(path).set('Authorization', auth).expect(403);
+      await request(app.getHttpServer()).post(path).set('Authorization', auth).send({}).expect(403);
+    });
+    it('rejects incomplete enrollments', async () => {
+      await request(app.getHttpServer()).post(path)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({on:true}).expect(400);
+    });
+  });
+
   describe('admin assignments', () => {
     const path = '/api/v1/admin/assignments';
     it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {

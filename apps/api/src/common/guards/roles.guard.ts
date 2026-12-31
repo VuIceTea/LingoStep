@@ -22,6 +22,7 @@ export function permissionKeys(
   body: Record<string, unknown>,
 ): string[] {
   const read = method === 'GET' || method === 'HEAD';
+  if (base === 'admin/enrollments') return ['enrollments'];
   if (base === 'admin/assignments')
     return path.endsWith('progress')
       ? ['course.progress', 'course.read']
@@ -106,7 +107,7 @@ export function permissionKeys(
   if (path === 'admin/settings') return ['settings'];
   if (base === 'admin/permissions' && path === 'workspace') return [];
   if (base === 'admin/permissions') return ['permissions'];
-  if (base === 'admin/dashboard') return ['dashboard'];
+  if (base === 'admin/dashboard' || base === 'admin/analytics') return ['dashboard'];
   return [];
 }
 @Injectable()
