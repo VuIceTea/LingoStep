@@ -340,7 +340,7 @@ export default function Dashboard({
     if (i === 4) return location.assign('/admin/tests');
     if (i === 9) return location.assign('/admin/notifications');
     if (i === 10) return location.assign('/admin/reports');
-    if (i === 11) return account();
+    if (i === 11) return location.assign('/admin/settings');
     panel(navs[i], <p>{fmt(d.pending) + ' báo cáo đang chờ xử lý'}</p>);
   }
   function account() {
