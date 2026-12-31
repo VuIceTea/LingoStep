@@ -962,5 +962,5 @@
   max-width: 34%;
 }
 
-#admin14 aside .nav14 button:is([data-nav="13"],[data-nav="14"]){white-space:nowrap;font-size:13px;letter-spacing:-.25px;gap:7px;padding-inline:10px}
-#admin14 aside .nav14 button:is([data-nav="13"],[data-nav="14"]) svg{width:18px;flex:none}
+#admin14 aside .nav14 button:is([data-nav="13"],[data-nav="14"],[data-nav="15"],[data-nav="16"]){white-space:nowrap;font-size:13px;letter-spacing:-.25px;gap:7px;padding-inline:10px}
+#admin14 aside .nav14 button:is([data-nav="13"],[data-nav="14"],[data-nav="15"],[data-nav="16"]) svg{width:18px;flex:none}

@@ -1,0 +1,282 @@
+#admin14 #roles20.assign21.enroll22 .cat20 .book21 {
+  background: #e7f6ef;
+}
+#admin14 #roles20.assign21.enroll22 .cat20.active .book21 {
+  background: #ffffff25;
+}
+#admin14 #roles20.assign21.enroll22 .tools20 .search {
+  width: 260px;
+  max-width: 100%;
+}
+#admin14 #roles20.assign21.enroll22 .seg20 {
+  flex-wrap: wrap;
+}
+.r22 {
+  display: grid;
+  grid-template-columns: minmax(176px, 1.6fr) minmax(110px, 1fr) 110px 76px;
+  gap: 14px;
+  align-items: center;
+  padding: 17px 8px;
+  box-shadow: 0 1px #e9f1ed;
+  font-size: 14px;
+}
+.r22.head22 {
+  background: #f0f6f3;
+  padding: 13px 8px;
+  border-radius: 12px;
+  color: #50675f;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.r22 .id22,
+.id22 {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  min-width: 0;
+  text-align: left;
+}
+#admin14 #roles20.assign21.enroll22 button.id22 {
+  padding: 0;
+  background: transparent;
+  color: #103e36;
+  justify-content: start;
+  white-space: normal;
+}
+#admin14 #roles20.assign21.enroll22 button.id22:hover {
+  color: #00856c;
+}
+.id22 .avatar21 {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+.id22 div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#admin14 #roles20.assign21.enroll22 .r22 small {
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+.meter22 {
+  display: block;
+  height: 7px;
+  background: #e8f1ed;
+  border-radius: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.meter22 i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #00856c, #3acc9e);
+}
+.ops22 {
+  display: flex;
+  gap: 5px;
+  justify-content: end;
+}
+#admin14 #roles20.assign21.enroll22 .ops22 button {
+  width: 34px;
+  height: 34px;
+  background: #edf6f3;
+  color: #006d5b;
+}
+#admin14 #roles20.assign21.enroll22 .ops22 button:last-child {
+  background: #fff1ee;
+  color: #b44030;
+}
+#admin14 #roles20.assign21.enroll22 .ops22 button:hover {
+  background: #d6eee5;
+  color: #063e35;
+}
+#admin14 #roles20.assign21.enroll22 .ops22 button:after,
+#admin14 #review21 .round:after {
+  display: none;
+}
+#admin14 #roles20.assign21.enroll22 .ops22 button.restore22 {
+  background: #e3f6ed;
+  color: #007150;
+}
+#admin14 #roles20.assign21.enroll22 .rolecard {
+  border-radius: 21px;
+}
+#admin14 #review21 .find22 {
+  width: 100%;
+  background: #f1f6f4;
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+#admin14 #review21 .find22:focus {
+  box-shadow: 0 0 0 3px #11ad842d;
+}
+#admin14 #review21 .pick22 {
+  max-height: 268px;
+  overflow: auto;
+  margin-top: 10px;
+}
+#admin14 #review21 .pick22 label {
+  margin: 5px 0;
+  font-size: 14px;
+}
+#admin14 #review21 .pick22 input {
+  accent-color: #00856c;
+}
+#admin14 #review21 .summary22 {
+  border-radius: 18px;
+  background: linear-gradient(120deg, #def7ec, #f0faf7);
+  padding: 20px;
+  margin: 18px 0;
+}
+#admin14 #review21 .summary22 strong {
+  font-size: 26px;
+  color: #00856c;
+}
+#admin14 #review21 .stage22 {
+  padding: 14px 0;
+  box-shadow: 0 1px #e8f1ed;
+  line-height: 1.6;
+}
+#admin14 #review21 .pop button {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+}
+#admin14 #review21 button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#admin14 #roles20.assign21.enroll22 .body20 {
+  padding: 22px;
+}
+#admin14 #roles20.assign21.enroll22 .r22 .id22 span {
+  flex: none;
+}
+@media (max-width: 1250px) {
+  #admin14 #roles20.assign21.enroll22 .grid20 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #admin14 #roles20.assign21.enroll22 #categories20 {
+    display: flex;
+    gap: 8px;
+    overflow: auto;
+  }
+  #admin14 #roles20.assign21.enroll22 .cat20 {
+    width: 235px;
+    flex: none;
+    white-space: normal;
+  }
+  #admin14 #roles20.assign21.enroll22 .side20 {
+    min-width: 0;
+  }
+}
+@media (max-width: 760px) {
+  #admin14 #roles20.assign21.enroll22 .body20 {
+    padding: 16px;
+  }
+  .r22.head22 {
+    display: none;
+  }
+  .r22 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .r22 .ops22 {
+    grid-area: 1/2;
+  }
+  .r22 .tag22 {
+    text-align: right;
+  }
+  #admin14 #roles20.assign21.enroll22 .tools20 .search {
+    width: 100%;
+  }
+  #admin14 #roles20.assign21.enroll22 .seg20 button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  #admin14 #roles20.assign21.enroll22 .seg20 {
+    border-radius: 16px;
+  }
+  .id22 .avatar21 {
+    width: 34px;
+    height: 34px;
+  }
+  #admin14 #roles20.assign21.enroll22 .rolecard {
+    padding: 12px 3px;
+  }
+}
+
+#admin14 #review21 .find22 {
+  display: block;
+  min-height: 44px;
+}
+#admin14 #review21 .pick22 label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+#admin14 #review21 .pick22 label input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#admin14 #review21 .pick22 .avatar21 {
+  flex: none;
+}
+#admin14 .enroll22 button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+#admin14 .enroll22 .r22 .id22 {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+}
+#admin14 .enroll22 .r22 button.id22 {
+  color: #103e36;
+  background: transparent;
+  white-space: normal;
+  text-align: left;
+}
+#admin14 .enroll22 .r22 button.id22:hover {
+  color: #007961;
+}
+#admin14 #roles20.enroll22 .r22 .id22 div {
+  overflow-wrap: anywhere;
+}
+#admin14 #roles20.enroll22 .r22 .id22 small {
+  color: #607973;
+}
+#admin14 #roles20.enroll22 .ops22 button {
+  padding: 0;
+}
+#admin14 #roles20.enroll22 .body20 {
+  overflow-wrap: anywhere;
+}
+#admin14 #roles20.enroll22 .stage22 {
+  overflow-wrap: anywhere;
+}
+#admin14 #roles20.enroll22 .pick22 input {
+  appearance: auto;
+}
+#admin14 #roles20.enroll22 .r22 .flex20 {
+  gap: 3px;
+}
+#admin14 #roles20.enroll22 .ops22 .round {
+  flex: none;
+}
+#admin14 #roles20.enroll22 .grid20 > .side20 {
+  min-width: 0;
+}
+#admin14 #roles20.enroll22 .stage22 small {
+  margin-top: 0;
+}

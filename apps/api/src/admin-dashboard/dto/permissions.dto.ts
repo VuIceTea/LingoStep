@@ -74,6 +74,15 @@ export const groups = [
     name: 'Tài khoản',
     items: [
       {
+        key: 'enrollments',
+        label: 'Quản lý ghi danh',
+        desc: 'Ghi danh, hủy và xem tiến độ học viên.',
+        roles: ['admin'],
+        defaults: ['admin'],
+        fixed: false,
+        risk: true,
+      },
+      {
         key: 'assignments',
         label: 'Phân công giáo viên',
         desc: 'Giao khóa học và quyền trong từng khóa.',
@@ -358,6 +367,9 @@ export const groups = [
     icon: 'settings',
     name: 'Hệ thống',
     items: [
+      {
+        key:'orders',label:'Đơn hàng và thanh toán',desc:'Đối soát, ghi nhận hoàn tiền và xuất Excel.',risk:true,roles:['admin'],defaults:['admin'],fixed:false,
+      },
       {
         key: 'dashboard',
         label: 'Truy cập Dashboard',

@@ -36,11 +36,12 @@ export class EnrollmentsService {
         async (tx) => {
           const course = await tx.course.findUnique({
             where: { id: courseId, ...availableCourse },
-            select: { id: true },
+            select: { id: true, price:true },
           });
           if (!course) {
             throw new NotFoundException('Khóa học không tồn tại hoặc chưa mở đăng ký.',);
           }
+          if ((course.price ?? 0)>0) throw new ConflictException("Vui lòng thanh toán khóa học trước khi ghi danh.");
           const previous = await tx.enrollment.findUnique({
             where: { user_id_course_id: key },
             select: { id: true, status: true },

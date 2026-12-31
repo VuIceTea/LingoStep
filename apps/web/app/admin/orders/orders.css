@@ -1,0 +1,320 @@
+#reports.orders24 .rack strong {
+  color: #103e36;
+  font-size: clamp(20px, 1.7vw, 30px);
+}
+#reports.orders24 .rack section:not(:first-child) strong,
+#reports.orders24 .amount,
+.amt24 {
+  color: #c9233e;
+  font-weight: 750;
+}
+#reports.orders24 td,
+#reports.orders24 th {
+  text-align: left;
+  font-size: 13px;
+  padding: 17px 11px;
+}
+#reports.orders24 td:last-child,
+#reports.orders24 th:last-child {
+  text-align: center;
+}
+#reports.orders24 td small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+}
+#reports.orders24 .tabs24 {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#reports.orders24 .tabs24 button,
+#reports.orders24 .filter24,
+.b24 {
+  border-radius: 30px;
+  padding: 11px 16px;
+  background: #f0f6f4;
+  font-weight: 600;
+  color: #365d57;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#reports.orders24 .tabs24 button:hover,
+#reports.orders24 .tabs24 .sel24,
+#reports.orders24 .filter24:hover,
+.b24:hover {
+  background: #008568;
+  color: white;
+}
+#reports.orders24 .tag24,
+.tag24 {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 30px;
+  background: var(--bg);
+  color: var(--fg);
+}
+#reports.orders24 .eye24 {
+  background: #eaf7f2;
+  color: #00795f;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+}
+#reports.orders24 .eye24:hover {
+  background: #008568;
+  color: white;
+}
+#reports.orders24 tbody tr:hover {
+  background: #f8fbfa;
+  cursor: pointer;
+}
+#reports.orders24 .picks div {
+  width: 218px;
+  left: auto;
+  right: 0;
+  top: 108%;
+  position: absolute;
+}
+#reports.orders24 .picks div button {
+  white-space: nowrap;
+}
+#reports.orders24 .picks:has(.pop:not([hidden])) {
+  z-index: 10;
+}
+#reports.orders24 .picks div[hidden] {
+  display: none;
+}
+#reports.orders24 .picks div {
+  max-height: 270px;
+  overflow: auto;
+}
+#reports.orders24 section {
+  position: relative;
+}
+#reports.orders24 .picks {
+  z-index: 4;
+}
+#reports.orders24 .orderControls24 {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#reports.orders24 .scroll23 {
+  padding-bottom: 8px;
+}
+#reports.orders24 .note24 {
+  font-size: 13px;
+  color: #607873;
+  margin-top: 18px;
+}
+#reports.orders24 .code24 {
+  color: #008067;
+  font-size: 14px;
+}
+#reports.orders24 .student24 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#reports.orders24 .student24 i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 37px;
+  height: 37px;
+  font-style: normal;
+  font-weight: 700;
+}
+#order24 {
+  margin: auto;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px #103e3626;
+}
+#order24::backdrop {
+  background: #0c332e66;
+  backdrop-filter: blur(3px);
+}
+#order24 .info24 {
+  background: #f4f8f6;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 18px 0;
+}
+#order24 .pair24 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pair24 > span:first-child {
+  color: #5c7773;
+}
+.pair24 b {
+  text-align: right;
+}
+#order24 .line24 {
+  margin: 14px 0;
+  padding: 12px 16px;
+  background: #effaf5;
+  border-radius: 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#order24 small {
+  display: block;
+  color: #607873;
+  margin: 6px 0;
+}
+#order24 input,
+#order24 textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0 15px;
+  background: #f1f6f4;
+  padding: 14px;
+  border-radius: 13px;
+  border: none;
+  outline: none;
+  font: inherit;
+  color: inherit;
+}
+#order24 input:focus,
+#order24 textarea:focus {
+  box-shadow: 0 0 0 3px #009a7526;
+}
+#order24 .danger24 {
+  background: #c52840;
+  color: white;
+}
+#order24 .danger24:hover {
+  background: #a61a30;
+}
+#order24 .actions24 {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+@media (max-width: 650px) {
+  #reports.orders24 .tabs24 button,
+  #reports.orders24 .filter24 {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+  #reports.orders24 .orderControls24 .picks:last-child div {
+    right: 0;
+    left: auto;
+  }
+  #reports.orders24 .rack strong {
+    font-size: 17px;
+  }
+  #reports.orders24 .title .picks div {
+    left: 0;
+    right: auto;
+  }
+  #reports.orders24 .k {
+    flex-wrap: wrap;
+  }
+}
+
+#admin14 #order24 {
+  width: min(590px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 24px;
+  color: #103e36;
+}
+#order24 .picks div {
+  position: static;
+  box-shadow: none;
+  width: 100%;
+  max-height: 170px;
+}
+#reports.orders24 .picks .pop {
+  overflow: auto;
+  max-height: 250px;
+}
+#reports.orders24 .picks button {
+  white-space: normal;
+}
+#reports.orders24 .picks:has(.pop) {
+  z-index: 8;
+}
+#reports.orders24 section:first-child {
+  z-index: auto;
+}
+#reports.orders24 .rack strong {
+  overflow-wrap: anywhere;
+}
+#reports.orders24 .title {
+  flex-wrap: wrap;
+}
+#reports.orders24 .r23 {
+  gap: 9px;
+}
+#admin14 .orders24 .b24:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#admin14 .orders24 .b24.ok24 {
+  background: #008568;
+  color: white;
+}
+#admin14 .orders24 .b24.ok24:hover {
+  background: #005a4b;
+}
+#admin14 .orders24 .err24 {
+  color: #b82139;
+  padding: 10px;
+}
+#admin14 .orders24 .search24 {
+  background: #f1f6f4;
+  border: 0;
+  border-radius: 24px;
+  padding: 11px 15px;
+  font: inherit;
+  max-width: 100%;
+  width: 255px;
+  margin-top: 15px;
+}
+#admin14 .orders24 .tag24 {
+  color: var(--fg);
+  background: var(--bg);
+}
+#reports.orders24 .k {
+  flex-wrap: wrap;
+}
+#reports.orders24 .scroll23 {
+  overflow: auto;
+}
+#reports.orders24 .scroll23 td {
+  max-width: 270px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#reports.orders24 .rack section {
+  container-type: normal;
+}
+#reports.orders24 .rack strong {
+  font-size: clamp(17px, 1.55vw, 30px);
+}
+#admin14 #order24 input:focus,
+#admin14 #order24 textarea:focus {
+  outline: none;
+}
+
+#admin14 #reports.orders24 .btn[hidden] {
+  display: none;
+}
