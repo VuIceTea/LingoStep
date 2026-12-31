@@ -1,0 +1,1 @@
+ALTER TABLE vouchers ADD COLUMN kind text NOT NULL DEFAULT 'voucher' CHECK(kind IN ('voucher','sale','flash'));

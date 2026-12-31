@@ -23,6 +23,7 @@ const stamp = (s: string) =>
 function blank() {
   return {
     id: undefined as string | undefined,
+    kind: 'voucher',
     code: '',
     courseId: null as string | null,
     percent: true,
@@ -57,7 +58,21 @@ const benefit = (r: Draft) => (r.percent ? r.value + '%' : money(r.value));
 function strip({ used, held, total, ...r }: Row) {
   return r;
 }
-export default function Vouchers() {
+export default function Vouchers({
+  promotions = false,
+}: {
+  promotions?: boolean;
+}) {
+  const noun = promotions ? 'chương trình' : 'voucher',
+    testLabel = promotions ? 'Xem giá học viên' : 'Thử áp mã';
+  const [now, clock] = useState(0);
+  useEffect(() => {
+    if (!promotions) return;
+    clock(Date.now());
+    const t = setInterval(() => clock(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [promotions]);
+
   const [data, set] = useState<Data>({ rows: [], courses: [] }),
     [q, search] = useState(''),
     [type, filter] = useState(''),
@@ -72,7 +87,9 @@ export default function Vouchers() {
     let live = true;
     async function load() {
       try {
-        const res = await fetch(api, { cache: 'no-store' });
+        const res = await fetch(api + (promotions ? '?promotions=1' : ''), {
+          cache: 'no-store',
+        });
         if (!res.ok) throw Error();
         const json = await res.json();
         if (live) set(json);
@@ -90,8 +107,11 @@ export default function Vouchers() {
       clearInterval(timer);
       window.removeEventListener('admin-search', find);
     };
-  }, [version]);
-  function open(m: string, r = blank()) {
+  }, [version, promotions]);
+  function open(
+    m: string,
+    r = { ...blank(), kind: promotions ? 'flash' : 'voucher' },
+  ) {
     change(r);
     show(m);
     warn('');
@@ -130,7 +150,7 @@ export default function Vouchers() {
   const rows = data.rows.filter(
     (r) =>
       (!tab || status(r) === tab) &&
-      (!type || String(r.percent) === type) &&
+      (!type || (promotions ? r.kind : String(r.percent)) === type) &&
       (r.code + ' ' + courses[r.courseId || ''])
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
@@ -154,66 +174,116 @@ export default function Vouchers() {
       </label>
     );
   }
+  const flash = data.rows
+    .filter((r) => r.kind === 'flash' && status(r) === 1)
+    .sort((x, y) => x.end.localeCompare(y.end))[0];
+  const seconds =
+    flash && now
+      ? Math.max(0, Math.ceil((Date.parse(flash.end) - now) / 1000))
+      : 0;
   const current = data.rows.find((r) => r.id === d.id);
   return (
     <main id="reports" className="orders24 voucher27">
       <div className="title">
         <div>
-          <h1>Mã giảm giá & voucher</h1>
-          <p>Quản lý ưu đãi học phí, thời hạn và lượt sử dụng.</p>
+          <h1>
+            {promotions ? 'Khuyến mãi & Flash Sale' : 'Mã giảm giá & voucher'}
+          </h1>
+          <p>
+            {promotions
+              ? 'Tự động áp dụng giá ưu đãi theo thời gian và số suất còn lại.'
+              : 'Quản lý ưu đãi học phí, thời hạn và lượt sử dụng.'}
+          </p>
         </div>
         <div className="r23">
           <button className="btn" onClick={() => open('test')}>
-            <Icon n="eye" /> Thử áp mã
+            <Icon n="eye" /> {testLabel}
           </button>
           <button className="btn solid" onClick={() => open('edit')}>
-            <Icon n="create" /> Tạo voucher
+            <Icon n="create" /> Tạo {noun}
           </button>
         </div>
       </div>
       {!mode && error && <p className="amt24">{error}</p>}
+      {flash && (
+        <div className="spot28">
+          <div>
+            <div className="label28">
+              <Icon n="flash28" /> FLASH SALE
+            </div>
+            <h2>
+              {flash.code} · Giảm {benefit(flash)}
+            </h2>
+            <small>
+              {courses[flash.courseId || '']} · Còn{' '}
+              {flash.quota - flash.used - flash.held} suất
+            </small>
+          </div>
+          <div>
+            <small>Thời gian còn lại</small>
+            <div>
+              {[
+                Math.floor(seconds / 3600),
+                Math.floor(seconds / 60) % 60,
+                seconds % 60,
+              ].map((n, i) => (
+                <span key={i}>
+                  {i > 0 ? ' : ' : ''}
+                  <b>{String(n).padStart(2, '0')}</b>
+                </span>
+              ))}
+            </div>
+          </div>
+          <button onClick={() => open('view', strip(flash))}>
+            Chi tiết chương trình →
+          </button>
+        </div>
+      )}
       <div className="rack">
-        {['Tổng voucher', 'Đang chạy', 'Lượt sử dụng', 'Tổng tiền giảm'].map(
-          (l, i) => (
-            <section
-              key={l}
-              style={
-                {
-                  '--t': ['#7651d5', '#008568', '#3379d3', '#dc7620'][i],
-                } as CSSProperties
+        {[
+          'Tổng ' + noun,
+          'Đang chạy',
+          promotions ? 'Suất đã bán' : 'Lượt sử dụng',
+          'Tổng tiền giảm',
+        ].map((l, i) => (
+          <section
+            key={l}
+            style={
+              {
+                '--t': ['#7651d5', '#008568', '#3379d3', '#dc7620'][i],
+              } as CSSProperties
+            }
+          >
+            <div className="k">
+              <i>
+                <Icon
+                  n={(['promo', 'clock24', 'users', 'cash23'] as const)[i]}
+                />
+              </i>
+              {l}
+            </div>
+            <strong>
+              {
+                [
+                  data.rows.length,
+                  data.rows.filter((r) => status(r) === 1).length,
+                  data.rows.reduce((n, r) => n + r.used, 0),
+                  money(data.rows.reduce((n, r) => n + r.total, 0)),
+                ][i]
               }
-            >
-              <div className="k">
-                <i>
-                  <Icon
-                    n={(['promo', 'clock24', 'users', 'cash23'] as const)[i]}
-                  />
-                </i>
-                {l}
-              </div>
-              <strong>
-                {
-                  [
-                    data.rows.length,
-                    data.rows.filter((r) => status(r) === 1).length,
-                    data.rows.reduce((n, r) => n + r.used, 0),
-                    money(data.rows.reduce((n, r) => n + r.total, 0)),
-                  ][i]
-                }
-              </strong>
-              <small>
-                {
-                  [
-                    'Tất cả chương trình',
-                    'Trong thời gian hiệu lực',
-                    'Đơn đã thanh toán',
-                    'Ưu đãi đã áp dụng',
-                  ][i]
-                }
-              </small>
-            </section>
-          ),
-        )}
+            </strong>
+            <small>
+              {
+                [
+                  'Tất cả chương trình',
+                  'Trong thời gian hiệu lực',
+                  'Đơn đã thanh toán',
+                  'Ưu đãi đã áp dụng',
+                ][i]
+              }
+            </small>
+          </section>
+        ))}
       </div>
       <section>
         <div className="r23">
@@ -229,11 +299,15 @@ export default function Vouchers() {
             ))}
           </div>
           <Pick
-            items={{
-              '': 'Loại ưu đãi',
-              true: 'Phần trăm',
-              false: 'Số tiền cố định',
-            }}
+            items={
+              promotions
+                ? { '': 'Hình thức', sale: 'Khuyến mãi', flash: 'Flash Sale' }
+                : {
+                    '': 'Loại ưu đãi',
+                    true: 'Phần trăm',
+                    false: 'Số tiền cố định',
+                  }
+            }
             value={type}
             onPick={filter}
           />
@@ -243,9 +317,9 @@ export default function Vouchers() {
             <thead>
               <tr>
                 {[
-                  'Mã giảm giá',
+                  promotions ? 'Chương trình' : 'Mã giảm giá',
                   'Ưu đãi',
-                  'Lượt dùng',
+                  promotions ? 'Đã bán' : 'Lượt dùng',
                   'Thời gian hiệu lực',
                   'Trạng thái',
                   'Thao tác',
@@ -268,7 +342,7 @@ export default function Vouchers() {
                     <td>
                       <div className="student24">
                         <span className="ticket27">
-                          <Icon n="promo" />
+                          <Icon n={r.kind === 'flash' ? 'flash28' : 'promo'} />
                         </span>
                         <div>
                           <b>{r.code}</b>
@@ -278,7 +352,13 @@ export default function Vouchers() {
                     </td>
                     <td>
                       <b className={r.percent ? '' : 'amount'}>{benefit(r)}</b>
-                      <small>Từ {money(r.minimum)}</small>
+                      <small>
+                        {promotions
+                          ? r.kind === 'flash'
+                            ? 'Flash Sale'
+                            : 'Khuyến mãi'
+                          : 'Từ ' + money(r.minimum)}
+                      </small>
                     </td>
                     <td>
                       {r.used} / {r.quota}
@@ -334,9 +414,11 @@ export default function Vouchers() {
             </tbody>
           </table>
         </div>
-        {!rows.length && <p>Chưa có voucher phù hợp.</p>}
+        {!rows.length && <p>Chưa có {noun} phù hợp.</p>}
         <div className="r23">
-          <small>{rows.length} voucher · Giờ Việt Nam</small>
+          <small>
+            {rows.length} {noun}
+          </small>
           <button
             className="b24"
             onClick={() => {
@@ -364,12 +446,12 @@ export default function Vouchers() {
         <div className="r23">
           <h2>
             {mode === 'test'
-              ? 'Thử áp mã'
+              ? testLabel
               : mode === 'view'
-                ? 'Chi tiết voucher'
+                ? 'Chi tiết ' + noun
                 : d.id
-                  ? 'Chỉnh sửa voucher'
-                  : 'Tạo voucher'}
+                  ? 'Chỉnh sửa ' + noun
+                  : 'Tạo ' + noun}
           </h2>
           <button
             className="close27"
@@ -388,14 +470,23 @@ export default function Vouchers() {
           >
             <div className="form27">
               <label>
-                Mã giảm giá
+                {promotions ? 'Tên chương trình' : 'Mã giảm giá'}
                 <input
                   required
-                  pattern="[a-zA-Z0-9_]{3,24}"
-                  placeholder="VD: HOCVUI20"
+                  minLength={3}
+                  maxLength={promotions ? 55 : 24}
+                  pattern={promotions ? undefined : '[a-zA-Z0-9_]{3,24}'}
+                  placeholder={
+                    promotions ? 'VD: Giờ vàng TOEIC' : 'VD: HOCVUI20'
+                  }
                   value={d.code}
                   onChange={(e) =>
-                    change({ ...d, code: e.target.value.toUpperCase() })
+                    change({
+                      ...d,
+                      code: promotions
+                        ? e.target.value
+                        : e.target.value.toUpperCase(),
+                    })
                   }
                 />
               </label>
@@ -422,10 +513,23 @@ export default function Vouchers() {
                   }
                 />
               </div>
+              {promotions && (
+                <div>
+                  Hình thức
+                  <Pick
+                    items={{ flash: 'Flash Sale', sale: 'Khuyến mãi' }}
+                    value={d.kind}
+                    onPick={(kind) => change({ ...d, kind })}
+                  />
+                </div>
+              )}
               {field('value', d.percent ? 'Mức giảm (%)' : 'Mức giảm (₫)')}
               {field('cap', 'Giảm tối đa (₫)')}
               {field('minimum', 'Đơn tối thiểu (₫)')}
-              {field('quota', 'Tổng lượt sử dụng')}
+              {field(
+                'quota',
+                promotions ? 'Số suất ưu đãi' : 'Tổng lượt sử dụng',
+              )}
               {field('perUser', 'Lượt mỗi học viên')}
               {(['start', 'end'] as const).map((k) => (
                 <label key={k}>
@@ -455,7 +559,7 @@ export default function Vouchers() {
                 Hủy
               </button>
               <button disabled={busy} className="btn solid">
-                Lưu voucher
+                Lưu {noun}
               </button>
             </div>
           </form>
@@ -479,7 +583,11 @@ export default function Vouchers() {
             </button>
           </>
         ) : mode === 'test' ? (
-          <Simulator rows={data.rows} courses={data.courses} />
+          promotions ? (
+            <Preview28 rows={data.rows} courses={data.courses} />
+          ) : (
+            <Simulator rows={data.rows} courses={data.courses} />
+          )
         ) : null}
         {error && <p className="amt24">{error}</p>}
       </dialog>
@@ -625,5 +733,71 @@ function Pick({
         ))}
       </div>
     </div>
+  );
+}
+
+function Preview28({ courses, rows }: Data) {
+  const [id, pick] = useState(courses.find((c) => c.price)?.id || ''),
+    [time, setTime] = useState(() => local(new Date().toISOString()));
+  const price = courses.find((c) => c.id === id)?.price || 0,
+    at = Date.parse(time + '+07:00');
+  const best = rows
+    .filter(
+      (r) =>
+        !r.paused &&
+        Date.parse(r.start) <= at &&
+        at < Date.parse(r.end) &&
+        (!r.courseId || r.courseId === id) &&
+        r.used + r.held < r.quota &&
+        price >= r.minimum,
+    )
+    .map((r) => ({
+      name: r.code,
+      cut: r.percent
+        ? Math.min(r.cap, Math.floor((price * r.value) / 100))
+        : r.value,
+    }))
+    .filter((r) => r.cut > 0 && price - r.cut >= 5000)
+    .sort((x, y) => y.cut - x.cut)[0];
+  return (
+    <>
+      <div className="form27">
+        <div>
+          Khóa học
+          <Pick
+            items={{
+              '': 'Chọn khóa học',
+              ...Object.fromEntries(courses.map((c) => [c.id, c.title])),
+            }}
+            value={id}
+            onPick={pick}
+          />
+        </div>
+        <label>
+          Thời điểm xem thử
+          <input
+            type="datetime-local"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+          />
+        </label>
+      </div>
+      <h3>{courses.find((c) => c.id === id)?.title}</h3>
+      <p>
+        {best && <del>{money(price)}</del>}{' '}
+        <b className="amt24" style={{ fontSize: 24 }}>
+          {money(price - (best?.cut || 0))}
+        </b>
+      </p>
+      <p style={{ background: '#def8ee', padding: 18, borderRadius: 16 }}>
+        {best
+          ? 'Tự động áp dụng ' + best.name + ' · Tiết kiệm ' + money(best.cut)
+          : 'Chưa có ưu đãi phù hợp tại thời điểm này.'}
+      </p>
+      <small>
+        Mô phỏng mức giảm cao nhất theo số suất hiện còn, chưa tính lượt riêng
+        của học viên.
+      </small>
+    </>
   );
 }

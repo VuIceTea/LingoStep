@@ -224,3 +224,56 @@
   color: #00664f;
   font-weight: 650;
 }
+#reports .spot28 {
+  background:
+    radial-gradient(circle at 77% 30%, #167b6c, transparent 42%),
+    linear-gradient(110deg, #053931, #00695d);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 26px 32px;
+  border-radius: 23px;
+  margin: 24px 0 18px;
+}
+.spot28 .label28 {
+  color: #ffcf89;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: 800;
+}
+#reports .spot28 h2 {
+  color: white;
+  font-size: 25px;
+  margin: 10px 0;
+}
+#reports .spot28 small {
+  color: #ccefe5;
+}
+.spot28 b {
+  display: inline-block;
+  background: #ffffff21;
+  padding: 10px;
+  min-width: 48px;
+  text-align: center;
+  border-radius: 13px;
+  color: white;
+  font-size: 23px;
+  margin: 6px 3px;
+  font-variant-numeric: tabular-nums;
+}
+#reports .spot28 button {
+  background: #ffcf89;
+  color: #452f12;
+  padding: 13px 19px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+#reports .spot28 button:hover {
+  background: #ffe1b4;
+}

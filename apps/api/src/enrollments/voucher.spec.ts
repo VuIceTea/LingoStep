@@ -26,20 +26,31 @@ it.each([
 });
 function quote(patch: Record<string, unknown>, total = 0, mine = 0) {
   const tx = {
-    course: { findFirst: async () => ({ id:courseId, price: 150000 }) },
-    $queryRaw: vi.fn().mockResolvedValue([{ id: 'id' }]),
+    course: { findFirst: async () => ({ id: courseId, price: 150000 }) },
     voucher: {
-      findUnique: async () => ({
-        ...input,
-        id: 'id',
-        start: new Date(input.start),
-        end: new Date(input.end),
-        ...patch,
-      }),
+      findMany: async ({ where }: any) => {
+        const r = {
+          ...input,
+          id: 'id',
+          kind: 'voucher',
+          start: new Date(input.start),
+          end: new Date(input.end),
+          ...patch,
+        };
+        return r.paused ||
+          r.courseId !== courseId ||
+          r.start > where.start.lte ||
+          r.end <= where.end.gt ||
+          r.minimum > where.minimum.lte
+          ? []
+          : [r];
+      },
     },
     courseOrder: {
       findFirst: vi.fn(),
-      count: vi.fn().mockResolvedValueOnce(total).mockResolvedValueOnce(mine),
+      groupBy: async ({ where }: any) => [
+        { voucherId: 'id', _count: where.user_id ? mine : total },
+      ],
     },
   };
   const service = new VnpayService({
@@ -71,4 +82,50 @@ it.each([
 it('checks both quotas', async () => {
   expect(await quote({}, 10)).toHaveProperty('error');
   expect(await quote({}, 1, 1)).toHaveProperty('error');
+});
+
+it.each([
+  [10, 0, 'Giờ vàng', 105000],
+  [40, 0, 'SALE20', 100000],
+  [10, 10, 'Ưu đãi tháng', 120000],
+] as const)(
+  'selects one best eligible discount with voucher %i and flash usage %i',
+  async (value, used, winner, amount) => {
+    const offers = [
+      { kind: 'voucher', code: 'SALE20', value },
+      { kind: 'flash', code: 'Giờ vàng', value: 30 },
+      { kind: 'sale', code: 'Ưu đãi tháng', value: 20 },
+    ];
+    const tx = {
+      course: { findFirst: async () => ({ price: 150000, id: courseId }) },
+      voucher: {
+        findMany: async () =>
+          offers.map((o) => ({
+            ...input,
+            ...o,
+            id: o.code,
+            end: new Date(input.end),
+          })),
+      },
+      courseOrder: {
+        findFirst: vi.fn(),
+        groupBy: async () => [{ voucherId: 'Giờ vàng', _count: used }],
+      },
+    };
+    const s = new VnpayService({
+      $transaction: (fn: (t: typeof tx) => unknown) => fn(tx),
+    } as never);
+    expect(
+      await s.quote('user', { courseId, code: 'SALE20', amount: 150000 }),
+    ).toMatchObject({ voucherCode: winner, amount });
+  },
+);
+it('accepts Vietnamese promotion names and rejects unknown kinds', () => {
+  expect(
+    voucherSchema.parse({ ...input, kind: 'flash', code: 'Giờ vàng TOEIC' })
+      .code,
+  ).toBe('Giờ vàng TOEIC');
+  expect(voucherSchema.safeParse({ ...input, kind: 'other' }).success).toBe(
+    false,
+  );
 });

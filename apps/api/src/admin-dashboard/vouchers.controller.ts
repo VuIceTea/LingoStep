@@ -10,6 +10,9 @@ export class VouchersController {
   @Get() list() {
     return this.service.list();
   }
+  @Get('promotions') promotions() {
+    return this.service.list(true);
+  }
   @Post() save(@Body({ schema: voucherSchema }) data: VoucherInput) {
     return this.service.save(data);
   }
