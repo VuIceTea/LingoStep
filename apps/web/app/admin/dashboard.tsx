@@ -92,7 +92,7 @@ function csv(d: Overview) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 function cover(c: Course) {
-  if(c.cover?.startsWith('cover-')) return '/home/'+c.cover+'.webp';
+  if (c.cover?.startsWith('cover-')) return '/home/' + c.cover + '.webp';
   const img =
     c.cover &&
     [
@@ -124,7 +124,13 @@ function Blank({ children }: { children: ReactNode }) {
     </div>
   );
 }
-export default function Dashboard({ children, active=1 }: { children?: ReactNode; active?: number }) {
+export default function Dashboard({
+  children,
+  active = 1,
+}: {
+  children?: ReactNode;
+  active?: number;
+}) {
   const [range, change] = useState(0),
     [retry, reload] = useState(0),
     [data, set] = useState<Overview>(),
@@ -318,7 +324,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
     if (i === 3) return location.assign('/admin/exam-types');
     if (i === 8) return location.assign('/admin/media');
     if (i === 1 || i === 2) {
-      location.assign(i===1?'/admin/users':'/admin/courses');
+      location.assign(i === 1 ? '/admin/users' : '/admin/courses');
       return;
     }
     if (!i) {
@@ -333,13 +339,9 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
     if (i === 7) return location.assign('/admin/credentials');
     if (i === 4) return location.assign('/admin/tests');
     if (i === 9) return location.assign('/admin/notifications');
+    if (i === 10) return location.assign('/admin/reports');
     if (i === 11) return account();
-    panel(
-      navs[i],
-      <p>
-        {fmt(d.pending) + ' báo cáo đang chờ xử lý'}
-      </p>,
-    );
+    panel(navs[i], <p>{fmt(d.pending) + ' báo cáo đang chờ xử lý'}</p>);
   }
   function account() {
     panel(
@@ -390,7 +392,7 @@ export default function Dashboard({ children, active=1 }: { children?: ReactNode
       <aside>
         <Logo />
         <div className="nav14" role="navigation">
-          {[0,1,2,3,4,5,12,6,7,8,9,10,11].map(i => (
+          {[0, 1, 2, 3, 4, 5, 12, 6, 7, 8, 9, 10, 11].map((i) => (
             <div key={navs[i]}>
               {[0, 2, 9].includes(i) && (
                 <label>

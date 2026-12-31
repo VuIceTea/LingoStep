@@ -1,0 +1,108 @@
+#admin14 #directory14.reports58 {
+  td:first-child {
+    width: 26%;
+  }
+  .face {
+    background: #def7ef;
+    color: #006955;
+    border-radius: 50%;
+  }
+  .tag58 {
+    display: inline-flex;
+    padding: 7px 12px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+    background: #edf1f1;
+    color: #506367;
+  }
+  .pending {
+    background: #fff1dc;
+    color: #995000;
+  }
+  .reviewing {
+    background: #e6efff;
+    color: #305cb0;
+  }
+  .resolved {
+    background: #dcf8ef;
+    color: #00705b;
+  }
+  #dialog57 {
+    width: min(640px, 94vw);
+    overflow-wrap: anywhere;
+  }
+  .e58 {
+    padding: 18px;
+    background: #f2f7f5;
+    border-radius: 18px;
+    line-height: 1.65;
+    margin: 15px 0;
+  }
+  .e58 small {
+    display: block;
+    margin-bottom: 7px;
+  }
+  #dialog57 .option58 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    cursor: pointer;
+    accent-color: #008269;
+  }
+  #dialog57 .option58:has(:checked) {
+    background: #e3f8ef;
+    border-radius: 15px;
+  }
+  #dialog57 .option58 input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    padding: 0;
+  }
+  #dialog57 p {
+    white-space: pre-wrap;
+  }
+  #dialog57 [role='alert'] {
+    color: #ab2411;
+  }
+}
+
+#admin14 #directory14.reports58 {
+  th:nth-child(5),
+  td:nth-child(5) {
+    display: table-cell;
+  }
+  @media (max-width: 760px) {
+    .scroll57 table {
+      min-width: 0;
+      width: 100%;
+    }
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+    tbody tr td:nth-child(n) {
+      display: block;
+      min-width: 0;
+      width: auto;
+      padding: 0;
+      grid-area: auto;
+    }
+    tbody tr td:nth-child(6) {
+      grid-area: 1/2;
+    }
+    tbody tr td:nth-child(5) {
+      grid-area: 3/2;
+    }
+    tbody tr td:nth-child(4) {
+      text-align: left;
+    }
+    tbody tr td:nth-child(3) {
+      text-align: right;
+    }
+  }
+}

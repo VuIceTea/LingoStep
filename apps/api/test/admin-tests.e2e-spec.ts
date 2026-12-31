@@ -227,6 +227,20 @@ describe('/api/v1/admin/tests', () => {
     ]);
   });
 
+  describe('admin reports', () => {
+    const path = '/api/v1/admin/reports';
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
+      const auth = 'Bearer ' + tokens.get(role);
+      await request(app.getHttpServer()).get(path).set('Authorization', auth).expect(403);
+      await request(app.getHttpServer()).post(path).set('Authorization', auth).send({}).expect(403);
+    });
+    it('rejects sanction without a reason', async () => {
+      await request(app.getHttpServer()).post(path)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({id: randomUUID(), action: 'ban', note: '  '}).expect(400);
+    });
+  });
+
   describe('admin notifications', () => {
     const path = '/api/v1/admin/notifications';
     it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
