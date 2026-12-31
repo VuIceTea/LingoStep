@@ -7,7 +7,35 @@ export async function POST(req: NextRequest) {
   try {
     return await authenticated(
       req,
-      (token) => api('/admin/dashboard?days=' + days, undefined, token),
+      async (token) => {
+        const res = await api(
+          '/admin/dashboard?days=' + days,
+          undefined,
+          token,
+        );
+        if (res.status !== 403) return res;
+        const workspace = await api(
+          '/admin/permissions/workspace',
+          undefined,
+          token,
+        );
+        if (!workspace.ok) return res;
+        const limited = await workspace.json();
+        if (!limited.sections.length) return res;
+        return json({
+          ...limited,
+          students: 0,
+          courses: 0,
+          pending: 0,
+          media: 0,
+          decks: 0,
+          daily: [],
+          previous: [],
+          distribution: [],
+          top: [],
+          events: [],
+        });
+      },
       true,
     );
   } catch {

@@ -50,7 +50,10 @@ describe('Course controllers', () => {
       ownerId: randomUUID(),
     };
     service.findAllForAdmin.mockResolvedValue(page);
-    expect(await admin.findAllForAdmin(query)).toBe(page);
+    const actor={id:randomUUID(),email:'admin@example.com',displayName:'Admin',roles:['admin'],emailVerified:true}
+    expect(await admin.findAllForAdmin(query,actor)).toBe(page);
+    await admin.findAllForAdmin(query,{...actor,roles:['teacher']})
+    expect(service.findAllForAdmin).toHaveBeenLastCalledWith(query,actor.id)
     expect(service.findAllForAdmin).toHaveBeenCalledWith(query);
   });
   it('looks up admin details by id', async () => {

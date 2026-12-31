@@ -30,7 +30,7 @@ export class TeacherReviewService {
       const attempt = await tx.attempt.findFirst({
         where: {
           id,
-          ...(!admin && { testVersion: { test: { owner_id: teacherId } } }),
+          ...(!admin && { enrollment: { course: { assignments: { some: { teacher_id: teacherId,rights:{hasEvery:['course.read','grade']} } } } } }),
         },
         select: {
           status: true,

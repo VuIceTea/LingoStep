@@ -84,7 +84,11 @@ describe('/api/v1/admin/tests', () => {
       findMany: vi.fn(),
     },
   };
+  let policy: {grants:Record<string,string[]>}|null=null
+  const assignedId=randomUUID()
+  let assigned=true
   const prisma = {
+    courseAssignment:{findUnique:async({where}: {where:{course_id_teacher_id:{course_id:string}}})=>assigned&&where.course_id_teacher_id.course_id===assignedId?{rights:['course.read']}:null},
     examType: { findFirst: vi.fn() },
     answerKey: { findUnique: vi.fn() },
     question: { findUnique: vi.fn() },
@@ -113,7 +117,7 @@ describe('/api/v1/admin/tests', () => {
     );
     const mod = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue(prisma)
+      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => policy } }))
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api/v1');
@@ -225,6 +229,49 @@ describe('/api/v1/admin/tests', () => {
       '404',
       '409',
     ]);
+  });
+
+  describe('admin permissions', () => {
+    const path = '/api/v1/admin/permissions';
+    it('limits teacher media previews to assigned courses and checks revocation on the same token',async()=>{
+const auth='Bearer '+tokens.get(Role.TEACHER)
+const read=(course:string)=>request(app.getHttpServer()).get('/api/v1/courses/'+course+'/content/not-a-uuid/preview').set('Authorization',auth)
+try{
+policy={grants:{teacher:['course.read','media.read']}}
+await read(assignedId).expect(400)
+await read(randomUUID()).expect(403)
+await request(app.getHttpServer()).get('/api/v1/admin/media').set('Authorization',auth).expect(403)
+assigned=false
+await read(assignedId).expect(403)
+assigned=true
+policy={grants:{teacher:[]}}
+await read(assignedId).expect(403)
+}finally{policy=null;assigned=true}
+})
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
+      const auth = 'Bearer ' + tokens.get(role);
+      await request(app.getHttpServer()).get(path).set('Authorization', auth).expect(403);
+      await request(app.getHttpServer()).post(path).set('Authorization', auth).send({}).expect(403);
+    });
+    it('rejects incomplete permissions', async () => {
+      await request(app.getHttpServer()).post(path)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({on:true}).expect(400);
+    });
+  });
+
+  describe('admin assignments', () => {
+    const path = '/api/v1/admin/assignments';
+    it.each([Role.STUDENT, Role.TEACHER])('rejects %s', async (role) => {
+      const auth = 'Bearer ' + tokens.get(role);
+      await request(app.getHttpServer()).get(path).set('Authorization', auth).expect(403);
+      await request(app.getHttpServer()).post(path).set('Authorization', auth).send({}).expect(403);
+    });
+    it('rejects incomplete assignments', async () => {
+      await request(app.getHttpServer()).post(path)
+        .set('Authorization', 'Bearer ' + tokens.get(Role.ADMIN))
+        .send({on:true}).expect(400);
+    });
   });
 
   describe('admin settings', () => {

@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
           // Check the session before consuming the single-use upload stream.
           const check = await api('/admin/courses/' + course, undefined, token);
           if (!check.ok) return check;
-          return fetch(base + (video ? '/admin/media/videos' : path), {
+          return fetch(base + (video ? '/admin/media/videos?course='+course : path), {
             method: 'POST',
             headers: { Authorization: 'Bearer ' + token, 'Content-Type': type },
             body: req.body,

@@ -47,6 +47,7 @@ describe('Admin lesson writes', () => {
     },
   };
   const prisma = {
+    courseAssignment:{findUnique:async()=>null,findFirst:async()=>null},
     user: {
       findFirst: async ({ where }: { where: { id: string; status: string } }) =>
         accounts.find((a) => a.id === where.id && a.status === where.status) ??
@@ -63,7 +64,7 @@ describe('Admin lesson writes', () => {
     );
     const mod = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue(prisma)
+      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api/v1');

@@ -54,7 +54,7 @@ it('saves review and finalizes the total', async () => {
     status: 'graded',
   });
   expect(
-    tx.attempt.findFirst.mock.calls[0][0].where.testVersion.test.owner_id,
+    tx.attempt.findFirst.mock.calls[0][0].where.enrollment.course.assignments.some.teacher_id,
   ).toBe('teacher');
 });
 it('rejects excessive scores', async () => {

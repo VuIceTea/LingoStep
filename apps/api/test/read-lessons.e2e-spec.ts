@@ -69,7 +69,7 @@ describe('Lesson reads (e2e)', () => {
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue(prisma)
+      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
       .overrideProvider(MediaStorageService)
       .useValue({ signReadUrl,putObject,deleteObject })
       .compile();
