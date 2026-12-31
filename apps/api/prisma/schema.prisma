@@ -96,6 +96,8 @@ model ChatPreference {
   @@map("chat_preferences")
 }
 model ChatReport {
+  decision String?
+  decision_note String?
   id String @id @default(uuid()) @db.Uuid
   reporter_id String @db.Uuid
   subject_id String @db.Uuid
@@ -148,6 +150,7 @@ model DirectMessage {
 }
 
 model User {
+  locked_until DateTime? @db.Timestamptz(3)
   campaigns NotificationCampaign[]
   bank_presets BankPreset[]
   bank_questions BankQuestion[]

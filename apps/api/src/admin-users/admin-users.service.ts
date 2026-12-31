@@ -199,8 +199,12 @@ export class AdminUsersService {
             where: { id },
             data:
               d.action === 'lock'
-                ? { status: 'locked', lock_reason: d.reason }
-                : { status: 'active', lock_reason: null },
+                ? {
+                    status: 'locked',
+                    lock_reason: d.reason,
+                    locked_until: null,
+                  }
+                : { status: 'active', lock_reason: null, locked_until: null },
           });
         }
         if (emailChanged || d.action === 'lock') {
