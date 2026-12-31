@@ -45,6 +45,7 @@ const routes: Record<string, string[]> = {
     'flashcards/:id/reviews',
     ...[7, 14, 30].map((days) => 'flashcards/stats?days=' + days),
     'tests/:id',
+    'payments/vnpay/orders',
     'payments/vnpay/orders/:id',
     'enrollments/:id/access',
     'courses/:id/lessons',

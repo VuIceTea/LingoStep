@@ -29,6 +29,7 @@ export const orderAction = z.discriminatedUnion('kind', [
   }),
 ]);
 export const orderQuery = z.strictObject({
+  source: z.enum(['real', 'sandbox']).default('real'),
   days: z.enum(['7', '30', '90']).default('30'),
   tab: z.enum(['orders', 'transactions', 'refunds']).default('orders'),
   method: method.or(z.literal('vnpay_test')).optional(),

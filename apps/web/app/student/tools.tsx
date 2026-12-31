@@ -109,6 +109,7 @@ export function Tools({
               </a>
               <a href="/messages"><Icon name="book" /> Tin nhắn</a>
               <a href="/learning-profile/feed"><Icon name="book" /> Bảng tin học tập</a>
+              <a href="/my-orders"><Icon name="history" /> Đơn hàng của tôi</a>
               <a href="/my-courses">
                 <Icon name="book" /> Khóa học của tôi
               </a>

@@ -8,6 +8,21 @@ import {
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { Checkout } from './dto/vnpay.dto.js';
+const receipt = {
+  id: true,
+  method: true,
+  status: true,
+  created_at: true,
+  amount: true,
+  refunded: true,
+  title: true,
+  course_id: true,
+  course: { select: { slug: true, cover: true } },
+  transactions: {
+    select: { reference: true, kind: true, amount: true, created_at: true },
+    orderBy: { created_at: 'desc' as const },
+  },
+} as const;
 const method = 'vnpay_test',
   ttl = 15 * 60000;
 const time = (ms: number) =>
@@ -118,25 +133,40 @@ export class VnpayService {
         hash,
     };
   }
-  async status(user_id: string, id: string) {
-    const o = await this.db.courseOrder.findFirst({
-      where: { id, user_id, method },
-      select: {
-        status: true,
-        created_at: true,
-        amount: true,
-        title: true,
-        course: { select: { slug: true } },
-      },
+  private async receipts(user_id: string, id?: string) {
+    const rows = await this.db.courseOrder.findMany({
+      where: { user_id, ...(id ? { id } : {}) },
+      select: receipt,
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
     });
-    if (!o) throw new NotFoundException();
-    return {
+    const active = await this.db.enrollment.findMany({
+      where: {
+        user_id,
+        course_id: { in: [...new Set(rows.map((o) => o.course_id))] },
+        status: { in: ['active', 'completed'] },
+        course: { status: 'published', exam_type: { status: 'active' } },
+      },
+      select: { course_id: true },
+    });
+    const access = new Set(active.map((e) => e.course_id));
+    return rows.map((o) => ({
       ...o,
+      hasAccess: access.has(o.course_id),
       status:
-        o.status === 'pending' && +o.created_at + ttl < Date.now()
+        o.method === method &&
+        o.status === 'pending' &&
+        +o.created_at + ttl <= Date.now()
           ? 'expired'
           : o.status,
-    };
+    }));
+  }
+  history(user_id: string) {
+    return this.receipts(user_id);
+  }
+  async status(user_id: string, id: string) {
+    const [o] = await this.receipts(user_id, id);
+    if (!o) throw new NotFoundException();
+    return o;
   }
   async notify(q: Record<string, string>) {
     try {

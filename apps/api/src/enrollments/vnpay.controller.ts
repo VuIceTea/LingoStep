@@ -33,6 +33,12 @@ export class VnpayController {
   notify(@Query() q: Record<string, string>) {
     return this.service.notify(q);
   }
+  @Get('orders')
+  @Roles(Role.STUDENT)
+  @Header('Cache-Control', 'private, no-store')
+  history(@CurrentUser() me: CurrentAccount) {
+    return this.service.history(me.id);
+  }
   @Get('orders/:id')
   @Roles(Role.STUDENT)
   @Header('Cache-Control', 'private, no-store')

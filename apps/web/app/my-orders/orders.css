@@ -1,0 +1,400 @@
+#studentOrders * {
+  box-sizing: border-box;
+}
+#studentOrders {
+  margin: 0;
+  background: #f7faf7;
+  color: #103f37;
+  font:
+    15px/1.55 'Be Vietnam Pro',
+    sans-serif;
+}
+#studentOrders article,
+#studentOrders .tools26 {
+  background: white;
+  box-shadow: 0 8px 30px #1647340b;
+}
+#studentOrders {
+  width: min(1240px, 93%);
+  margin: auto;
+}
+#studentOrders .row26,
+#studentOrders .actions26 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+#studentOrders .row26 {
+  justify-content: space-between;
+}
+#studentOrders em {
+  color: #009977;
+  font-style: normal;
+}
+#studentOrders button,
+#studentOrders input {
+  font: inherit;
+  border: none;
+}
+#studentOrders button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 19px;
+  background: #eff6f3;
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #14584b;
+  transition: 0.2s;
+}
+#studentOrders button:hover,
+#studentOrders button.active,
+#studentOrders .primary {
+  color: white;
+  background: #008568;
+}
+#studentOrders .primary:hover {
+  background: #006552;
+}
+#studentOrders button:focus-visible,
+#studentOrders input:focus-visible {
+  outline: 3px solid #5cd5b5;
+}
+#studentOrders svg {
+  width: 20px;
+  vertical-align: middle;
+}
+#studentOrders .tools26 button {
+  border-radius: 28px;
+  font-size: 13px;
+  padding: 10px 16px;
+}
+#studentOrders small,
+#studentOrders p,
+#studentOrders .muted {
+  color: #5d7673;
+}
+#studentOrders small {
+  font-size: 13px;
+}
+#studentOrders h1,
+#studentOrders h2,
+#studentOrders h3,
+#studentOrders p {
+  margin: 0;
+}
+#studentOrders h1 {
+  font-size: clamp(26px, 3vw, 40px);
+  line-height: 1.3;
+  letter-spacing: -1.25px;
+}
+#studentOrders h2 {
+  font-size: 21px;
+}
+#studentOrders article,
+#studentOrders .tools26 {
+  border-radius: 24px;
+  padding: 25px;
+}
+#studentOrders .receipt {
+  max-width: 750px;
+  margin: 24px auto 48px;
+  text-align: center;
+  overflow: hidden;
+  padding: 0 34px 28px;
+}
+#studentOrders .hero {
+  margin: 0 -34px 24px;
+  padding: 32px 25px 25px;
+  background: radial-gradient(ellipse at top, var(--pale), #fff 80%);
+}
+#studentOrders .mark {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: 6px auto 27px;
+  background: linear-gradient(145deg, var(--light), var(--tone));
+  box-shadow:
+    0 0 0 10px var(--pale),
+    0 12px 28px #103e361f;
+  color: white;
+  border-radius: 50%;
+  position: relative;
+}
+#studentOrders .mark svg {
+  width: 48px;
+}
+#studentOrders .mark:after,
+#studentOrders .mark:before {
+  content: '';
+  position: absolute;
+  left: -46px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(35deg);
+  background: var(--light);
+  box-shadow:
+    132px -65px var(--tone),
+    -21px 37px var(--tone),
+    104px -108px var(--light);
+  border-radius: 2px;
+}
+#studentOrders .mark:before {
+  transform: rotate(55deg);
+  opacity: 0.45;
+}
+#studentOrders .hero p {
+  max-width: 500px;
+  margin: 10px auto 0;
+}
+#studentOrders .course26 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+#studentOrders .course26 img {
+  width: 112px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+#studentOrders .course26 small {
+  display: block;
+  margin-top: 6px;
+}
+#studentOrders .receipt .course26 {
+  padding: 15px;
+  background: #f5f8f6;
+  border-radius: 18px;
+}
+#studentOrders .details {
+  margin: 20px 0;
+  text-align: left;
+}
+#studentOrders .details .row26 {
+  padding: 7px 0;
+  gap: 7px;
+}
+#studentOrders .details b {
+  font-weight: 600;
+  text-align: right;
+}
+#studentOrders .cash {
+  font-weight: 750;
+  color: #ce293e;
+  font-size: 18px;
+}
+#studentOrders .actions26 {
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+#studentOrders .actions26 button {
+  flex: 1;
+}
+#studentOrders .banner26 {
+  background:
+    linear-gradient(90deg, #dff8ef 0%, #ebfaf4 43%, transparent 85%),
+    url(/home/campus.webp) right 39%/60% auto no-repeat;
+  border-radius: 26px;
+  padding: 38px 42px;
+  margin: 20px 0;
+}
+#studentOrders .banner26 p {
+  margin-top: 9px;
+}
+#studentOrders .tools26 {
+  padding: 17px 21px;
+  margin: 20px 0;
+}
+#studentOrders .tools26 input {
+  padding: 12px 16px;
+  background: #f4f8f6;
+  border-radius: 24px;
+  width: 285px;
+  max-width: 100%;
+}
+#studentOrders .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tone);
+  background: var(--pale);
+  padding: 7px 13px;
+  border-radius: 20px;
+}
+#studentOrders .pill svg {
+  width: 16px;
+}
+#studentOrders .item26 {
+  margin: 14px 0;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 20px;
+  align-items: center;
+}
+#studentOrders .item26 button {
+  font-size: 14px;
+}
+#studentOrders .item26 .cash {
+  display: block;
+}
+#studentOrders .notice {
+  display: block;
+  text-align: center;
+  margin: 18px 0 8px;
+}
+#studentOrders .notice svg {
+  margin-right: 5px;
+  width: 17px;
+}
+#studentOrders .crumb {
+  font-size: 14px;
+}
+#studentOrders .crumb button {
+  padding: 0;
+  background: none;
+  color: #08775f;
+}
+#studentOrders .link {
+  background: transparent;
+  color: #00785d;
+  padding: 8px;
+}
+#studentOrders .link:hover {
+  background: #e5f7f1;
+  color: #005f4f;
+}
+@media (max-width: 960px) {
+  #studentOrders .item26 {
+    grid-template-columns: 1fr 1fr;
+  }
+  #studentOrders .item26 .course26 {
+    grid-column: 1/-1;
+  }
+  #studentOrders .item26 button {
+    grid-column: 1/-1;
+  }
+  #studentOrders .banner26 {
+    background-size: cover;
+    padding: 28px;
+  }
+  #studentOrders .banner26 p {
+    max-width: 60%;
+  }
+}
+@media (max-width: 600px) {
+  #studentOrders {
+    font-size: 14px;
+  }
+  #studentOrders .tools26 button {
+    font-size: 12px;
+    padding: 8px 11px;
+  }
+  #studentOrders .receipt {
+    padding: 0 16px 20px;
+  }
+  #studentOrders .hero {
+    margin: 0 -16px 12px;
+  }
+  #studentOrders .course26 img {
+    width: 80px;
+    height: 68px;
+  }
+  #studentOrders .course26 {
+    gap: 10px;
+  }
+  #studentOrders .actions26 button {
+    flex-basis: 100%;
+  }
+  #studentOrders .banner26 {
+    background: #ddf6ed;
+    padding: 24px;
+  }
+  #studentOrders .banner26 p {
+    max-width: none;
+  }
+  #studentOrders .tools26,
+  #studentOrders .item26 {
+    padding: 16px;
+  }
+  #studentOrders .tools26 input {
+    width: 100%;
+  }
+  #studentOrders .row26 {
+    gap: 9px;
+  }
+  #studentOrders .details b {
+    max-width: 62%;
+    overflow-wrap: anywhere;
+  }
+  #studentOrders .item26 {
+    gap: 13px;
+  }
+  #studentOrders .pill {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}
+
+#studentOrders {
+  margin: 0 auto;
+  padding: 28px 0 48px;
+  min-height: 65vh;
+  font-family: inherit;
+}
+#studentOrders .actions26 button {
+  line-height: 1.45;
+  min-height: 50px;
+}
+#studentOrders .actions26 button:hover,
+#studentOrders button:hover {
+  color: white;
+  background: #006750;
+}
+#studentOrders .crumb a {
+  color: #00775f;
+}
+#studentOrders .details b {
+  overflow-wrap: anywhere;
+}
+#studentOrders .course26 img {
+  flex-shrink: 0;
+}
+#studentOrders .receipt {
+  margin: 8px auto;
+}
+#studentOrders .notice {
+  line-height: 1.7;
+}
+#studentOrders button:disabled {
+  opacity: 0.65;
+}
+#studentOrders .mark svg {
+  height: auto;
+}
+#studentOrders .item26 .pill {
+  white-space: nowrap;
+}
+#studentOrders .item26 {
+  grid-template-columns: minmax(0, 2.5fr) 1fr 1fr auto;
+}
+@media (max-width: 960px) {
+  #studentOrders .item26 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+#studentOrders .receipt:has([role='alert']) {
+  padding: 30px;
+}
+#studentOrders .row26.tools26 > div {
+  gap: 6px;
+}

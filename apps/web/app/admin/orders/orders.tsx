@@ -154,7 +154,8 @@ function Pick({
   );
 }
 export default function Orders() {
-  const [days, range] = useState('30'),
+  const [source, setSource] = useState('real'),
+    [days, range] = useState('30'),
     [tab, select] = useState(0),
     [method, filter] = useState(''),
     [status, choose] = useState(''),
@@ -173,6 +174,7 @@ export default function Orders() {
   const dialog = useRef<HTMLDialogElement>(null);
   const params = new URLSearchParams({
     days,
+    source,
     tab: ['orders', 'transactions', 'refunds'][tab],
     page: String(page),
     q,
@@ -297,7 +299,7 @@ export default function Orders() {
       if (!r.ok) throw Error();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(await r.blob());
-      a.download = 'LingoStep-' + tabs[tab] + '.xlsx';
+      a.download = 'LingoStep-' + source + '-' + tabs[tab] + '.xlsx';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     } catch {
@@ -314,6 +316,23 @@ export default function Orders() {
           <p>Tra cứu đơn hàng, đối chiếu giao dịch và theo dõi hoàn tiền.</p>
         </div>
         <div className="r23">
+          <div className="seg20" aria-label="Nguồn giao dịch">
+            {['real', 'sandbox'].map((v) => (
+              <button
+                key={v}
+                aria-pressed={source === v}
+                onClick={() => {
+                  setSource(v);
+                  choose('');
+                  filter('');
+                  search('');
+                  go(1);
+                }}
+              >
+                {v === 'real' ? 'Thực thu' : 'Sandbox'}
+              </button>
+            ))}
+          </div>
           <Pick
             calendar
             items={{ 7: '7 ngày qua', 30: '30 ngày qua', 90: '90 ngày qua' }}
@@ -326,6 +345,7 @@ export default function Orders() {
           <button
             className="btn"
             disabled={!data || busy}
+            hidden={source === 'sandbox'}
             onClick={() => open()}
           >
             + Tạo đơn
@@ -412,18 +432,21 @@ export default function Orders() {
             ))}
           </div>
           <div className="orderControls24">
-            <Pick
-              items={{
-                '': 'Phương thức',
-                ...methods,
-                vnpay_test: 'VNPay Sandbox',
-              }}
-              value={method}
-              onPick={(v) => {
-                filter(v);
-                go(1);
-              }}
-            />
+            {source === 'real' ? (
+              <Pick
+                items={{
+                  '': 'Phương thức',
+                  ...methods,
+                }}
+                value={method}
+                onPick={(v) => {
+                  filter(v);
+                  go(1);
+                }}
+              />
+            ) : (
+              <span className="b24">VNPay Sandbox</span>
+            )}
             <Pick
               items={{
                 '': 'Trạng thái',
@@ -549,9 +572,9 @@ export default function Orders() {
         </div>
       </section>
       <p className="note24">
-        Thống kê trên không tính Sandbox. Đối soát thủ công · Chỉ ghi nhận giao
-        dịch đã thực hiện bên ngoài LingoStep. Quyền truy cập khóa học được quản
-        lý tại Ghi danh học viên.
+        {source === 'sandbox'
+          ? 'VNPay Sandbox · Các giao dịch này chỉ dùng để kiểm thử, không tính vào thực thu.'
+          : 'Thực thu · Chỉ hiển thị đơn hàng ngoài Sandbox. Quản lý quyền học tại Ghi danh học viên.'}
       </p>
       <dialog
         ref={dialog}

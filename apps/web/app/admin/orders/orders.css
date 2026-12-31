@@ -314,3 +314,7 @@
 #admin14 #order24 textarea:focus {
   outline: none;
 }
+
+#admin14 #reports.orders24 .btn[hidden] {
+  display: none;
+}

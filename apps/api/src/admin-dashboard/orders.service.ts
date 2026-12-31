@@ -116,6 +116,7 @@ export class OrdersService {
     const { from } = period(Number(q.days));
     const orders = await this.db.courseOrder.findMany({
       where: {
+        method: q.source === 'sandbox' ? 'vnpay_test' : { not: 'vnpay_test' },
         OR: [
           { created_at: { gte: from } },
           { transactions: { some: { created_at: { gte: from } } } },
@@ -139,7 +140,7 @@ export class OrdersService {
     const rows = orders
       .flatMap((o) => {
         const current = o.created_at >= from;
-        if (current && o.method !== 'vnpay_test') {
+        if (current) {
           stats.orders++;
           if (o.status === 'pending') {
             stats.pending += o.amount;
@@ -148,7 +149,6 @@ export class OrdersService {
         }
         const events = o.transactions.filter((t) => t.created_at >= from);
         for (const t of events) {
-          if (o.method === 'vnpay_test') continue;
           if (t.kind === 'paid') {
             stats.paid += t.amount;
             stats.paidCount++;
@@ -218,6 +218,7 @@ export class OrdersService {
   async excel(q: QueryInput) {
     const { rows } = await this.list(q);
     const book = new ExcelJS.Workbook();
+    book.title = q.source === 'sandbox' ? 'VNPay Sandbox' : 'Thực thu';
     const sheet = book.addWorksheet(
       q.tab === 'orders'
         ? 'Đơn hàng'
