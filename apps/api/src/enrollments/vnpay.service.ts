@@ -8,7 +8,11 @@ import {
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { Checkout } from './dto/vnpay.dto.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { occupied, holdMs } from '../admin-dashboard/vouchers.service.js';
 const receipt = {
+  voucherCode: true,
+  discount: true,
   id: true,
   method: true,
   status: true,
@@ -24,7 +28,7 @@ const receipt = {
   },
 } as const;
 const method = 'vnpay_test',
-  ttl = 15 * 60000;
+  ttl = holdMs;
 const time = (ms: number) =>
   new Date(ms + 7 * 3600000).toISOString().replace(/\D/g, '').slice(0, 14);
 function config() {
@@ -59,6 +63,81 @@ const reply = (RspCode: string, Message: string) => ({ RspCode, Message });
 @Injectable()
 export class VnpayService {
   constructor(private db: PrismaService) {}
+  private async price(
+    tx: Prisma.TransactionClient,
+    user_id: string,
+    courseId: string,
+    price: number,
+    code: string,
+  ) {
+    const locked = await tx.$queryRaw<
+      { id: string }[]
+    >`SELECT id FROM vouchers WHERE code=${code} FOR UPDATE`;
+    if (!locked.length) return { error: 'Mã không tồn tại.' } as const;
+    const r = await tx.voucher.findUnique({ where: { code } });
+    if (
+      !r ||
+      r.paused ||
+      +r.start > Date.now() ||
+      +r.end <= Date.now() ||
+      (r.courseId && r.courseId !== courseId) ||
+      price < r.minimum
+    )
+      return {
+        error: 'Mã không hợp lệ, ngoài thời hạn hoặc chưa đủ điều kiện.',
+      } as const;
+    const where = {
+      voucherId: r.id,
+      ...occupied(),
+    };
+    if (
+      (await tx.courseOrder.count({ where })) >= r.quota ||
+      (await tx.courseOrder.count({ where: { ...where, user_id } })) >=
+        r.perUser
+    )
+      return { error: 'Đã hết lượt sử dụng hoặc đang có đơn giữ mã.' } as const;
+    const discount = r.percent
+      ? Math.min(r.cap, Math.floor((price * r.value) / 100))
+      : r.value;
+    if (!discount || price - discount < 5000)
+      return { error: 'VNPay yêu cầu thanh toán ít nhất 5.000 ₫.' } as const;
+    return {
+      voucherId: r.id,
+      voucherCode: r.code,
+      discount,
+      amount: price - discount,
+    };
+  }
+  quote(user_id: string, d: Checkout) {
+    return this.db.$transaction(async (tx) => {
+      const c = await tx.course.findFirst({
+        where: {
+          id: d.courseId,
+          status: 'published',
+          exam_type: { status: 'active' },
+        },
+      });
+      if (!c?.price || !d.code)
+        return { error: 'Vui lòng kiểm tra mã và khóa học.' };
+      const old = await tx.courseOrder.findFirst({
+        where: {
+          user_id,
+          course_id: c.id,
+          method,
+          status: 'pending',
+          created_at: { gt: new Date(Date.now() - ttl) },
+        },
+      });
+      if (old)
+        return old.voucherCode === d.code
+          ? { discount: old.discount, amount: old.amount, voucherCode: d.code }
+          : {
+              error:
+                'Đơn đang chờ thanh toán. Vui lòng đợi đơn hết hạn trước khi đổi mã.',
+            };
+      return this.price(tx, user_id, c.id, c.price, d.code);
+    });
+  }
   async start(user_id: string, d: Checkout, ip: string) {
     const { code, secret, url } = config();
     const course_id = d.courseId,
@@ -75,7 +154,8 @@ export class VnpayService {
       });
       if (
         !course ||
-        course.price !== d.amount ||
+        !course.price ||
+        (!d.code && course.price !== d.amount) ||
         d.amount < 5000 ||
         d.amount > 999999999
       )
@@ -92,15 +172,23 @@ export class VnpayService {
         orderBy: { created_at: 'desc' },
       });
       if (old && +old.created_at + ttl > Date.now()) {
-        if (old.amount !== d.amount)
+        if (
+          old.amount !== d.amount ||
+          (old.voucherCode ?? undefined) !== d.code
+        )
           throw new ConflictException('Đơn cũ chưa hết hạn.');
         return old;
       }
+      const pricing = d.code
+        ? await this.price(tx, user_id, course_id, course.price, d.code)
+        : { amount: course.price };
+      if ('error' in pricing || pricing.amount !== d.amount)
+        throw new ConflictException('Vui lòng áp dụng lại mã.');
       return tx.courseOrder.create({
         data: {
           ...key,
           title: course.title,
-          amount: d.amount,
+          ...pricing,
           method,
           actor_id: user_id,
         },
@@ -205,6 +293,30 @@ export class VnpayService {
           (q.vnp_CurrCode && q.vnp_CurrCode !== 'VND')
         )
           return reply('04', 'Invalid amount');
+        if (paid && o.voucherId) {
+          await tx.$queryRaw`SELECT id FROM vouchers WHERE id=${o.voucherId}::uuid FOR UPDATE`;
+          const current = await tx.courseOrder.findUniqueOrThrow({
+            where: { id },
+            select: { status: true },
+          });
+          if (current.status !== 'pending')
+            return reply('02', 'Order already confirmed');
+          const r = await tx.voucher.findUniqueOrThrow({
+            where: { id: o.voucherId },
+          });
+          const where = { voucherId: r.id, id: { not: id }, ...occupied() };
+          if (
+            +o.created_at + ttl <= Date.now() &&
+            o.status === 'pending' &&
+            ((await tx.courseOrder.count({ where })) >= r.quota ||
+              (await tx.courseOrder.count({
+                where: { ...where, user_id: o.user_id },
+              })) >= r.perUser)
+          ) {
+            Logger.error('IPN trễ cần đối soát đơn ' + id, 'VnpayService');
+            return reply('99', 'Late payment requires reconciliation');
+          }
+        }
         const kind = paid ? 'paid' : 'failed';
         const changed = await tx.courseOrder.updateMany({
           where: { id, status: 'pending', method },

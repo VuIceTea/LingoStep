@@ -96,6 +96,15 @@ export default function Detail({ course: c }: { course: Course }) {
     if (['login', 'register', 'settings'].includes(n)) location.assign('/' + n);
     else setPanel(n);
   }
+  const [voucher,setVoucher]=useState(''),[quote,setQuote]=useState<{amount:number;discount:number;voucherCode:string}|null>(null),[voucherError,setVoucherError]=useState('')
+async function applyVoucher(){
+setBusy(true);setVoucherError('')
+try{
+const result=await request<{error:string}|{amount:number;discount:number;voucherCode:string}>('payments/vnpay/quote','POST',{courseId:c.id,amount:c.price,code:voucher.trim()})
+if('error' in result)setVoucherError(result.error)
+else setQuote(result)
+}catch{setVoucherError('Không thể kiểm tra mã. Vui lòng kiểm tra lại mã giảm giá.')}finally{setBusy(false)}
+}
   function preview(isTrial: boolean) {
     setMode(isTrial);
     choose(-1);
@@ -106,7 +115,7 @@ export default function Detail({ course: c }: { course: Course }) {
     setBusy(true);
     try {
       if(c.price && c.price>0){
- const {url}=await request<{url:string}>('payments/vnpay/checkout','POST',{courseId:c.id,amount:c.price})
+ const {url}=await request<{url:string}>('payments/vnpay/checkout','POST',{courseId:c.id,amount:quote?.amount??c.price,code:quote?.voucherCode})
  if(new URL(url).origin!=='https://sandbox.vnpayment.vn')throw Error('Địa chỉ thanh toán không hợp lệ.')
  location.assign(url);return
 }
@@ -117,6 +126,7 @@ await request('enrollments', 'POST', { courseId: c.id });
       try {
         await check();
       } catch {}
+      if(quote){setQuote(null);setVoucherError('Không thể tạo đơn. Hãy kiểm tra lại mã hoặc đơn đang chờ.');return}
       dialog.current?.close();
       warn(e instanceof Error ? e.message : 'Chưa ghi danh được.');
     } finally {
@@ -413,9 +423,16 @@ await request('enrollments', 'POST', { courseId: c.id });
               <h2>Đăng ký khóa học</h2>
               <p>{c.title}</p>
               <strong>Học phí · {price}</strong>
+{!!c.price&&<div style={{background:'#eff8f5',padding:16,borderRadius:18,marginTop:16,textAlign:'left'}}>
+<label htmlFor="voucher27">Mã giảm giá</label>
+<div style={{display:'flex',gap:8,marginTop:8}}><input id="voucher27" placeholder="Nhập mã voucher" disabled={busy||!!quote} maxLength={24} style={{minWidth:0,flex:1,border:0,borderRadius:12,padding:12,background:'white',color:'#103e36',outlineColor:'#008568'}} value={voucher} onChange={e=>{setVoucher(e.target.value.toUpperCase());setVoucherError('')}} onKeyDown={e=>{if(e.key==='Enter'&&voucher.trim())void applyVoucher()}}/>
+<button style={{background:'#008568',color:'white',padding:'10px 14px',margin:0,borderRadius:12,width:'auto'}} disabled={busy||!voucher.trim()} onClick={()=>quote?(setQuote(null),setVoucher('')):void applyVoucher()}>{quote?'Gỡ mã':'Áp dụng'}</button></div>
+{voucherError&&<p role="alert" style={{color:'#bd233e'}}>{voucherError}</p>}
+{quote&&<p>Đã giảm {quote.discount.toLocaleString('vi-VN')} ₫</p>}
+<p>Thanh toán <b style={{color:'#c9233e'}}>{(quote?.amount??c.price).toLocaleString('vi-VN')} ₫</b></p></div>}
               <p>
                 {c.price?'Bạn sẽ được chuyển đến VNPay Sandbox. Chỉ sử dụng thẻ thử nghiệm. Khóa học mở sau khi VNPay xác nhận.':'Xác nhận để ghi danh miễn phí.'}</p>
-              <button className="cta7" disabled={busy} onClick={enroll}>
+              <button className="cta7" disabled={busy||!!(c.price&&voucher.trim()&&!quote)} onClick={enroll}>
                 {busy ? 'Đang xử lý…' : c.price?'Thanh toán VNPay Sandbox':'Xác nhận ghi danh'}
               </button>
             </>

@@ -18,6 +18,14 @@ import { VnpayService } from './vnpay.service.js';
 @Controller('payments/vnpay')
 export class VnpayController {
   constructor(private readonly service: VnpayService) {}
+  @Post('quote')
+  @Roles(Role.STUDENT)
+  quote(
+    @CurrentUser() me: CurrentAccount,
+    @Body({ schema: checkout }) data: Checkout,
+  ) {
+    return this.service.quote(me.id, data);
+  }
   @Post('checkout')
   @Roles(Role.STUDENT)
   start(

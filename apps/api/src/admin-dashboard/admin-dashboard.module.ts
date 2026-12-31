@@ -1,3 +1,5 @@
+import {VouchersController} from './vouchers.controller.js';
+import {VouchersService} from './vouchers.service.js';
 import {OrdersController} from './orders.controller.js';
 import {OrdersService} from './orders.service.js';
 import {AnalyticsController} from './analytics.controller.js';
@@ -19,7 +21,7 @@ import { AdminDashboardService } from './admin-dashboard.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [
-    OrdersController,
+    OrdersController,VouchersController,
     AnalyticsController,
     AdminEnrollmentsController,
     AssignmentsController,
@@ -29,7 +31,7 @@ import { AdminDashboardService } from './admin-dashboard.service.js';
     SettingsController,
   ],
   providers: [
-    OrdersService,
+    OrdersService,VouchersService,
     AnalyticsService,
     AdminEnrollmentsService,
     AssignmentsService,

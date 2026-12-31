@@ -1,0 +1,226 @@
+#reports.voucher27 .rack section strong {
+  color: #103e36 !important;
+}
+#reports.voucher27 .rack section:last-child strong {
+  color: #cc2841 !important;
+}
+#reports.voucher27 td,
+#reports.voucher27 th {
+  padding: 17px 12px;
+}
+#reports.voucher27 td strong {
+  font-size: 15px;
+  letter-spacing: 0.2px;
+  margin: 0;
+}
+#reports.voucher27 .tabs24 {
+  gap: 6px;
+}
+#reports.voucher27 .pill27 {
+  background: var(--p);
+  color: var(--t);
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#reports.voucher27 .ticket27 {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--p);
+  color: var(--t);
+  position: relative;
+}
+.ticket27:before,
+.ticket27:after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: white;
+  top: 19px;
+  border-radius: 50%;
+  left: -5px;
+}
+.ticket27:after {
+  left: auto;
+  right: -5px;
+}
+#reports.voucher27 .ticket27 svg {
+  width: 26px;
+  height: 26px;
+}
+#reports.voucher27 .ops27 {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+#reports.voucher27 .eye24 {
+  border-radius: 50%;
+}
+#reports.voucher27 .student24 {
+  gap: 12px;
+}
+#reports.voucher27 .meter27 {
+  height: 7px;
+  width: 118px;
+  border-radius: 8px;
+  background: #e8f1ed;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.meter27 div {
+  height: 100%;
+  background: var(--t);
+  border-radius: 8px;
+}
+#reports.voucher27 .voucherDialog {
+  margin: auto;
+  width: min(690px, 94vw);
+  max-height: 90dvh;
+  background: white;
+  border: none;
+  border-radius: 26px;
+  padding: 28px;
+  color: #103e36;
+  box-shadow: 0 12px 60px #103e3626;
+}
+.voucherDialog::backdrop {
+  background: #092f2966;
+  backdrop-filter: blur(4px);
+}
+#reports .voucherDialog .form27 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  margin: 24px 0;
+  align-items: start;
+}
+#reports .voucherDialog .form27 > label,
+#reports .voucherDialog .form27 > div {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: 20px 50px;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+#reports .voucherDialog .select27 {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+#reports .voucherDialog input,
+#reports .voucherDialog .filter24 {
+  background: #f2f7f5;
+  color: #103e36;
+  padding: 0 14px;
+  border: none;
+  border-radius: 13px;
+  width: 100%;
+  height: 50px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  justify-content: space-between;
+  outline: none;
+  text-align: left;
+  overflow: hidden;
+}
+#reports .voucherDialog input:focus,
+#reports .voucherDialog .filter24:focus-visible {
+  box-shadow: 0 0 0 3px #009e7d25;
+}
+#reports .voucherDialog .ops27 {
+  justify-content: flex-end;
+}
+#reports .voucherDialog p,
+#reports .voucherDialog h3 {
+  margin: 18px 0;
+}
+@media (max-width: 620px) {
+  #reports .voucherDialog .form27 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#admin14 #reports .close27 {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1f7f5;
+  color: #103e36;
+}
+#admin14 #reports .close27:hover {
+  background: #dff5ed;
+}
+#reports .form27 > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+#admin14 #reports .voucherDialog input:not(:focus) {
+  box-shadow: none;
+}
+#admin14 #reports .select27 .filter24 span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#admin14 #reports .select27 .filter24 svg {
+  flex: none;
+}
+#admin14 #reports .voucherDialog .filter24:is(:hover, [aria-expanded='true']) {
+  background: #e4f6ef;
+  color: #006a55;
+}
+#admin14 #reports .options27 {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  background: white;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 15px;
+  box-shadow: 0 8px 28px #103e3626;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#admin14 #reports .options27 button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: white;
+  color: #153f38;
+  padding: 10px 11px;
+  font-size: 14px;
+  line-height: 1.4;
+  border-radius: 10px;
+}
+#admin14 #reports .options27 button + button {
+  margin-top: 3px;
+}
+#admin14 #reports .options27 button:is(:hover, :focus-visible) {
+  background: #f1f5f4;
+  color: #114038;
+}
+#admin14 #reports .options27 button[aria-pressed='true'] {
+  background: #dff7ef;
+  color: #00664f;
+  font-weight: 650;
+}

@@ -81,7 +81,7 @@ const routes: Record<string, string[]> = {
     'me/settings/revoke',
     'me/settings/unlink',
     'me/dashboard/minute',
-    'payments/vnpay/checkout',
+    'payments/vnpay/checkout','payments/vnpay/quote',
     'enrollments',
     'flashcards',
     'flashcards/:id/review',
