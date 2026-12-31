@@ -45,6 +45,7 @@ const navs = [
   'Phân công giáo viên',
   'Ghi danh học viên',
   'Báo cáo & thống kê',
+  'Đơn hàng',
 ];
 const symbols: SymbolName[] = [
   'home',
@@ -64,6 +65,7 @@ const symbols: SymbolName[] = [
   'users',
   'cap',
   'trend23',
+  'receipt24',
 ];
 const ranges = [7, 30, 90],
   metrics = [
@@ -378,6 +380,7 @@ export default function Dashboard({
     if (i === 4) return location.assign('/admin/tests');
     if (i === 9) return location.assign('/admin/notifications');
     if (i === 10) return location.assign('/admin/reports');
+    if (i === 17) return location.assign('/admin/orders');
     if (i === 16) return location.assign('/admin/analytics');
     if (i === 15) return location.assign('/admin/enrollments');
     if (i === 14) return location.assign('/admin/assignments');
@@ -434,7 +437,7 @@ export default function Dashboard({
       <aside>
         <Logo />
         <div className="nav14" role="navigation">
-          {[0, 16, 1, 2, 14, 15, 3, 4, 5, 12, 6, 7, 8, 9, 10, 13, 11]
+          {[0, 16, 17, 1, 2, 14, 15, 3, 4, 5, 12, 6, 7, 8, 9, 10, 13, 11]
             .filter((i) => !d.sections || d.sections.includes(i))
             .map((i) => (
               <div key={navs[i]}>
@@ -478,8 +481,8 @@ export default function Dashboard({
           <Icon n="search" />
           <input
             ref={input}
-            placeholder={active===16?'Tìm khóa học…':'Tìm kiếm nhanh…'}
-            onChange={e=>{if(active===16) window.dispatchEvent(new CustomEvent('admin-search',{detail:e.currentTarget.value}))}}
+            placeholder={active===17?"Tìm mã đơn, giao dịch, học viên…":active===16?'Tìm khóa học…':'Tìm kiếm nhanh…'}
+            onChange={e=>{if(active===16||active===17) window.dispatchEvent(new CustomEvent('admin-search',{detail:e.currentTarget.value}))}}
             aria-label="Tìm kiếm"
             onKeyDown={(e) => {
               if (e.key === 'Enter') {

@@ -368,6 +368,9 @@ export const groups = [
     name: 'Hệ thống',
     items: [
       {
+        key:'orders',label:'Đơn hàng và thanh toán',desc:'Đối soát, ghi nhận hoàn tiền và xuất Excel.',risk:true,roles:['admin'],defaults:['admin'],fixed:false,
+      },
+      {
         key: 'dashboard',
         label: 'Truy cập Dashboard',
         desc: 'Xem số liệu tổng quan quản trị.',

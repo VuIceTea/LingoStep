@@ -22,6 +22,7 @@ export function permissionKeys(
   body: Record<string, unknown>,
 ): string[] {
   const read = method === 'GET' || method === 'HEAD';
+  if (base === 'admin/orders') return ['orders'];
   if (base === 'admin/enrollments') return ['enrollments'];
   if (base === 'admin/assignments')
     return path.endsWith('progress')

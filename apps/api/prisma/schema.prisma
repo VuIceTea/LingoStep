@@ -150,6 +150,7 @@ model DirectMessage {
 }
 
 model User {
+  orders CourseOrder[]
   locked_until DateTime? @db.Timestamptz(3)
   campaigns NotificationCampaign[]
   bank_presets BankPreset[]
@@ -316,6 +317,7 @@ model ExamType {
 }
 
 model Course {
+  orders CourseOrder[]
   assignments CourseAssignment[]
   id              String   @id @default(uuid()) @db.Uuid
   exam_type_id    String   @db.Uuid
@@ -1180,4 +1182,36 @@ model EnrollmentEvent {
   action String
   created_at DateTime @default(now()) @db.Timestamptz(3)
   @@map("enrollment_events")
+}
+
+model CourseOrder {
+ id String @id @default(uuid()) @db.Uuid
+ user_id String @db.Uuid
+ course_id String @db.Uuid
+ title String
+ amount Int
+ method String
+ status String @default("pending")
+ refunded Int @default(0)
+ created_at DateTime @default(now()) @db.Timestamptz(3)
+ actor_id String @db.Uuid
+ user User @relation(fields:[user_id],references:[id])
+ course Course @relation(fields:[course_id],references:[id])
+ transactions OrderTransaction[]
+ @@index([created_at])
+ @@map("course_orders")
+}
+model OrderTransaction {
+ id String @id @default(uuid()) @db.Uuid
+ order_id String @db.Uuid
+ reference String @unique
+ kind String
+ amount Int
+ reason String
+ actor_id String @db.Uuid
+ created_at DateTime @default(now()) @db.Timestamptz(3)
+ order CourseOrder @relation(fields:[order_id],references:[id])
+ @@index([order_id])
+ @@index([created_at])
+ @@map("order_transactions")
 }
