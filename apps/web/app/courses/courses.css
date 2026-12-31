@@ -191,13 +191,7 @@
   font-size: 18px;
   color: #008365;
 }
-#catalog .price6 button {
-  background: #e6f8f1;
-  color: #00775e;
-  padding: 10px 14px;
-  border-radius: 12px;
-  font-size: 13px;
-}
+
 .pages6 {
   justify-content: center;
   margin-top: 34px;
@@ -348,8 +342,17 @@
   color: #008365;
 }
 #catalog .price6 button {
-  font-size: 12px;
-  padding: 10px;
+  background: transparent;
+  color: #00775e;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#catalog .price6 button:hover {
+  color: #005a48;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 #catalog .meta6 {
   gap: 5px;
@@ -464,7 +467,7 @@
 .photo6 b.t3 svg {
   background: #e87727;
 }
-#filters6 output {
+#filters6 .tuition6 {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -473,7 +476,7 @@
   color: #007359;
   margin-top: 7px;
 }
-#filters6 output span {
+#filters6 .tuition6 span {
   background: #edf8f3;
   padding: 7px;
   border-radius: 8px;
@@ -553,7 +556,14 @@
   color: #627671;
 }
 #catalog .photo6 b {
-  max-width: 92%;
+  max-width: calc(100% - 24px);
+  white-space: nowrap;
+  letter-spacing: normal;
+  font-weight: 700;
+}
+#catalog .photo6 > b > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #catalog .track6 input {
   touch-action: none;
@@ -578,3 +588,32 @@
 #catalog .hero6 {
   line-height: 1.55;
 }
+
+#catalog .find6 input[type="search"]:focus {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+#catalog .find6:focus-within > svg { color: #008568; }
+#filters6 .tuition6 { gap: 5px; }
+#filters6 .tuition6 span {
+  display:flex;
+  flex:1;
+  min-width:0;
+  gap:3px;
+  align-items:center;
+  padding:8px 5px;
+}
+#catalog #filters6 .tuition6 input {
+  flex:1;
+  width:0;
+  height:20px;
+  padding:0;
+  font:inherit;
+  text-align:center;
+  color:inherit;
+  background:transparent;
+  border:none;
+  outline:none;
+}
+#filters6 .tuition6 span:focus-within { background:#d7f5ea; }

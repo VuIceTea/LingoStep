@@ -1,9 +1,9 @@
-import {VouchersController} from './vouchers.controller.js';
-import {VouchersService} from './vouchers.service.js';
-import {OrdersController} from './orders.controller.js';
-import {OrdersService} from './orders.service.js';
-import {AnalyticsController} from './analytics.controller.js';
-import {AnalyticsService} from './analytics.service.js';
+import { VouchersController } from './vouchers.controller.js';
+import { VouchersService } from './vouchers.service.js';
+import { OrdersController } from './orders.controller.js';
+import { OrdersService } from './orders.service.js';
+import { AnalyticsController } from './analytics.controller.js';
+import { AnalyticsService } from './analytics.service.js';
 import { AdminEnrollmentsController } from './admin-enrollments.controller.js';
 import { AdminEnrollmentsService } from './admin-enrollments.service.js';
 import { AssignmentsController } from './assignments.controller.js';
@@ -18,10 +18,15 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { AdminDashboardController } from './admin-dashboard.controller.js';
 import { AdminDashboardService } from './admin-dashboard.service.js';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { AuditInterceptor } from './audit.interceptor.js';
+import { AuditController } from './audit.controller.js';
 @Module({
   imports: [PrismaModule],
   controllers: [
-    OrdersController,VouchersController,
+    AuditController,
+    OrdersController,
+    VouchersController,
     AnalyticsController,
     AdminEnrollmentsController,
     AssignmentsController,
@@ -31,7 +36,9 @@ import { AdminDashboardService } from './admin-dashboard.service.js';
     SettingsController,
   ],
   providers: [
-    OrdersService,VouchersService,
+    { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
+    OrdersService,
+    VouchersService,
     AnalyticsService,
     AdminEnrollmentsService,
     AssignmentsService,

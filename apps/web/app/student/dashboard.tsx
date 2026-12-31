@@ -1,3 +1,4 @@
+import {SaleShelf} from '../courses/offers';
 import { enterRoom } from './client';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { Header } from '../home/header';
@@ -163,6 +164,7 @@ export function Dashboard({ account }: { account: Account }) {
               </section>
               <Week data={data} edit={() => open('goal')} />
             </div>
+            <SaleShelf/>
             <section id="courses">
               <div className="headline">
                 <h2>Khóa học của tôi</h2>
