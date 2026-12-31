@@ -1186,6 +1186,7 @@ model EnrollmentEvent {
 }
 
 model Voucher {
+ kind String @default("voucher")
  id String @id @default(uuid()) @db.Uuid
  code String @unique
  courseId String? @db.Uuid

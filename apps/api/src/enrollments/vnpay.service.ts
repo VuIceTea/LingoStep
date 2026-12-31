@@ -68,45 +68,89 @@ export class VnpayService {
     user_id: string,
     courseId: string,
     price: number,
-    code: string,
+    code?: string,
+    reserve = false,
   ) {
-    const locked = await tx.$queryRaw<
-      { id: string }[]
-    >`SELECT id FROM vouchers WHERE code=${code} FOR UPDATE`;
-    if (!locked.length) return { error: 'Mã không tồn tại.' } as const;
-    const r = await tx.voucher.findUnique({ where: { code } });
-    if (
-      !r ||
-      r.paused ||
-      +r.start > Date.now() ||
-      +r.end <= Date.now() ||
-      (r.courseId && r.courseId !== courseId) ||
-      price < r.minimum
-    )
+    const now = new Date();
+    const candidates = await tx.voucher.findMany({
+      where: {
+        paused: false,
+        start: { lte: now },
+        end: { gt: now },
+        minimum: { lte: price },
+        AND: [
+          { OR: [{ courseId: null }, { courseId }] },
+          {
+            OR: [
+              { kind: { in: ['sale', 'flash'] } },
+              ...(code ? [{ kind: 'voucher', code }] : []),
+            ],
+          },
+        ],
+      },
+      orderBy: { id: 'asc' },
+    });
+    const ids = candidates.map((r) => r.id);
+    if (reserve && ids.length) {
+      await tx.$queryRaw`SELECT id FROM vouchers WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+      const fresh = await tx.voucher.findMany({
+        where: { id: { in: ids } },
+        orderBy: { id: 'asc' },
+      });
+      if (JSON.stringify(fresh) !== JSON.stringify(candidates))
+        throw new ConflictException('Ưu đãi vừa thay đổi.');
+    }
+    const counts = async (mine: boolean) =>
+      new Map(
+        (
+          await tx.courseOrder.groupBy({
+            by: ['voucherId'],
+            where: {
+              voucherId: { in: ids },
+              ...occupied(),
+              ...(mine ? { user_id } : {}),
+            },
+            _count: true,
+          })
+        ).map((g) => [g.voucherId, g._count]),
+      );
+    const all = await counts(false),
+      mine = await counts(true);
+    let valid = !code;
+    let best: {
+      amount: number;
+      discount: number;
+      voucherId?: string;
+      voucherCode?: string;
+    } = { amount: price, discount: 0 };
+    for (const r of candidates) {
+      if (
+        +r.end <= Date.now() ||
+        (all.get(r.id) ?? 0) >= r.quota ||
+        (mine.get(r.id) ?? 0) >= r.perUser
+      )
+        continue;
+      const discount = r.percent
+        ? Math.min(r.cap, Math.floor((price * r.value) / 100))
+        : r.value;
+      if (!discount || price - discount < 5000) continue;
+      if (r.kind === 'voucher') valid = true;
+      if (
+        discount > best.discount ||
+        (discount === best.discount && r.kind !== 'voucher')
+      )
+        best = {
+          amount: price - discount,
+          discount,
+          voucherId: r.id,
+          voucherCode: r.code,
+        };
+    }
+    if (!valid)
       return {
-        error: 'Mã không hợp lệ, ngoài thời hạn hoặc chưa đủ điều kiện.',
+        error: 'Mã không hợp lệ, hết lượt hoặc không đủ điều kiện.',
       } as const;
-    const where = {
-      voucherId: r.id,
-      ...occupied(),
-    };
-    if (
-      (await tx.courseOrder.count({ where })) >= r.quota ||
-      (await tx.courseOrder.count({ where: { ...where, user_id } })) >=
-        r.perUser
-    )
-      return { error: 'Đã hết lượt sử dụng hoặc đang có đơn giữ mã.' } as const;
-    const discount = r.percent
-      ? Math.min(r.cap, Math.floor((price * r.value) / 100))
-      : r.value;
-    if (!discount || price - discount < 5000)
-      return { error: 'VNPay yêu cầu thanh toán ít nhất 5.000 ₫.' } as const;
-    return {
-      voucherId: r.id,
-      voucherCode: r.code,
-      discount,
-      amount: price - discount,
-    };
+    return best;
   }
   quote(user_id: string, d: Checkout) {
     return this.db.$transaction(async (tx) => {
@@ -117,8 +161,7 @@ export class VnpayService {
           exam_type: { status: 'active' },
         },
       });
-      if (!c?.price || !d.code)
-        return { error: 'Vui lòng kiểm tra mã và khóa học.' };
+      if (!c?.price) return { error: 'Vui lòng kiểm tra mã và khóa học.' };
       const old = await tx.courseOrder.findFirst({
         where: {
           user_id,
@@ -129,8 +172,13 @@ export class VnpayService {
         },
       });
       if (old)
-        return old.voucherCode === d.code
-          ? { discount: old.discount, amount: old.amount, voucherCode: d.code }
+        return !d.code || old.voucherCode === d.code
+          ? {
+              discount: old.discount,
+              amount: old.amount,
+              voucherCode: old.voucherCode,
+              pending: true,
+            }
           : {
               error:
                 'Đơn đang chờ thanh toán. Vui lòng đợi đơn hết hạn trước khi đổi mã.',
@@ -152,13 +200,7 @@ export class VnpayService {
         },
         select: { price: true, title: true },
       });
-      if (
-        !course ||
-        !course.price ||
-        (!d.code && course.price !== d.amount) ||
-        d.amount < 5000 ||
-        d.amount > 999999999
-      )
+      if (!course || !course.price || d.amount < 5000 || d.amount > 999999999)
         throw new ConflictException(
           'Học phí đã thay đổi hoặc ngoài hạn mức Sandbox.',
         );
@@ -172,16 +214,18 @@ export class VnpayService {
         orderBy: { created_at: 'desc' },
       });
       if (old && +old.created_at + ttl > Date.now()) {
-        if (
-          old.amount !== d.amount ||
-          (old.voucherCode ?? undefined) !== d.code
-        )
+        if (old.amount !== d.amount || (d.code && old.voucherCode !== d.code))
           throw new ConflictException('Đơn cũ chưa hết hạn.');
         return old;
       }
-      const pricing = d.code
-        ? await this.price(tx, user_id, course_id, course.price, d.code)
-        : { amount: course.price };
+      const pricing = await this.price(
+        tx,
+        user_id,
+        course_id,
+        course.price,
+        d.code,
+        true,
+      );
       if ('error' in pricing || pricing.amount !== d.amount)
         throw new ConflictException('Vui lòng áp dụng lại mã.');
       return tx.courseOrder.create({

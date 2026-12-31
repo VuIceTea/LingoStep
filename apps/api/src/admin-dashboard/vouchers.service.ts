@@ -15,9 +15,10 @@ export const occupied = () => ({
 @Injectable()
 export class VouchersService {
   constructor(private db: PrismaService) {}
-  async list() {
+  async list(promotions = false) {
     const [rows, courses] = await Promise.all([
       this.db.voucher.findMany({
+        where: { kind: promotions ? { not: 'voucher' } : 'voucher' },
         orderBy: { start: 'desc' },
         include: {
           orders: {
@@ -52,6 +53,12 @@ export class VouchersService {
           unknown[]
         >`SELECT id FROM vouchers WHERE id=${id}::uuid FOR UPDATE`;
         if (!locked.length) throw new NotFoundException();
+        const current = await tx.voucher.findUniqueOrThrow({ where: { id } });
+        if (
+          (current.kind === 'voucher') !==
+          ((data.kind ?? 'voucher') === 'voucher')
+        )
+          throw new ConflictException();
         const counts = await tx.courseOrder.groupBy({
           by: ['user_id'],
           where: { voucherId: id, ...occupied() },
