@@ -101,7 +101,7 @@ function Tag({ status, tab = 0 }: { status: string; tab?: number }) {
     </span>
   );
 }
-function Pick({
+export function Pick({
   items,
   value,
   onPick,

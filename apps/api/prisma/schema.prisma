@@ -317,6 +317,7 @@ model ExamType {
 }
 
 model Course {
+ vouchers Voucher[]
   orders CourseOrder[]
   assignments CourseAssignment[]
   id              String   @id @default(uuid()) @db.Uuid
@@ -1184,7 +1185,30 @@ model EnrollmentEvent {
   @@map("enrollment_events")
 }
 
+model Voucher {
+ id String @id @default(uuid()) @db.Uuid
+ code String @unique
+ courseId String? @db.Uuid
+ course Course? @relation(fields:[courseId], references:[id], onDelete: Restrict)
+ percent Boolean
+ value Int
+ cap Int
+ minimum Int
+ quota Int
+ perUser Int
+ start DateTime @db.Timestamptz(3)
+ end DateTime @db.Timestamptz(3)
+ paused Boolean @default(false)
+ orders CourseOrder[]
+ @@map("vouchers")
+}
+
 model CourseOrder {
+ voucherId String? @db.Uuid
+ voucher Voucher? @relation(fields:[voucherId],references:[id],onDelete:Restrict)
+ voucherCode String?
+ discount Int @default(0)
+ @@index([voucherId,user_id])
  id String @id @default(uuid()) @db.Uuid
  user_id String @db.Uuid
  course_id String @db.Uuid
