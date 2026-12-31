@@ -1,0 +1,1 @@
+CREATE TABLE website_settings(id integer PRIMARY KEY CHECK(id=1),revision integer NOT NULL DEFAULT 1,settings jsonb NOT NULL,updated_at timestamptz(3) NOT NULL);

@@ -1,4 +1,5 @@
 'use client';
+import {SiteLogo} from '../site';
 import { useState, type FormEvent } from 'react';
 import { Forgot } from './forgot';
 import { Panel } from '../home/panel';
@@ -96,12 +97,7 @@ export default function Account({
     <main id="auth" className={register ? 'reg' : ''}>
       <div className="authLeft">
         <div className="authTop">
-          <a className="logo" href="/">
-            <img width="45" src="/icon.svg" alt="" />
-            <span>
-              Lingo<span>Step</span>
-            </span>
-          </a>
+          <a className="logo" href="/"><SiteLogo/></a>
           <a href="/">
             <Icon path="M20 12H4m6-6-6 6 6 6" />
             Trang chủ

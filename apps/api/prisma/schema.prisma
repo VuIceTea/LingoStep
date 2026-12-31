@@ -1122,3 +1122,11 @@ model TemplateWord {
   @@unique([deck_id,normalized])
   @@map("template_words")
 }
+
+model WebsiteSettings {
+ id Int @id
+ revision Int @default(1)
+ settings Json
+ updated_at DateTime @updatedAt @db.Timestamptz(3)
+ @@map("website_settings")
+}
