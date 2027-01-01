@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import TrustedDevices from '../trusted-devices';
+import { LuLogOut, LuX } from 'react-icons/lu';
 import Mfa from '../admin/sessions/mfa';
 import { Header } from '../home/header';
 import { Footer } from '../home/footer';
@@ -96,7 +97,11 @@ export default function Settings() {
     [message, say] = useState('');
   const [gender, pick] = useState(''),
     [avatar, photo] = useState<string | null>(null),
-    [confirm, ask] = useState<{ title: string; action: () => Promise<void> }>();
+    [confirm, ask] = useState<{
+      title: string;
+      logoutHint?: string;
+      action: () => Promise<void>;
+    }>();
   const modal = useRef<HTMLDialogElement>(null),
     form = useRef<HTMLFormElement>(null),
     file = useRef<HTMLInputElement>(null),
@@ -157,6 +162,10 @@ export default function Settings() {
         id === 'others'
           ? 'Đăng xuất tất cả thiết bị khác?'
           : 'Đăng xuất thiết bị này?',
+      logoutHint:
+        id === 'others'
+          ? 'Bạn vẫn đăng nhập trên thiết bị hiện tại.'
+          : 'Bạn sẽ cần đăng nhập lại trên thiết bị đã chọn.',
       action: async () => {
         await send('revoke', { id });
         await load();
@@ -199,6 +208,8 @@ export default function Settings() {
     if (i === 4) {
       ask({
         title: 'Đăng xuất khỏi LingoStep?',
+        logoutHint:
+          'Bạn sẽ cần đăng nhập lại để tiếp tục học trên thiết bị này.',
         action: async () => {
           const res = await fetch('/api/auth/logout', {
             method: 'POST',
@@ -427,8 +438,12 @@ export default function Settings() {
                 </form>
               </>
             )}
-            {tab===1&&<TrustedDevices/>}
-            {tab===1 && u.hasPassword && <div className="personal36"><Mfa reload={load}/></div>}
+            {tab === 1 && <TrustedDevices />}
+            {tab === 1 && u.hasPassword && (
+              <div className="personal36">
+                <Mfa reload={load} />
+              </div>
+            )}
             {tab === 1 &&
               (u.hasPassword ? (
                 <form ref={form} className="password" onSubmit={password}>
@@ -548,20 +563,44 @@ export default function Settings() {
       {confirm && (
         <dialog
           ref={modal}
-          className="student-dialog"
+          className={confirm.logoutHint ? 'settings-logout' : 'student-dialog'}
+          aria-labelledby="settings-confirm-title"
+          aria-describedby={confirm.logoutHint ? 'logout-hint' : undefined}
           onClose={() => ask(undefined)}
         >
-          <h2>{confirm.title}</h2>
-          <button
-            className="cta"
-            onClick={() => {
-              ask(undefined);
-              void run(confirm.action);
-            }}
-          >
-            Xác nhận
-          </button>
-          <button onClick={() => ask(undefined)}>Hủy</button>
+          {confirm.logoutHint && (
+            <>
+              <button
+                className="logout-close"
+                aria-label="Đóng"
+                onClick={() => modal.current?.close()}
+              >
+                <LuX />
+              </button>
+              <span className="logout-icon" aria-hidden="true">
+                <LuLogOut />
+              </span>
+            </>
+          )}
+          <h2 id="settings-confirm-title">{confirm.title}</h2>
+          {confirm.logoutHint && <p id="logout-hint">{confirm.logoutHint}</p>}
+          <div className={confirm.logoutHint ? 'logout-actions' : undefined}>
+            {confirm.logoutHint && (
+              <button onClick={() => modal.current?.close()}>Hủy</button>
+            )}
+            <button
+              className={confirm.logoutHint ? 'logout-submit' : 'cta'}
+              onClick={() => {
+                ask(undefined);
+                void run(confirm.action);
+              }}
+            >
+              {confirm.logoutHint ? 'Đăng xuất' : 'Xác nhận'}
+            </button>
+            {!confirm.logoutHint && (
+              <button onClick={() => ask(undefined)}>Hủy</button>
+            )}
+          </div>
         </dialog>
       )}
       {panel &&
