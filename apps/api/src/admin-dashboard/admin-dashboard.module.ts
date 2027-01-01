@@ -21,9 +21,12 @@ import { AdminDashboardService } from './admin-dashboard.service.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AuditInterceptor } from './audit.interceptor.js';
 import { AuditController } from './audit.controller.js';
+import {BackupController} from './backup.controller.js';
+import {BackupService} from './backup.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [
+    BackupController,
     AuditController,
     OrdersController,
     VouchersController,
@@ -37,6 +40,7 @@ import { AuditController } from './audit.controller.js';
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
+    BackupService,
     OrdersService,
     VouchersService,
     AnalyticsService,

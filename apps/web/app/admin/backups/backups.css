@@ -1,0 +1,179 @@
+#reports.backups31 .rack button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  background: white;
+  box-shadow: 0 7px 28px #16453509;
+  border-radius: 22px;
+  padding: 22px;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  transition: 0.2s;
+}
+#reports.backups31 .rack button[aria-pressed='true'] {
+  box-shadow: inset 0 -4px var(--t);
+  background: color-mix(in srgb, var(--t) 6%, white);
+}
+#reports.backups31 .rack button:hover {
+  transform: translateY(-2px);
+}
+#reports.backups31 .rack strong {
+  color: var(--t);
+}
+#reports.backups31 .band31 {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: linear-gradient(110deg, #dcf8ef, #edf9f6);
+  margin-bottom: 20px;
+}
+.band31 i {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: white;
+  color: #008568;
+  border-radius: 50%;
+}
+.band31 i svg.i {
+  width: 27px;
+  height: 27px;
+}
+.band31 div {
+  flex: 1;
+  min-width: 180px;
+}
+.band31 p,
+.backups31 dialog p {
+  font-size: 14px;
+  color: #54726e;
+  margin: 10px 0;
+  line-height: 1.6;
+}
+#reports.backups31 .band31 .btn {
+  color: #006c57;
+  background: white;
+}
+#reports.backups31 .band31 .btn:hover,
+#reports.backups31 .filter24[aria-pressed='true'] {
+  background: #006c57;
+  color: white;
+}
+#reports.backups31 table {
+  width: 100%;
+  min-width: 850px;
+}
+#reports.backups31 th,
+#reports.backups31 td {
+  text-align: left;
+  padding: 15px 10px;
+  font-size: 13px;
+}
+#reports.backups31 td small {
+  display: block;
+  margin-top: 5px;
+}
+.tray31 {
+  overflow: auto;
+  margin: 18px 0;
+}
+.group31 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.backups31 dialog {
+  width: min(550px, 94vw);
+  margin: auto;
+  padding: 28px;
+  border: none;
+  border-radius: 24px;
+  color: #103e36;
+  max-height: 90dvh;
+  overflow: auto;
+}
+.backups31 dialog::backdrop {
+  background: #123e3859;
+  backdrop-filter: blur(5px);
+}
+.backups31 dialog .round:after {
+  display: none;
+}
+.backups31 dialog label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 18px 0 8px;
+}
+.backups31 dialog input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: #f0f6f4;
+  border-radius: 13px;
+  margin-top: 8px;
+  border: none;
+  font: inherit;
+  color: inherit;
+}
+.backups31 input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: #008568;
+  vertical-align: middle;
+}
+.actions31 {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.backups31 .warn31 {
+  padding: 14px;
+  background: #fff3dd;
+  border-radius: 16px;
+  color: #914a0b;
+}
+.backups31 button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.badge31 {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 7px 11px;
+  border-radius: 30px;
+  background: #def7ee;
+  color: #007455;
+}
+.band31 .badge31 {
+  background: white;
+}
+.badge31.running {
+  background: #fff2dd;
+  color: #924802;
+}
+.badge31.failed,
+.backups31 [role='alert'] {
+  color: #ad2344;
+  background: #fff0f3;
+}
+.badge31.expired {
+  background: #eee;
+  color: #555;
+}
+@media (max-width: 620px) {
+  #reports.backups31 .rack button {
+    padding: 12px;
+  }
+  #reports.backups31 .rack .k {
+    font-size: 12px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+}
