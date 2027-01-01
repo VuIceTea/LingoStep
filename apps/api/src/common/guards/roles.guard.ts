@@ -103,7 +103,8 @@ export function permissionKeys(
   if (base === 'me/dashboard' && path === 'profile') return ['profile.read'];
   if (base === 'me/chat-settings' && path.endsWith('/report'))
     return ['report.submit'];
-  if (base === 'admin/reviews' || base === 'admin/contacts' || base === 'admin/emails') return [read ? 'report.read' : 'report.resolve'];
+  if(base==='admin/emails')return ['settings'];
+  if (base === 'admin/reviews' || base === 'admin/contacts') return [read ? 'report.read' : 'report.resolve'];
   if (base === 'admin/support') return [read || ['live-ticket','read'].includes(path) ? 'report.read' : 'report.resolve'];
   if (base === 'admin/reports' || base === 'admin/chat-reports')
     return [read ? 'report.read' : 'report.resolve'];

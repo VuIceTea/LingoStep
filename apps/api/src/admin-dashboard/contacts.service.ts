@@ -1,3 +1,4 @@
+import {sendSystem} from '../auth/system-mail.js';
 import {
   BadRequestException,
   ConflictException,
@@ -146,16 +147,7 @@ export class ContactsService {
     if (!pending) return { ok: true };
     const { row, reply } = pending;
     try {
-      await this.mail.send({
-        to: row.email,
-        subject: '[LingoStep] Phản hồi #LH-' + row.id + ' · ' + row.title,
-        text:
-          'Chào ' +
-          row.name +
-          ',\n\n' +
-          reply.body +
-          '\n\nTrân trọng,\nĐội ngũ LingoStep',
-      });
+      await sendSystem(this.db,this.mail,{event:'contact',contactReply:reply.id,recipient:row.email,name:row.name,title:'Phản hồi #LH-'+row.id+' · '+row.title,content:reply.body});
     } catch {
       await this.db.contactReply.update({
         where: { id: reply.id },

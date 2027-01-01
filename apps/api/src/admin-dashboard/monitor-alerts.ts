@@ -1,3 +1,4 @@
+import {sendSystem} from '../auth/system-mail.js';
 import { BadRequestException, Logger } from '@nestjs/common';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Mailer } from '@nestjs/mail';
@@ -198,13 +199,7 @@ CREATE TABLE IF NOT EXISTS deliveries(id INTEGER,recipient TEXT,attempt INTEGER 
             r.title.startsWith('Bảo mật ·') ? '/admin/sessions' : '/admin/monitor',
             emailVerificationConfig().verifyUrl!,
           );
-          await this.mailer.send({
-            to: user.email,
-            subject: '[LingoStep] ' + r.title,
-            text: r.title + '\n' + r.body + '\n\nXem giám sát: ' + url.href,
-            retry: false,
-            signal: AbortSignal.timeout(10000),
-          });
+          await sendSystem(this.prisma,this.mailer,{event:'alert',uid:r.recipient,recipient:user.email,title:r.title,content:r.body,link:url.href});
         }
         db.prepare('DELETE FROM deliveries WHERE id=? AND recipient=?').run(
           r.id,

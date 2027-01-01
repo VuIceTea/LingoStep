@@ -9,6 +9,7 @@ import { PasswordResetService } from './password-reset.service.js';
 import { SocialController } from './social.controller.js';
 import { SocialService } from './social.service.js';
 import { Module } from '@nestjs/common';
+import { MailWorker } from './system-mail.js';
 import { MailModule } from '@nestjs/mail';
 import { verificationMailOptions } from './email-verification.config.js';
 import { EmailVerificationService } from './email-verification.service.js';
@@ -21,7 +22,7 @@ import { JwtAuthProvider } from './jwt-auth.provider.js';
 import { PrismaRefreshTokenStore } from './refresh-token.store.js';
 
 @Module({
-  exports: [MailModule],
+  exports: [MailModule,PasswordResetService,EmailVerificationService],
   imports: [
     PrismaModule,
     MailModule.forRootAsync({ useFactory: () => verificationMailOptions() }),
@@ -37,7 +38,7 @@ import { PrismaRefreshTokenStore } from './refresh-token.store.js';
     MeController,
     EmailVerificationController,
   ],
-  providers: [
+  providers: [MailWorker,
     LoginIpGuard,
     SettingsService,
     PasswordResetService,

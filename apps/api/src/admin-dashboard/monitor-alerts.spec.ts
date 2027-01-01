@@ -22,7 +22,7 @@ function setup() {
     findFirst = vi.fn().mockResolvedValue(me);
   const a = new MonitorAlerts(
     db,
-    { user: { findFirst } } as never,
+    { user: { findFirst }, emailTemplate:{findUniqueOrThrow:async()=>({subject:'{tiêu đề}',body:'{nội dung}',label:'Xem'})}, $transaction:async()=>1,mailAttempt:{update:async()=>({})} } as never,
     { send } as never,
   );
   return { db, a, send, findFirst };

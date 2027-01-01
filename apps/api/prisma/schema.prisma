@@ -483,6 +483,8 @@ model WebsiteContact {
 }
 
 model ContactReply {
+ subject String?
+ rendered String?
  id Int @id @default(autoincrement())
  contact_id Int
  contact WebsiteContact @relation(fields:[contact_id],references:[id],onDelete:Cascade)
@@ -1452,6 +1454,7 @@ model SupportMessage {
 }
 
 model EmailTemplate {
+ event String? @unique
  id Int @id @default(autoincrement())
  name String
  category String
@@ -1459,4 +1462,25 @@ model EmailTemplate {
  body String
  label String
  revision Int @default(0)
+}
+
+model MailAttempt {
+ id Int @id @default(autoincrement())
+ event String
+ uid String?
+ recipient String
+ subject String
+ body String
+ state String
+ created DateTime @default(now()) @db.Timestamptz(3)
+ claimed Boolean @default(false)
+ @@index([event,uid,id])
+}
+model MailJob {
+ id Int @id @default(autoincrement())
+ event String
+ uid String
+ recipient String
+ course String
+ amount Int
 }
