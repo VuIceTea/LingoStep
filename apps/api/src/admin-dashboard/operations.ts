@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { Distribution } from './dto/dashboard.dto.js';
 import { period } from './admin-dashboard.service.js';
 import { MonitorService } from './monitor.service.js';
 import { BackupService } from './backup.service.js';
@@ -63,6 +64,7 @@ export class OperationsController {
       mail,
       reply,
       recent,
+      distribution,
     ] = await this.db.$transaction(
       [
         this.db.$queryRaw<Day[]>`
@@ -104,6 +106,10 @@ UNION ALL (SELECT 1,o.title,t.created_at FROM order_transactions t JOIN course_o
 UNION ALL (SELECT 2,title,created_at FROM courses WHERE status='published' ORDER BY created_at DESC LIMIT 4)
 UNION ALL (SELECT 3,actor||' · '||area,"createdAt" FROM admin_audit WHERE success ORDER BY "createdAt" DESC LIMIT 4)
 ) a WHERE a.at>=${from.toISOString()}::timestamptz ORDER BY a.at DESC LIMIT 4`,
+        this.db.$queryRaw<
+          Distribution[]
+        >`SELECT e.code AS name,count(*)::int AS count FROM attempts a JOIN test_versions v ON a.test_version_id=v.id JOIN tests t ON v.test_id=t.id JOIN exam_types e ON t.exam_type_id=e.id
+ WHERE a.submitted_at>=${from.toISOString()}::timestamptz AT TIME ZONE 'UTC' AND a.submitted_at<${until.toISOString()}::timestamptz AT TIME ZONE 'UTC' GROUP BY e.code ORDER BY count DESC,e.code`,
       ],
       { isolationLevel: 'RepeatableRead' },
     );
@@ -115,6 +121,7 @@ UNION ALL (SELECT 3,actor||' · '||area,"createdAt" FROM admin_audit WHERE succe
       ranking,
       tasks: [support[0].n, reviews, reports, contacts, mail + reply[0].n],
       recent,
+      distribution,
       sample,
       alerts: events.filter((x) => !x.ended).length,
       security: this.monitor.securityCount(),
