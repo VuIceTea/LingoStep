@@ -1,0 +1,344 @@
+#admin14 #faq42 {
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: 29px;
+    letter-spacing: -1px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  p {
+    color: #667d79;
+    line-height: 1.6;
+    margin-top: 6px;
+  }
+  .split40,
+  .actions40 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .split40 {
+    justify-content: space-between;
+  }
+  .bt40,
+  .mint40,
+  .primary40 {
+    border-radius: 14px;
+    padding: 13px 17px;
+    background: white;
+    box-shadow: var(--shadow);
+    font-size: 14px;
+  }
+  .mint40,
+  .icon40,
+  .plain40 {
+    color: #00785e;
+    background: #eaf6f1;
+    box-shadow: none;
+  }
+  .primary40 {
+    background: #008468;
+    color: white;
+  }
+  .primary40:hover,
+  .mint40:hover,
+  .icon40:hover,
+  .plain40:hover {
+    background: #00664e;
+    color: white;
+  }
+  .box40 {
+    background: white;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 7px 28px #143f3709;
+    min-width: 0;
+  }
+  .count40,
+  .badge40 {
+    border-radius: 45px;
+    background: #e0f7ef;
+    color: #00775b;
+    font-weight: 600;
+    padding: 6px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .plain40 {
+    padding: 8px 12px;
+    border-radius: 22px;
+  }
+  .icon40 {
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    flex: none;
+  }
+  .hint40 {
+    font-size: 12px;
+  }
+  .handle40 {
+    cursor: grab;
+    color: #77958e;
+    font-size: 19px;
+  }
+  .drop40 {
+    box-shadow: inset 0 3px #00a27e;
+  }
+  #pop40 {
+    width: min(700px, 94vw);
+    margin: auto;
+    max-height: 90dvh;
+    overflow: auto;
+  }
+  .fields40 label {
+    display: grid;
+    gap: 8px;
+    font-weight: 600;
+    margin: 18px 0;
+  }
+  .fields40 input,
+  .fields40 textarea {
+    border: none;
+    border-radius: 12px;
+    background: #f2f7f5;
+    padding: 14px;
+    font: inherit;
+    font-weight: 400;
+    color: inherit;
+    width: 100%;
+    resize: vertical;
+  }
+  .fields40 select {
+    width: 100%;
+  }
+  .fields40 :is(input, textarea, select):focus {
+    outline: 2px solid #149a77;
+  }
+  .question42 {
+    min-width: 0;
+  }
+  .cat42 {
+    overflow-wrap: anywhere;
+  }
+  .stats42 button {
+    color: #103e36;
+  }
+  .order42 {
+    display: none;
+  }
+  .entry42:has(:focus-visible) .order42 {
+    display: flex;
+  }
+  @media (pointer: coarse), (max-width: 900px) {
+    .order42 {
+      display: flex;
+    }
+    .handle40 {
+      display: none;
+    }
+    .qa42 {
+      flex-wrap: wrap;
+    }
+  }
+
+  .stats42 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 26px 0 20px;
+  }
+  .stats42 button {
+    display: grid;
+    justify-items: start;
+    justify-content: stretch;
+    text-align: left;
+    background: white;
+    border-radius: 21px;
+    padding: 20px;
+    gap: 10px;
+    box-shadow: 0 6px 25px #103e3608;
+  }
+  .stats42 button:hover,
+  .stats42 button.active {
+    background: color-mix(in srgb, var(--c) 6%, white);
+    color: inherit;
+    box-shadow: inset 0 -4px var(--c);
+  }
+  .stats42 span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #526d68;
+  }
+  .stats42 b {
+    font-size: 27px;
+    color: var(--c);
+  }
+  .stats42 i,
+  .cat42 i {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, white);
+    height: 38px;
+    width: 38px;
+    flex: none;
+  }
+  .grid42 {
+    display: grid;
+    grid-template-columns: minmax(242px, 1fr) minmax(0, 3fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .grid42 .box40 {
+    margin: 0;
+  }
+  .cat42 {
+    width: 100%;
+    justify-content: start;
+    gap: 11px;
+    padding: 12px 10px;
+    border-radius: 15px;
+    margin-top: 5px;
+    text-align: left;
+  }
+  .cat42 strong {
+    margin-left: auto;
+  }
+  .cat42:hover,
+  .cat42.active {
+    background: #e2f7ef;
+    color: #00735b;
+  }
+  .cat42.active {
+    box-shadow: inset 3px 0 #008468;
+  }
+  .entry42 {
+    padding: 17px 0;
+    border-bottom: 1px solid #eaf1ee;
+  }
+  .entry42:last-child {
+    border: none;
+  }
+  .qa42 {
+    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .question42 {
+    flex: 1;
+    text-align: left;
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .question42:hover {
+    color: #007b62;
+    background: transparent;
+  }
+  .question42 small {
+    display: block;
+    color: #657b78;
+    font-size: 12px;
+    margin-top: 6px;
+    font-weight: 400;
+  }
+  .answer42 {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 15px 19px;
+    background: #f5f9f7;
+    border-radius: 15px;
+    margin: 13px 0 0 30px;
+    line-height: 1.7;
+    color: #3b5854;
+  }
+  #pop40 summary {
+    cursor: pointer;
+    padding: 16px 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  #pop40 details {
+    border-bottom: 1px solid #e4efeb;
+  }
+  #pop40 details p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 16px;
+  }
+  #pop40 .fields40 label {
+    grid-column: 1/-1;
+  }
+  #pop40 select {
+    font: inherit;
+    background: #f2f7f5;
+    padding: 13px;
+    border: 0;
+    border-radius: 12px;
+    color: inherit;
+  }
+  #pop40 h3 {
+    color: #008468;
+    margin-top: 24px;
+  }
+  .qa42 .badge40 {
+    font-size: 11px;
+  }
+  .qa42 .icon40 {
+    padding: 0;
+  }
+  .qa42 .i {
+    flex: none;
+  }
+  .box40 h2 {
+    margin-bottom: 12px;
+  }
+  @media (max-width: 1080px) {
+    .grid42 {
+      grid-template-columns: 1fr;
+    }
+    #cats42 {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .cat42 {
+      width: auto;
+    }
+    .stats42 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 650px) {
+    .qa42 {
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .question42 {
+      flex-basis: 78%;
+    }
+    .stats42 button {
+      padding: 12px;
+    }
+    .stats42 span {
+      flex-wrap: wrap;
+    }
+    .answer42 {
+      margin-left: 0;
+    }
+    .stats42 {
+      gap: 9px;
+    }
+  }
+}
