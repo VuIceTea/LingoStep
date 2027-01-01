@@ -1,0 +1,202 @@
+#admin14 #support43 {
+  .tabs45 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0;
+  }
+  .grid45 {
+    display: grid;
+    grid-template-columns: minmax(205px, 24%) 1fr;
+    align-items: start;
+    gap: 18px;
+    margin: 20px 0;
+  }
+  .group45 {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 8px;
+    border-radius: 14px;
+    padding: 14px;
+    color: #41615b;
+  }
+  .group45:hover,
+  .chosen45 {
+    background: #00846c;
+    color: white;
+  }
+  .row45 {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    justify-content: space-between;
+    padding: 22px 0;
+    border-bottom: 1px solid #e6efeb;
+  }
+  .row45:last-child {
+    border: 0;
+  }
+  .row45 h3 {
+    font-size: 16px;
+    margin: 11px 0 5px;
+  }
+  .row45 p {
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 0;
+    color: #58716f;
+    overflow-wrap: anywhere;
+  }
+  .row45 small {
+    color: #647974;
+    margin-left: 8px;
+  }
+  .row45 .actions40 {
+    flex-shrink: 0;
+  }
+  .pill45 {
+    font-size: 12px;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-weight: 600;
+  }
+  .charts45 {
+    grid-template-columns: 1.5fr 1fr;
+    align-items: stretch;
+  }
+  .bars45 {
+    display: flex;
+    height: 175px;
+    align-items: end;
+    justify-content: space-around;
+    border-bottom: 1px solid #deeae6;
+    margin-bottom: 28px;
+    background: repeating-linear-gradient(
+      0deg,
+      #edf5f3 0 1px,
+      transparent 1px 42px
+    );
+  }
+  .bars45 > div {
+    width: 8%;
+    background: linear-gradient(#16be99, #00856b);
+    border-radius: 8px 8px 0 0;
+    position: relative;
+  }
+  .bars45 b,
+  .bars45 small {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -23px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .bars45 small {
+    top: 100%;
+    margin-top: 4px;
+  }
+  .stars45 {
+    display: grid;
+    grid-template-columns: 40px 1fr 32px;
+    gap: 10px;
+    align-items: center;
+    margin-top: 17px;
+  }
+  .stars45 div {
+    background: #f0f5f3;
+    height: 10px;
+    border-radius: 12px;
+  }
+  .stars45 div div {
+    background: #ffaf35;
+  }
+  #team45 table {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: collapse;
+  }
+  #team45 th,
+  #team45 td {
+    padding: 14px;
+    border-bottom: 1px solid #edf3f1;
+    white-space: nowrap;
+  }
+  #team45 thead {
+    background: #edf6f3;
+    font-weight: 600;
+  }
+  @media (max-width: 1150px) {
+    .row45 {
+      flex-wrap: wrap;
+    }
+  }
+  @media (max-width: 800px) {
+    .grid45 {
+      grid-template-columns: 1fr;
+    }
+    .group45 {
+      width: auto;
+      display: inline-flex;
+      gap: 7px;
+    }
+  }
+  .export45 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .group45 {
+    justify-content: space-between;
+  }
+  .row45 > div:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .row45 p {
+    white-space: pre-wrap;
+  }
+  .select45 {
+    font-weight: 600;
+    position: relative;
+  }
+  .select45 button {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px;
+    width: 100%;
+    border-radius: 12px;
+  }
+  .select45 > button {
+    margin-top: 8px;
+    background: #f1f7f5;
+  }
+  .select45 > div {
+    position: absolute;
+    width: 100%;
+    background: white;
+    padding: 6px;
+    box-shadow: 0 6px 24px #123d3622;
+    border-radius: 14px;
+    max-height: 180px;
+    overflow: auto;
+    z-index: 2;
+  }
+  .select45 button:hover {
+    background: #dcf7ee;
+    color: #00644d;
+  }
+  .bars45 {
+    min-width: 470px;
+  }
+  .charts45 section {
+    min-width: 0;
+    overflow: auto;
+  }
+  #team45 th {
+    text-align: left;
+  }
+}

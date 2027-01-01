@@ -18,7 +18,12 @@ import { CurrentUser } from '@nestjs/authentication';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
-import { SupportService, studentInput, adminInput } from './support.service.js';
+import {
+  templateInput,
+  SupportService,
+  studentInput,
+  adminInput,
+} from './support.service.js';
 import type { z } from 'zod';
 @Roles(Role.ADMIN)
 @Controller('admin/support')
@@ -27,6 +32,24 @@ export class AdminSupportController {
     private service: SupportService,
     private live: NotificationLiveService,
   ) {}
+  @Get('templates') templates() {
+    return this.service.templates();
+  }
+  @Post('templates') saveTemplate(
+    @Body({ schema: templateInput }) x: z.infer<typeof templateInput>,
+  ) {
+    return this.service.template(x);
+  }
+  @Get('report/:days/:format')
+  @Header('Cache-Control', 'private, no-store')
+  report(
+    @Param('days', ParseIntPipe) days: number,
+    @Param('format') format: string,
+  ) {
+    if (![7, 30].includes(days) || !['json', 'xlsx'].includes(format))
+      throw new BadRequestException();
+    return this.service.report(days, format === 'xlsx');
+  }
   @Post('live-ticket')
   @Header('Cache-Control', 'no-store')
   ticket(@CurrentUser() me: CurrentAccount) {

@@ -2,6 +2,17 @@ import type { NextRequest } from 'next/server';
 import { api, authenticated, json, origin } from '../session';
 const path = '/admin/support';
 export function GET(req: NextRequest) {
+  const view = req.nextUrl.searchParams.get('view');
+  if (
+    view === 'templates' ||
+    (view && /^report\/(7|30)\/(json|xlsx)$/.test(view))
+  )
+    return authenticated(
+      req,
+      (t) => api(path + '/' + view, undefined, t),
+      true,
+      view.endsWith('xlsx'),
+    );
   const file = req.nextUrl.searchParams.get('file');
   if (file && !/^[1-9]\d{0,9}$/.test(file)) return json({}, 400);
   const url = file
@@ -48,5 +59,15 @@ export async function POST(req: NextRequest) {
   }
   const input = await req.json().catch(() => null);
   if (!input) return json({}, 400);
-  return authenticated(req, (t) => api(path, input, t, 'POST'), true);
+  return authenticated(
+    req,
+    (t) =>
+      api(
+        action === 'templates' ? path + '/templates' : path,
+        input,
+        t,
+        'POST',
+      ),
+    true,
+  );
 }
