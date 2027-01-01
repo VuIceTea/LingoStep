@@ -1450,3 +1450,13 @@ model SupportMessage {
  created DateTime @default(now())
  @@index([ticket_id])
 }
+
+model EmailTemplate {
+ id Int @id @default(autoincrement())
+ name String
+ category String
+ subject String
+ body String
+ label String
+ revision Int @default(0)
+}

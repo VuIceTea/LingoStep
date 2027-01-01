@@ -1,0 +1,133 @@
+#admin14 #emails48 {
+  .desk43 {
+    overflow-wrap: anywhere;
+  }
+  .ticket43 svg,
+  article b span {
+    color: #008469;
+  }
+  .desk43 p {
+    margin: 14px 0;
+  }
+  article {
+    border: 12px solid #f1f7f5;
+    border-radius: 18px;
+    padding: clamp(14px, 3vw, 34px);
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+  article b {
+    font-size: 21px;
+  }
+  article h2 {
+    margin: 22px 0 14px;
+  }
+  article p {
+    white-space: pre-wrap;
+    color: inherit;
+  }
+  article > span {
+    display: inline-block;
+    background: #008469;
+    color: white;
+    padding: 10px 19px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  article small {
+    display: block;
+    margin-top: 24px;
+    border-top: 1px solid #e7efed;
+    padding-top: 14px;
+    color: #617b75;
+  }
+  dialog {
+    width: min(640px, 94vw);
+    max-height: 92dvh;
+    padding: 0;
+    overflow: hidden;
+  }
+  dialog form {
+    display: flex;
+    flex-direction: column;
+    max-height: 92dvh;
+  }
+  form > .split40,
+  .buttons48 {
+    padding: 18px 24px;
+    flex: none;
+  }
+  form > .split40 {
+    border-bottom: 1px solid #edf2f0;
+  }
+  .fields48 {
+    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    padding: 20px 24px;
+  }
+  .fields48 label {
+    margin: 0;
+    min-width: 0;
+  }
+  .fields48 label:nth-child(n + 3),
+  .fields48 small {
+    grid-column: 1/-1;
+  }
+  .fields48 input,
+  .fields48 textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font: inherit;
+    font-weight: 400;
+    padding: 12px 14px;
+    resize: vertical;
+  }
+  .fields48 small {
+    color: #617b75;
+  }
+  .buttons48 {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #e6efec;
+  }
+  .buttons48 button {
+    width: auto;
+    margin: 0;
+    height: 44px;
+    padding: 0 21px;
+    border-radius: 13px;
+    background: #edf5f2;
+    color: #345c54;
+  }
+  .buttons48 button[type='submit'] {
+    background: #008469;
+    color: white;
+    box-shadow: 0 5px 14px #00846921;
+  }
+  .buttons48 button:hover {
+    filter: brightness(0.95);
+  }
+  form [role='alert'] {
+    padding: 8px 24px;
+    color: #b53144;
+  }
+  button:disabled {
+    opacity: 0.6;
+  }
+  @media (max-width: 520px) {
+    .fields48 {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    .buttons48 {
+      padding: 14px;
+    }
+    .buttons48 button {
+      padding: 0 14px;
+    }
+  }
+}
