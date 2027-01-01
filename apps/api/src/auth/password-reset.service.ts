@@ -1,3 +1,4 @@
+import {sendSystem} from './system-mail.js';
 import {
   Injectable,
   BadRequestException,
@@ -37,7 +38,7 @@ export class PasswordResetService {
       );
     return { accepted: true };
   }
-  private async deliver(user_id: string, email: string) {
+  async deliver(user_id: string, email: string) {
     const token = randomBytes(32).toString('base64url'),
       token_hash = digest(token);
     const expires_at = new Date(Date.now() + 15 * 60000);
@@ -53,22 +54,14 @@ export class PasswordResetService {
       });
       return true;
     });
-    if (!created) return;
+    if (!created) return false;
     const url = new URL(
       '/reset-password',
       process.env.WEB_AUTH_ORIGIN || 'http://localhost:3001',
     );
     url.hash = new URLSearchParams({ token }).toString();
     try {
-      await this.mail.send({
-        to: email,
-        subject: 'Đặt lại mật khẩu LingoStep',
-        text:
-          'Mở liên kết sau trong 15 phút để đặt lại mật khẩu. Nếu bạn không yêu cầu, hãy bỏ qua thư này.\n\n' +
-          url.href,
-        retry: false,
-        signal: AbortSignal.timeout(10000),
-      });
+      await sendSystem(this.db,this.mail,{event:'reset',uid:user_id,recipient:email,link:url.href});return true;
     } catch (e) {
       await this.db.passwordReset.deleteMany({ where: { token_hash } });
       throw e;

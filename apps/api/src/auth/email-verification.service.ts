@@ -1,3 +1,4 @@
+import {sendSystem} from './system-mail.js';
 import { HttpException, HttpStatus, Injectable, ServiceUnavailableException, BadRequestException } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import { createHash, randomBytes } from 'node:crypto';
@@ -39,11 +40,7 @@ export class EmailVerificationService {
     const link = new URL(config.verifyUrl);
     link.hash = new URLSearchParams({ token }).toString();
     try {
-      await this.mailer.send({
-        to: target, subject: 'Xác minh email LingoStep',
-        text: 'Mở liên kết sau để xác minh email LingoStep trong 30 phút. Nếu bạn không yêu cầu, hãy bỏ qua thư này.\n\n' + link.toString(),
-        retry: false, signal: AbortSignal.timeout(10000),
-      });
+      await sendSystem(this.prisma,this.mailer,{event:'verify',uid:userId,recipient:target,link:link.href});
     } catch {
       await this.prisma.emailVerificationToken.deleteMany({ where: { user_id: userId, token_hash: hash } });
       throw new ServiceUnavailableException('Không gửi được email. Vui lòng thử lại.');

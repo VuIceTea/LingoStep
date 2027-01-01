@@ -29,19 +29,44 @@ type Log = {
   body: string;
   state: string;
   created: string;
-  retry: { id: number; revision: number } | null;
+  rendered?: string;
+  retry: { id: number; revision: number } | { attempt: number } | null;
 };
-const states = ['Mẫu email', 'Đã gửi', 'Đang chờ', 'Gửi lỗi'],
-  keys = ['', 'sent', 'sending', 'failed'],
-  colors = ['#754adc', '#008468', '#cb7100', '#cf3954'];
+const states = [
+    'Mẫu email',
+    'Đã gửi',
+    'Đang gửi',
+    'Gửi lỗi',
+    'Tất cả',
+    'Bản thử',
+  ],
+  keys = ['', 'sent', 'sending', 'failed', '', 'preview'],
+  colors = ['#754adc', '#008468', '#cb7100', '#cf3954', '', '#697b76'];
 const fill = (s: string) =>
   s
+    .replaceAll('{tiêu đề}', 'Thông báo từ LingoStep')
+    .replaceAll('{nội dung}', 'Nội dung thông báo sẽ được chèn tại đây.')
     .replaceAll('{tên}', 'Mai')
     .replaceAll('{khóa học}', 'TOEIC 650+ Listening & Reading')
     .replaceAll('{học phí}', '150.000 ₫');
+const labels: Record<string, string> = {
+  welcome: 'Chào mừng',
+  verify: 'Xác minh email',
+  reset: 'Đặt lại mật khẩu',
+  payment: 'Thanh toán',
+  certificate: 'Chứng chỉ',
+  enrollment: 'Ghi danh',
+  support: 'Hỗ trợ',
+  alert: 'Giám sát và bảo mật',
+  contact: 'Liên hệ',
+};
 const url = '/api/auth/emails';
 export default function Emails() {
-  const [data, set] = useState<{ templates: Template[]; logs: Log[] }>({
+  const [data, set] = useState<{
+      bindings?: Record<number, string>;
+      templates: Template[];
+      logs: Log[];
+    }>({
       templates: [],
       logs: [],
     }),
@@ -84,11 +109,15 @@ export default function Emails() {
     lock(true);
     warn('');
     try {
-      const res = await fetch(log ? '/api/auth/contacts' : url, {
+      const res = await fetch(log && log.id > 0 ? '/api/auth/contacts' : url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
-          log ? { ...log.retry, action: 'reply', body: log.body } : draft,
+          log && log.id < 0
+            ? log.retry
+            : log
+              ? { ...log.retry, action: 'reply', body: log.body }
+              : draft,
         ),
       });
       if (!res.ok) {
@@ -160,7 +189,7 @@ export default function Emails() {
         </div>
       </div>
       <div className="stats42">
-        {states.map((s, i) => {
+        {states.slice(0, 4).map((s, i) => {
           const Icon = [LuFileText, LuCheck, LuClock, LuMail][i];
           return (
             <button
@@ -208,7 +237,7 @@ export default function Emails() {
               </button>
             )}
           </div>
-          {!!tab && <p>Phản hồi từ Liên hệ & góp ý</p>}
+          {!!tab && <p>Email tự động và phản hồi liên hệ</p>}
           {list.map((x) => (
             <button
               key={x.id}
@@ -221,8 +250,12 @@ export default function Emails() {
               </span>
               <small>
                 {'to' in x
-                  ? new Date(x.created).toLocaleString('vi-VN')
-                  : x.category}
+                  ? (x.id < 0 ? labels[x.name] : 'Liên hệ') +
+                    ' · ' +
+                    new Date(x.created).toLocaleString('vi-VN')
+                  : data.bindings?.[x.id!]
+                    ? 'Tự động · ' + labels[data.bindings[x.id!]]
+                    : x.category}
               </small>
               {'to' in x && (
                 <strong style={{ color: colors[keys.indexOf(x.state)] }}>
@@ -239,11 +272,23 @@ export default function Emails() {
             <>
               <h2>{r.subject}</h2>
               <p>Đến {r.to}</p>
-              <article>
-                Chào {r.name},<p>{r.body}</p>Trân trọng,
-                <br />
-                Đội ngũ LingoStep
-              </article>
+              {r.id < 0 || r.rendered ? (
+                <article style={{ whiteSpace: 'pre-wrap' }}>
+                  {r.rendered || r.body}
+                </article>
+              ) : (
+                <article>
+                  Chào {r.name},<p>{r.body}</p>Trân trọng,
+                  <br />
+                  Đội ngũ LingoStep
+                </article>
+              )}
+              {r.state === 'failed' && r.name === 'alert' && (
+                <p>
+                  Hệ thống giám sát tự thử lại trong vòng 24 giờ nếu đăng ký còn
+                  hiệu lực.
+                </p>
+              )}
               {r.retry && (
                 <button
                   disabled={busy}
@@ -306,6 +351,37 @@ export default function Emails() {
             </button>
           </div>
           <div className="fields48" key={draft.id ?? 0}>
+            {draft.id && data.bindings?.[draft.id] && (
+              <label style={{ gridColumn: '1/-1' }}>
+                Luồng tự động · {labels[data.bindings[draft.id]]}
+                <select
+                  disabled={busy}
+                  defaultValue=""
+                  onChange={(e) => {
+                    const source = data.templates.find(
+                      (t) => t.id === Number(e.target.value),
+                    );
+                    if (source)
+                      edit({
+                        ...draft,
+                        subject: source.subject,
+                        body: source.body,
+                        label: source.label,
+                      });
+                    e.target.value = '';
+                  }}
+                >
+                  <option value="">Sao chép nội dung từ mẫu khác…</option>
+                  {data.templates
+                    .filter((t) => t.id !== draft.id)
+                    .map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
             {(Object.keys(blank) as (keyof typeof blank)[]).map((k, i) => {
               const props = {
                 required: true,
@@ -315,7 +391,7 @@ export default function Emails() {
                   edit({ ...draft, [k]: e.target.value }),
               };
               return (
-                <label key={k}>
+                <label key={k} style={{ gridColumn: i < 2 ? 'auto' : '1/-1' }}>
                   {
                     [
                       'Tên mẫu',
@@ -337,7 +413,10 @@ export default function Emails() {
                 </label>
               );
             })}
-            <small>Biến có thể dùng · {'{tên}, {khóa học}, {học phí}'}</small>
+            <small>
+              Biến có thể dùng ·{' '}
+              {'{tên}, {khóa học}, {học phí}, {tiêu đề}, {nội dung}'}
+            </small>
           </div>
           {error && <p role="alert">{error}</p>}
           <div className="buttons48">
