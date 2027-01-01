@@ -1345,3 +1345,13 @@ model Homepage {
   draft Json?
   published Json?
 }
+
+model ContentPage {
+  id String @id @default(uuid())
+  slug String @unique
+  liveSlug String? @unique
+  draft Json
+  published Json?
+  revision Int @default(1)
+  updatedAt DateTime @updatedAt
+}

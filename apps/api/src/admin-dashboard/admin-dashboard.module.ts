@@ -1,3 +1,5 @@
+import { ContentPagesController } from './content-pages.controller.js';
+import { ContentPagesService } from './content-pages.service.js';
 import { HomepageController } from './homepage.controller.js';
 import { VouchersController } from './vouchers.controller.js';
 import { VouchersService } from './vouchers.service.js';
@@ -35,6 +37,7 @@ import { AdminSessionsService } from './admin-sessions.service.js';
 @Module({
   imports: [AuthModule, PrismaModule, MediaModule],
   controllers: [
+    ContentPagesController,
     HomepageController,
     AdminSessionsController,
     StorageController,
@@ -52,6 +55,7 @@ import { AdminSessionsService } from './admin-sessions.service.js';
     SettingsController,
   ],
   providers: [
+    ContentPagesService,
     AdminSessionsService,
     StorageService,
     MonitorService,

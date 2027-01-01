@@ -1,0 +1,208 @@
+#admin14 #pages41 {
+  .bar41,
+  .actions41 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: 29px;
+    letter-spacing: -1px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  p,
+  em {
+    color: #607872;
+    margin-top: 6px;
+    line-height: 1.55;
+  }
+  em {
+    display: block;
+    font:
+      400 12px 'Be Vietnam Pro',
+      sans-serif;
+  }
+  button,
+  a {
+    color: #00755c;
+    border-radius: 14px;
+    padding: 10px 0;
+    font-weight: 600;
+  }
+  button:hover {
+    color: #005440;
+    background: #e7f7ef;
+  }
+  svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .green41,
+  .mint41 {
+    padding: 14px 17px;
+    background: #008468;
+    color: white;
+  }
+  .green41:hover,
+  .mint41:hover {
+    background: #00634f;
+    color: white;
+  }
+  .mint41,
+  small {
+    background: #def7ed;
+    color: #007059;
+  }
+  small {
+    border-radius: 30px;
+    padding: 5px 10px;
+    font-size: 12px;
+    vertical-align: middle;
+  }
+  .grid41 {
+    display: grid;
+    grid-template-columns: minmax(270px, 1fr) minmax(0, 2fr);
+    gap: 22px;
+    margin-top: 26px;
+    align-items: start;
+  }
+  section,
+  form {
+    min-width: 0;
+    padding: 22px;
+    border-radius: 22px;
+    background: white;
+    box-shadow: 0 7px 28px #143f3709;
+  }
+  section h2 {
+    margin-bottom: 15px;
+  }
+  .item41 {
+    width: 100%;
+    text-align: left;
+    padding: 16px 12px;
+    gap: 12px;
+    margin: 2px 0;
+    color: inherit;
+  }
+  .item41 span {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .item41[aria-pressed='true'] {
+    background: #e3f7ef;
+    color: #006e56;
+    box-shadow: inset 4px 0 #008468;
+  }
+  .pair41 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  label {
+    display: grid;
+    gap: 8px;
+    margin: 20px 0 0;
+    font-weight: 600;
+    min-width: 0;
+  }
+  input,
+  textarea,
+  .slug41 {
+    box-sizing: border-box;
+    border: none;
+    border-radius: 12px;
+    color: inherit;
+    background: #f2f7f5;
+    padding: 14px;
+    font: inherit;
+    font-weight: 400;
+    width: 100%;
+    min-width: 0;
+    resize: vertical;
+    line-height: 1.65;
+  }
+  .slug41 {
+    display: flex;
+    color: #59736d;
+  }
+  .slug41 input {
+    padding: 0;
+    color: #103d36;
+    outline: none;
+  }
+  input:focus,
+  textarea:focus,
+  .slug41:focus-within {
+    outline: 2px solid #008468;
+    outline-offset: 1px;
+  }
+  .line41 {
+    border-top: 1px solid #e8f2ef;
+    margin: 22px 0 14px;
+    padding-top: 12px;
+  }
+  i {
+    width: 43px;
+    background: #c8d6d2;
+    border-radius: 30px;
+    padding: 3px;
+  }
+  i:before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: white;
+    display: block;
+    border-radius: 50%;
+  }
+  [aria-checked='true'] i {
+    background: #008468;
+  }
+  [aria-checked='true'] i:before {
+    transform: translateX(19px);
+  }
+  dialog {
+    width: min(700px, 94vw);
+    max-height: 90dvh;
+    overflow-wrap: anywhere;
+    margin: auto;
+  }
+  dialog::backdrop {
+    backdrop-filter: blur(5px);
+  }
+  article {
+    white-space: pre-wrap;
+    line-height: 1.85;
+    margin-top: 22px;
+  }
+  @media (max-width: 900px) {
+    .grid41 {
+      grid-template-columns: 1fr;
+    }
+    section {
+      max-height: 270px;
+      overflow: auto;
+    }
+  }
+  @media (max-width: 580px) {
+    .pair41 {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    form,
+    section {
+      padding: 15px;
+    }
+  }
+}

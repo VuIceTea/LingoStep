@@ -1,4 +1,6 @@
 'use client';
+import { useState, useEffect } from 'react';
+import { policies } from './policies';
 import { SiteLogo, Social, useSite } from '../site';
 import type { OpenPanel } from './catalog';
 export function Footer({
@@ -9,6 +11,52 @@ export function Footer({
   student?: boolean;
 }) {
   const d = useSite();
+  const [links, setLinks] = useState<
+    { id: string; slug: string; title: string }[] | null
+  >(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch('/api/content-pages', { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setLinks)
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, []);
+  const help = ['about', 'guide', 'support', 'ranking'],
+    rules = ['terms', 'service', 'pay', 'refund', 'privacy'];
+  function group(keys: string[]) {
+    const ids =
+      keys === help
+        ? [
+            ...keys,
+            ...(links ?? [])
+              .map((x) => x.id)
+              .filter((id) => !rules.includes(id) && !help.includes(id)),
+          ]
+        : keys;
+    return ids.map((id) => {
+      if (!links)
+        return (
+          <button key={id} onClick={() => open(id)}>
+            {policies[id as keyof typeof policies].title}
+          </button>
+        );
+      const page = links.find((x) => x.id === id);
+      return (
+        page && (
+          <a
+            key={id}
+            style={{ overflowWrap: 'anywhere' }}
+            href={'/trang/' + page.slug}
+          >
+            {page.title}
+          </a>
+        )
+      );
+    });
+  }
+  const support = links?.find((x) => x.id === 'support');
+
   return (
     <footer id="footer">
       <div className="wrap footgrid">
@@ -19,7 +67,14 @@ export function Footer({
           <p>{d.slogan}</p>
           <p>{d.desc}</p>
           <Social site={d} />
-          <button className="help" onClick={() => open('support')}>
+          <button
+            className="help"
+            onClick={() =>
+              support
+                ? location.assign('/trang/' + support.slug)
+                : open('support')
+            }
+          >
             Liên hệ hỗ trợ ↗
           </button>
         </section>
@@ -34,20 +89,11 @@ export function Footer({
         </section>
         <section>
           <h3>Hỗ trợ học viên</h3>
-          <button onClick={() => open('about')}>Về LingoStep</button>
-          <button onClick={() => open('guide')}>Hướng dẫn học</button>
-          <button onClick={() => open('support')}>Liên hệ và khiếu nại</button>
-          <button onClick={() => open('ranking')}>Cách sắp xếp nội dung</button>
+          {group(help)}
         </section>
         <section>
           <h3>Chính sách</h3>
-          <button onClick={() => open('terms')}>Điều khoản sử dụng</button>
-          <button onClick={() => open('service')}>Cung cấp dịch vụ</button>
-          <button onClick={() => open('pay')}>Học phí và thanh toán</button>
-          <button onClick={() => open('refund')}>Chấm dứt và hoàn tiền</button>
-          <button onClick={() => open('privacy')}>
-            Bảo vệ dữ liệu cá nhân
-          </button>
+          {group(rules)}
         </section>
       </div>
       <div className="legal">
