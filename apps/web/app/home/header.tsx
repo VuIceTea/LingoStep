@@ -1,4 +1,5 @@
 'use client';
+import { LogoutDialog } from '../logout-dialog';
 import { SiteLogo } from '../site';
 import { useState, useEffect } from 'react';
 import { Tools } from '../student/tools';
@@ -21,18 +22,10 @@ export function Header({
   flashcards?: boolean;
   dictionary?: boolean;
 }) {
-  async function logout() {
-    try {
-      const r = await fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (r.ok) {
-        location.replace('/');
-        return;
-      }
-    } catch {}
-    window.alert('Chưa đăng xuất được. Vui lòng thử lại.');
+  const [loggingOut, confirmLogout] = useState(false);
+  function logout() {
+    setMenu(false);
+    confirmLogout(true);
   }
   const [menu, setMenu] = useState(false),
     [active, setActive] = useState(
@@ -171,6 +164,7 @@ export function Header({
           </button>
         </div>
       </div>
+      {loggingOut && <LogoutDialog close={() => confirmLogout(false)} />}
     </header>
   );
 }

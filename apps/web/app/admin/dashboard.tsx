@@ -1,4 +1,5 @@
 'use client';
+import { AccountMenu } from './account-menu';
 import {SupportBell,useSupportBell} from './support/bell';
 import {AlertList,useAlerts} from './monitor/alerts';
 import { useState, useRef, useEffect, type ReactNode } from 'react';
@@ -402,29 +403,6 @@ export default function Dashboard({
     if (i === 11) return location.assign('/admin/settings');
     panel(navs[i], <p>{fmt(d.pending) + ' báo cáo đang chờ xử lý'}</p>);
   }
-  function account() {
-    panel(
-      d.name,
-      <>
-        <p>{d.sections ? 'Giáo viên' : 'Quản trị viên'} LingoStep</p>
-        <a href="/settings">Cài đặt tài khoản →</a>
-        <button
-          className="entry"
-          onClick={async () => {
-            const r = await fetch('/api/auth/logout', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: '{}',
-            });
-            if (r.ok) location.replace('/login');
-            else panel('Đăng xuất', 'Chưa thể đăng xuất. Vui lòng thử lại.');
-          }}
-        >
-          Đăng xuất
-        </button>
-      </>,
-    );
-  }
   function search() {
     const q = input.current!.value.trim().toLowerCase();
     const links = navs.flatMap((s, i) =>
@@ -529,14 +507,7 @@ export default function Dashboard({
         >
           <Icon n="bell" />{unread>0&&<span>{unread>99?"99+":unread}</span>}
         </button>
-        <button className="user" onClick={account}>
-          <span className="avatar">{initials}</span>
-          <div>
-            {d.name}
-            <small>{d.sections ? 'Giáo viên' : 'Quản trị viên'}</small>
-          </div>
-          <Icon n="down" />
-        </button>
+        <AccountMenu name={d.name} initials={initials} role={d.sections ? 'Giáo viên' : 'Quản trị viên'} />
       </div>
       {d.assigned && active === 2 && location.pathname === '/admin/courses' ? (
         <main>

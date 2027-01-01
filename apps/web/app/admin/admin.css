@@ -964,3 +964,37 @@
 
 #admin14 aside .nav14 button:is([data-nav="13"],[data-nav="14"],[data-nav="15"],[data-nav="16"]){white-space:nowrap;font-size:13px;letter-spacing:-.25px;gap:7px;padding-inline:10px}
 #admin14 aside .nav14 button:is([data-nav="13"],[data-nav="14"],[data-nav="15"],[data-nav="16"]) svg{width:18px;flex:none}
+
+#admin14 .account14 {
+  position: relative;
+  .user[aria-expanded='true'] { background: #eff8f4; }
+  .user[aria-expanded='true'] > svg { transform: rotate(180deg); }
+  #account-links {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(238px, 90vw);
+    padding: 8px;
+    border-radius: 17px;
+    background: white;
+    box-shadow: 0 12px 38px #123d3621, 0 0 0 1px #103d360a;
+    a, button {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px 14px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      color: #16463e;
+    }
+    svg { width: 18px; height: 18px; }
+    a:hover { background: #ebf8f3; color: #00795f; }
+    button { color: #b63546; }
+    button:hover { background: #fff0f2; }
+  }
+}

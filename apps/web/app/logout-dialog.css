@@ -1,0 +1,107 @@
+dialog.settings-logout {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  max-height: 90dvh;
+  margin: auto;
+  padding: 30px clamp(20px, 5vw, 32px) 26px;
+  border: 0;
+  border-radius: 24px;
+  background: white;
+  color: #103d36;
+  text-align: center;
+  box-shadow: 0 20px 64px #092e2929;
+}
+dialog.settings-logout::backdrop {
+  background: rgb(12 44 39 / 35%);
+  backdrop-filter: blur(4px);
+}
+dialog.settings-logout {
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+  .logout-icon,
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6f4;
+    color: #335650;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .logout-icon {
+    width: 56px;
+    height: 56px;
+    color: #008468;
+    background: #e2f7ef;
+    border-radius: 50%;
+  }
+  .logout-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 1.7;
+  }
+  .logout-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 19px;
+  }
+  h2 {
+    margin: 16px 0 8px;
+    font-size: clamp(19px, 4vw, 22px);
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  p {
+    margin: 0 auto 24px;
+    color: #60756f;
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  .logout-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .logout-actions button {
+    min-height: 44px;
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  button:hover {
+    background: #e0efea;
+    color: #103d36;
+  }
+  button.logout-submit {
+    color: white;
+    background: #008468;
+  }
+  button.logout-submit:hover {
+    color: white;
+    background: #006c56;
+  }
+  button:focus-visible {
+    outline: 2px solid #008468;
+    outline-offset: 3px;
+  }
+}

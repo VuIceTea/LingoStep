@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import TrustedDevices from '../trusted-devices';
-import { LuLogOut, LuX } from 'react-icons/lu';
+import { LogoutDialog } from '../logout-dialog';
 import Mfa from '../admin/sessions/mfa';
 import { Header } from '../home/header';
 import { Footer } from '../home/footer';
@@ -560,48 +560,37 @@ export default function Settings() {
         </div>
       </main>
       <Footer student open={navigate} />
-      {confirm && (
-        <dialog
-          ref={modal}
-          className={confirm.logoutHint ? 'settings-logout' : 'student-dialog'}
-          aria-labelledby="settings-confirm-title"
-          aria-describedby={confirm.logoutHint ? 'logout-hint' : undefined}
-          onClose={() => ask(undefined)}
-        >
-          {confirm.logoutHint && (
-            <>
-              <button
-                className="logout-close"
-                aria-label="Đóng"
-                onClick={() => modal.current?.close()}
-              >
-                <LuX />
-              </button>
-              <span className="logout-icon" aria-hidden="true">
-                <LuLogOut />
-              </span>
-            </>
-          )}
-          <h2 id="settings-confirm-title">{confirm.title}</h2>
-          {confirm.logoutHint && <p id="logout-hint">{confirm.logoutHint}</p>}
-          <div className={confirm.logoutHint ? 'logout-actions' : undefined}>
-            {confirm.logoutHint && (
-              <button onClick={() => modal.current?.close()}>Hủy</button>
-            )}
+      {confirm?.logoutHint ? (
+        <LogoutDialog
+          title={confirm.title}
+          hint={confirm.logoutHint}
+          close={() => ask(undefined)}
+          confirm={() => {
+            ask(undefined);
+            void run(confirm.action);
+          }}
+        />
+      ) : (
+        confirm && (
+          <dialog
+            ref={modal}
+            className="student-dialog"
+            aria-labelledby="settings-confirm-title"
+            onClose={() => ask(undefined)}
+          >
+            <h2 id="settings-confirm-title">{confirm.title}</h2>
             <button
-              className={confirm.logoutHint ? 'logout-submit' : 'cta'}
+              className="cta"
               onClick={() => {
                 ask(undefined);
                 void run(confirm.action);
               }}
             >
-              {confirm.logoutHint ? 'Đăng xuất' : 'Xác nhận'}
+              Xác nhận
             </button>
-            {!confirm.logoutHint && (
-              <button onClick={() => ask(undefined)}>Hủy</button>
-            )}
-          </div>
-        </dialog>
+            <button onClick={() => ask(undefined)}>Hủy</button>
+          </dialog>
+        )
       )}
       {panel &&
         (Object.hasOwn(policies, panel) ? (
