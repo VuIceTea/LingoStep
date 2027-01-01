@@ -1,3 +1,4 @@
+import { EmailsController } from './emails.controller.js';
 import { ContactsController, ContactFormController } from './contacts.controller.js';
 import { ContactsService } from './contacts.service.js';
 import {AdminReviewsController,CourseReviewsController} from './course-reviews.controller.js';
@@ -49,7 +50,7 @@ import { AdminSessionsService } from './admin-sessions.service.js';
 @Module({
   imports: [NotificationsModule, AuthModule, PrismaModule, MediaModule],
   controllers: [
-    ContactsController, ContactFormController,
+    EmailsController, ContactsController, ContactFormController,
     AdminReviewsController, CourseReviewsController,
     AdminSupportController,
     StudentSupportController,
