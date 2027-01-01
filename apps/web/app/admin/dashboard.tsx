@@ -46,7 +46,7 @@ const navs = [
   'Phân công giáo viên',
   'Ghi danh học viên',
   'Báo cáo & thống kê',
-  'Đơn hàng','Mã giảm giá','Khuyến mãi','Nhật ký hoạt động','Sao lưu & khôi phục','Sức khỏe hệ thống','Phiên đăng nhập',
+  'Đơn hàng','Mã giảm giá','Khuyến mãi','Nhật ký hoạt động','Sao lưu & khôi phục','Sức khỏe hệ thống','Phiên đăng nhập','Bảo mật',
 ];
 const symbols: SymbolName[] = [
   'home',
@@ -66,7 +66,7 @@ const symbols: SymbolName[] = [
   'users',
   'cap',
   'trend23',
-  'receipt24','promo','flash28','history30','disk','trend23','screen',
+  'receipt24','promo','flash28','history30','disk','trend23','screen','shield',
 ];
 const ranges = [7, 30, 90],
   metrics = [
@@ -382,6 +382,7 @@ export default function Dashboard({
     if (i === 4) return location.assign('/admin/tests');
     if (i === 9) return location.assign('/admin/notifications');
     if (i === 10) return location.assign('/admin/reports');
+    if(i===24)return location.assign('/admin/security');
     if(i===23)return location.assign('/admin/sessions');
     if(i===22)return location.assign('/admin/monitor');
     if(i===21)return location.assign('/admin/backups');
@@ -445,7 +446,7 @@ export default function Dashboard({
       <aside>
         <Logo />
         <div className="nav14" role="navigation">
-          {[0, 22, 16, 17, 18, 19, 20, 21, 23, 1, 2, 14, 15, 3, 4, 5, 12, 6, 7, 8, 9, 10, 13, 11]
+          {[0, 22, 24, 16, 17, 18, 19, 20, 21, 23, 1, 2, 14, 15, 3, 4, 5, 12, 6, 7, 8, 9, 10, 13, 11]
             .filter((i) => !d.sections || d.sections.includes(i))
             .map((i) => (
               <div key={navs[i]}>
@@ -489,8 +490,8 @@ export default function Dashboard({
           <Icon n="search" />
           <input
             ref={input}
-            placeholder={active===23?'Tìm tài khoản, thiết bị hoặc IP…':active===22?'Tìm cảnh báo sự cố…':active===21?'Tìm mã bản sao, người thực hiện…':active===20?'Tìm tài khoản, nội dung…':active===19?'Tìm chương trình hoặc khóa học…':active===18?'Tìm mã hoặc khóa học…':active===17?"Tìm mã đơn, giao dịch, học viên…":active===16?'Tìm khóa học…':'Tìm kiếm nhanh…'}
-            onChange={e=>{if(active===16||active===17||active===18||active===19||active===20||active===21||active===22||active===23) window.dispatchEvent(new CustomEvent('admin-search',{detail:e.currentTarget.value}))}}
+            placeholder={active===24?'Tìm cảnh báo, email, IP…':active===23?'Tìm tài khoản, thiết bị hoặc IP…':active===22?'Tìm cảnh báo sự cố…':active===21?'Tìm mã bản sao, người thực hiện…':active===20?'Tìm tài khoản, nội dung…':active===19?'Tìm chương trình hoặc khóa học…':active===18?'Tìm mã hoặc khóa học…':active===17?"Tìm mã đơn, giao dịch, học viên…":active===16?'Tìm khóa học…':'Tìm kiếm nhanh…'}
+            onChange={e=>{if(active===16||active===17||active===18||active===19||active===20||active===21||active===22||active===23||active===24) window.dispatchEvent(new CustomEvent('admin-search',{detail:e.currentTarget.value}))}}
             aria-label="Tìm kiếm"
             onKeyDown={(e) => {
               if (e.key === 'Enter') {

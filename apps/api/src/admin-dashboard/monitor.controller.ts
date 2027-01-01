@@ -14,11 +14,15 @@ import { Public, CurrentUser } from '@nestjs/authentication';
 import { Roles } from '../common/decorators/role.decorator.js';
 import { Role } from '../common/enums/role.enum.js';
 import { map, startWith, takeUntil, timer, type Observable } from 'rxjs';
+import {securityQuery} from './security-overview.js';
 import { MonitorService } from './monitor.service.js';
 import { acknowledge, intervalQuery } from './dto/monitor.dto.js';
 @Controller('admin/monitor')
 export class MonitorController {
   constructor(private monitor: MonitorService) {}
+  @Roles(Role.ADMIN)
+  @Get('security') @Header('Cache-Control','private, no-store')
+  security(@Query({schema:securityQuery}) q:ReturnType<typeof securityQuery.parse>){return this.monitor.security(q)}
   @Roles(Role.ADMIN)
   @Get('preferences')
   @Header('Cache-Control', 'private, no-store')

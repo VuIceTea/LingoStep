@@ -50,6 +50,7 @@ export default function Protection() {
     }
   }
   useEffect(() => {
+    if(location.hash==='#blocked'||location.hash==='#locks'){tab(location.hash==='#blocked');document.getElementById('protection37')?.scrollIntoView({block:'center'})}
     void load();
     const t = setInterval(load, 15000);
     return () => clearInterval(t);
@@ -70,7 +71,7 @@ export default function Protection() {
       data?.ips.filter((i) => matches([i.ip, i.actor, i.reason].join(' '))) ||
       [];
   return (
-    <section className="protect37">
+    <section id="protection37" className="protect37">
       <div className="r23">
         <h2>Bảo vệ đăng nhập</h2>
         <button
