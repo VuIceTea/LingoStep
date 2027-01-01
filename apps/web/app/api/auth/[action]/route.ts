@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { api, clear, json, origin, save, session } from '../session';
+import { authenticated,cookie,api, clear, json, origin, save, session } from '../session';
 export async function POST(
   req: NextRequest,
   ctx: RouteContext<'/api/auth/[action]'>,
@@ -11,7 +11,19 @@ export async function POST(
   )
     return json({}, 403);
   try {
-    if (action === 'session') return await session(req);
+    if(action==='mfa'){
+const body=await req.json();if(!body)return json({},400);
+return authenticated(req,t=>api('/auth/mfa',body,t),true)
+}
+if(action==='verify'){
+const pending=req.cookies.get('ls_mfa')?.value;
+if(!pending)return json({},410);
+const r=await api('/auth/mfa/verify',{challenge:pending.slice(1),code:(await req.json()).code},undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim());
+if(!r.ok)return json({},r.status);
+const response=save(json({ok:true}),await r.json(),pending.startsWith('1'));
+response.cookies.set('ls_mfa','',{...cookie,maxAge:0});return response
+}
+if (action === 'session') return await session(req);
     if (action === 'logout') {
       const refreshToken = req.cookies.get('ls_refresh')?.value;
       if (refreshToken) {
@@ -44,9 +56,10 @@ export async function POST(
     );
     if (!res.ok) return json({}, res.status);
     const ok = json({ ok: true });
-    return action === 'login'
-      ? save(ok, await res.json(), remember === true)
-      : ok;
+    if(action!=='login')return ok;
+const data=await res.json();
+if(!data.challenge)return save(ok,data,remember===true);
+const pending=json({},202);pending.cookies.set('ls_mfa',(remember===true?'1':'0')+data.challenge,{...cookie,maxAge:300});return pending;
   } catch {
     return json({}, 503);
   }

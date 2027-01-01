@@ -98,7 +98,9 @@ async function flow(req: NextRequest, ctx: Context, linking: boolean) {
       return fail(
         r.status === 409 ? 'exists' : r.status === 401 ? 'email' : 'provider',
       );
-    return save(redirect('/'), await r.json(), false);
+    const data=await r.json();
+if(!data.challenge)return save(redirect('/'),data,false);
+const pending=redirect('/login/verify');pending.cookies.set('ls_mfa','0'+data.challenge,{...cookie,maxAge:300});return pending;
   } catch {
     return fail('provider');
   }

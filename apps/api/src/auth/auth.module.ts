@@ -1,3 +1,4 @@
+import {MfaController} from './mfa.controller.js';
 import { SettingsService } from './settings.service.js';
 import { SettingsController } from './settings.controller.js';
 import { PasswordResetController } from './password-reset.controller.js';
@@ -22,7 +23,7 @@ import { PrismaRefreshTokenStore } from './refresh-token.store.js';
     PrismaModule,
     MailModule.forRootAsync({ useFactory: () => verificationMailOptions() }),
   ],
-  controllers: [
+  controllers: [MfaController,
     SettingsController,
     PasswordResetController,
     SocialController,
