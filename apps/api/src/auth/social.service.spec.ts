@@ -21,7 +21,7 @@ function setup(provider: Provider, profile: Record<string, unknown>) {
     create = vi.fn().mockResolvedValue({ id: 'student', roles:[{role:'student'}], status: 'active' }),
     findUnique = vi.fn().mockResolvedValue(null);
   const deps = [
-    { securityPolicy:{findUniqueOrThrow:async()=>({roles:[]})},user: { create }, socialIdentity: { findUnique } },
+    { loginLock:{findUnique:async()=>null},securityPolicy:{findUniqueOrThrow:async()=>({roles:[]})},user: { create }, socialIdentity: { findUnique } },
     { hash: vi.fn().mockResolvedValue('hashed') },
     { issue },
   ] as unknown as ConstructorParameters<typeof SocialService>;

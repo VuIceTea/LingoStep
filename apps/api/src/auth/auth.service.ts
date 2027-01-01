@@ -1,3 +1,4 @@
+import {checkLock,failedLogin} from './login-protection.js';
 import {mandatory,inspectLogin} from './security-policy.controller.js';
 import {challenge,enrollment} from './mfa.controller.js';
 import {loginContext} from './login-context.js';
@@ -62,10 +63,12 @@ export class AuthService {
 
         if (!user || !passwordIsValid || user.status !== 'active') {
             const info=loginContext.getStore();
+            if(user?.status==='active'&&info)await failedLogin(this.prisma,user.id,info.login_ip);
             if(info&&user)await inspectLogin(this.prisma,user.id,info,true);
             throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
         }
 
+        await checkLock(this.prisma,user.id);
         if(user.mfa)return challenge(user.id,user.mfa,'password');
         if(await mandatory(this.prisma,user.roles))return enrollment(user.id,'password');
         return this.tokenService.issue(user.id, {

@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import { Icon } from '../icons';
 import { Pick } from '../orders/orders';
 import './sessions.css';
+import Protection from './protection';
 import Policy from './policy';
 import Mfa from './mfa';
 type Row = {
@@ -236,6 +237,7 @@ export default function Sessions() {
       </div>
       <Mfa reload={load} />
       <Policy reload={load} />
+      <Protection />
       {me && (
         <section className="current34">
           {device(me)}

@@ -96,7 +96,7 @@ async function flow(req: NextRequest, ctx: Context, linking: boolean) {
     const r = await api('/auth/social', { provider, code, verifier },undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim());
     if (!r.ok)
       return fail(
-        r.status === 409 ? 'exists' : r.status === 401 ? 'email' : 'provider',
+        r.status===423?'locked':r.status===403?'blocked':r.status === 409 ? 'exists' : r.status === 401 ? 'email' : 'provider',
       );
     const data=await r.json();
 if(!data.challenge)return save(redirect('/'),data,false);

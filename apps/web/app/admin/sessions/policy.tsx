@@ -5,6 +5,8 @@ import './policy.css';
 type Rule = {
   roles: string[];
   threshold: number;
+  lockThreshold: number;
+  lockMinutes: number;
   ip: boolean;
   device: boolean;
   failures: boolean;
@@ -21,8 +23,17 @@ async function request(data: object) {
         ? 'Kiểm tra mật khẩu và bật 2FA cho chính bạn trước khi bắt buộc vai trò của mình.'
         : 'Không thể cập nhật chính sách. Hãy kiểm tra kết nối và cấu hình MFA_KEY.',
     );
-  const { roles, threshold, ip, device, failures } = await r.json();
-  return { roles, threshold, ip, device, failures } as Rule;
+  const { roles, threshold, ip, device, failures, lockMinutes, lockThreshold } =
+    await r.json();
+  return {
+    roles,
+    threshold,
+    ip,
+    device,
+    failures,
+    lockMinutes,
+    lockThreshold,
+  } as Rule;
 }
 export default function Policy({ reload }: { reload: () => void }) {
   const [rule, set] = useState<Rule>(),
@@ -107,6 +118,40 @@ export default function Policy({ reload }: { reload: () => void }) {
             xuất và phải thiết lập Google Authenticator khi đăng nhập lại. Hãy
             bật 2FA cho bạn trước khi chọn vai trò của mình.
           </p>
+          <h3>Tự động khóa đăng nhập</h3>
+          <p>
+            Áp dụng cho mọi tài khoản. Đăng nhập thành công sẽ đặt lại số lần
+            sai mật khẩu và mã xác thực.
+          </p>
+          <div className="choices36">
+            <label>
+              Số lần sai trong 10 phút
+              <input
+                required
+                type="number"
+                min={3}
+                max={20}
+                value={edit.lockThreshold || ''}
+                onChange={(e) =>
+                  change({ ...edit, lockThreshold: Number(e.target.value) })
+                }
+              />
+            </label>
+            <label>
+              Khóa trong
+              <input
+                required
+                type="number"
+                min={1}
+                max={1440}
+                value={edit.lockMinutes || ''}
+                onChange={(e) =>
+                  change({ ...edit, lockMinutes: Number(e.target.value) })
+                }
+              />{' '}
+              phút
+            </label>
+          </div>
           <h3>Cảnh báo đăng nhập bất thường</h3>
           <p>
             Áp dụng cho Admin và các vai trò đã chọn. Cảnh báo gửi đến chuông

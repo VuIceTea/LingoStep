@@ -23,6 +23,7 @@ export const policyInput = z.strictObject({
   device: z.boolean(),
   ip: z.boolean(),
   failures: z.boolean(),
+  lockThreshold:z.number().int().min(3).max(20).optional(),lockMinutes:z.number().int().min(1).max(1440).optional(),
   threshold: z.number().int().min(3).max(20),
   password: z.string().min(1).max(128),
 });

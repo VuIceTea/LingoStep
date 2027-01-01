@@ -1,3 +1,4 @@
+import {checkLock} from './login-protection.js';
 import {mandatory} from './security-policy.controller.js';
 import {challenge,enrollment} from './mfa.controller.js';
 import {
@@ -123,6 +124,7 @@ export class SocialService {
       }
     }
     if (user.status !== 'active') throw new UnauthorizedException();
+    await checkLock(this.db,user.id);
     const mfa=user.mfa;
     if(mfa)return challenge(user.id,mfa,provider);
     if(await mandatory(this.db,user.roles))return enrollment(user.id,provider);

@@ -20,6 +20,7 @@ const areas: Record<string, string> = {
   vouchers: 'Mã giảm giá',
   permissions: 'Phân quyền',
   'security-policy': 'Chính sách bảo mật',
+  'login-protection':'Bảo vệ đăng nhập',
   settings: 'Cài đặt',
   assignments: 'Phân công',
   enrollments: 'Ghi danh',

@@ -6,6 +6,7 @@ import { Panel } from '../home/panel';
 import { SocialButtons } from './social';
 import './account.css';
 const errors: Record<string, string> = {
+  locked:'Tài khoản đang tạm khóa. Hãy thử lại sau hoặc liên hệ quản trị viên.',blocked:'Địa chỉ IP này đã bị chặn đăng nhập.',
   config:
     'Phương thức này chưa được cấu hình. Bạn có thể đăng nhập bằng email.',
   exists:
@@ -79,7 +80,7 @@ export default function Account({
         return;
       }
       warn(
-        res.status === 409
+        res.status===423?errors.locked:res.status===403?errors.blocked:res.status === 409
           ? 'Email đã được đăng ký.'
           : res.status === 401
             ? 'Email hoặc mật khẩu không đúng.'

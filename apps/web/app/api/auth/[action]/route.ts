@@ -11,13 +11,17 @@ export async function POST(
   )
     return json({}, 403);
   try {
-    if(action==='security-policy'){
+    if(action==='login-protection'){
+const data=await req.json(),read=data?.action==='list';
+return authenticated(req,t=>api('/admin/login-protection',read?undefined:data,t,read?'GET':'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()),true)
+}
+if(action==='security-policy'){
 const data=await req.json();return authenticated(req,t=>api('/admin/security-policy',data?.action==='status'?undefined:data,t),true)
 }
 if(action==='pending'){
 const pending=req.cookies.get('ls_mfa')?.value;
 if(!pending)return json({},410);
-const r=await api('/auth/mfa/pending',{challenge:pending.slice(1)});
+const r=await api('/auth/mfa/pending',{challenge:pending.slice(1)},undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim());
 return r.ok?json(await r.json()):json({},410)
 }
 if(action==='mfa'){

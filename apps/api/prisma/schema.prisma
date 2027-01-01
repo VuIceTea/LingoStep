@@ -149,7 +149,27 @@ model DirectMessage {
   @@map("direct_messages")
 }
 
+model LoginLock {
+ user_id String @id @db.Uuid
+ user User @relation(fields:[user_id],references:[id],onDelete:Cascade)
+ attempts DateTime[] @db.Timestamptz(3)
+ until DateTime? @db.Timestamptz(3)
+ ip String?
+ @@index([until])
+ @@map("login_locks")
+}
+
+model BlockedIp {
+ ip String @id
+ reason String
+ actor String
+ created_at DateTime @default(now()) @db.Timestamptz(3)
+ @@map("blocked_ips")
+}
+
 model SecurityPolicy {
+ lockThreshold Int @default(5)
+ lockMinutes Int @default(15)
  id Int @id @default(1)
  roles String[] @default([])
  device Boolean @default(true)
@@ -171,6 +191,7 @@ model AdminMfa {
 }
 
 model User {
+ loginLock LoginLock?
  mfa AdminMfa?
   orders CourseOrder[]
   locked_until DateTime? @db.Timestamptz(3)

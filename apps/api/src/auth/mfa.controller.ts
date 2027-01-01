@@ -1,3 +1,5 @@
+import {UseGuards} from '@nestjs/common';
+import {LoginIpGuard,checkLock,failedLogin} from './login-protection.js';
 import { mandatory, inspectLogin } from './security-policy.controller.js';
 import { BadRequestException } from '@nestjs/common';
 import {
@@ -129,6 +131,7 @@ export class MfaController {
     private tokens: TokenService,
   ) {}
   @Public()
+  @UseGuards(LoginIpGuard)
   @Post('pending')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
@@ -153,6 +156,7 @@ export class MfaController {
     };
   }
   @Public()
+  @UseGuards(LoginIpGuard)
   @Post('verify')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
@@ -161,10 +165,13 @@ export class MfaController {
     @Req() req: Request,
   ) {
     const v = read(input.challenge);
+    if(!v.id||!v.method)throw new UnauthorizedException();
+    await checkLock(this.db,v.id);
     let codes: string[] | undefined;
     if (v.setup && v.method) {
       const step = counter(v.setup, input.code);
       if (step < 0) {
+        await failedLogin(this.db,v.id,loginInfo(req,v.method).login_ip);
         await inspectLogin(this.db,v.id,loginInfo(req,v.method),true);
         throw new UnauthorizedException();
       }
@@ -193,8 +200,7 @@ export class MfaController {
     try {
       if (!codes) await this.consume(v.id, input.code, 'login', v);
     } catch (e) {
-      if (e instanceof UnauthorizedException)
-        await inspectLogin(this.db, v.id, info, true);
+      if (e instanceof UnauthorizedException){await failedLogin(this.db,v.id,info.login_ip);await inspectLogin(this.db, v.id, info, true);}
       throw e;
     }
     const tokens = await loginContext.run(info, () =>

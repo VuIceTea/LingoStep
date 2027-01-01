@@ -75,7 +75,7 @@ export default function Verify() {
               return;
             }
             set(
-              r.status === 410
+              r.status===423?'Tài khoản đang tạm khóa. Hãy liên hệ quản trị viên.':r.status===403?'IP đã bị chặn đăng nhập.':r.status === 410
                 ? 'Phiên xác minh đã hết hạn. Hãy đăng nhập lại.'
                 : 'Mã không đúng, đã dùng hoặc đã hết hạn. Sau 5 lần sai, hãy đợi 5 phút.',
             );

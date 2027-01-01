@@ -1,3 +1,5 @@
+import {UseGuards} from '@nestjs/common';
+import {LoginIpGuard} from './login-protection.js';
 import {Req} from '@nestjs/common';
 import type {Request} from 'express';
 import {loginContext,loginInfo} from './login-context.js';
@@ -42,6 +44,7 @@ export class AuthController {
 
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @UseGuards(LoginIpGuard)
   @Post('register')
   @ApiOperation({
     summary: 'Đăng ký tài khoản',
@@ -68,6 +71,7 @@ export class AuthController {
 
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @UseGuards(LoginIpGuard)
   @Post('login')
   @HttpCode(200)
   @ApiOperation({
