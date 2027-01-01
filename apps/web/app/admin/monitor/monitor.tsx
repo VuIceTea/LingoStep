@@ -1,4 +1,5 @@
 'use client';
+import { Preferences } from './alerts';
 import Storage from '../settings/storage';
 import {
   useEffect,
@@ -440,7 +441,7 @@ export default function Monitor() {
         ))}
         {!list.length && <p className="hint">Không có cảnh báo phù hợp.</p>}
       </section>
-      <dialog id="review32" ref={dialog}>
+      <dialog onClose={() => show(undefined)} id="review32" ref={dialog}>
         <div className="r23">
           <h2>
             {detail
@@ -488,11 +489,7 @@ export default function Monitor() {
             )}
           </>
         ) : modal === -1 ? (
-          <p>
-            API từ 500 ms · PostgreSQL từ 300 ms · Kho media từ 1.500 ms · Ổ đĩa
-            từ 85%. Mất phản hồi cũng tạo cảnh báo. Khi chỉ số trở lại bình
-            thường, sự cố tự chuyển sang đã xử lý.
-          </p>
+          <Preferences />
         ) : (
           <p>
             Ổ chứa bản sao lưu còn {s?.total ? gb(s.free) : '—'}. Dung lượng cơ

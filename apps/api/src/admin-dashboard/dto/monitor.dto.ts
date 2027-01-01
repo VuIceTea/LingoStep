@@ -23,3 +23,15 @@ export type Incident = {
   seen: number | null;
   reason: string;
 };
+
+const latency = z.number().int().min(1).max(5500);
+export const alertInput = z.strictObject({
+  limits: z.strictObject({
+    api: latency,
+    db: latency,
+    media: latency,
+    disk: z.number().min(1).max(100),
+  }),
+  email: z.boolean(),
+});
+export type AlertInput = z.infer<typeof alertInput>;

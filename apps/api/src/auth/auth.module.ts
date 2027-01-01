@@ -17,6 +17,7 @@ import { JwtAuthProvider } from './jwt-auth.provider.js';
 import { PrismaRefreshTokenStore } from './refresh-token.store.js';
 
 @Module({
+  exports:[MailModule],
   imports: [
     PrismaModule,
     MailModule.forRootAsync({ useFactory: () => verificationMailOptions() }),

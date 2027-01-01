@@ -28,8 +28,9 @@ import { MonitorService } from './monitor.service.js';
 import { MediaModule } from '../media/media.module.js';
 import { StorageService } from './storage.service.js';
 import { StorageController } from './storage.controller.js';
+import { AuthModule } from '../auth/auth.module.js';
 @Module({
-  imports: [PrismaModule, MediaModule],
+  imports: [AuthModule, PrismaModule, MediaModule],
   controllers: [
     StorageController,
     MonitorController,

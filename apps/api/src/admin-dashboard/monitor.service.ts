@@ -10,18 +10,24 @@ import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
 import type { Sample, Incident } from './dto/monitor.dto.js';
-export const thresholds = { api: 500, db: 300, media: 1500, disk: 85 };
-export function reason(key: keyof typeof thresholds, v: number | null) {
+import { Mailer } from '@nestjs/mail';
+import { defaults, MonitorAlerts } from './monitor-alerts.js';
+export const thresholds = defaults;
+export function reason(
+  key: keyof typeof thresholds,
+  v: number | null,
+  limits = defaults,
+) {
   if (v === null)
     return key === 'disk'
       ? 'Không đọc được ổ lưu trữ'
       : key === 'media'
         ? 'Không kết nối được hoặc kho chưa bật'
         : 'Không phản hồi';
-  if (v < thresholds[key]) return '';
+  if (v < limits[key]) return '';
   return key === 'disk'
-    ? 'Đã dùng từ 85% dung lượng'
-    : 'Độ trễ từ ' + thresholds[key] + ' ms';
+    ? 'Đã dùng từ ' + limits.disk + '% dung lượng'
+    : 'Độ trễ từ ' + limits[key] + ' ms';
 }
 @Injectable()
 export class MonitorService {
@@ -29,7 +35,9 @@ export class MonitorService {
     private prisma: PrismaService,
     private media: MediaStorageService,
     private backup?: BackupService,
+    private mailer?: Mailer,
   ) {}
+  alerts!: MonitorAlerts;
   readonly changes = new Subject<void>();
   private db!: DatabaseSync;
   private timer?: NodeJS.Timeout;
@@ -55,6 +63,7 @@ export class MonitorService {
 CREATE TABLE IF NOT EXISTS samples(at INTEGER PRIMARY KEY,api INTEGER,db INTEGER,media INTEGER,disk REAL,total INTEGER,free INTEGER,connections INTEGER,lim INTEGER,dbSize INTEGER);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,metric TEXT,started INTEGER,ended INTEGER,seen INTEGER,reason TEXT);
 CREATE UNIQUE INDEX IF NOT EXISTS opened ON events(metric) WHERE ended IS NULL;`);
+    this.alerts = new MonitorAlerts(this.db, this.prisma, this.mailer);
     this.timer = setInterval(
       () =>
         void this.check().catch(() =>
@@ -77,6 +86,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS opened ON events(metric) WHERE ended IS NULL;`
     clearInterval(this.timer);
     this.changes.complete();
     await this.active;
+    await this.alerts.stop();
     this.db.close();
   }
   check() {
@@ -166,18 +176,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS opened ON events(metric) WHERE ended IS NULL;`
         s.limit,
         s.dbSize,
       );
-      for (const key of Object.keys(
-        thresholds,
-      ) as (keyof typeof thresholds)[]) {
-        const msg = reason(key, s[key]);
-        d.prepare(
-          'UPDATE events SET ended=? WHERE metric=? AND ended IS NULL AND reason<>?',
-        ).run(s.at, key, msg);
-        if (msg)
-          d.prepare(
-            'INSERT OR IGNORE INTO events(metric,started,reason) VALUES(?,?,?)',
-          ).run(key, s.at, msg);
-      }
+      const limits = this.alerts.limits();
+      for (const key of Object.keys(thresholds) as (keyof typeof thresholds)[])
+        this.alerts.transition(key, reason(key, s[key], limits), s.at);
       d.prepare('DELETE FROM samples WHERE at<?').run(s.at - 604800000);
       d.prepare('DELETE FROM events WHERE ended<?').run(s.at - 90 * 86400000);
       d.exec('COMMIT');
@@ -186,6 +187,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS opened ON events(metric) WHERE ended IS NULL;`
       throw e;
     }
     this.changes.next();
+    void this.alerts.flush();
   }
   ack(id: number) {
     this.db
