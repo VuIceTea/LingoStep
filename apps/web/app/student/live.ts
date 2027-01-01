@@ -1,7 +1,7 @@
 import { request } from './client';
 
 // Message bodies are loaded only through the authenticated API.
-export function watchNotifications() {
+export function watchNotifications(admin=false) {
   let stopped = false,
     attempts = 0;
   let socket: WebSocket | undefined,
@@ -23,7 +23,7 @@ export function watchNotifications() {
   }
   async function connect() {
     try {
-      const { ticket } = await request<{ ticket: string }>(
+      const { ticket } = admin ? await fetch('/api/auth/admin-support?action=live-ticket',{method:'POST'}).then(r=>{if(!r.ok)throw Error();return r.json()}) : await request<{ ticket: string }>(
         'notifications/live-ticket',
         'POST',
       );
@@ -43,6 +43,7 @@ export function watchNotifications() {
       ws.onmessage = (e) => {
         if(stopped||typeof e.data!=='string')return
         const [type,peer,id,kind]=e.data.split(':')
+        if(type==='ready'||type==='support'||admin&&type==='changed')window.dispatchEvent(new Event('support-changed'))
         if(type==='group-typing'||type==='group-idle')window.dispatchEvent(new CustomEvent('group-typing',{detail:{group:peer,user:id,active:type==='group-typing'}}))
         if(type==='group-summary')window.dispatchEvent(new Event('group-summary'))
         if(type==='group-incoming'){

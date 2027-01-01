@@ -9,7 +9,7 @@ function setup() {
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     user: { findFirst: vi.fn() },
-    supportMessage: { create: vi.fn() },
+    supportMessage: { create: vi.fn(), findFirst: vi.fn() },
   };
   const svc = new SupportService({
     ...tx,
@@ -18,6 +18,48 @@ function setup() {
   return { svc, ...tx };
 }
 describe('Support', () => {
+  it('requires a resolved ticket owned by the rater and a single rating from 1 to 5', async () => {
+    const { svc, supportTicket } = setup();
+    for (const rating of [0, 2.5, 6])
+      expect(
+        studentInput.safeParse({ id: 9, action: 'rate', rating }).success,
+      ).toBe(false);
+    supportTicket.updateMany.mockResolvedValue({ count: 0 });
+    await expect(
+      svc.student('s', { action: 'rate', id: 9, rating: 4, feedback: 'OK' }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(supportTicket.updateMany.mock.calls[0][0].where).toEqual({
+      id: 9,
+      student_id: 's',
+      rating: null,
+      status: 'resolved',
+    });
+  });
+  it('performs ownership and internal checks before returning bytes', async () => {
+    const { svc, supportMessage } = setup();
+    await expect(svc.download(7, 's')).rejects.toMatchObject({ status: 404 });
+    expect(supportMessage.findFirst.mock.calls[0][0].where).toEqual({
+      id: 7,
+      internal: false,
+      ticket: { student_id: 's' },
+    });
+  });
+  it('rejects a renamed document before creating a support message', async () => {
+    const { svc, supportMessage } = setup();
+    await expect(
+      svc.student(
+        's',
+        { action: 'reply', id: 1, body: 'File' },
+        {
+          originalname: 'bad.pdf',
+          mimetype: 'application/pdf',
+          buffer: Buffer.from('invalid'),
+        },
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(supportMessage.create).not.toHaveBeenCalled();
+  });
+
   it('filters messages and tickets before returning them to a student', async () => {
     const { svc, supportTicket } = setup();
     await svc.list('student');
