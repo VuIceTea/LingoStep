@@ -1,3 +1,4 @@
+import { HomepageController } from './homepage.controller.js';
 import { VouchersController } from './vouchers.controller.js';
 import { VouchersService } from './vouchers.service.js';
 import { OrdersController } from './orders.controller.js';
@@ -34,6 +35,7 @@ import { AdminSessionsService } from './admin-sessions.service.js';
 @Module({
   imports: [AuthModule, PrismaModule, MediaModule],
   controllers: [
+    HomepageController,
     AdminSessionsController,
     StorageController,
     MonitorController,

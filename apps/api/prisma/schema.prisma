@@ -1338,3 +1338,10 @@ model AdminAudit {
  @@index([actorId,createdAt])
  @@map("admin_audit")
 }
+
+model Homepage {
+  id Int @id
+  revision Int @default(0)
+  draft Json?
+  published Json?
+}
