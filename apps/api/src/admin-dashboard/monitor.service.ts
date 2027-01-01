@@ -1,3 +1,4 @@
+import {overview39,securityQuery} from './security-overview.js';
 import { BackupService } from './backup.service.js';
 import { Injectable, Logger } from '@nestjs/common';
 import { Subject } from 'rxjs';
@@ -45,6 +46,7 @@ export class MonitorService {
   private active?: Promise<void>;
   private last = 0;
   private root = '';
+  security(q:ReturnType<typeof securityQuery.parse>){return overview39(this.prisma,this.db,q)}
   onModuleInit() {
     const u = new URL(process.env.DATABASE_URL!);
     this.root =

@@ -24,6 +24,11 @@ export function GET(req: NextRequest) {
       true,
     );
   const view = req.nextUrl.searchParams.get('view');
+  if(view==='security'){
+const params=new URLSearchParams();
+for(const k of ['days','date','page','q']){const value=req.nextUrl.searchParams.get(k);if(value)params.set(k,value)}
+return authenticated(req,t=>api(path+'/security?'+params.toString(),undefined,t),true)
+}
   if (view === 'preferences' || view === 'inbox')
     return authenticated(
       req,
