@@ -207,6 +207,7 @@ model AdminMfa {
 }
 
 model User {
+  contactAssignments WebsiteContact[]
   requests SupportTicket[] @relation("Requester")
   supportAssigned SupportTicket[] @relation("Agent")
   supportMessages SupportMessage[]
@@ -463,6 +464,33 @@ model Lesson {
   @@unique([course_id, position])
   @@unique([id, course_id])
   @@map("lessons")
+}
+
+model WebsiteContact {
+ id Int @id @default(autoincrement())
+ name String
+ email String
+ topic String
+ title String
+ body String
+ status String @default("new")
+ starred Boolean @default(false)
+ revision Int @default(0)
+ created DateTime @default(now()) @db.Timestamptz(3)
+ owner_id String? @db.Uuid
+ owner User? @relation(fields:[owner_id], references:[id], onDelete:SetNull)
+ replies ContactReply[]
+}
+
+model ContactReply {
+ id Int @id @default(autoincrement())
+ contact_id Int
+ contact WebsiteContact @relation(fields:[contact_id],references:[id],onDelete:Cascade)
+ author String
+ body String
+ state String
+ created DateTime @default(now()) @db.Timestamptz(3)
+ @@index([contact_id])
 }
 
 model CourseReview {

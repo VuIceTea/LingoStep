@@ -1,0 +1,189 @@
+#admin14 #contacts47 {
+  .desk43 {
+    grid-template-columns: minmax(295px, 1fr) minmax(0, 1.9fr);
+  }
+  #detail43 {
+    padding: 25px;
+  }
+  #detail43 h2 {
+    margin: 16px 0;
+    font-size: 22px;
+  }
+  .subject47 {
+    display: block;
+    font-weight: 500;
+    margin: 7px 0 10px;
+  }
+  .desk43 small {
+    color: #617b75;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .letter47,
+  .answer47 p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #31534e;
+  }
+  .letter47 {
+    margin: 20px 0;
+    padding: 19px;
+    background: #f6f9f8;
+    border-radius: 16px;
+  }
+  .manage47 {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e6efed;
+  }
+  .manage47 small {
+    display: block;
+    margin-bottom: 7px;
+  }
+  .drop47 {
+    position: relative;
+  }
+  .drop47 summary {
+    list-style: none;
+    cursor: pointer;
+    background: #edf6f3;
+    color: #1e574c;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 500;
+    font-size: 13px;
+    border-radius: 25px;
+  }
+  .drop47 > div {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    background: white;
+    box-shadow: 0 8px 28px #153c3024;
+    border-radius: 16px;
+    padding: 7px;
+    width: 205px;
+    z-index: 8;
+  }
+  .drop47 button {
+    display: flex;
+    width: 100%;
+    padding: 12px;
+    justify-content: space-between;
+    border-radius: 11px;
+    font-weight: 500;
+    background: white;
+    color: #284a43;
+  }
+  .drop47 button:hover,
+  .drop47 .picked {
+    background: #e2f7ee;
+    color: #00765d;
+  }
+  .fav47 {
+    background: #fff2d9;
+    color: #bd7100;
+  }
+  .fav47 svg {
+    fill: #ffc55a;
+  }
+  #compose47,
+  .answer47 {
+    margin-top: 18px;
+  }
+  #compose47 label {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #compose47 textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: #f3f8f6;
+    color: #17493e;
+    margin: 12px 0;
+    font: inherit;
+    line-height: 1.6;
+  }
+  #compose47 textarea:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 1px #69bdab;
+  }
+  #send47:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .answer47 {
+    background: #effaf5;
+    padding: 18px;
+    border-radius: 16px;
+  }
+  #tickets43 {
+    max-height: 670px;
+    overflow: auto;
+  }
+  .ticket43 {
+    border-bottom: 1px solid #eff4f2;
+  }
+  .ticket43 b {
+    font-weight: 600;
+  }
+  .split40 {
+    gap: 9px;
+  }
+  @media (max-width: 900px) {
+    .desk43 {
+      grid-template-columns: 1fr;
+    }
+    #tickets43 {
+      max-height: 290px;
+    }
+    .manage47 .drop47 > div {
+      width: 160px;
+    }
+  }
+
+  .box40 {
+    overflow-wrap: anywhere;
+  }
+  .drop47 > div {
+    max-height: 210px;
+    overflow: auto;
+  }
+  #compose47 .drop47 > div {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  .drop47 > div button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .manage47 .drop47 > div {
+    max-width: 180px;
+  }
+  .desk43 .actions40 > div {
+    min-width: 0;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  @media (max-width: 540px) {
+    .manage47 {
+      flex-direction: column;
+    }
+  }
+}

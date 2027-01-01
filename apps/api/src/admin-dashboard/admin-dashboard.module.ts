@@ -1,3 +1,5 @@
+import { ContactsController, ContactFormController } from './contacts.controller.js';
+import { ContactsService } from './contacts.service.js';
 import {AdminReviewsController,CourseReviewsController} from './course-reviews.controller.js';
 import {CourseReviewsService} from './course-reviews.service.js';
 import {
@@ -47,6 +49,7 @@ import { AdminSessionsService } from './admin-sessions.service.js';
 @Module({
   imports: [NotificationsModule, AuthModule, PrismaModule, MediaModule],
   controllers: [
+    ContactsController, ContactFormController,
     AdminReviewsController, CourseReviewsController,
     AdminSupportController,
     StudentSupportController,
@@ -69,6 +72,7 @@ import { AdminSessionsService } from './admin-sessions.service.js';
     SettingsController,
   ],
   providers: [
+    ContactsService,
     CourseReviewsService,
     SupportService,
     FaqService,
