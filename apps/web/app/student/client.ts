@@ -123,6 +123,7 @@ export function enterRoom(action: string) {
 
 export function discussionUrl(n: {type?:string;data?:{owner?:string;key?:string}}) {
   const {owner,key} = n.data ?? {};
+  if(n.type==='support'&&key&&/^\d+$/.test(key))return '/support?ticket='+key;
   return (n.type==='feed_comment'||n.type==='feed_reply') && owner && key &&
     /^[a-f0-9-]{36}$/.test(owner) && /^(badge|level|course|cards|tests|xp):[a-z0-9-]+$/.test(key)
     ? '/learning-profile/feed#discussion/'+owner+'/'+key : null;

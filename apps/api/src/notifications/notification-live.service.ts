@@ -13,7 +13,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-type Ticket = { userId: string; sessionKey: string; until: number };
+type Ticket = { admin:boolean; userId: string; sessionKey: string; until: number };
 
 @Injectable()
 export class NotificationLiveService implements OnModuleDestroy {
@@ -39,12 +39,12 @@ export class NotificationLiveService implements OnModuleDestroy {
     return new Set(Array.from(this.sockets.values(),t=>t.userId))
   }
 
-  issue(user: CurrentAccount) {
+  issue(user: CurrentAccount,admin=false) {
     if (!user.sessionKey) throw new UnauthorizedException();
     if (this.tickets.size >= 10000) throw new ServiceUnavailableException();
     const ticket = randomUUID();
     this.tickets.set(ticket, {
-      userId: user.id,
+      admin,userId: user.id,
       sessionKey: user.sessionKey,
       until: Date.now() + 15000,
     });
@@ -104,6 +104,7 @@ export class NotificationLiveService implements OnModuleDestroy {
   private notify(userId?: string, message = 'changed') {
     for (const [ws, client] of this.sockets) {
       if (
+        (!client.admin||message==='support'||message==='changed')&&
         (!userId || userId === client.userId) &&
         ws.readyState === WebSocket.OPEN
       )
@@ -173,13 +174,13 @@ export class NotificationLiveService implements OnModuleDestroy {
           },
           revoked_at: null,
           expires_at: { gt: new Date() },
-          user: { status: 'active', roles: { some: { role: 'student' } } },
+          user: { status: 'active' },
         },
-        select: { session_key: true },
+        select: { session_key: true,user:{select:{roles:{select:{role:true}}}} },
       });
-      const active = new Set(sessions.map((s) => s.session_key));
+      const active = new Map(sessions.map(s=>[s.session_key,s.user.roles.map(x=>x.role)]));
       for (const [ws, t] of clients)
-        if (!active.has(t.sessionKey)) ws.close(1008);
+        if (!active.get(t.sessionKey)?.includes(t.admin?'admin':'student')) ws.close(1008);
     } catch {
       for (const [ws] of clients) ws.close(1011);
     } finally {

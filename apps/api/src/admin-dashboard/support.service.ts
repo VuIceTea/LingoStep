@@ -2,10 +2,21 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  StreamableFile,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { z } from 'zod';
+import {
+  validateAttachment,
+  type ChatUpload,
+} from '../lessons/dto/message-file.dto.js';
+async function attachment(file?: ChatUpload) {
+  if (!file) return {};
+  if (file.mimetype.startsWith('audio/')) throw new BadRequestException();
+  const { body, name, type } = await validateAttachment(file);
+  return { filename: name, mime: type, attachment: new Uint8Array(body) };
+}
 const id = z.int().positive(),
   body = z.string().trim().min(1).max(4000);
 export const studentInput = z.discriminatedUnion('action', [
@@ -23,6 +34,12 @@ export const studentInput = z.discriminatedUnion('action', [
     body,
   }),
   z.strictObject({ action: z.literal('reply'), id, body }),
+  z.strictObject({
+    action: z.literal('rate'),
+    id,
+    rating: z.int().min(1).max(5),
+    feedback: z.string().trim().max(1000).default(''),
+  }),
 ]);
 const base = { id, revision: z.int().nonnegative() };
 export const adminInput = z.discriminatedUnion('action', [
@@ -48,6 +65,52 @@ const person = { id: true, display_name: true };
 @Injectable()
 export class SupportService {
   constructor(private db: PrismaService) {}
+  async alerts(me: string) {
+    const where = { user_id: me, type: 'support_admin', in_app: true };
+    const [items, unread] = await Promise.all([
+      this.db.notification.findMany({
+        where,
+        orderBy: { created_at: 'desc' },
+        take: 10,
+        select: {
+          id: true,
+          title: true,
+          body: true,
+          data: true,
+          read_at: true,
+          created_at: true,
+        },
+      }),
+      this.db.notification.count({ where: { ...where, read_at: null } }),
+    ]);
+    return { items, unread };
+  }
+  async mark(me: string) {
+    return this.db.notification.updateMany({
+      where: { user_id: me, type: 'support_admin', read_at: null },
+      data: { read_at: new Date() },
+    });
+  }
+  async download(id: number, student?: string) {
+    const m = await this.db.supportMessage.findFirst({
+      where: {
+        id,
+        ...(student === undefined
+          ? {}
+          : { internal: false, ticket: { student_id: student } }),
+      },
+      select: { filename: true, mime: true, attachment: true },
+    });
+    if (!m?.attachment || !m.filename || !m.mime) throw new NotFoundException();
+    const inline = ['image/png', 'image/webp', 'image/jpeg'].includes(m.mime);
+    return new StreamableFile(m.attachment, {
+      type: m.mime,
+      disposition:
+        (inline ? 'inline' : 'attachment') +
+        "; filename*=UTF-8''" +
+        encodeURIComponent(m.filename).replace(/'/g, '%27'),
+    });
+  }
   async list(student?: string) {
     const rows = await this.db.supportTicket.findMany({
       where: student === undefined ? {} : { student_id: student },
@@ -60,6 +123,8 @@ export class SupportService {
         student: { select: person },
         revision: true,
         urgent: true,
+        rating: true,
+        feedback: true,
         owner_id: true,
         messages: {
           where: student === undefined ? {} : { internal: false },
@@ -67,6 +132,8 @@ export class SupportService {
           select: {
             id: true,
             body: true,
+            filename: true,
+            mime: true,
             created: true,
             internal: true,
             author: { select: { display_name: true } },
@@ -105,8 +172,27 @@ export class SupportService {
       ),
     };
   }
-  async student(me: string, x: z.infer<typeof studentInput>) {
-    const messages = { create: { body: x.body, author_id: me } };
+  async student(
+    me: string,
+    x: z.infer<typeof studentInput>,
+    file?: ChatUpload,
+  ) {
+    if (x.action === 'rate') {
+      if (file) throw new BadRequestException();
+      const { count } = await this.db.supportTicket.updateMany({
+        where: { id: x.id, student_id: me, status: 'resolved', rating: null },
+        data: {
+          rating: x.rating,
+          feedback: x.feedback,
+          revision: { increment: 1 },
+        },
+      });
+      if (!count) throw new ConflictException();
+      return { id: x.id };
+    }
+    const messages = {
+      create: { body: x.body, author_id: me, ...(await attachment(file)) },
+    };
     if (x.action === 'create')
       return this.db.supportTicket.create({
         data: { title: x.title, topic: x.topic, student_id: me, messages },
@@ -124,7 +210,10 @@ export class SupportService {
       return { id: x.id };
     });
   }
-  async admin(me: string, x: z.infer<typeof adminInput>) {
+  async admin(me: string, x: z.infer<typeof adminInput>, file?: ChatUpload) {
+    if (file && x.action !== 'reply' && x.action !== 'note')
+      throw new BadRequestException();
+    const media = await attachment(file);
     return this.db.$transaction(async (tx) => {
       const row = await tx.supportTicket.findUnique({ where: { id: x.id } });
       if (!row) throw new NotFoundException();
@@ -165,6 +254,7 @@ export class SupportService {
             ticket_id: x.id,
             author_id: me,
             body: x.body,
+            ...media,
             internal: x.action === 'note',
           },
         });

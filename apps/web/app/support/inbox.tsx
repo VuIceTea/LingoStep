@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import {
+  LuPaperclip,
+  LuStar,
   LuHeadset,
   LuMail,
   LuClock,
@@ -21,9 +23,13 @@ type Ticket = {
   status: string;
   owner_id?: string | null;
   urgent?: boolean;
+  rating: number | null;
+  feedback: string | null;
   revision?: number;
   messages: {
     id: number;
+    filename: string | null;
+    mime: string | null;
     body: string;
     created: string;
     name: string;
@@ -75,6 +81,89 @@ type Menu = {
   selected: number;
   choose: (n: number) => void;
 };
+function Attachment({ file, pick }: { file?: File; pick: (f?: File) => void }) {
+  return (
+    <div className="attach44">
+      <label>
+        <LuPaperclip /> {file?.name || 'Đính kèm ảnh hoặc tài liệu'}
+        <input
+          type="file"
+          accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.xlsx,.pptx,.txt"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            if (f.size > 10485760) return alert('Tệp vượt quá 10 MB.');
+            pick(f);
+          }}
+        />
+      </label>
+      {file ? (
+        <button type="button" aria-label="Bỏ tệp" onClick={() => pick()}>
+          <LuX />
+        </button>
+      ) : (
+        <small>Tối đa 10 MB</small>
+      )}
+    </div>
+  );
+}
+function Rating({
+  t,
+  admin,
+  rate,
+}: {
+  t: Ticket;
+  admin: boolean;
+  rate: (n: number, f: string) => void;
+}) {
+  const [stars, choose] = useState(0),
+    [feedback, edit] = useState('');
+  if (!t.rating && (admin || t.status !== 'resolved')) return null;
+  return (
+    <div className="rating44">
+      <b>
+        {t.rating
+          ? 'Đánh giá của học viên'
+          : 'Bạn hài lòng với hỗ trợ này không?'}
+      </b>
+      <div>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            disabled={!!t.rating}
+            aria-label={n + ' sao'}
+            aria-pressed={n === (t.rating || stars)}
+            onClick={() => choose(n)}
+          >
+            <LuStar fill={n <= (t.rating || stars) ? '#ffb52b' : 'none'} />
+          </button>
+        ))}
+      </div>
+      {t.rating ? (
+        <p>
+          {t.rating}/5 · {t.feedback || 'Đã đánh giá'}
+        </p>
+      ) : (
+        <>
+          <textarea
+            maxLength={1000}
+            value={feedback}
+            onChange={(e) => edit(e.target.value)}
+            placeholder="Chia sẻ thêm về trải nghiệm của bạn (không bắt buộc)"
+          />
+          <button
+            className="primary40"
+            disabled={!stars}
+            onClick={() => rate(stars, feedback)}
+          >
+            Gửi đánh giá
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
 export default function Inbox({ admin = false }: { admin?: boolean }) {
   const path = admin ? '/api/auth/admin-support' : '/api/auth/support';
   const [data, set] = useState<Data>(),
@@ -89,30 +178,51 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
     [note, mode] = useState(false),
     [drafts, write] = useState<Record<string, string>>({}),
     [menu, options] = useState<Menu | null>(null);
+  const [files, attach] = useState<Record<string, File | undefined>>({});
+  const sequence = useRef(0);
   const pop = useRef<HTMLDialogElement>(null),
     create = useRef<HTMLDialogElement>(null),
     detail = useRef<HTMLElement>(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch(path, { signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) throw Error();
-        set(await res.json());
-      })
-      .catch(() => {
-        if (!controller.signal.aborted)
-          warn(
-            admin
-              ? 'Không thể tải yêu cầu. Kiểm tra quyền quản trị.'
-              : 'Vui lòng đăng nhập bằng tài khoản học viên để gửi yêu cầu.',
-          );
-      });
+    select(Number(new URLSearchParams(location.search).get('ticket')) || 0);
+    function load() {
+      const n = ++sequence.current;
+      fetch(path, { signal: controller.signal })
+        .then(async (res) => {
+          if (!res.ok) throw Error();
+          const next: Data = await res.json();
+          if (n === sequence.current) {
+            set(next);
+            select((old) => old || next.rows[0]?.id || 0);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted)
+            warn(
+              admin
+                ? 'Không thể tải yêu cầu. Kiểm tra quyền quản trị.'
+                : 'Vui lòng đăng nhập bằng tài khoản học viên để gửi yêu cầu.',
+            );
+        });
+    }
+    load();
+    let timer: number | undefined;
+    function live() {
+      clearTimeout(timer);
+      timer = window.setTimeout(load, 180);
+    }
+    window.addEventListener('support-changed', live);
+    window.addEventListener('focus', live);
     function find(e: Event) {
       search((e as CustomEvent<string>).detail);
     }
     window.addEventListener('admin-search', find);
     return () => {
       controller.abort();
+      clearTimeout(timer);
+      window.removeEventListener('support-changed', live);
+      window.removeEventListener('focus', live);
       window.removeEventListener('admin-search', find);
     };
   }, [path, admin]);
@@ -182,27 +292,40 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
     let saved = false;
     try {
       if (action) {
+        const fileKey = action === 'create' ? 'create' : draft;
+        const file = ['create', 'note', 'reply'].includes(action)
+          ? files[fileKey]
+          : undefined;
+        const payload = JSON.stringify({
+          action,
+          ...(action === 'create'
+            ? {}
+            : { id: t.id, ...(admin ? { revision: t.revision } : {}) }),
+          ...extra,
+        });
+        const form = new FormData();
+        if (file) {
+          form.set('file', file);
+          form.set('payload', payload);
+        }
         const res = await fetch(path, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action,
-            ...(action === 'create'
-              ? {}
-              : { id: t.id, ...(admin ? { revision: t.revision } : {}) }),
-            ...extra,
-          }),
+          headers: file ? undefined : { 'Content-Type': 'application/json' },
+          body: file ? form : payload,
         });
         if (!res.ok)
           return warn(
-            res.status === 409
-              ? 'Yêu cầu đã thay đổi. Bấm làm mới trước khi thử lại.'
-              : res.status === 403
-                ? 'Bạn không có quyền xử lý yêu cầu này.'
-                : 'Không thể lưu. Kiểm tra nội dung và trạng thái yêu cầu.',
+            file && [400, 413].includes(res.status)
+              ? 'Tệp không hợp lệ. Chọn JPG, PNG, WebP, PDF, TXT, DOCX, XLSX hoặc PPTX tối đa 10 MB.'
+              : res.status === 409
+                ? 'Yêu cầu đã thay đổi. Bấm làm mới trước khi thử lại.'
+                : res.status === 403
+                  ? 'Bạn không có quyền xử lý yêu cầu này.'
+                  : 'Không thể lưu. Kiểm tra nội dung và trạng thái yêu cầu.',
           );
         const result = await res.json();
         saved = true;
+        if (file) attach((prev) => ({ ...prev, [fileKey]: undefined }));
         select(result.id);
         reset();
         if (action === 'reply' || action === 'note')
@@ -212,9 +335,11 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
           create.current?.querySelector('form')?.reset();
         }
       }
+      const n = ++sequence.current;
       const res = await fetch(path);
       if (!res.ok) throw Error();
-      set(await res.json());
+      const fresh = await res.json();
+      if (n === sequence.current) set(fresh);
       say(
         action === 'reply'
           ? 'Đã gửi phản hồi.'
@@ -465,9 +590,33 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                         {m.internal ? ' · Chỉ Admin thấy' : ''}
                       </small>
                       {m.body}
+                      {m.filename && (
+                        <a
+                          className="download44"
+                          href={path + '?file=' + m.id}
+                          download={m.filename}
+                        >
+                          {m.mime?.startsWith('image/') && (
+                            <img
+                              loading="lazy"
+                              src={path + '?file=' + m.id}
+                              alt="Ảnh đính kèm"
+                            />
+                          )}
+                          <span>↓ {m.filename}</span>
+                        </a>
+                      )}
                     </div>
                   ))}
                 </div>
+                <Rating
+                  key={t.id}
+                  t={t}
+                  admin={admin}
+                  rate={(rating, feedback) =>
+                    save('rate', { rating, feedback })
+                  }
+                />
                 {idx === 3 ? (
                   <div className="split40">
                     <b>Đã giải quyết</b>
@@ -497,6 +646,10 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                         ))}
                       </div>
                     )}
+                    <Attachment
+                      file={files[draft]}
+                      pick={(f) => attach((prev) => ({ ...prev, [draft]: f }))}
+                    />
                     <textarea
                       rows={3}
                       maxLength={4000}
@@ -609,6 +762,10 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
               placeholder="Mô tả vấn đề bạn gặp phải…"
             />
           </label>
+          <Attachment
+            file={files.create}
+            pick={(f) => attach((prev) => ({ ...prev, create: f }))}
+          />
           <p className="hint40">
             Không gửi mật khẩu, thông tin thẻ hoặc mã OTP.
           </p>

@@ -500,3 +500,92 @@
     }
   }
 }
+
+#admin14 #support43,
+#support43.learner43 {
+  .attach44 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 13px 0;
+  }
+  .attach44 label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    position: relative;
+    color: #006d55;
+    border-radius: 30px;
+    padding: 9px 14px;
+    background: #edf8f4;
+    margin: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .attach44 input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    cursor: pointer;
+    padding: 0;
+  }
+  .attach44 label:focus-within {
+    outline: 2px solid #008468;
+  }
+  .attach44 small {
+    color: #526f68;
+  }
+  .download44 {
+    display: block;
+    color: #006d55;
+    margin-top: 10px;
+    text-decoration: underline;
+  }
+  .download44 img {
+    display: block;
+    width: min(260px, 100%);
+    max-height: 230px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin-bottom: 5px;
+  }
+  .rating44 {
+    padding: 18px;
+    background: #fff8e8;
+    border-radius: 17px;
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .rating44 button[aria-pressed] {
+    color: #ae6700;
+    padding: 8px 6px;
+  }
+  .rating44 button[aria-pressed]:hover {
+    background: #ffedc7;
+  }
+  .rating44 svg {
+    width: 26px;
+    height: 26px;
+  }
+  .rating44 textarea {
+    width: 100%;
+    font: inherit;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    display: block;
+    margin: 5px 0 12px;
+    box-sizing: border-box;
+  }
+  .rating44 button:disabled {
+    cursor: default;
+  }
+  .rating44 .primary40:disabled {
+    opacity: 0.55;
+  }
+}

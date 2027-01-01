@@ -1,4 +1,5 @@
 'use client';
+import {SupportBell,useSupportBell} from './support/bell';
 import {AlertList,useAlerts} from './monitor/alerts';
 import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { Icon, Logo, StatIcon, colors, tints, type SymbolName } from './icons';
@@ -149,7 +150,7 @@ export default function Dashboard({
     [data, set] = useState<Overview>(),
     [error, fail] = useState(0),
     [open, toggle] = useState(false);
-  const alerts=useAlerts(!!data&&!data.sections), unread=alerts.inbox?.unread??0;
+  const alerts=useAlerts(!!data&&!data.sections), supportBell=useSupportBell(!!data&&!data.sections),unread=(alerts.inbox?.unread??0)+(supportBell?.unread??0);
   const [modal, show] = useState<{ title: string; body: ReactNode }>();
   const dialog = useRef<HTMLDialogElement>(null),
     input = useRef<HTMLInputElement>(null);
@@ -725,7 +726,7 @@ export default function Dashboard({
             <Icon n="close" />
           </button>
         </div>
-        {modal?.title==='Thông báo'&&!d.sections&&<AlertList {...alerts}/>}
+        {modal?.title==='Thông báo'&&!d.sections&&<><SupportBell data={supportBell}/><AlertList {...alerts}/></>}
         {modal?.body}
       </dialog>
     </div>

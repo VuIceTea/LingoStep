@@ -1366,6 +1366,8 @@ model FaqBoard {
 }
 
 model SupportTicket {
+ rating Int?
+ feedback String?
  id Int @id @default(autoincrement())
  student_id String @db.Uuid
  student User @relation("Requester",fields:[student_id],references:[id],onDelete:Cascade)
@@ -1381,6 +1383,9 @@ model SupportTicket {
  @@index([student_id])
 }
 model SupportMessage {
+ filename String?
+ mime String?
+ attachment Bytes?
  id Int @id @default(autoincrement())
  ticket_id Int
  ticket SupportTicket @relation(fields:[ticket_id],references:[id],onDelete:Cascade)
