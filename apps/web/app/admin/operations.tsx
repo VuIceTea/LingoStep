@@ -1,5 +1,12 @@
 'use client';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { Ring } from './charts';
+import {
+  useRef,
+  useEffect,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import {
   LuReceipt,
   LuUsers,
@@ -37,6 +44,7 @@ type Key = (typeof keys)[number];
 type Day = { date: string } & Record<Key, number>;
 type Data = {
   daily: Day[];
+  distribution: { name: string; count: number }[];
   ranking: { title: string; revenue: number; enrolled: number }[];
   tasks: number[];
   recent: { kind: number; title: string; at: string }[];
@@ -423,6 +431,29 @@ export default function Operations() {
                 </strong>
               </div>
             </section>
+            <Distribution items={d.distribution} />
+            <section>
+              <div className="line">
+                <h2>Khóa học nổi bật</h2>
+                <small className="muted">Theo doanh thu</small>
+              </div>
+              {d.ranking.length ? (
+                d.ranking.map((x, i) => (
+                  <div key={i}>
+                    {row(
+                      LuBookOpen,
+                      x.title,
+                      fmt(x.enrolled) + ' lượt ghi danh',
+                      <span className="cash">{money(x.revenue)}</span>,
+                      i,
+                      'analytics',
+                    )}
+                  </div>
+                ))
+              ) : (
+                <p>Chưa có ghi danh hoặc giao dịch trong kỳ.</p>
+              )}
+            </section>
             <section>
               <div className="line">
                 <h2>Cần xử lý</h2>
@@ -450,24 +481,32 @@ export default function Operations() {
 
             <section>
               <div className="line">
-                <h2>Khóa học nổi bật</h2>
-                <small className="muted">Theo doanh thu</small>
+                <h2>Hoạt động gần đây</h2>
+                <button className="mint40" onClick={() => reload(version + 1)}>
+                  <LuRefreshCw />
+                  Làm mới
+                </button>
               </div>
-              {d.ranking.length ? (
-                d.ranking.map((x, i) => (
+              {d.recent.length ? (
+                d.recent.map((x, i) => (
                   <div key={i}>
                     {row(
-                      LuBookOpen,
+                      [LuUsers, LuReceipt, LuBookOpen, LuHistory][x.kind],
                       x.title,
-                      fmt(x.enrolled) + ' lượt ghi danh',
-                      <span className="cash">{money(x.revenue)}</span>,
-                      i,
-                      'analytics',
+                      [
+                        'Đăng ký học viên',
+                        'Thanh toán · ' + moneySource,
+                        'Khóa học đã xuất bản',
+                        'Thao tác quản trị',
+                      ][x.kind],
+                      stamp(x.at),
+                      x.kind,
+                      ['users', 'orders', 'courses', 'audit'][x.kind],
                     )}
                   </div>
                 ))
               ) : (
-                <p>Chưa có ghi danh hoặc giao dịch trong kỳ.</p>
+                <p>Chưa có hoạt động trong kỳ.</p>
               )}
             </section>
             <section>
@@ -529,52 +568,67 @@ export default function Operations() {
                 'backups',
               )}
             </section>
-            <section>
-              <div className="line">
-                <h2>Hoạt động gần đây</h2>
-                <button className="mint40" onClick={() => reload(version + 1)}>
-                  <LuRefreshCw />
-                  Làm mới
-                </button>
-              </div>
-              {d.recent.length ? (
-                d.recent.map((x, i) => (
-                  <div key={i}>
-                    {row(
-                      [LuUsers, LuReceipt, LuBookOpen, LuHistory][x.kind],
-                      x.title,
-                      [
-                        'Đăng ký học viên',
-                        'Thanh toán · ' + moneySource,
-                        'Khóa học đã xuất bản',
-                        'Thao tác quản trị',
-                      ][x.kind],
-                      stamp(x.at),
-                      x.kind,
-                      ['users', 'orders', 'courses', 'audit'][x.kind],
-                    )}
-                  </div>
-                ))
-              ) : (
-                <p>Chưa có hoạt động trong kỳ.</p>
-              )}
-            </section>
-            <section>
-              <h2>Hiệu quả ưu đãi</h2>
-              {[LuReceipt, LuTicket, LuZap, LuAward].map((Icon, i) =>
-                row(
-                  Icon,
-                  names[i + 4],
-                  [moneySource, 'Lượt áp dụng', 'Suất đã bán', ''][i],
-                  fmt(sum(current, keys[i + 4])),
-                  i,
-                  ['orders', 'vouchers', 'promotions', 'credentials'][i],
-                ),
-              )}
-            </section>
+            <div className="offers50">
+              <section>
+                <h2>Hiệu quả ưu đãi</h2>
+                {[LuReceipt, LuTicket, LuZap, LuAward].map((Icon, i) =>
+                  row(
+                    Icon,
+                    names[i + 4],
+                    [moneySource, 'Lượt áp dụng', 'Suất đã bán', ''][i],
+                    fmt(sum(current, keys[i + 4])),
+                    i,
+                    ['orders', 'vouchers', 'promotions', 'credentials'][i],
+                  ),
+                )}
+              </section>
+            </div>
           </div>
         </>
       )}
     </main>
+  );
+}
+
+function Distribution({ items }: { items: Data['distribution'] }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [exam, select] = useState<string>();
+  const total = items.reduce((n, x) => n + x.count, 0);
+  const rows = items.filter((x) => !exam || x.name === exam);
+  return (
+    <>
+      <Ring
+        items={items}
+        show={(i) => {
+          select(items[i]?.name);
+          ref.current?.showModal();
+        }}
+      />
+      <dialog ref={ref} aria-label="Chi tiết phân bổ lượt thi">
+        <div className="line">
+          <h2>{exam || 'Phân bổ lượt thi'}</h2>
+          <button
+            className="icon40"
+            aria-label="Đóng"
+            onClick={() => ref.current?.close()}
+          >
+            ×
+          </button>
+        </div>
+        {rows.map((x) => (
+          <div className="row50" key={x.name}>
+            {x.name}
+            <b>
+              {fmt(x.count)} / {fmt(total)} lượt thi ·{' '}
+              {fmt(Math.round((x.count * 1000) / total) / 10)}%
+            </b>
+          </div>
+        ))}
+        {!rows.length && <p>Chưa có bài thi được nộp trong kỳ.</p>}
+        <a className="mint40" href="/admin/attempts">
+          Quản lý lượt thi →
+        </a>
+      </dialog>
+    </>
   );
 }
