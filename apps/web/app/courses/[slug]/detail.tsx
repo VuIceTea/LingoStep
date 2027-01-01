@@ -1,4 +1,5 @@
 'use client';
+import CourseReviews from '../course-reviews';
 import { enterRoom } from '../../student/client';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import { Header } from '../../home/header';
@@ -347,6 +348,7 @@ await request('enrollments', 'POST', { courseId: c.id });
                   </details>
                 ))}
               </section>
+              <CourseReviews key={c.id} id={c.id} allowed={student && access} />
             </div>
           </div>
           <aside

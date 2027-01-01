@@ -1,0 +1,347 @@
+#admin14 #reviews46 {
+  .layout46 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 31%);
+    gap: 20px;
+    align-items: start;
+    margin-top: 20px;
+  }
+  .layout46 .box40 {
+    margin-bottom: 18px;
+  }
+  #controls {
+    margin-bottom: 22px;
+    gap: 7px;
+  }
+  #controls button,
+  .layout46 .actions40 button {
+    font-size: 13px;
+    padding: 10px 13px;
+    border-radius: 30px;
+  }
+  .layout46 article {
+    border-top: 1px solid #e6efed;
+    padding: 20px 0 0;
+    margin-top: 18px;
+  }
+  .layout46 p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 10px 0 16px;
+    color: #34554f;
+  }
+  .layout46 small {
+    font-size: 12px;
+    font-weight: 400;
+    color: #657975;
+  }
+  .who,
+  .score,
+  .course {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gold {
+    color: #f5a521;
+    letter-spacing: 2px;
+    font-size: 16px;
+  }
+  .course {
+    font-size: 13px;
+    color: #007d65;
+    margin-top: 14px;
+    gap: 7px;
+    font-weight: 500;
+  }
+  .status {
+    font-weight: 600;
+    border-radius: 24px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .s1 {
+    background: #fff2da;
+    color: #a85509;
+  }
+  .s2 {
+    background: #dcf7ef;
+    color: #00775d;
+  }
+  .s3 {
+    background: #ffebee;
+    color: #b63546;
+  }
+  blockquote {
+    margin: 12px 0;
+    padding: 13px 16px;
+    background: #f3f8f6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .score {
+    margin: 18px 0;
+  }
+  .score strong {
+    font-size: 42px;
+    letter-spacing: -2px;
+  }
+  #chart46 .line46 {
+    display: grid;
+    grid-template-columns: 36px 1fr 22px;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 0;
+    align-items: center;
+    background: white;
+    color: #46635f;
+    font-size: 14px;
+  }
+  #chart46 .line46:hover,
+  #ranks .rank:hover {
+    background: #f1faf6;
+    color: #00755f;
+  }
+  .line46 i,
+  .line46 em {
+    height: 8px;
+    border-radius: 10px;
+    background: #eff3f1;
+    display: block;
+  }
+  .line46 em {
+    background: #ffb337;
+  }
+  #ranks .rank {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    gap: 12px;
+    color: #163d36;
+    background: white;
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 15px 5px;
+    border-bottom: 1px solid #edf3f1;
+  }
+  .rank b {
+    white-space: nowrap;
+    color: #ab6100;
+  }
+  @media (max-width: 1050px) {
+    .layout46 {
+      grid-template-columns: 1fr;
+    }
+  }
+  .editor46 {
+    margin: 14px 0 8px;
+    padding: 15px;
+    background: #f4faf8;
+    border-radius: 17px;
+    box-shadow: inset 0 0 0 1px #dcefe9;
+  }
+  .editor46 label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #006d59;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .editor46 textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    border: none;
+    outline: none;
+    background: white;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 13px 15px;
+    color: #193f38;
+    border-radius: 12px;
+    margin: 12px 0;
+    box-shadow: inset 0 0 0 1px #e1ede8;
+  }
+  .editor46 textarea:focus {
+    box-shadow:
+      inset 0 0 0 1px #63bfa7,
+      0 0 0 3px #0094750c;
+  }
+  .editor46 .foot46 {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: none;
+    padding: 0;
+    margin: 0;
+  }
+  .editor46 output {
+    color: #647c76;
+    margin-right: auto;
+    font-size: 12px;
+  }
+  .editor46 button {
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 12px;
+  }
+  .editor46 button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .pick46 > div {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: min(205px, 80vw);
+    max-height: 40vh;
+    z-index: 1000;
+    background: white;
+    border-radius: 17px;
+    box-shadow:
+      0 10px 36px #113c3825,
+      0 0 0 1px #173a3410;
+    padding: 7px;
+    overflow: auto;
+    box-sizing: border-box;
+  }
+  .pick46 > div button {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+    align-items: center;
+    gap: 8px;
+    white-space: normal;
+    background: white;
+    color: #254741;
+    padding: 12px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .pick46 > div button:hover {
+    background: #f2f8f6;
+  }
+  .pick46 > div button.selected {
+    background: #def7ed;
+    color: #006952;
+  }
+  dialog {
+    width: min(430px, 92vw);
+    border-radius: 24px;
+    padding: 25px;
+    box-sizing: border-box;
+  }
+  dialog h2 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .confirm46 p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #526963;
+  }
+  .confirm46 blockquote {
+    margin: 15px 0 21px;
+    padding: 14px;
+    background: #f4f7f6;
+    color: #294741;
+    font-size: 13px;
+  }
+  .confirm46 .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pair button {
+    margin: 0;
+    padding: 12px 6px;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: #25473e;
+    background: #edf4f1;
+  }
+  .pair button:hover {
+    background: #dfebe6;
+  }
+  .pair .danger {
+    background: #bf354a;
+    color: white;
+  }
+  .pair .danger:hover {
+    background: #a52b3f;
+  }
+  .pair .hide46 {
+    background: #008468;
+    color: white;
+  }
+  .pair .hide46:hover {
+    background: #006d58;
+  }
+  .layout46 article .who b {
+    font-weight: 600;
+  }
+  .layout46 article button {
+    font-weight: 500;
+  }
+
+  .pick46 {
+    position: relative;
+    max-width: 100%;
+  }
+  .pick46.courses46 > div {
+    width: min(340px, 84vw);
+  }
+  .pick46.courses46 > button {
+    max-width: min(350px, 84vw);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #controls .pick46 > div button {
+    padding: 12px;
+    border-radius: 10px;
+  }
+  #controls .icon40,
+  .layout46 .actions40 .icon40 {
+    padding: 0;
+  }
+  .layout46 article p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .layout46 section {
+    overflow-wrap: anywhere;
+  }
+  #ranks {
+    max-height: 520px;
+    overflow: auto;
+  }
+  @media (max-width: 750px) {
+    #controls .pick46 > div {
+      left: 0;
+      right: auto;
+      width: 165px;
+    }
+    #controls .pick46 {
+      margin-right: auto;
+    }
+    .pick46.courses46 > div {
+      left: 0;
+      right: auto;
+    }
+  }
+}

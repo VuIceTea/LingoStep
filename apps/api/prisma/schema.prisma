@@ -465,7 +465,21 @@ model Lesson {
   @@map("lessons")
 }
 
+model CourseReview {
+ id Int @id @default(autoincrement())
+ enrollment_id String @unique @db.Uuid
+ enrollment Enrollment @relation(fields:[enrollment_id],references:[id],onDelete:Cascade)
+ stars Int
+ body String
+ status String @default("pending")
+ reply String?
+ revision Int @default(0)
+ created DateTime @default(now()) @db.Timestamptz(3)
+ @@index([status,created])
+}
+
 model Enrollment {
+ review CourseReview?
   id               String           @id @default(uuid()) @db.Uuid
   user_id          String           @db.Uuid
   course_id        String           @db.Uuid
