@@ -1,3 +1,4 @@
+import {loginContext} from './login-context.js';
 import { Injectable } from '@nestjs/common';
 import {
     AuthenticationStorage,
@@ -50,6 +51,7 @@ export class PrismaRefreshTokenStore implements RefreshTokenStore {
                     family_id: record.familyId,
                 },
                 create: {
+                    ...loginContext.getStore(),
                     family_id: record.familyId,
                     user_id: record.userId,
                     session_key: z.uuid().safeParse(record.claims?.sessionKey).success ? record.claims!.sessionKey as string : null,

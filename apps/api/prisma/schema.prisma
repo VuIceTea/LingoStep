@@ -210,6 +210,7 @@ model User {
   updated_at        DateTime        @default(now()) @db.Timestamptz(3)
   roles             UserRole[]
   sessions          Session[]
+  adminLoginFailures AdminLoginFailure[]
   courses           Course[]
   tests             Test[]
   media_assets      MediaAsset[]
@@ -242,7 +243,23 @@ model UserRole {
   @@map("user_roles")
 }
 
+model AdminLoginFailure {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  user User @relation(fields:[user_id], references:[id], onDelete:Cascade)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  device String
+  device_type String
+  login_ip String?
+  login_method String
+  @@index([created_at])
+  @@map("admin_login_failures")
+}
 model Session {
+  login_ip String?
+  login_method String?
+  device_type String?
+  last_active_at DateTime? @db.Timestamptz(3)
   device String?
   id             String         @id @default(uuid()) @db.Uuid
   family_id      String         @unique

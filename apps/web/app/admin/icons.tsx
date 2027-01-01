@@ -1,6 +1,7 @@
 'use client';
 import {SiteLogo} from '../site';
 const icons = {
+ phone34:'M6 2h12v20H6zM10 18h4',tablet34:'M4 2h16v20H4zM11 18h2',logout34:'M10 3H4v18h6M9 12h12m-5-5 5 5-5 5',
  history30:'M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v6l4 2',
  flash28:'M14 2 4 14h7l-1 8 10-13h-7z',
 promo:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM9 15l6-6M9 9h.2M15 15h.2',

@@ -40,6 +40,7 @@ export class JwtAuthProvider extends JwtBearerProvider<CurrentAccount> {
 
         if (!user) return null;
 
+        if(user.roles.some(r=>r.role==='admin')) await this.prisma.session.updateMany({where:{session_key:sessionKey as string,revoked_at:null,OR:[{last_active_at:null},{last_active_at:{lt:new Date(Date.now()-30000)}}]},data:{last_active_at:new Date()}});
         return Object.defineProperty({...(user.avatar?{avatar:user.avatar}:{}),
             id: user.id,
             email: user.email,

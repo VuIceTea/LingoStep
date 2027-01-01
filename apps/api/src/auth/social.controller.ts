@@ -1,3 +1,6 @@
+import {Req} from '@nestjs/common';
+import type {Request} from 'express';
+import {loginContext,loginInfo} from './login-context.js';
 import {
   Body,
   Get,
@@ -34,7 +37,7 @@ export class SocialController {
   @Post()
   @HttpCode(200)
   @ApiOkResponse({ standardSchema: tokens })
-  exchange(@Body({ schema: exchangeSchema }) body: ExchangeDto) {
-    return this.service.exchange(body);
+  exchange(@Body({ schema: exchangeSchema }) body: ExchangeDto,@Req() req:Request) {
+    return loginContext.run(loginInfo(req,body.provider),()=>this.service.exchange(body));
   }
 }

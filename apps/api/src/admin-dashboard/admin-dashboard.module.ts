@@ -29,9 +29,12 @@ import { MediaModule } from '../media/media.module.js';
 import { StorageService } from './storage.service.js';
 import { StorageController } from './storage.controller.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { AdminSessionsController } from './admin-sessions.controller.js';
+import { AdminSessionsService } from './admin-sessions.service.js';
 @Module({
   imports: [AuthModule, PrismaModule, MediaModule],
   controllers: [
+    AdminSessionsController,
     StorageController,
     MonitorController,
     BackupController,
@@ -47,6 +50,7 @@ import { AuthModule } from '../auth/auth.module.js';
     SettingsController,
   ],
   providers: [
+    AdminSessionsService,
     StorageService,
     MonitorService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },

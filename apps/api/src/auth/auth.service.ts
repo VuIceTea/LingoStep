@@ -1,3 +1,4 @@
+import {loginContext} from './login-context.js';
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -52,12 +53,14 @@ export class AuthService {
     async login(dto: LoginDto) {
         const user = await this.prisma.user.findUnique({
             where: { email: dto.email },
-            select: { id: true, password_hash: true, status: true }
+            select: { id: true, password_hash: true, status: true,roles:{select:{role:true}} }
         });
 
         const passwordIsValid = await this.passwordHasher.verify(dto.password, user?.password_hash)
 
         if (!user || !passwordIsValid || user.status !== 'active') {
+            const info=loginContext.getStore();
+            if(info&&user?.roles?.some(r=>r.role==='admin'))await this.prisma.adminLoginFailure.create({data:{...info,user_id:user.id}});
             throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
         }
 
