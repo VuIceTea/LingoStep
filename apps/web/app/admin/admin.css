@@ -998,3 +998,46 @@
     button:hover { background: #fff0f2; }
   }
 }
+
+#admin14 .bell14 {
+  position: relative;
+  .round[aria-expanded='true'] { background: #dff6ed; color: #00785e; }
+}
+#admin14 #bell-list14 {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 14px);
+  width: min(390px, 92vw);
+  max-height: min(620px, calc(100dvh - 105px));
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  background: white;
+  border-radius: 18px;
+  padding: 0 16px 12px;
+  box-shadow: 0 12px 38px #123d3621, 0 0 0 1px #103d360a;
+  font-size: 14px;
+  .bell-title14 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8f0ed;
+  }
+  h2 { font-size: 18px; margin: 0; font-weight: 600; }
+  h3 { font-size: 14px; margin: 16px 0 4px; font-weight: 600; }
+  .bell-title14 button { border-radius: 50%; width: 32px; height: 32px; background: #eff6f4; }
+  .alerts33 { max-height: none; overflow: visible; }
+  .alerts33 b { font-weight: 600; }
+  .alerts33 a { line-height: 1.5; }
+  .alerts33 small { font-size: 12px; }
+}
+@media (max-width: 800px) {
+  #admin14 .bell14 { position: static; }
+  #admin14 #bell-list14 { right: 3%; top: calc(100% + 6px); }
+}

@@ -1,4 +1,5 @@
 'use client';
+import { useHeaderMenu } from './use-header-menu';
 import { AccountMenu } from './account-menu';
 import {SupportBell,useSupportBell} from './support/bell';
 import {AlertList,useAlerts} from './monitor/alerts';
@@ -151,6 +152,7 @@ export default function Dashboard({
     [data, set] = useState<Overview>(),
     [error, fail] = useState(0),
     [open, toggle] = useState(false);
+  const bell = useHeaderMenu();
   const alerts=useAlerts(!!data&&!data.sections), supportBell=useSupportBell(!!data&&!data.sections),unread=(alerts.inbox?.unread??0)+(supportBell?.unread??0);
   const [modal, show] = useState<{ title: string; body: ReactNode }>();
   const dialog = useRef<HTMLDialogElement>(null),
@@ -490,23 +492,40 @@ export default function Dashboard({
           />
           <small>Ctrl K</small>
         </label>
-        <button
-          className={'round ' + (unread?'count33':!d.pending ? 'quiet' : '')}
-          aria-label="Thông báo"
-          onClick={() =>
-            panel(
-              'Thông báo',
-              <>
-                <button className="entry" onClick={() => go(10)}>
-                  {d.pending} báo cáo chờ xử lý
-                </button>
-                {events(5)}
-              </>,
-            )
-          }
-        >
-          <Icon n="bell" />{unread>0&&<span>{unread>99?"99+":unread}</span>}
-        </button>
+        <div ref={bell.root} className="bell14">
+          <button
+            ref={bell.trigger}
+            className={'round ' + (unread ? 'count33' : !d.pending ? 'quiet' : '')}
+            aria-label="Thông báo"
+            aria-expanded={bell.open}
+            aria-controls={bell.open ? 'bell-list14' : undefined}
+            onClick={() => bell.toggle(!bell.open)}
+          >
+            <Icon n="bell" />
+            {unread > 0 && <span>{unread > 99 ? '99+' : unread}</span>}
+          </button>
+          {bell.open && (
+            <section id="bell-list14" aria-label="Danh sách thông báo">
+              <div className="bell-title14">
+                <h2>Thông báo</h2>
+                <button aria-label="Đóng thông báo" onClick={() => {
+                  bell.toggle(false);
+                  bell.trigger.current?.focus();
+                }}><Icon n="close" /></button>
+              </div>
+              {!d.sections && <>
+                <SupportBell data={supportBell} />
+                <AlertList {...alerts} />
+              </>}
+              <button className="entry" onClick={() => {
+                bell.toggle(false);
+                go(10);
+              }}>{d.pending} báo cáo chờ xử lý</button>
+              <h3>Hoạt động gần đây</h3>
+              {events(5)}
+            </section>
+          )}
+        </div>
         <AccountMenu name={d.name} initials={initials} role={d.sections ? 'Giáo viên' : 'Quản trị viên'} />
       </div>
       {d.assigned && active === 2 && location.pathname === '/admin/courses' ? (
@@ -697,7 +716,6 @@ export default function Dashboard({
             <Icon n="close" />
           </button>
         </div>
-        {modal?.title==='Thông báo'&&!d.sections&&<><SupportBell data={supportBell}/><AlertList {...alerts}/></>}
         {modal?.body}
       </dialog>
     </div>

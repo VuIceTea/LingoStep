@@ -1,7 +1,8 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { LuSettings, LuLogOut } from 'react-icons/lu';
 import { LogoutDialog } from '../logout-dialog';
 import { Icon } from './icons';
+import { useHeaderMenu } from './use-header-menu';
 export function AccountMenu({
   name,
   role,
@@ -11,30 +12,8 @@ export function AccountMenu({
   role: string;
   initials: string;
 }) {
-  const [open, toggle] = useState(false),
+  const { root, trigger, open, toggle } = useHeaderMenu(),
     [logout, ask] = useState(false);
-  const root = useRef<HTMLDivElement>(null),
-    trigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    function outside(e: Event) {
-      if (!root.current?.contains(e.target as Node)) toggle(false);
-    }
-    function key(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        toggle(false);
-        trigger.current?.focus();
-      }
-    }
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('focusin', outside);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('focusin', outside);
-      document.removeEventListener('keydown', key);
-    };
-  }, [open]);
   return (
     <div ref={root} className="account14">
       <button
