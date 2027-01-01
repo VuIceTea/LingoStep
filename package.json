@@ -3,6 +3,7 @@
   "private": true,
   "workspaces": ["apps/*"],
   "scripts": {
+    "media:up": "docker compose --env-file apps/api/.env up -d seaweedfs",
     "build": "npm run build --workspace @lingostep/api",
     "start": "npm run start --workspace @lingostep/api",
     "start:dev": "npm run start:dev --workspace @lingostep/api",
