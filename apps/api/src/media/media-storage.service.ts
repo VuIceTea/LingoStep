@@ -28,7 +28,14 @@ export class MediaStorageService
     ? new S3Client(this.config.options)
     : null;
 
+  private retry?: NodeJS.Timeout;
+  private stopped = false;
+
   async onApplicationBootstrap(): Promise<void> {
+    await this.probe(0);
+  }
+
+  private async probe(attempt: number): Promise<void> {
     if (!this.config) return;
 
     try {
@@ -36,9 +43,15 @@ export class MediaStorageService
       this.logger.log('Kho media đã sẵn sàng.');
     } catch (error) {
       if (!(error instanceof ServiceUnavailableException)) throw error;
-      this.logger.warn(
-        'Không truy cập được kho media. Kiểm tra dịch vụ lưu trữ, bucket và quyền truy cập. API vẫn tiếp tục chạy.',
-      );
+      if (this.stopped) return;
+      if (attempt === 0) {
+        this.logger.warn(
+          'Kho media chưa sẵn sàng. API sẽ tự kiểm tra lại. Nếu chạy cục bộ, kiểm tra Docker và chạy npm run media:up.',
+        );
+      }
+      const delay = Math.min(60000, 3000 * 2 ** Math.min(attempt, 5));
+      this.retry = setTimeout(() => void this.probe(attempt + 1), delay);
+      this.retry.unref();
     }
   }
 
@@ -159,6 +172,8 @@ export class MediaStorageService
   }
 
   onModuleDestroy() {
+    this.stopped = true;
+    clearTimeout(this.retry);
     this.client?.destroy();
   }
 }
