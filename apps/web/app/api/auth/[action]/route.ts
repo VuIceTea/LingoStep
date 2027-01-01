@@ -40,7 +40,7 @@ export async function POST(
       '/auth/' + action,
       action === 'register'
         ? { email, password, displayName }
-        : { email, password },
+        : { email, password },undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim(),
     );
     if (!res.ok) return json({}, res.status);
     const ok = json({ ok: true });

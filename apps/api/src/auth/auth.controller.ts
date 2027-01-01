@@ -1,3 +1,6 @@
+import {Req} from '@nestjs/common';
+import type {Request} from 'express';
+import {loginContext,loginInfo} from './login-context.js';
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service.js';
@@ -88,8 +91,8 @@ export class AuthController {
       message: 'Email hoặc mật khẩu không đúng.',
     }),
   )
-  login(@Body({ schema: loginSchema }) dto: LoginDto) {
-    return this.authService.login(dto);
+  login(@Body({ schema: loginSchema }) dto: LoginDto,@Req() req:Request) {
+    return loginContext.run(loginInfo(req,'password'),()=>this.authService.login(dto));
   }
 
   @Public()

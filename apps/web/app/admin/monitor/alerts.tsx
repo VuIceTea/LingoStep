@@ -153,6 +153,7 @@ export function useAlerts(enabled: boolean) {
       const n = ++seq;
       try {
         const r = await fetch(api + '?view=inbox', { cache: 'no-store' });
+        if (r.status === 401) { location.replace('/login'); return; }
         if (!r.ok) return;
         const d = await r.json();
         if (seq === n) {
