@@ -1365,7 +1365,19 @@ model FaqBoard {
   content Json
 }
 
+model SupportTemplate {
+ id Int @id @default(autoincrement())
+ title String
+ topic String
+ body String
+ uses Int @default(0)
+ revision Int @default(0)
+}
+
 model SupportTicket {
+ resolved_at DateTime?
+ resolved_by String? @db.Uuid
+ @@index([resolved_at])
  rating Int?
  feedback String?
  id Int @id @default(autoincrement())

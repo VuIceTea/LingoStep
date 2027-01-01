@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { supportReport, workbook } from './support-report.js';
 import { z } from 'zod';
 import {
   validateAttachment,
@@ -19,18 +20,20 @@ async function attachment(file?: ChatUpload) {
 }
 const id = z.int().positive(),
   body = z.string().trim().min(1).max(4000);
+const topic = z.enum([
+  'Thanh toán',
+  'Khóa học',
+  'Tài khoản',
+  'Chứng chỉ',
+  'Góp ý',
+  'Khác',
+]);
+const fields = { title: z.string().trim().min(1).max(90), topic, body };
 export const studentInput = z.discriminatedUnion('action', [
   z.strictObject({
     action: z.literal('create'),
     title: z.string().trim().min(1).max(160),
-    topic: z.enum([
-      'Thanh toán',
-      'Khóa học',
-      'Tài khoản',
-      'Chứng chỉ',
-      'Góp ý',
-      'Khác',
-    ]),
+    topic,
     body,
   }),
   z.strictObject({ action: z.literal('reply'), id, body }),
@@ -42,6 +45,11 @@ export const studentInput = z.discriminatedUnion('action', [
   }),
 ]);
 const base = { id, revision: z.int().nonnegative() };
+export const templateInput = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('create'), ...fields }),
+  z.strictObject({ action: z.literal('edit'), ...base, ...fields }),
+  z.strictObject({ action: z.literal('delete'), ...base }),
+]);
 export const adminInput = z.discriminatedUnion('action', [
   z.strictObject({
     ...base,
@@ -58,13 +66,50 @@ export const adminInput = z.discriminatedUnion('action', [
     action: z.literal('priority'),
     urgent: z.boolean(),
   }),
-  z.strictObject({ ...base, action: z.enum(['reply', 'note']), body }),
+  z.strictObject({ ...base, action: z.literal('note'), body }),
+  z.strictObject({
+    ...base,
+    action: z.literal('reply'),
+    body,
+    templates: z.array(id).max(50).optional(),
+  }),
 ]);
 const agent = { status: 'active', roles: { some: { role: 'admin' } } };
 const person = { id: true, display_name: true };
 @Injectable()
 export class SupportService {
   constructor(private db: PrismaService) {}
+  templates() {
+    return this.db.supportTemplate.findMany({ orderBy: { id: 'desc' } });
+  }
+  async template(x: z.infer<typeof templateInput>) {
+    if (x.action === 'create') {
+      const { title, topic, body } = x;
+      return this.db.supportTemplate.create({
+        data: { title, topic, body },
+        select: { id: true },
+      });
+    }
+    const where = { id: x.id, revision: x.revision };
+    const result =
+      x.action === 'delete'
+        ? await this.db.supportTemplate.deleteMany({ where })
+        : await this.db.supportTemplate.updateMany({
+            where,
+            data: {
+              title: x.title,
+              topic: x.topic,
+              body: x.body,
+              revision: { increment: 1 },
+            },
+          });
+    if (!result.count) throw new ConflictException();
+    return { id: x.id };
+  }
+  async report(days: number, excel: boolean) {
+    const data = await supportReport(this.db, days);
+    return excel ? workbook(data, days) : data;
+  }
   async alerts(me: string) {
     const where = { user_id: me, type: 'support_admin', in_app: true };
     const [items, unread] = await Promise.all([
@@ -230,7 +275,14 @@ export class SupportService {
         throw new BadRequestException();
       const data =
         x.action === 'status'
-          ? { status: x.status }
+          ? {
+              status: x.status,
+              ...(row.status === x.status
+                ? {}
+                : x.status === 'resolved'
+                  ? { resolved_at: new Date(), resolved_by: me }
+                  : { resolved_at: null, resolved_by: null }),
+            }
           : x.action === 'priority'
             ? { urgent: x.urgent }
             : x.action === 'assign'
@@ -248,6 +300,11 @@ export class SupportService {
         data: { ...data, revision: { increment: 1 } },
       });
       if (!result.count) throw new ConflictException();
+      if (x.action === 'reply' && x.templates?.length)
+        await tx.supportTemplate.updateMany({
+          where: { id: { in: x.templates } },
+          data: { uses: { increment: 1 } },
+        });
       if (x.action === 'note' || x.action === 'reply')
         await tx.supportMessage.create({
           data: {
