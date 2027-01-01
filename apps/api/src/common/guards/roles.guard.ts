@@ -105,7 +105,7 @@ export function permissionKeys(
     return ['report.submit'];
   if (base === 'admin/reports' || base === 'admin/chat-reports')
     return [read ? 'report.read' : 'report.resolve'];
-  if (path === 'admin/content-pages' || path === 'admin/homepage' || path === 'admin/settings') return ['settings'];
+  if (path === 'admin/faq' || path === 'admin/content-pages' || path === 'admin/homepage' || path === 'admin/settings') return ['settings'];
   if (base === 'admin/permissions' && path === 'workspace') return [];
   if(base==='admin/monitor'&&path==='security')return ['permissions'];
   if (base === 'admin/security-policy' || base === 'admin/login-protection') return ['permissions'];
