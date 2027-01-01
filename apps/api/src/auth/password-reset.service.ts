@@ -92,6 +92,7 @@ export class PasswordResetService {
         data: { password_hash, updated_at: new Date() },
       });
       if (!changed.count) throw invalid();
+      await tx.trustedDevice.deleteMany({where:{user_id:row.user_id}});
       await tx.session.updateMany({
         where: { user_id: row.user_id, revoked_at: null },
         data: { revoked_at: new Date() },

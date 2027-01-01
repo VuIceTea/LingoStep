@@ -1,0 +1,92 @@
+.trust38 {
+  background: white;
+  border-radius: 20px;
+  padding: 22px;
+  margin: 18px 0;
+  color: #113f37;
+}
+.trust38 .line38,
+.trust38 .name38 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.trust38 .entry38 {
+  border-top: 1px solid #e2efeb;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.trust38 .name38 {
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.trust38 i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #def6ef;
+  color: #00856b;
+}
+.trust38 i svg {
+  width: 22px;
+  height: 22px;
+}
+.trust38 small {
+  display: inline-block;
+  color: #00735b;
+  background: #def6ef;
+  padding: 5px 10px;
+  border-radius: 22px;
+  font-size: 13px;
+}
+.trust38 p {
+  font-size: 14px;
+  color: #506c66;
+  margin: 7px 0;
+  line-height: 1.6;
+}
+.trust38 h2 {
+  font-size: 20px;
+}
+:is(#reports, body) .trust38 .line38 button {
+  background: #edf6f3;
+  color: #00674f;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 24px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:is(#reports, body) .trust38 .line38 button:hover {
+  background: #00674f;
+  color: white;
+}
+:is(#reports, body) .trust38 .line38 button.red38 {
+  background: #fff0f2;
+  color: #b41b3d;
+}
+:is(#reports, body) .trust38 .line38 button.red38:hover {
+  background: #b41b3d;
+  color: white;
+}
+.trust38 dialog {
+  margin: auto;
+  border: 0;
+  padding: 28px;
+  border-radius: 22px;
+  color: inherit;
+  background: white;
+  width: min(92vw, 455px);
+  box-sizing: border-box;
+}
+.trust38 dialog::backdrop {
+  background: #0d352e66;
+  backdrop-filter: blur(4px);
+}
+.trust38 dialog p {
+  margin: 16px 0 22px;
+}

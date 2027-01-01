@@ -88,3 +88,7 @@
 .personal36 .current34 h2{font-size:19px}.personal36 .current34 p{font-size:14px}
 .personal36 .current34 button,.personal36 dialog button{padding:12px 16px;background:#00856b;color:white;border-radius:16px}
 .personal36 dialog.mfa35{margin:auto;border:0;border-radius:24px;width:min(560px,94vw);max-height:94dvh;padding:30px;color:#103e36}
+
+.verify35 .remember38{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.verify35 .mfa35 .remember38 input{width:18px;height:18px;accent-color:#00856b;padding:0}
+.verify35 .remember38+small{display:block;color:#486962;margin-bottom:8px}

@@ -11,13 +11,14 @@ export function api(
   body?: unknown,
   token?: string,
   method = body ? 'POST' : 'GET',
-  agent?: string, clientIp?:string,
+  agent?: string, clientIp?:string, deviceToken?:string,
 ) {
   return fetch(
     (process.env.LINGOSTEP_API_URL || 'http://127.0.0.1:3000/api/v1') + path,
     {
       method,
       headers: {
+        ...(deviceToken && /^[A-Za-z0-9_-]{43}$/.test(deviceToken)?{'x-lingostep-device':deviceToken}:{}),
         ...(clientIp?{'x-lingostep-ip':clientIp}:{}),
         ...(agent ? { 'User-Agent': agent } : {}),
         'Content-Type': 'application/json',

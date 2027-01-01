@@ -93,7 +93,7 @@ async function flow(req: NextRequest, ctx: Context, linking: boolean) {
       for (const c of result.cookies.getAll()) response.cookies.set(c);
       return response;
     }
-    const r = await api('/auth/social', { provider, code, verifier },undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim());
+    const r = await api('/auth/social', { provider, code, verifier },undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim(),req.cookies.get('ls_trusted')?.value);
     if (!r.ok)
       return fail(
         r.status===423?'locked':r.status===403?'blocked':r.status === 409 ? 'exists' : r.status === 401 ? 'email' : 'provider',

@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
+import TrustedDevices from '../trusted-devices';
 import Mfa from '../admin/sessions/mfa';
 import { Header } from '../home/header';
 import { Footer } from '../home/footer';
@@ -426,6 +427,7 @@ export default function Settings() {
                 </form>
               </>
             )}
+            {tab===1&&<TrustedDevices/>}
             {tab===1 && u.hasPassword && <div className="personal36"><Mfa reload={load}/></div>}
             {tab === 1 &&
               (u.hasPassword ? (

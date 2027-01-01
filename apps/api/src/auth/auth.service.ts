@@ -1,3 +1,4 @@
+import {recognized} from './trusted-devices.controller.js';
 import {checkLock,failedLogin} from './login-protection.js';
 import {mandatory,inspectLogin} from './security-policy.controller.js';
 import {challenge,enrollment} from './mfa.controller.js';
@@ -53,7 +54,7 @@ export class AuthService {
         }
     }
 
-    async login(dto: LoginDto) {
+    async login(dto: LoginDto,deviceToken?:string) {
         const user = await this.prisma.user.findUnique({
             where: { email: dto.email },
             select: { id: true, mfa:{select:{secret:true,step:true}}, password_hash: true, status: true,roles:{select:{role:true}} }
@@ -69,8 +70,8 @@ export class AuthService {
         }
 
         await checkLock(this.prisma,user.id);
-        if(user.mfa)return challenge(user.id,user.mfa,'password');
-        if(await mandatory(this.prisma,user.roles))return enrollment(user.id,'password');
+        if(user.mfa&&!await recognized(this.prisma,user.id,deviceToken))return challenge(user.id,user.mfa,'password');
+        if(!user.mfa&&await mandatory(this.prisma,user.roles))return enrollment(user.id,'password');
         return this.tokenService.issue(user.id, {
             method: 'password',
             claims: { sessionKey: randomUUID() },
@@ -104,6 +105,7 @@ export class AuthService {
     }
 
     async logoutAll(userId: string) {
+        await this.prisma.trustedDevice.deleteMany({where:{user_id:userId}});
         await this.tokenService.revokeAll(userId);
     }
 

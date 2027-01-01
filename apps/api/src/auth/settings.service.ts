@@ -88,6 +88,7 @@ export class SettingsService {
         data: { password_hash: hash, updated_at: new Date() },
       });
       await tx.passwordReset.deleteMany({ where: { user_id: u.id } });
+      await tx.trustedDevice.deleteMany({where:{user_id:u.id}});
       await tx.session.updateMany({
         where: {
           user_id: u.id,

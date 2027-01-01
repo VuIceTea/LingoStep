@@ -96,7 +96,7 @@ export class AuthController {
     }),
   )
   login(@Body({ schema: loginSchema }) dto: LoginDto,@Req() req:Request) {
-    return loginContext.run(loginInfo(req,'password'),()=>this.authService.login(dto));
+    return loginContext.run(loginInfo(req,'password'),()=>this.authService.login(dto,req.get('x-lingostep-device')));
   }
 
   @Public()
