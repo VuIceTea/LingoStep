@@ -478,12 +478,12 @@ export default function Dashboard({
           <Icon n="search" />
           <input
             ref={input}
-            placeholder={active===31?'Tìm mẫu hoặc email…':active===30?'Tìm người gửi, email, nội dung…':active===29?'Tìm học viên, nhận xét…':active===28?'Tìm mẫu, nhân viên, yêu cầu…':active===27?'Tìm câu hỏi, câu trả lời…':active===26?'Tìm trang nội dung…':active===25?'Tìm banner, khu vực…':active===24?'Tìm cảnh báo, email, IP…':active===23?'Tìm tài khoản, thiết bị hoặc IP…':active===22?'Tìm cảnh báo sự cố…':active===21?'Tìm mã bản sao, người thực hiện…':active===20?'Tìm tài khoản, nội dung…':active===19?'Tìm chương trình hoặc khóa học…':active===18?'Tìm mã hoặc khóa học…':active===17?"Tìm mã đơn, giao dịch, học viên…":active===16?'Tìm khóa học…':'Tìm kiếm nhanh…'}
+            placeholder={active===0?'Tìm chức năng…':active===31?'Tìm mẫu hoặc email…':active===30?'Tìm người gửi, email, nội dung…':active===29?'Tìm học viên, nhận xét…':active===28?'Tìm mẫu, nhân viên, yêu cầu…':active===27?'Tìm câu hỏi, câu trả lời…':active===26?'Tìm trang nội dung…':active===25?'Tìm banner, khu vực…':active===24?'Tìm cảnh báo, email, IP…':active===23?'Tìm tài khoản, thiết bị hoặc IP…':active===22?'Tìm cảnh báo sự cố…':active===21?'Tìm mã bản sao, người thực hiện…':active===20?'Tìm tài khoản, nội dung…':active===19?'Tìm chương trình hoặc khóa học…':active===18?'Tìm mã hoặc khóa học…':active===17?"Tìm mã đơn, giao dịch, học viên…":active===16?'Tìm khóa học…':'Tìm kiếm nhanh…'}
             onChange={e=>{if(active===16||active===17||active===18||active===19||active===20||active===21||active===22||active===23||active===24||active===25||active===26||active===27||active===28||active===29||active===30||active===31) window.dispatchEvent(new CustomEvent('admin-search',{detail:e.currentTarget.value}))}}
             aria-label="Tìm kiếm"
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
-                if (children)
+                if (children && active!==0)
                   window.dispatchEvent(
                     new CustomEvent('admin-search', {
                       detail: e.currentTarget.value,

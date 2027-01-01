@@ -40,6 +40,7 @@ import { AuditController } from './audit.controller.js';
 import { BackupController } from './backup.controller.js';
 import { BackupService } from './backup.service.js';
 import { MonitorController } from './monitor.controller.js';
+import { OperationsController } from './operations.js';
 import { MonitorService } from './monitor.service.js';
 import { MediaModule } from '../media/media.module.js';
 import { StorageService } from './storage.service.js';
@@ -49,7 +50,7 @@ import { AdminSessionsController } from './admin-sessions.controller.js';
 import { AdminSessionsService } from './admin-sessions.service.js';
 @Module({
   imports: [NotificationsModule, AuthModule, PrismaModule, MediaModule],
-  controllers: [
+  controllers: [OperationsController,
     EmailsController, ContactsController, ContactFormController,
     AdminReviewsController, CourseReviewsController,
     AdminSupportController,

@@ -203,6 +203,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS opened ON events(metric) WHERE ended IS NULL;`
     this.changes.next();
     return { ok: true };
   }
+  securityCount(){
+ return Number(this.db.prepare("SELECT count(*) AS n FROM notices WHERE title LIKE 'Bảo mật ·%' AND at>=?").get(Date.now()-86400000)?.n??0)
+ }
   list(hours: number) {
     const step = (hours * 3600000) / 60;
     return {
