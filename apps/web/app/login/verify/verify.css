@@ -1,0 +1,207 @@
+.verify35 {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background:
+    radial-gradient(ellipse at 20% 0%, #def7ef, transparent 55%),
+    radial-gradient(ellipse at 95% 100%, #e1f5ed, transparent 48%), #f7faf8;
+  color: #103e36;
+  font-size: 14px;
+}
+.verify35 .mfa35 {
+  box-sizing: border-box;
+  width: min(448px, 100%);
+  min-width: 0;
+  padding: clamp(20px, 5vw, 36px);
+  background: white;
+  box-shadow: 0 16px 58px #083e3212;
+  border-radius: 26px;
+  text-align: center;
+  .brand35 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+  .brand35 span span {
+    color: #009775;
+  }
+  .shield35 {
+    display: grid;
+    place-items: center;
+    margin: 25px auto 15px;
+    background: #e1f8ef;
+    color: #00856b;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+  }
+  h1 {
+    font-size: clamp(21px, 5vw, 27px);
+    line-height: 1.3;
+    letter-spacing: -0.8px;
+    margin: 0;
+    font-weight: 750;
+    color: inherit;
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #526e69;
+    margin: 10px auto 18px;
+    text-wrap: pretty;
+  }
+  img,
+  code {
+    max-width: 100%;
+    height: auto;
+    overflow-wrap: anywhere;
+  }
+  code {
+    display: block;
+    background: #f2f8f5;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .codes35 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 8px;
+  }
+  .otp35 {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(5px, 1.8vw, 10px);
+    position: relative;
+    margin: 24px 0;
+  }
+  .otp35 span {
+    background: #f2f7f5;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1/1.12;
+    font-family: inherit;
+    font-size: 23px;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px #dfeae6;
+  }
+  .otp35 input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: text;
+    font-size: 18px;
+  }
+  .otp35:focus-within span.active35 {
+    background: white;
+    box-shadow:
+      inset 0 0 0 2px #00846b,
+      0 0 0 4px #00846b12;
+  }
+  .otp35 span:empty:after {
+    content: '';
+    width: 8px;
+    height: 2px;
+    background: #acbfba;
+    border-radius: 2px;
+  }
+  .backup35 {
+    box-sizing: border-box;
+    background: #f2f7f5;
+    border: none;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 16px;
+    padding: 15px;
+    width: 100%;
+    text-align: center;
+  }
+  .backup35:focus {
+    outline: 2px solid #00846b;
+  }
+  .remember38 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .remember38 input {
+    accent-color: #00846b;
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  small {
+    display: block;
+    text-align: left;
+    margin: 6px 0 0 28px;
+    line-height: 1.55;
+    color: #58716b;
+    font-size: 12px;
+  }
+  [role='alert'] {
+    background: #fff1f3;
+    color: #ae2440;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 0;
+  }
+  button,
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  button {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    background: #008468;
+    color: white;
+    padding: 15px;
+    margin: 22px 0 0;
+  }
+  button:hover {
+    background: #00654f;
+    color: white;
+  }
+  button:disabled {
+    opacity: 0.62;
+    cursor: default;
+  }
+  a,
+  button.soft35 {
+    color: #00755d;
+    background: transparent;
+    margin-top: 14px;
+    padding: 6px;
+  }
+  a:hover,
+  button.soft35:hover {
+    color: #005342;
+    text-decoration: underline;
+  }
+  a.back35 {
+    color: #526e69;
+    border-top: 1px solid #e7efec;
+    margin-top: 18px;
+    padding: 20px 0 0;
+  }
+}

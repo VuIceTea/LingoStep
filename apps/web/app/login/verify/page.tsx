@@ -1,6 +1,78 @@
 'use client';
 import { useState, useEffect } from 'react';
-import '../../admin/sessions/mfa.css';
+import { SiteLogo } from '../../site';
+import {
+  LuShieldCheck,
+  LuArrowLeft,
+  LuKeyRound,
+  LuArrowRight,
+} from 'react-icons/lu';
+import './verify.css';
+function Brand() {
+  return (
+    <>
+      <div className="brand35">
+        <SiteLogo />
+      </div>
+      <div className="shield35">
+        <LuShieldCheck size={32} aria-hidden />
+      </div>
+    </>
+  );
+}
+function Otp() {
+  const [code, update] = useState(''),
+    [pos, focus] = useState(0);
+  return (
+    <div className="otp35">
+      {Array.from({ length: 6 }, (_, i) => (
+        <span
+          key={i}
+          aria-hidden
+          className={i === Math.min(pos, 5) ? 'active35' : ''}
+        >
+          {code[i]}
+        </span>
+      ))}
+      <input
+        name="code"
+        aria-label="Mã xác thực 6 chữ số"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        required
+        pattern="[0-9]{6}"
+        title="Nhập đủ 6 chữ số"
+        value={code}
+        onSelect={(e) => focus(e.currentTarget.selectionStart ?? 0)}
+        onChange={(e) => {
+          const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+          update(v);
+          focus(v.length);
+        }}
+        onPaste={(e) => {
+          const v = e.clipboardData.getData('text').replace(/\D/g, '');
+          if (v.length === 6) {
+            e.preventDefault();
+            update(v);
+            focus(6);
+          }
+        }}
+        onClick={(e) => {
+          const el = e.currentTarget;
+          const i = Math.min(
+            code.length,
+            Math.floor(
+              ((e.clientX - el.getBoundingClientRect().left) * 6) /
+                el.clientWidth,
+            ),
+          );
+          el.setSelectionRange(i, i + 1);
+          focus(i);
+        }}
+      />
+    </div>
+  );
+}
 export default function Verify() {
   const [error, set] = useState(''),
     [busy, wait] = useState(false),
@@ -27,6 +99,7 @@ export default function Verify() {
     return (
       <main className="verify35">
         <section className="mfa35">
+          <Brand />
           <h1>Đã bật xác thực hai lớp</h1>
           <p>
             Lưu 10 mã khôi phục này trước khi tiếp tục. Mỗi mã chỉ dùng một lần.
@@ -90,8 +163,8 @@ export default function Verify() {
           wait(false);
         }}
       >
-        <b style={{ color: '#00856b' }}>LingoStep</b>
-        <h1>Xác thực hai lớp</h1>
+        <Brand />
+        <h1>{backup ? 'Mã khôi phục' : 'Xác thực hai lớp'}</h1>
         {pair?.setup && (
           <>
             <p>
@@ -112,16 +185,19 @@ export default function Verify() {
             ? 'Nhập một mã khôi phục chưa sử dụng.'
             : 'Nhập mã 6 chữ số trong Google Authenticator.'}
         </p>
-        <input
-          key={String(backup)}
-          aria-label="Mã xác thực"
-          name="code"
-          required
-          autoComplete="one-time-code"
-          inputMode={backup ? 'text' : 'numeric'}
-          placeholder={backup ? 'Mã khôi phục' : '000000'}
-          maxLength={backup ? 24 : 6}
-        />
+        {backup ? (
+          <input
+            className="backup35"
+            aria-label="Mã khôi phục"
+            name="code"
+            required
+            autoComplete="one-time-code"
+            placeholder="Mã khôi phục"
+            maxLength={24}
+          />
+        ) : (
+          <Otp />
+        )}
         {!backup && (
           <label className="remember38">
             <input type="checkbox" name="trust" />
@@ -135,20 +211,27 @@ export default function Verify() {
           </small>
         )}
         {error && <p role="alert">{error}</p>}
-        <button disabled={busy || !pair}>Xác minh</button>
+        <button disabled={busy || !pair}>
+          {busy ? 'Đang xác minh…' : 'Xác minh'} <LuArrowRight size={18} />
+        </button>
         {pair && !pair.setup && (
           <button
             type="button"
+            disabled={busy}
             className="soft35"
             onClick={() => {
               toggle(!backup);
               set('');
             }}
           >
+            <LuKeyRound size={16} />
             {backup ? 'Dùng Google Authenticator' : 'Dùng mã khôi phục'}
           </button>
         )}
-        <a href="/login">Quay lại đăng nhập</a>
+        <a className="back35" href="/login">
+          <LuArrowLeft size={16} />
+          Quay lại đăng nhập
+        </a>
       </form>
     </main>
   );
