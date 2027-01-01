@@ -1,4 +1,6 @@
-import {MfaController} from './mfa.controller.js';
+import { LoginProtectionController, LoginIpGuard } from './login-protection.js';
+import { SecurityPolicyController } from './security-policy.controller.js';
+import { MfaController } from './mfa.controller.js';
 import { SettingsService } from './settings.service.js';
 import { SettingsController } from './settings.controller.js';
 import { PasswordResetController } from './password-reset.controller.js';
@@ -18,12 +20,15 @@ import { JwtAuthProvider } from './jwt-auth.provider.js';
 import { PrismaRefreshTokenStore } from './refresh-token.store.js';
 
 @Module({
-  exports:[MailModule],
+  exports: [MailModule],
   imports: [
     PrismaModule,
     MailModule.forRootAsync({ useFactory: () => verificationMailOptions() }),
   ],
-  controllers: [MfaController,
+  controllers: [
+    LoginProtectionController,
+    SecurityPolicyController,
+    MfaController,
     SettingsController,
     PasswordResetController,
     SocialController,
@@ -32,6 +37,7 @@ import { PrismaRefreshTokenStore } from './refresh-token.store.js';
     EmailVerificationController,
   ],
   providers: [
+    LoginIpGuard,
     SettingsService,
     PasswordResetService,
     SocialService,

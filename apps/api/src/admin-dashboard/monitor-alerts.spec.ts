@@ -83,3 +83,8 @@ it('retries mail and suppresses delivery after revocation', async () => {
   expect(send).toHaveBeenCalledTimes(2);
   db.close();
 });
+
+it('delivers security notices to the admin inbox',async()=>{
+const {a,db}=setup();a.security('IP mới','test');await a.stop();
+expect(a.inbox(me.id).items[0]?.title).toBe('Bảo mật · IP mới');db.close()
+});

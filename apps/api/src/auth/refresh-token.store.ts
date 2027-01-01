@@ -1,3 +1,5 @@
+import {completeLogin} from './login-protection.js';
+import {inspectLogin} from './security-policy.controller.js';
 import {loginContext} from './login-context.js';
 import { Injectable } from '@nestjs/common';
 import {
@@ -45,7 +47,9 @@ export class PrismaRefreshTokenStore implements RefreshTokenStore {
         }
     }
     async saveRefreshToken(record: RefreshTokenRecord,): Promise<void> {
+        const info=loginContext.getStore();if(info)await inspectLogin(this.prisma,record.userId,info);
         await this.prisma.$transaction(async (tx) => {
+            if(info)await completeLogin(tx,record.userId);
             const session = await tx.session.upsert({
                 where: {
                     family_id: record.familyId,

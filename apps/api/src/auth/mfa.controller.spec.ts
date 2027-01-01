@@ -18,8 +18,8 @@ it('requires a session-bound setup and rejects used TOTP and recovery codes', as
     displayName: 'test',
   };
   let mfa: Record<string, unknown> | undefined;
-  const db = {
-    user: { findUniqueOrThrow: async () => ({ password_hash: 'hash', mfa }) },
+  const db = {loginLock:{findUnique:async()=>null},
+    user: {findUnique:async()=>null, findUniqueOrThrow: async () => ({ password_hash: 'hash', mfa }) },
     adminMfa: {
       create: ({ data }: { data: Record<string, unknown> }) => {
         mfa = { attempts: 0, until: new Date(), ...data };

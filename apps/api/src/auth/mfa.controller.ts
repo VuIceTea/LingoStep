@@ -1,3 +1,6 @@
+import {UseGuards} from '@nestjs/common';
+import {LoginIpGuard,checkLock,failedLogin} from './login-protection.js';
+import { mandatory, inspectLogin } from './security-policy.controller.js';
 import { BadRequestException } from '@nestjs/common';
 import {
   Body,
@@ -63,6 +66,16 @@ function read(token: string) {
     throw new UnauthorizedException();
   }
 }
+export function enrollment(id: string, method: string) {
+  return {
+    challenge: seal({
+      id,
+      method,
+      setup: new Secret({ size: 20 }).base32,
+      exp: Date.now() + 300000,
+    }),
+  };
+}
 export function challenge(
   id: string,
   mfa: { secret: string; step: number },
@@ -118,6 +131,32 @@ export class MfaController {
     private tokens: TokenService,
   ) {}
   @Public()
+  @UseGuards(LoginIpGuard)
+  @Post('pending')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  async pending(
+    @Body({ schema: check.pick({ challenge: true }) })
+    input: {
+      challenge: string;
+    },
+  ) {
+    const v = read(input.challenge);
+    if (!v.setup) return { setup: false };
+    const user = await this.db.user.findFirstOrThrow({
+      where: { id: v.id, status: 'active', mfa: null },
+      select: { email: true },
+    });
+    return {
+      setup: true,
+      secret: v.setup,
+      qr: await QRCode.toDataURL(otp(v.setup, user.email).toString(), {
+        width: 240,
+      }),
+    };
+  }
+  @Public()
+  @UseGuards(LoginIpGuard)
   @Post('verify')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
@@ -126,25 +165,53 @@ export class MfaController {
     @Req() req: Request,
   ) {
     const v = read(input.challenge);
-    if (!v.binding || !v.method) throw new UnauthorizedException();
+    if(!v.id||!v.method)throw new UnauthorizedException();
+    await checkLock(this.db,v.id);
+    let codes: string[] | undefined;
+    if (v.setup && v.method) {
+      const step = counter(v.setup, input.code);
+      if (step < 0) {
+        await failedLogin(this.db,v.id,loginInfo(req,v.method).login_ip);
+        await inspectLogin(this.db,v.id,loginInfo(req,v.method),true);
+        throw new UnauthorizedException();
+      }
+      codes = recovery();
+      await this.db.$transaction(async (tx) => {
+        const u = await tx.user.findFirst({
+          where: { id: v.id, status: 'active', mfa: null },
+          select: { id: true },
+        });
+        if (!u) throw new UnauthorizedException();
+        await tx.adminMfa.create({
+          data: {
+            user_id: v.id,
+            secret: seal({ seed: v.setup }),
+            codes: codes!.map(hash),
+            step,
+          },
+        });
+        await tx.session.updateMany({
+          where: { user_id: v.id, revoked_at: null },
+          data: { revoked_at: new Date() },
+        });
+      });
+    } else if (!v.binding || !v.method) throw new UnauthorizedException();
     const info = loginInfo(req, v.method);
     try {
-      await this.consume(v.id, input.code, 'login', v);
+      if (!codes) await this.consume(v.id, input.code, 'login', v);
     } catch (e) {
-      if (e instanceof UnauthorizedException)
-        await this.db.adminLoginFailure.create({
-          data: { user_id: v.id, ...info },
-        });
+      if (e instanceof UnauthorizedException){await failedLogin(this.db,v.id,info.login_ip);await inspectLogin(this.db, v.id, info, true);}
       throw e;
     }
-    return loginContext.run(info, () =>
+    const tokens = await loginContext.run(info, () =>
       this.tokens.issue(v.id, {
         method: v.method,
         claims: { sessionKey: randomUUID() },
       }),
     );
+    return codes ? { ...tokens, codes } : tokens;
   }
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.TEACHER, Role.STUDENT)
   @Post()
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
@@ -159,7 +226,14 @@ export class MfaController {
       select: { password_hash: true, mfa: true },
     });
     if (action === 'status')
-      return { enabled: !!user.mfa, remaining: user.mfa?.codes.length ?? 0 };
+      return {
+        required: await mandatory(
+          this.db,
+          me.roles.map((role) => ({ role })),
+        ),
+        enabled: !!user.mfa,
+        remaining: user.mfa?.codes.length ?? 0,
+      };
     if (action === 'setup' || action === 'enable') {
       if (user.mfa) throw new ConflictException();
       if (action === 'setup') {
@@ -216,6 +290,14 @@ export class MfaController {
       !code ||
       !password ||
       !(await this.passwords.verify(password, user.password_hash))
+    )
+      throw new BadRequestException();
+    if (
+      action === 'disable' &&
+      (await mandatory(
+        this.db,
+        me.roles.map((role) => ({ role })),
+      ))
     )
       throw new BadRequestException();
     return this.consume(me.id, code, action).catch((e) => {

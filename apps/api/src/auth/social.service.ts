@@ -1,4 +1,6 @@
-import {challenge} from './mfa.controller.js';
+import {checkLock} from './login-protection.js';
+import {mandatory} from './security-policy.controller.js';
+import {challenge,enrollment} from './mfa.controller.js';
 import {
   BadGatewayException,
   ConflictException,
@@ -90,7 +92,7 @@ export class SocialService {
     const { subject, email, name, verified } = await this.profile(dto);
     const identity = await this.db.socialIdentity.findUnique({
       where: { provider_subject: { provider, subject } },
-      select: { user: { select: { id: true, status: true, mfa:{select:{secret:true,step:true}} } } },
+      select: { user: { select: { id: true, status: true,roles:{select:{role:true}}, mfa:{select:{secret:true,step:true}} } } },
     });
     let user = identity?.user;
     // An email match alone must never grant access to an existing account.
@@ -110,7 +112,7 @@ export class SocialService {
             roles: { create: { role: Role.STUDENT } },
             socialIdentities: { create: { provider, subject } },
           },
-          select: { id: true, status: true, mfa:{select:{secret:true,step:true}} },
+          select: { id: true, status: true,roles:{select:{role:true}}, mfa:{select:{secret:true,step:true}} },
         });
       } catch (e) {
         if (
@@ -122,8 +124,10 @@ export class SocialService {
       }
     }
     if (user.status !== 'active') throw new UnauthorizedException();
+    await checkLock(this.db,user.id);
     const mfa=user.mfa;
     if(mfa)return challenge(user.id,mfa,provider);
+    if(await mandatory(this.db,user.roles))return enrollment(user.id,provider);
     return this.tokens.issue(user.id, {
       method: provider,
       claims: { sessionKey: randomUUID() },

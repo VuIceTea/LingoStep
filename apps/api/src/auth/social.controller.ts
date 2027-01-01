@@ -1,3 +1,5 @@
+import {UseGuards} from '@nestjs/common';
+import {LoginIpGuard} from './login-protection.js';
 import {Req} from '@nestjs/common';
 import type {Request} from 'express';
 import {loginContext,loginInfo} from './login-context.js';
@@ -34,6 +36,7 @@ export class SocialController {
     return { clientId };
   }
   @Public()
+  @UseGuards(LoginIpGuard)
   @Post()
   @HttpCode(200)
   @ApiOkResponse({ standardSchema: tokens })

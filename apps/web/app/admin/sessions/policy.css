@@ -1,0 +1,57 @@
+#reports .policy36 p {
+  margin: 8px 0;
+  color: #516e69;
+  line-height: 1.6;
+}
+#reports .policy36 h3 {
+  margin-top: 20px;
+}
+#reports .policy36 .choices36 {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+#reports .policy36 label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  background: #eff7f4;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#reports .policy36 input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #00856b;
+}
+#reports .policy36 input:not([type='checkbox']) {
+  border: none;
+  border-radius: 14px;
+  background: #f2f6f5;
+  color: inherit;
+  padding: 12px;
+  font: inherit;
+  max-width: 100%;
+}
+#reports .policy36 input[type='number'] {
+  background: white;
+  width: 72px;
+}
+#reports .policy36 .warning36 {
+  color: #884210;
+  background: #fff6e7;
+  padding: 14px;
+  border-radius: 14px;
+}
+#reports .policy36 button.save36 {
+  background: #00856b;
+  color: white;
+  border-radius: 14px;
+  padding: 12px 18px;
+}
+#reports .policy36 button.save36:hover {
+  background: #005e4b;
+}

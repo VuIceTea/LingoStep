@@ -207,7 +207,7 @@ export function AlertList({ inbox, read }: ReturnType<typeof useAlerts>) {
       {!inbox?.items.length && <p>Chưa có thông báo hệ thống.</p>}
       {inbox?.items.map((n) => (
         <a
-          href="/admin/monitor"
+          href={n.title.startsWith('Bảo mật ·')?'/admin/sessions':'/admin/monitor'}
           key={n.id}
           className={n.id > inbox.seen ? 'new33' : ''}
         >

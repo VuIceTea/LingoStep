@@ -32,7 +32,8 @@ export function loginInfo(req: Request, login_method: string) {
       : os
         ? 'pc'
         : 'unknown';
-  const peer = req.socket.remoteAddress?.replace(/^::ffff:/, '') ?? '';
+  const remote=req.socket.remoteAddress??'';
+  const peer=remote.startsWith('::ffff:')&&isIP(remote.slice(7))===4?remote.slice(7):remote;
   const forwarded = req.get('x-lingostep-ip')?.trim();
   const login_ip =
     process.env.TRUST_WEB_CLIENT_IP === 'true' &&

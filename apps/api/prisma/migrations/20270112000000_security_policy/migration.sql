@@ -1,0 +1,3 @@
+CREATE TABLE "security_policy" ("id" INTEGER PRIMARY KEY DEFAULT 1, "roles" TEXT[] NOT NULL DEFAULT '{}', "device" BOOLEAN NOT NULL DEFAULT true,"ip" BOOLEAN NOT NULL DEFAULT true,"failures" BOOLEAN NOT NULL DEFAULT true,"threshold" INTEGER NOT NULL DEFAULT 5);
+INSERT INTO "security_policy" ("id") VALUES (1);
+CREATE INDEX "admin_login_failures_user_id_created_at_idx" ON "admin_login_failures"("user_id","created_at");
