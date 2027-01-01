@@ -1,3 +1,4 @@
+import {rememberDevice} from './trusted-devices.controller.js';
 import {UseGuards} from '@nestjs/common';
 import {LoginIpGuard,checkLock,failedLogin} from './login-protection.js';
 import { mandatory, inspectLogin } from './security-policy.controller.js';
@@ -111,7 +112,7 @@ const code = z
   .max(32)
   .transform((s) => s.replace(/[ -]/g, '').toUpperCase())
   .pipe(z.string().regex(/^(\d{6}|[0-9A-F]{20})$/));
-const check = z.strictObject({ challenge: z.string().max(1500), code });
+const check = z.strictObject({ challenge: z.string().max(1500), code,trust:z.boolean().optional() });
 const settings = z.strictObject({
   action: z.enum(['status', 'setup', 'enable', 'renew', 'disable']),
   password: z.string().min(1).max(128).optional(),
@@ -209,7 +210,11 @@ export class MfaController {
         claims: { sessionKey: randomUUID() },
       }),
     );
-    return codes ? { ...tokens, codes } : tokens;
+    if(input.trust&&input.code.length===6){
+const deviceToken=await rememberDevice(this.db,v.id,info,req.get('x-lingostep-device'));
+return {...tokens,codes,deviceToken}
+}
+return codes ? { ...tokens, codes } : tokens;
   }
   @Roles(Role.ADMIN, Role.TEACHER, Role.STUDENT)
   @Post()
@@ -360,6 +365,7 @@ export class MfaController {
             },
           });
     if (!result.count) throw new UnauthorizedException();
+    if(isBackup||codes)await this.db.trustedDevice.deleteMany({where:{user_id}});
     return { codes, enabled: action !== 'disable' };
   }
 }

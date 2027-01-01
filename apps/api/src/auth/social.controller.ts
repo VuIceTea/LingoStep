@@ -41,6 +41,6 @@ export class SocialController {
   @HttpCode(200)
   @ApiOkResponse({ standardSchema: tokens })
   exchange(@Body({ schema: exchangeSchema }) body: ExchangeDto,@Req() req:Request) {
-    return loginContext.run(loginInfo(req,body.provider),()=>this.service.exchange(body));
+    return loginContext.run(loginInfo(req,body.provider),()=>this.service.exchange(body,req.get('x-lingostep-device')));
   }
 }

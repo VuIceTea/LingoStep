@@ -15,3 +15,9 @@ Phiên xác minh có hiệu lực 5 phút. Sau 5 lần nhập sai trong một c�
 Tại /admin/sessions, Admin có quyền phân quyền xác nhận mật khẩu để áp dụng chính sách. Mặc định danh sách vai trò bắt buộc rỗng. Chọn bất kỳ vai trò nào của tài khoản sẽ yêu cầu 2FA. Phiên chưa thiết lập bị thu hồi khi lưu. Hủy yêu cầu không tự gỡ 2FA đã bật.
 
 Chuông Admin và danh sách email đăng ký cảnh báo hệ thống nhận thông báo cho Admin và các vai trò bắt buộc. Trình duyệt, hệ điều hành và IP so với lịch sử đăng nhập 30 ngày chỉ là dấu hiệu thay đổi. Địa chỉ có thể là IP proxy. Ngưỡng mặc định là 5 lần sai trong 10 phút cho mỗi tài khoản, có thể chỉnh từ 3 đến 20. Đây là ngưỡng cảnh báo độc lập với giới hạn xác minh OTP.
+
+## Thiết bị tin cậy
+
+Ở bước xác minh Google Authenticator, người dùng có thể ghi nhớ trình duyệt trong 30 ngày cố định. Mỗi hồ sơ trình duyệt lưu một cookie HttpOnly ls_trusted cho tài khoản được ghi nhớ gần nhất. Đăng xuất thông thường giữ cookie. Thiết bị mới, trình duyệt khác, cookie bị xóa, hết hạn hoặc bị thu hồi đều phải xác minh lại nếu tài khoản sử dụng 2FA. Hệ thống vẫn kiểm tra mật khẩu hoặc đăng nhập mạng xã hội, trạng thái khóa tài khoản và IP bị chặn.
+
+Quản lý thiết bị cá nhân tại /settings?tab=1 hoặc /admin/sessions. Thu hồi quyền tin cậy có hiệu lực với lần đăng nhập tiếp theo. Để ngắt truy cập ngay trên máy đã mất, hãy thu hồi cả phiên đăng nhập tương ứng. Đổi hoặc đặt lại mật khẩu, dùng hoặc tạo lại mã khôi phục, tắt 2FA và gọi API đăng xuất toàn bộ sẽ xóa quyền tin cậy. Không ghi log cookie hoặc header x-lingostep-device.

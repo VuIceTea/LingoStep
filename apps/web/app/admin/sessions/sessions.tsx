@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import { Icon } from '../icons';
 import { Pick } from '../orders/orders';
 import './sessions.css';
+import TrustedDevices from '../../trusted-devices';
 import Protection from './protection';
 import Policy from './policy';
 import Mfa from './mfa';
@@ -236,6 +237,7 @@ export default function Sessions() {
         ))}
       </div>
       <Mfa reload={load} />
+      <TrustedDevices />
       <Policy reload={load} />
       <Protection />
       {me && (

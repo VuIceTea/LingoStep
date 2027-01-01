@@ -1,3 +1,4 @@
+import {recognized} from './trusted-devices.controller.js';
 import {checkLock} from './login-protection.js';
 import {mandatory} from './security-policy.controller.js';
 import {challenge,enrollment} from './mfa.controller.js';
@@ -87,7 +88,7 @@ export class SocialService {
       throw new BadGatewayException('Không lấy được hồ sơ đăng nhập.');
     }
   }
-  async exchange(dto: ExchangeDto) {
+  async exchange(dto: ExchangeDto,deviceToken?:string) {
     const { provider } = dto;
     const { subject, email, name, verified } = await this.profile(dto);
     const identity = await this.db.socialIdentity.findUnique({
@@ -126,8 +127,8 @@ export class SocialService {
     if (user.status !== 'active') throw new UnauthorizedException();
     await checkLock(this.db,user.id);
     const mfa=user.mfa;
-    if(mfa)return challenge(user.id,mfa,provider);
-    if(await mandatory(this.db,user.roles))return enrollment(user.id,provider);
+    if(mfa&&!await recognized(this.db,user.id,deviceToken))return challenge(user.id,mfa,provider);
+    if(!user.mfa&&await mandatory(this.db,user.roles))return enrollment(user.id,provider);
     return this.tokens.issue(user.id, {
       method: provider,
       claims: { sessionKey: randomUUID() },

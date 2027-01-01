@@ -179,7 +179,23 @@ model SecurityPolicy {
  @@map("security_policy")
 }
 
+model TrustedDevice {
+ id String @id @default(uuid()) @db.Uuid
+ user_id String @db.Uuid
+ mfa AdminMfa @relation(fields:[user_id],references:[user_id],onDelete:Cascade)
+ digest String @unique
+ device String
+ kind String
+ ip String?
+ created_at DateTime @default(now()) @db.Timestamptz(3)
+ used_at DateTime @default(now()) @db.Timestamptz(3)
+ expires_at DateTime @db.Timestamptz(3)
+ @@index([user_id,expires_at])
+ @@map("trusted_devices")
+}
+
 model AdminMfa {
+ devices TrustedDevice[]
  user_id String @id @db.Uuid
  user User @relation(fields:[user_id],references:[id],onDelete:Cascade)
  secret String

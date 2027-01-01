@@ -66,6 +66,7 @@ export default function Verify() {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 code: new FormData(e.currentTarget).get('code'),
+                trust: !backup && new FormData(e.currentTarget).has('trust'),
               }),
             });
             if (r.ok) {
@@ -75,9 +76,13 @@ export default function Verify() {
               return;
             }
             set(
-              r.status===423?'Tài khoản đang tạm khóa. Hãy liên hệ quản trị viên.':r.status===403?'IP đã bị chặn đăng nhập.':r.status === 410
-                ? 'Phiên xác minh đã hết hạn. Hãy đăng nhập lại.'
-                : 'Mã không đúng, đã dùng hoặc đã hết hạn. Sau 5 lần sai, hãy đợi 5 phút.',
+              r.status === 423
+                ? 'Tài khoản đang tạm khóa. Hãy liên hệ quản trị viên.'
+                : r.status === 403
+                  ? 'IP đã bị chặn đăng nhập.'
+                  : r.status === 410
+                    ? 'Phiên xác minh đã hết hạn. Hãy đăng nhập lại.'
+                    : 'Mã không đúng, đã dùng hoặc đã hết hạn. Sau 5 lần sai, hãy đợi 5 phút.',
             );
           } catch {
             set('Không thể kết nối.');
@@ -117,6 +122,18 @@ export default function Verify() {
           placeholder={backup ? 'Mã khôi phục' : '000000'}
           maxLength={backup ? 24 : 6}
         />
+        {!backup && (
+          <label className="remember38">
+            <input type="checkbox" name="trust" />
+            Ghi nhớ thiết bị này trong 30 ngày
+          </label>
+        )}
+        {!backup && (
+          <small>
+            Chỉ chọn trên thiết bị cá nhân. Bạn vẫn cần đăng nhập mỗi khi hết
+            phiên.
+          </small>
+        )}
         {error && <p role="alert">{error}</p>}
         <button disabled={busy || !pair}>Xác minh</button>
         {pair && !pair.setup && (

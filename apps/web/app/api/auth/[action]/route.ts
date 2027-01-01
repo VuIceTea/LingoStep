@@ -11,7 +11,16 @@ export async function POST(
   )
     return json({}, 403);
   try {
-    if(action==='login-protection'){
+    const device=req.cookies.get('ls_trusted')?.value;
+if(action==='trusted-devices'){
+ const body=await req.json();
+ const read=body?.action==='list';
+ if(!read&&typeof body?.id!=='string')return json({},400);
+ const result=await authenticated(req,t=>api('/auth/trusted-devices',read?undefined:{id:body.id},t,read?'GET':'POST',undefined,undefined,device),true);
+ if(result.ok&&!read&&(body.id==='all'||body.current===true))result.cookies.set('ls_trusted','',{...cookie,maxAge:0});
+ return result
+}
+if(action==='login-protection'){
 const data=await req.json(),read=data?.action==='list';
 return authenticated(req,t=>api('/admin/login-protection',read?undefined:data,t,read?'GET':'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()),true)
 }
@@ -31,9 +40,10 @@ return authenticated(req,t=>api('/auth/mfa',body,t),true)
 if(action==='verify'){
 const pending=req.cookies.get('ls_mfa')?.value;
 if(!pending)return json({},410);
-const r=await api('/auth/mfa/verify',{challenge:pending.slice(1),code:(await req.json()).code},undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim());
+const input=await req.json();const r=await api('/auth/mfa/verify',{challenge:pending.slice(1),code:input.code,trust:input.trust===true},undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim(),device);
 if(!r.ok)return json({},r.status);
 const tokens=await r.json();const response=save(json({ok:true,codes:tokens.codes}),tokens,pending.startsWith('1'));
+if(tokens.deviceToken)response.cookies.set('ls_trusted',tokens.deviceToken,{...cookie,maxAge:2592000});
 response.cookies.set('ls_mfa','',{...cookie,maxAge:0});return response
 }
 if (action === 'session') return await session(req);
@@ -65,7 +75,7 @@ if (action === 'session') return await session(req);
       '/auth/' + action,
       action === 'register'
         ? { email, password, displayName }
-        : { email, password },undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim(),
+        : { email, password },undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim(),device,
     );
     if (!res.ok) return json({}, res.status);
     const ok = json({ ok: true });
