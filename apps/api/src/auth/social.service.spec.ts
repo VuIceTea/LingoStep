@@ -68,6 +68,13 @@ describe('Social sign-in', () => {
     expect(issue).toHaveBeenCalledWith('known', expect.anything());
     expect(create).not.toHaveBeenCalled();
   });
+  it('requires 2FA before issuing a social session',async()=>{
+    vi.stubEnv('MFA_KEY','ac'.repeat(32));
+    const {run,issue,findUnique}=setup('google',{sub:'42'});
+    findUnique.mockResolvedValue({user:{id:'known',status:'active',mfa:{secret:'opaque',step:1}}});
+    await expect(run()).resolves.toMatchObject({challenge:expect.any(String)});
+    expect(issue).not.toHaveBeenCalled();
+  });
   it('rejects a disabled account', async () => {
     const { run, issue, findUnique } = setup('google', { sub: '42' });
     findUnique.mockResolvedValue({ user: { id: 'known', status: 'disabled' } });

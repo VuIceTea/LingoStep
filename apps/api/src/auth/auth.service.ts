@@ -1,3 +1,4 @@
+import {challenge} from './mfa.controller.js';
 import {loginContext} from './login-context.js';
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -53,7 +54,7 @@ export class AuthService {
     async login(dto: LoginDto) {
         const user = await this.prisma.user.findUnique({
             where: { email: dto.email },
-            select: { id: true, password_hash: true, status: true,roles:{select:{role:true}} }
+            select: { id: true, mfa:{select:{secret:true,step:true}}, password_hash: true, status: true,roles:{select:{role:true}} }
         });
 
         const passwordIsValid = await this.passwordHasher.verify(dto.password, user?.password_hash)
@@ -64,6 +65,7 @@ export class AuthService {
             throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
         }
 
+        if(user.mfa)return challenge(user.id,user.mfa,'password');
         return this.tokenService.issue(user.id, {
             method: 'password',
             claims: { sessionKey: randomUUID() },

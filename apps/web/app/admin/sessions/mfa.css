@@ -1,0 +1,85 @@
+.verify35 {
+  display: grid;
+  place-items: center;
+  background: #f4f8f6;
+  min-height: 100dvh;
+}
+#reports.sessions34 dialog.mfa35,
+.verify35 .mfa35 {
+  box-sizing: border-box;
+  background: white;
+  border: 0;
+  border-radius: 24px;
+  width: min(560px, 94vw);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: 30px;
+  margin: auto;
+  color: #103e36;
+  box-shadow: 0 16px 64px #07392d19;
+}
+.mfa35::backdrop {
+  background: #072e2766;
+  backdrop-filter: blur(5px);
+}
+.mfa35 p,
+.mfa35 h1 {
+  margin: 16px 0;
+  line-height: 1.5;
+}
+.mfa35 img,
+.mfa35 code {
+  display: block;
+  margin: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.mfa35 .codes35 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  background: #eff8f5;
+  border-radius: 15px;
+}
+.mfa35 a {
+  display: block;
+  color: #00755d;
+  margin-top: 16px;
+}
+.mfa35 input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #f2f7f5;
+  border: none;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 12px 0;
+  font: inherit;
+  color: inherit;
+}
+.mfa35 input:focus {
+  outline: 2px solid #00876b;
+}
+.mfa35 [role='alert'] {
+  color: #b42140;
+}
+:is(#reports.sessions34, .verify35) .mfa35 button {
+  background: #00846b;
+  color: white;
+  border: none;
+  padding: 13px 18px;
+  border-radius: 14px;
+  margin: 12px 8px 0 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+:is(#reports.sessions34, .verify35) .mfa35 button.soft35 {
+  color: #00634d;
+  background: #e6f5f0;
+}
+:is(#reports.sessions34, .verify35) .mfa35 button:hover {
+  color: white;
+  background: #005442;
+}

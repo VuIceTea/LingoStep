@@ -73,6 +73,7 @@ export default function Account({
           }),
         },
       );
+      if(res.status===202&&!register){location.replace('/login/verify');return}
       if (res.ok) {
         location.replace(register ? '/login?registered=1' : '/');
         return;

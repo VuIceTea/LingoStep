@@ -149,7 +149,19 @@ model DirectMessage {
   @@map("direct_messages")
 }
 
+model AdminMfa {
+ user_id String @id @db.Uuid
+ user User @relation(fields:[user_id],references:[id],onDelete:Cascade)
+ secret String
+ codes String[]
+ step Int
+ attempts Int @default(0)
+ until DateTime @default(now()) @db.Timestamptz(3)
+ @@map("admin_mfa")
+}
+
 model User {
+ mfa AdminMfa?
   orders CourseOrder[]
   locked_until DateTime? @db.Timestamptz(3)
   campaigns NotificationCampaign[]
