@@ -23,6 +23,13 @@ export function GET(req: NextRequest) {
       true,
       true,
     );
+  const view = req.nextUrl.searchParams.get('view');
+  if (view === 'preferences' || view === 'inbox')
+    return authenticated(
+      req,
+      (t) => api(path + '/' + view, undefined, t),
+      true,
+    );
   const range = req.nextUrl.searchParams.get('range') || '24';
   return authenticated(
     req,
@@ -34,6 +41,9 @@ export async function POST(req: NextRequest) {
   if (req.headers.get('origin') !== origin) return json({}, 403);
   const input = await req.json().catch(() => null);
   if (!input) return json({}, 400);
+  const action = req.nextUrl.searchParams.get('action');
+  if (action === 'preferences' || action === 'read')
+    return authenticated(req, (t) => api(path + '/' + action, input, t), true);
   return authenticated(
     req,
     (t) => api(path + (input.id ? '/ack' : '/check'), input, t),

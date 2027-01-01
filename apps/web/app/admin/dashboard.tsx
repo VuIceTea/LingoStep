@@ -1,4 +1,5 @@
 'use client';
+import {AlertList,useAlerts} from './monitor/alerts';
 import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { Icon, Logo, StatIcon, colors, tints, type SymbolName } from './icons';
 import { Chart, Ring, Select, Spark, fmt, type Day } from './charts';
@@ -148,6 +149,7 @@ export default function Dashboard({
     [data, set] = useState<Overview>(),
     [error, fail] = useState(0),
     [open, toggle] = useState(false);
+  const alerts=useAlerts(!!data&&!data.sections), unread=alerts.inbox?.unread??0;
   const [modal, show] = useState<{ title: string; body: ReactNode }>();
   const dialog = useRef<HTMLDialogElement>(null),
     input = useRef<HTMLInputElement>(null);
@@ -504,7 +506,7 @@ export default function Dashboard({
           <small>Ctrl K</small>
         </label>
         <button
-          className={'round ' + (!d.pending ? 'quiet' : '')}
+          className={'round ' + (unread?'count33':!d.pending ? 'quiet' : '')}
           aria-label="Thông báo"
           onClick={() =>
             panel(
@@ -518,7 +520,7 @@ export default function Dashboard({
             )
           }
         >
-          <Icon n="bell" />
+          <Icon n="bell" />{unread>0&&<span>{unread>99?"99+":unread}</span>}
         </button>
         <button className="user" onClick={account}>
           <span className="avatar">{initials}</span>
@@ -717,6 +719,7 @@ export default function Dashboard({
             <Icon n="close" />
           </button>
         </div>
+        {modal?.title==='Thông báo'&&!d.sections&&<AlertList {...alerts}/>}
         {modal?.body}
       </dialog>
     </div>
