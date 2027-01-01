@@ -5,10 +5,10 @@ import {
   Logger,
 } from '@nestjs/common';
 import { DatabaseSync } from 'node:sqlite';
-import { join } from 'node:path';
+import { join, parse, basename } from 'node:path';
 import { homedir } from 'node:os';
 import { mkdirSync } from 'node:fs';
-import { rm } from 'node:fs/promises';
+import { rm, statfs } from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
 import { capture, recover } from './backup-files.js';
 import {
@@ -53,6 +53,9 @@ export class BackupService {
 CREATE TABLE IF NOT EXISTS config(id INTEGER PRIMARY KEY,data TEXT,updated INTEGER);
 CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,code TEXT,scope TEXT,actor TEXT,started INTEGER,finished INTEGER,bytes INTEGER DEFAULT 0,state TEXT,error TEXT DEFAULT '',source TEXT,expired INTEGER DEFAULT 0,slot TEXT UNIQUE,pid INTEGER);
 CREATE UNIQUE INDEX IF NOT EXISTS busy ON jobs(state) WHERE state='running';`);
+    this.db.exec(
+      "CREATE TABLE IF NOT EXISTS destinations (id TEXT PRIMARY KEY, path TEXT NOT NULL); CREATE TRIGGER IF NOT EXISTS job_destination AFTER INSERT ON jobs BEGIN INSERT INTO destinations(id,path) SELECT NEW.id,path FROM destinations WHERE id='current'; END;",
+    );
     this.db.prepare('INSERT OR IGNORE INTO config VALUES(1,?,0)').run(
       JSON.stringify({
         scope: 'db',
@@ -70,6 +73,38 @@ CREATE UNIQUE INDEX IF NOT EXISTS busy ON jobs(state) WHERE state='running';`);
     clearInterval(this.timer);
     await this.task;
     this.db?.close();
+  }
+  target(root: string) {
+    return parse(this.root).root.toLowerCase() === root.toLowerCase()
+      ? this.root
+      : join(root, 'LingoStepData', 'backups', basename(this.root));
+  }
+  directory(id = 'current') {
+    return String(
+      this.db.prepare('SELECT path FROM destinations WHERE id=?').get(id)
+        ?.path ?? this.root,
+    );
+  }
+  directories() {
+    return [
+      ...new Set([
+        this.root,
+        ...this.db
+          .prepare('SELECT DISTINCT path FROM destinations')
+          .all()
+          .map((x) => String(x.path)),
+      ]),
+    ];
+  }
+  selectDirectory(path: string) {
+    if (
+      !this.db
+        .prepare(
+          "INSERT OR REPLACE INTO destinations(id,path) SELECT 'current',? WHERE NOT EXISTS(SELECT 1 FROM jobs WHERE state='running')",
+        )
+        .run(path).changes
+    )
+      throw new ConflictException('Hãy chờ tác vụ sao lưu kết thúc.');
   }
   private config() {
     const row = this.db.prepare('SELECT * FROM config').get()!;
@@ -170,14 +205,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS busy ON jobs(state) WHERE state='running';`);
     source: Job | null,
     slot: string | null,
   ) {
-    const dir = join(this.root, id);
+    const root = this.directory(id),
+      dir = join(root, id);
     let size = 0,
       error = '';
     try {
       if (source) {
         const safety = randomUUID();
         try {
-          const bytes = await capture(join(this.root, safety), scope);
+          const bytes = await capture(join(root, safety), scope);
           this.db
             .prepare(
               "INSERT INTO jobs(id,code,scope,actor,started,finished,state,bytes) VALUES(?,?,?,?,?,?,'done',?)",
@@ -192,10 +228,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS busy ON jobs(state) WHERE state='running';`);
               bytes,
             );
         } catch {
-          await rm(join(this.root, safety), { recursive: true, force: true });
+          await rm(join(root, safety), { recursive: true, force: true });
           throw Error('safety');
         }
-        await recover(join(this.root, source.id), scope);
+        await recover(join(this.directory(source.id), source.id), scope);
         size = source.bytes;
       } else size = await capture(dir, scope);
     } catch (e) {
@@ -221,7 +257,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS busy ON jobs(state) WHERE state='running';`);
             "SELECT id FROM jobs WHERE slot IS NOT NULL AND state='done' AND expired=0 AND started<? AND scope=?",
           )
           .all(cutoff, scope)) {
-          await rm(join(this.root, String(r.id)), {
+          await statfs(this.directory(String(r.id)));
+          await rm(join(this.directory(String(r.id)), String(r.id)), {
             recursive: true,
             force: true,
           });

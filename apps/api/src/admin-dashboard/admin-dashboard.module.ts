@@ -21,11 +21,18 @@ import { AdminDashboardService } from './admin-dashboard.service.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AuditInterceptor } from './audit.interceptor.js';
 import { AuditController } from './audit.controller.js';
-import {BackupController} from './backup.controller.js';
-import {BackupService} from './backup.service.js';
+import { BackupController } from './backup.controller.js';
+import { BackupService } from './backup.service.js';
+import { MonitorController } from './monitor.controller.js';
+import { MonitorService } from './monitor.service.js';
+import { MediaModule } from '../media/media.module.js';
+import { StorageService } from './storage.service.js';
+import { StorageController } from './storage.controller.js';
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, MediaModule],
   controllers: [
+    StorageController,
+    MonitorController,
     BackupController,
     AuditController,
     OrdersController,
@@ -39,6 +46,8 @@ import {BackupService} from './backup.service.js';
     SettingsController,
   ],
   providers: [
+    StorageService,
+    MonitorService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
     BackupService,
     OrdersService,

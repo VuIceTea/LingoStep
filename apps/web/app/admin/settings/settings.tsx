@@ -1,4 +1,6 @@
 'use client';
+import Storage from './storage';
+import { FiHardDrive } from 'react-icons/fi';
 import { useState, useEffect, useRef } from 'react';
 import {
   FiMonitor,
@@ -19,7 +21,13 @@ import { FaFacebook, FaYoutube, FaInstagram, FaTiktok } from 'react-icons/fa6';
 import { defaults, type Site, Maintenance, Social } from '../../site';
 import './settings.css';
 const path = '/api/auth/admin-settings';
-const tabs = ['Thông tin chung', 'Liên hệ', 'Mạng xã hội', 'Bảo trì'];
+const tabs = [
+  'Thông tin chung',
+  'Liên hệ',
+  'Mạng xã hội',
+  'Bảo trì',
+  'Lưu trữ',
+];
 const headings = [
   'Thông tin website',
   'Thông tin liên hệ',
@@ -108,6 +116,9 @@ export default function Settings() {
     [confirm, ask] = useState(false);
   const file = useRef<HTMLInputElement>(null),
     dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (location.hash === '#storage') tab(4);
+  }, []);
   useEffect(() => {
     const ac = new AbortController();
     fetch(path, { signal: ac.signal, cache: 'no-store' })
@@ -236,7 +247,10 @@ export default function Settings() {
           <h1>Cài đặt hệ thống</h1>
           <p>Quản lý thương hiệu, thông tin liên hệ và trạng thái website.</p>
         </div>
-        <div className="flex19">
+        <div
+          className="flex19"
+          style={i === 4 ? { display: 'none' } : undefined}
+        >
           <button
             className="btn white"
             disabled={!saved || busy}
@@ -266,7 +280,9 @@ export default function Settings() {
         <>
           <div className="bar19 box">
             {tabs.map((t, j) => {
-              const I = [FiMonitor, FiPhone, FiShare2, FiSettings][j];
+              const I = [FiMonitor, FiPhone, FiShare2, FiSettings, FiHardDrive][
+                j
+              ];
               return (
                 <button
                   key={t}
@@ -279,124 +295,134 @@ export default function Settings() {
               );
             })}
           </div>
-          <div className="cols19">
-            <section className="box panel19">
-              <h2>{headings[i]}</h2>
-              <p>{hints[i]}</p>
-              {i === 0 && (
-                <div className="logo19">
-                  <Mark d={d} />
-                  <div>
-                    <b>Logo website</b>
-                    <small>PNG, JPG hoặc WebP · Tối đa 2 MB</small>
-                    <div className="flex19">
-                      <button
-                        disabled={busy}
-                        onClick={() => file.current?.click()}
-                      >
-                        <FiImage />
-                        Tải logo lên
-                      </button>
-                      <button
-                        disabled={busy}
-                        onClick={() => change({ logo: '' })}
-                      >
-                        Dùng mặc định
-                      </button>
-                    </div>
-                  </div>
-                  <input
-                    ref={file}
-                    hidden
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => {
-                      void upload(e.target.files?.[0]);
-                      e.target.value = '';
-                    }}
-                  />
-                </div>
-              )}
-              {i === 3 && (
-                <div className="state19">
-                  <b>Bật bảo trì</b>
-                  <button
-                    disabled={busy}
-                    className="toggle19"
-                    role="switch"
-                    aria-label="Bật bảo trì"
-                    aria-checked={d.on}
-                    onClick={() => change({ on: !d.on })}
-                  />
-                </div>
-              )}
-              <div className="fields19">
-                {fields[i].map(([k, l, t, maxLength], j) => {
-                  const I = [FaFacebook, FaYoutube, FaInstagram, FaTiktok][j];
-                  const props = {
-                    value: d[k],
-                    maxLength,
-                    disabled: busy,
-                    onChange: (
-                      e: React.ChangeEvent<
-                        HTMLInputElement | HTMLTextAreaElement
-                      >,
-                    ) => change({ [k]: e.target.value }),
-                  };
-                  return (
-                    <label
-                      key={k}
-                      className={i === 3 || (i !== 2 && j >= 2) ? 'wide19' : ''}
-                    >
-                      {i === 2 ? (
-                        <span className="socialInput19">
-                          <I
-                            color={['#1877f2', '#f00', '#c13584', '#101010'][j]}
-                          />
-                          {l}
-                        </span>
-                      ) : (
-                        l
-                      )}
-                      {t === 'textarea' ? (
-                        <textarea rows={3} {...props} />
-                      ) : (
-                        <input
-                          type={t}
-                          placeholder={
-                            i === 2 ? 'https://' + hosts[j] + '/…' : l
-                          }
-                          {...props}
-                        />
-                      )}
-                    </label>
-                  );
-                })}
-              </div>
-            </section>
-            <div>
+          {i === 4 ? (
+            <Storage editable />
+          ) : (
+            <div className="cols19">
               <section className="box panel19">
-                <div className="flex19 apart19">
-                  <h2>Xem trước</h2>
-                  <button className="link" onClick={() => modal(false)}>
-                    <FiEye /> Phóng to
+                <h2>{headings[i]}</h2>
+                <p>{hints[i]}</p>
+                {i === 0 && (
+                  <div className="logo19">
+                    <Mark d={d} />
+                    <div>
+                      <b>Logo website</b>
+                      <small>PNG, JPG hoặc WebP · Tối đa 2 MB</small>
+                      <div className="flex19">
+                        <button
+                          disabled={busy}
+                          onClick={() => file.current?.click()}
+                        >
+                          <FiImage />
+                          Tải logo lên
+                        </button>
+                        <button
+                          disabled={busy}
+                          onClick={() => change({ logo: '' })}
+                        >
+                          Dùng mặc định
+                        </button>
+                      </div>
+                    </div>
+                    <input
+                      ref={file}
+                      hidden
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(e) => {
+                        void upload(e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                  </div>
+                )}
+                {i === 3 && (
+                  <div className="state19">
+                    <b>Bật bảo trì</b>
+                    <button
+                      disabled={busy}
+                      className="toggle19"
+                      role="switch"
+                      aria-label="Bật bảo trì"
+                      aria-checked={d.on}
+                      onClick={() => change({ on: !d.on })}
+                    />
+                  </div>
+                )}
+                <div className="fields19">
+                  {fields[i].map(([k, l, t, maxLength], j) => {
+                    const I = [FaFacebook, FaYoutube, FaInstagram, FaTiktok][j];
+                    const props = {
+                      value: d[k],
+                      maxLength,
+                      disabled: busy,
+                      onChange: (
+                        e: React.ChangeEvent<
+                          HTMLInputElement | HTMLTextAreaElement
+                        >,
+                      ) => change({ [k]: e.target.value }),
+                    };
+                    return (
+                      <label
+                        key={k}
+                        className={
+                          i === 3 || (i !== 2 && j >= 2) ? 'wide19' : ''
+                        }
+                      >
+                        {i === 2 ? (
+                          <span className="socialInput19">
+                            <I
+                              color={
+                                ['#1877f2', '#f00', '#c13584', '#101010'][j]
+                              }
+                            />
+                            {l}
+                          </span>
+                        ) : (
+                          l
+                        )}
+                        {t === 'textarea' ? (
+                          <textarea rows={3} {...props} />
+                        ) : (
+                          <input
+                            type={t}
+                            placeholder={
+                              i === 2 ? 'https://' + hosts[j] + '/…' : l
+                            }
+                            {...props}
+                          />
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              </section>
+              <div>
+                <section className="box panel19">
+                  <div className="flex19 apart19">
+                    <h2>Xem trước</h2>
+                    <button className="link" onClick={() => modal(false)}>
+                      <FiEye /> Phóng to
+                    </button>
+                  </div>
+                  <p>{legend}</p>
+                  {preview}
+                </section>
+                <div className={'state19 ' + (saved.on ? 'warn19' : '')}>
+                  <FiMonitor />
+                  <b>
+                    {saved.on ? 'Chế độ bảo trì' : 'Website đang hoạt động'}
+                  </b>
+                  <button className="link" onClick={() => tab(3)}>
+                    Cài đặt <FiChevronRight />
                   </button>
                 </div>
-                <p>{legend}</p>
-                {preview}
-              </section>
-              <div className={'state19 ' + (saved.on ? 'warn19' : '')}>
-                <FiMonitor />
-                <b>{saved.on ? 'Chế độ bảo trì' : 'Website đang hoạt động'}</b>
-                <button className="link" onClick={() => tab(3)}>
-                  Cài đặt <FiChevronRight />
-                </button>
+                <p className="hint19" role="status">
+                  <b>{dirty ? 'Có thay đổi chưa lưu.' : notice}</b>
+                </p>
               </div>
-              <p className="hint19" role="status">
-                <b>{dirty ? 'Có thay đổi chưa lưu.' : notice}</b>
-              </p>
             </div>
-          </div>
+          )}
         </>
       )}
       <dialog ref={dialog} id="review">

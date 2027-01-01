@@ -6,6 +6,7 @@ import {
   DeleteObjectCommand,
   PutObjectCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   S3Client,
 } from '@aws-sdk/client-s3';
 import {
@@ -19,7 +20,8 @@ import { mediaConfig } from './media.config.js';
 
 @Injectable()
 export class MediaStorageService
-  implements OnApplicationBootstrap, OnModuleDestroy {
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
   private readonly logger = new Logger(MediaStorageService.name);
   private readonly config = mediaConfig(process.env);
   private readonly client = this.config
@@ -60,6 +62,24 @@ export class MediaStorageService
     }
   }
 
+  async bucketBytes() {
+    if (!this.client || !this.config) return null;
+    const abortSignal = AbortSignal.timeout(6500);
+    let sum = 0,
+      token: string | undefined;
+    do {
+      const page = await this.client.send(
+        new ListObjectsV2Command({
+          Bucket: this.config.bucket,
+          ContinuationToken: token,
+        }),
+        { abortSignal },
+      );
+      for (const item of page.Contents ?? []) sum += item.Size ?? 0;
+      token = page.NextContinuationToken;
+    } while (token);
+    return sum;
+  }
   async checkBucket(): Promise<void> {
     if (!this.client || !this.config)
       throw new ServiceUnavailableException('Kho media chưa được bật.');
@@ -116,13 +136,18 @@ export class MediaStorageService
       stream.destroy();
     }
   }
-  async readPrivate(key:string){
-    if(!this.client||!this.config)throw new ServiceUnavailableException()
-    try{
-      const result=await this.client.send(new GetObjectCommand({Bucket:this.config.bucket,Key:key}),{abortSignal:AbortSignal.timeout(30000)})
-      if(!(result.Body instanceof Readable))throw new Error()
-      return result.Body
-    }catch{throw new ServiceUnavailableException('Không thể đọc tệp tin nhắn.')}
+  async readPrivate(key: string) {
+    if (!this.client || !this.config) throw new ServiceUnavailableException();
+    try {
+      const result = await this.client.send(
+        new GetObjectCommand({ Bucket: this.config.bucket, Key: key }),
+        { abortSignal: AbortSignal.timeout(30000) },
+      );
+      if (!(result.Body instanceof Readable)) throw new Error();
+      return result.Body;
+    } catch {
+      throw new ServiceUnavailableException('Không thể đọc tệp tin nhắn.');
+    }
   }
   async deleteObject(key: string) {
     if (!this.client || !this.config)
