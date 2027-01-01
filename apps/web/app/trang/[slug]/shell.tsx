@@ -1,4 +1,5 @@
 'use client';
+import '../../student/student.css';
 import { useState, useEffect, type ReactNode } from 'react';
 import { Header } from '../../home/header';
 import { Footer } from '../../home/footer';
@@ -21,11 +22,11 @@ export default function Shell({ children }: { children: ReactNode }) {
     else set(name);
   }
   return (
-    <>
+    <div id={user?.roles?.includes('student') ? 'student' : undefined}>
       <Header open={open} user={user} />
       {children}
       <Footer open={open} />
       {panel && <Panel name={panel} open={open} signedIn={!!user} />}
-    </>
+    </div>
   );
 }
