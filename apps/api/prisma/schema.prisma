@@ -149,6 +149,16 @@ model DirectMessage {
   @@map("direct_messages")
 }
 
+model SecurityPolicy {
+ id Int @id @default(1)
+ roles String[] @default([])
+ device Boolean @default(true)
+ ip Boolean @default(true)
+ failures Boolean @default(true)
+ threshold Int @default(5)
+ @@map("security_policy")
+}
+
 model AdminMfa {
  user_id String @id @db.Uuid
  user User @relation(fields:[user_id],references:[id],onDelete:Cascade)
@@ -265,6 +275,7 @@ model AdminLoginFailure {
   login_ip String?
   login_method String
   @@index([created_at])
+  @@index([user_id,created_at])
   @@map("admin_login_failures")
 }
 model Session {

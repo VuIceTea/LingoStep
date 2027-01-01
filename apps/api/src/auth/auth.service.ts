@@ -1,4 +1,5 @@
-import {challenge} from './mfa.controller.js';
+import {mandatory,inspectLogin} from './security-policy.controller.js';
+import {challenge,enrollment} from './mfa.controller.js';
 import {loginContext} from './login-context.js';
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -61,11 +62,12 @@ export class AuthService {
 
         if (!user || !passwordIsValid || user.status !== 'active') {
             const info=loginContext.getStore();
-            if(info&&user?.roles?.some(r=>r.role==='admin'))await this.prisma.adminLoginFailure.create({data:{...info,user_id:user.id}});
+            if(info&&user)await inspectLogin(this.prisma,user.id,info,true);
             throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
         }
 
         if(user.mfa)return challenge(user.id,user.mfa,'password');
+        if(await mandatory(this.prisma,user.roles))return enrollment(user.id,'password');
         return this.tokenService.issue(user.id, {
             method: 'password',
             claims: { sessionKey: randomUUID() },
@@ -83,10 +85,10 @@ export class AuthService {
                         status: 'active',
                     },
                     select: {
-                        id: true
+                        id: true,roles:{select:{role:true}},mfa:{select:{user_id:true}}
                     },
                 });
-                if (!user) {
+                if (!user||(!user.mfa&&await mandatory(this.prisma,user.roles))) {
                     throw new UnauthorizedException('Tài khoản không còn hoạt động');
                 }
                 return claims;

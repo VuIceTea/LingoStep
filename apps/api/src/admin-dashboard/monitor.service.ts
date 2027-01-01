@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { MediaStorageService } from '../media/media-storage.service.js';
 import type { Sample, Incident } from './dto/monitor.dto.js';
 import { Mailer } from '@nestjs/mail';
+import { securityEvents } from '../auth/security-policy.controller.js';
 import { defaults, MonitorAlerts } from './monitor-alerts.js';
 export const thresholds = defaults;
 export function reason(
@@ -64,6 +65,7 @@ CREATE TABLE IF NOT EXISTS samples(at INTEGER PRIMARY KEY,api INTEGER,db INTEGER
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,metric TEXT,started INTEGER,ended INTEGER,seen INTEGER,reason TEXT);
 CREATE UNIQUE INDEX IF NOT EXISTS opened ON events(metric) WHERE ended IS NULL;`);
     this.alerts = new MonitorAlerts(this.db, this.prisma, this.mailer);
+    securityEvents.on('notice',this.alerts.security);
     this.timer = setInterval(
       () =>
         void this.check().catch(() =>
@@ -83,6 +85,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS opened ON events(metric) WHERE ended IS NULL;`
     ).unref();
   }
   async onModuleDestroy() {
+    securityEvents.off('notice',this.alerts.security);
     clearInterval(this.timer);
     this.changes.complete();
     await this.active;

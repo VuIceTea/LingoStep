@@ -11,7 +11,16 @@ export async function POST(
   )
     return json({}, 403);
   try {
-    if(action==='mfa'){
+    if(action==='security-policy'){
+const data=await req.json();return authenticated(req,t=>api('/admin/security-policy',data?.action==='status'?undefined:data,t),true)
+}
+if(action==='pending'){
+const pending=req.cookies.get('ls_mfa')?.value;
+if(!pending)return json({},410);
+const r=await api('/auth/mfa/pending',{challenge:pending.slice(1)});
+return r.ok?json(await r.json()):json({},410)
+}
+if(action==='mfa'){
 const body=await req.json();if(!body)return json({},400);
 return authenticated(req,t=>api('/auth/mfa',body,t),true)
 }
@@ -20,7 +29,7 @@ const pending=req.cookies.get('ls_mfa')?.value;
 if(!pending)return json({},410);
 const r=await api('/auth/mfa/verify',{challenge:pending.slice(1),code:(await req.json()).code},undefined,'POST',req.headers.get('user-agent')||undefined,req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim());
 if(!r.ok)return json({},r.status);
-const response=save(json({ok:true}),await r.json(),pending.startsWith('1'));
+const tokens=await r.json();const response=save(json({ok:true,codes:tokens.codes}),tokens,pending.startsWith('1'));
 response.cookies.set('ls_mfa','',{...cookie,maxAge:0});return response
 }
 if (action === 'session') return await session(req);

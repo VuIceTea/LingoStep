@@ -107,6 +107,7 @@ export function permissionKeys(
     return [read ? 'report.read' : 'report.resolve'];
   if (path === 'admin/settings') return ['settings'];
   if (base === 'admin/permissions' && path === 'workspace') return [];
+  if (base === 'admin/security-policy') return ['permissions'];
   if (base === 'admin/permissions') return ['permissions'];
   if (base === 'admin/dashboard' || base === 'admin/analytics') return ['dashboard'];
   return [];

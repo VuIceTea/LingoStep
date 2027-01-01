@@ -9,3 +9,9 @@ Dùng chung khóa cho các bản sao API. Sao lưu khóa riêng khỏi PostgreSQ
 Vào /admin/sessions, chọn Thiết lập 2FA và nhập mật khẩu tài khoản. Quét QR trong Google Authenticator, nhập mã mới rồi lưu riêng 10 mã khôi phục. Khi bật, các phiên khác bị thu hồi. Mỗi mã khôi phục chỉ dùng một lần. Có thể tạo bộ mới hoặc tắt bằng mật khẩu và mã còn hiệu lực. Nếu mất điện thoại, đăng nhập bằng mã khôi phục rồi dùng một mã khác cùng mật khẩu để tắt và thiết lập lại.
 
 Phiên xác minh có hiệu lực 5 phút. Sau 5 lần nhập sai trong một cửa sổ 5 phút, chờ hết cửa sổ để thử lại. Mã vừa dùng để kích hoạt không thể dùng lại để đăng nhập.
+
+## Chính sách theo vai trò
+
+Tại /admin/sessions, Admin có quyền phân quyền xác nhận mật khẩu để áp dụng chính sách. Mặc định danh sách vai trò bắt buộc rỗng. Chọn bất kỳ vai trò nào của tài khoản sẽ yêu cầu 2FA. Phiên chưa thiết lập bị thu hồi khi lưu. Hủy yêu cầu không tự gỡ 2FA đã bật.
+
+Chuông Admin và danh sách email đăng ký cảnh báo hệ thống nhận thông báo cho Admin và các vai trò bắt buộc. Trình duyệt, hệ điều hành và IP so với lịch sử đăng nhập 30 ngày chỉ là dấu hiệu thay đổi. Địa chỉ có thể là IP proxy. Ngưỡng mặc định là 5 lần sai trong 10 phút cho mỗi tài khoản, có thể chỉnh từ 3 đến 20. Đây là ngưỡng cảnh báo độc lập với giới hạn xác minh OTP.

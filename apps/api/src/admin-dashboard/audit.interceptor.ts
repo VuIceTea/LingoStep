@@ -19,6 +19,7 @@ const areas: Record<string, string> = {
   orders: 'Đơn hàng',
   vouchers: 'Mã giảm giá',
   permissions: 'Phân quyền',
+  'security-policy': 'Chính sách bảo mật',
   settings: 'Cài đặt',
   assignments: 'Phân công',
   enrollments: 'Ghi danh',
@@ -154,6 +155,7 @@ export class AuditInterceptor implements NestInterceptor {
       '';
     const read = async (key: string) => {
       try {
+        if(area==='security-policy'){const rule=await this.db.securityPolicy.findUniqueOrThrow({where:{id:1}});return snapshot({...rule,roles:rule.roles.join(', ')})}
         if (area === 'settings') {
           const s = await this.db.websiteSettings.findFirst();
           return snapshot({ ...(s?.settings as Data), revision: s?.revision });

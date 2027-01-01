@@ -12,7 +12,11 @@ const names = {
 type Mode = keyof typeof names;
 export default function Mfa({ reload }: { reload: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null),
-    [state, set] = useState<{ enabled: boolean; remaining: number }>(),
+    [state, set] = useState<{
+      required: boolean;
+      enabled: boolean;
+      remaining: number;
+    }>(),
     [mode, change] = useState<Mode>('setup'),
     [pair, scan] = useState<{ qr: string; secret: string; ticket: string }>(),
     [codes, save] = useState<string[]>([]),
@@ -81,9 +85,13 @@ export default function Mfa({ reload }: { reload: () => void }) {
             <button className="btn" onClick={() => open('renew')}>
               Tạo lại mã
             </button>
-            <button className="end34" onClick={() => open('disable')}>
-              Tắt 2FA
-            </button>
+            {state.required ? (
+              <strong>2FA bắt buộc</strong>
+            ) : (
+              <button className="end34" onClick={() => open('disable')}>
+                Tắt 2FA
+              </button>
+            )}
           </>
         ) : (
           <button

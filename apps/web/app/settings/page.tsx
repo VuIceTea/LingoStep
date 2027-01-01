@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
+import Mfa from '../admin/sessions/mfa';
 import { Header } from '../home/header';
 import { Footer } from '../home/footer';
 import { Panel } from '../home/panel';
@@ -425,6 +426,7 @@ export default function Settings() {
                 </form>
               </>
             )}
+            {tab===1 && u.hasPassword && <div className="personal36"><Mfa reload={load}/></div>}
             {tab === 1 &&
               (u.hasPassword ? (
                 <form ref={form} className="password" onSubmit={password}>

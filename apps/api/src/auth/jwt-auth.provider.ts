@@ -1,3 +1,4 @@
+import {mandatory} from './security-policy.controller.js';
 import { Injectable } from "@nestjs/common";
 import { AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from "@nestjs/authentication";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -33,12 +34,12 @@ export class JwtAuthProvider extends JwtBearerProvider<CurrentAccount> {
                 id: true,
                 email: true,
                 display_name: true,avatar:true,
-                email_verified_at: true,
+                email_verified_at: true,mfa:{select:{user_id:true}},
                 roles: { select: { role: true } },
             },
         });
 
-        if (!user) return null;
+        if (!user||(!user.mfa&&await mandatory(this.prisma,user.roles))) return null;
 
         if(user.roles.some(r=>r.role==='admin')) await this.prisma.session.updateMany({where:{session_key:sessionKey as string,revoked_at:null,OR:[{last_active_at:null},{last_active_at:{lt:new Date(Date.now()-30000)}}]},data:{last_active_at:new Date()}});
         return Object.defineProperty({...(user.avatar?{avatar:user.avatar}:{}),

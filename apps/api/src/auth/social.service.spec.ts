@@ -18,10 +18,10 @@ function setup(provider: Provider, profile: Record<string, unknown>) {
     .mockResolvedValueOnce(Response.json(profile));
   vi.stubGlobal('fetch', http);
   const issue = vi.fn().mockResolvedValue({ accessToken: 'example' }),
-    create = vi.fn().mockResolvedValue({ id: 'student', status: 'active' }),
+    create = vi.fn().mockResolvedValue({ id: 'student', roles:[{role:'student'}], status: 'active' }),
     findUnique = vi.fn().mockResolvedValue(null);
   const deps = [
-    { user: { create }, socialIdentity: { findUnique } },
+    { securityPolicy:{findUniqueOrThrow:async()=>({roles:[]})},user: { create }, socialIdentity: { findUnique } },
     { hash: vi.fn().mockResolvedValue('hashed') },
     { issue },
   ] as unknown as ConstructorParameters<typeof SocialService>;
@@ -63,7 +63,7 @@ describe('Social sign-in', () => {
   );
   it('recognizes an existing Facebook identity without email', async () => {
     const { run, create, findUnique, issue } = setup('facebook', { id: '42' });
-    findUnique.mockResolvedValue({ user: { id: 'known', status: 'active' } });
+    findUnique.mockResolvedValue({ user: { id: 'known', roles:[], status: 'active' } });
     await run();
     expect(issue).toHaveBeenCalledWith('known', expect.anything());
     expect(create).not.toHaveBeenCalled();

@@ -74,6 +74,11 @@ CREATE TABLE IF NOT EXISTS deliveries(id INTEGER,recipient TEXT,attempt INTEGER 
     }
     return this.settings(me);
   }
+  security=(reason:string,body:string)=>{
+    const id=this.db.prepare('INSERT INTO notices(at,title,body,restored) VALUES(?,?,?,0)').run(Date.now(),'Bảo mật · '+reason,body).lastInsertRowid;
+    this.db.prepare('INSERT INTO deliveries(id,recipient) SELECT ?,uid FROM subscriptions WHERE email IS NOT NULL').run(id);
+    void this.flush();
+  };
   inbox(uid: string) {
     const seen = Number(
       this.db.prepare('SELECT seen FROM subscriptions WHERE uid=?').get(uid)
@@ -190,7 +195,7 @@ CREATE TABLE IF NOT EXISTS deliveries(id INTEGER,recipient TEXT,attempt INTEGER 
           .get(r.recipient)?.email;
         if (user && user.email === email) {
           const url = new URL(
-            '/admin/monitor',
+            r.title.startsWith('Bảo mật ·') ? '/admin/sessions' : '/admin/monitor',
             emailVerificationConfig().verifyUrl!,
           );
           await this.mailer.send({
