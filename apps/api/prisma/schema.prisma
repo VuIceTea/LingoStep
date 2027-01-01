@@ -207,6 +207,9 @@ model AdminMfa {
 }
 
 model User {
+  requests SupportTicket[] @relation("Requester")
+  supportAssigned SupportTicket[] @relation("Agent")
+  supportMessages SupportMessage[]
  loginLock LoginLock?
  mfa AdminMfa?
   orders CourseOrder[]
@@ -1360,4 +1363,31 @@ model FaqBoard {
   id Int @id
   revision Int @default(0)
   content Json
+}
+
+model SupportTicket {
+ id Int @id @default(autoincrement())
+ student_id String @db.Uuid
+ student User @relation("Requester",fields:[student_id],references:[id],onDelete:Cascade)
+ owner_id String? @db.Uuid
+ owner User? @relation("Agent",fields:[owner_id],references:[id],onDelete:SetNull)
+ title String
+ topic String
+ status String @default("new")
+ urgent Boolean @default(false)
+ revision Int @default(0)
+ updated DateTime @updatedAt @default(now())
+ messages SupportMessage[]
+ @@index([student_id])
+}
+model SupportMessage {
+ id Int @id @default(autoincrement())
+ ticket_id Int
+ ticket SupportTicket @relation(fields:[ticket_id],references:[id],onDelete:Cascade)
+ author_id String? @db.Uuid
+ author User? @relation(fields:[author_id],references:[id],onDelete:SetNull)
+ body String
+ internal Boolean @default(false)
+ created DateTime @default(now())
+ @@index([ticket_id])
 }

@@ -1,0 +1,623 @@
+'use client';
+import { useEffect, useState, useRef, type CSSProperties } from 'react';
+import {
+  LuHeadset,
+  LuMail,
+  LuClock,
+  LuCheck,
+  LuUsers,
+  LuChevronDown,
+  LuFlag,
+  LuFileText,
+  LuX,
+  LuRefreshCw,
+} from 'react-icons/lu';
+import './support.css';
+type Ticket = {
+  id: number;
+  title: string;
+  topic: string;
+  name: string;
+  status: string;
+  owner_id?: string | null;
+  urgent?: boolean;
+  revision?: number;
+  messages: {
+    id: number;
+    body: string;
+    created: string;
+    name: string;
+    student: boolean;
+    internal: boolean;
+  }[];
+};
+type Data = { agents: { id: string; display_name: string }[]; rows: Ticket[] };
+const topics = [
+    'Thanh toán',
+    'Khóa học',
+    'Tài khoản',
+    'Chứng chỉ',
+    'Góp ý',
+    'Khác',
+  ],
+  keys = ['', 'new', 'working', 'resolved'],
+  labels = ['Tất cả yêu cầu', 'Mới', 'Đang xử lý', 'Đã giải quyết'],
+  colors = ['#774bd7', '#266cce', '#cd6b0c', '#008468'];
+const templates = [
+  'Mình đã nhận được yêu cầu của bạn và sẽ kiểm tra ngay.',
+  'Bạn vui lòng gửi mã đơn hàng để mình kiểm tra nhé. Không cần cung cấp thông tin thẻ hoặc mã OTP.',
+  'Bạn mở lại mục Khóa học của tôi và kiểm tra giúp mình xem đã truy cập được chưa nhé.',
+];
+const date = (s: string) =>
+  new Date(s).toLocaleString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+  });
+function avatar(t: Ticket) {
+  return (
+    <span
+      className="face43"
+      style={{ color: colors[t.id % 4], background: colors[t.id % 4] + '20' }}
+    >
+      {t.name
+        .split(' ')
+        .slice(-2)
+        .map((n) => n[0])
+        .join('')}
+    </span>
+  );
+}
+type Menu = {
+  title: string;
+  items: string[];
+  selected: number;
+  choose: (n: number) => void;
+};
+export default function Inbox({ admin = false }: { admin?: boolean }) {
+  const path = admin ? '/api/auth/admin-support' : '/api/auth/support';
+  const [data, set] = useState<Data>(),
+    [id, select] = useState(0),
+    [state, filter] = useState(0),
+    [topic, category] = useState(''),
+    [owner, assign] = useState('*'),
+    [query, search] = useState(''),
+    [busy, lock] = useState(false),
+    [error, warn] = useState(''),
+    [notice, say] = useState(''),
+    [note, mode] = useState(false),
+    [drafts, write] = useState<Record<string, string>>({}),
+    [menu, options] = useState<Menu | null>(null);
+  const pop = useRef<HTMLDialogElement>(null),
+    create = useRef<HTMLDialogElement>(null),
+    detail = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(path, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) throw Error();
+        set(await res.json());
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          warn(
+            admin
+              ? 'Không thể tải yêu cầu. Kiểm tra quyền quản trị.'
+              : 'Vui lòng đăng nhập bằng tài khoản học viên để gửi yêu cầu.',
+          );
+      });
+    function find(e: Event) {
+      search((e as CustomEvent<string>).detail);
+    }
+    window.addEventListener('admin-search', find);
+    return () => {
+      controller.abort();
+      window.removeEventListener('admin-search', find);
+    };
+  }, [path, admin]);
+  if (!data)
+    return (
+      <main className="wrap" style={{ paddingBlock: 50 }}>
+        {error || 'Đang tải yêu cầu…'}{' '}
+        {error && !admin && <a href="/login">Đăng nhập →</a>}
+      </main>
+    );
+  const { rows, agents } = data;
+  const results = rows.filter(
+    (t) =>
+      (!state || t.status === keys[state]) &&
+      (!topic || topic === t.topic) &&
+      (owner === '*' || owner === (t.owner_id ?? '')) &&
+      [t.name, t.title, '#HT-' + t.id, ...t.messages.map((m) => m.body)]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const t = results.find((x) => x.id === id) ?? results[0],
+    idx = keys.indexOf(t?.status),
+    internal = admin && note,
+    draft = t?.id + ':' + internal,
+    body = drafts[draft] ?? '';
+  const names = ['Chưa phân công', ...agents.map((a) => a.display_name)],
+    ids = ['', ...agents.map((a) => a.id)];
+  function reset() {
+    filter(0);
+    category('');
+    assign('*');
+    search('');
+    const input = document.querySelector<HTMLInputElement>(
+      '#admin14 header input',
+    );
+    if (input) input.value = '';
+  }
+  function pick(
+    title: string,
+    items: string[],
+    selected: number,
+    choose: Menu['choose'],
+  ) {
+    options({ title, items, selected, choose });
+    pop.current?.showModal();
+  }
+  function insert() {
+    pick('Mẫu phản hồi', templates, -1, (n) => {
+      if (!t || idx === 3) {
+        say('Chọn yêu cầu đang mở để chèn mẫu.');
+        return;
+      }
+      mode(false);
+      const key = t.id + ':false';
+      write((prev) => ({
+        ...prev,
+        [key]: [prev[key], templates[n]].filter(Boolean).join('\n'),
+      }));
+    });
+  }
+  async function save(action = '', extra: Record<string, unknown> = {}) {
+    if (busy) return;
+    lock(true);
+    warn('');
+    say('');
+    let saved = false;
+    try {
+      if (action) {
+        const res = await fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action,
+            ...(action === 'create'
+              ? {}
+              : { id: t.id, ...(admin ? { revision: t.revision } : {}) }),
+            ...extra,
+          }),
+        });
+        if (!res.ok)
+          return warn(
+            res.status === 409
+              ? 'Yêu cầu đã thay đổi. Bấm làm mới trước khi thử lại.'
+              : res.status === 403
+                ? 'Bạn không có quyền xử lý yêu cầu này.'
+                : 'Không thể lưu. Kiểm tra nội dung và trạng thái yêu cầu.',
+          );
+        const result = await res.json();
+        saved = true;
+        select(result.id);
+        reset();
+        if (action === 'reply' || action === 'note')
+          write((prev) => ({ ...prev, [draft]: '' }));
+        if (action === 'create') {
+          create.current?.close();
+          create.current?.querySelector('form')?.reset();
+        }
+      }
+      const res = await fetch(path);
+      if (!res.ok) throw Error();
+      set(await res.json());
+      say(
+        action === 'reply'
+          ? 'Đã gửi phản hồi.'
+          : action === 'note'
+            ? 'Đã lưu ghi chú nội bộ.'
+            : 'Đã cập nhật danh sách.',
+      );
+    } catch {
+      warn(
+        saved
+          ? 'Đã lưu. Hãy làm mới để tải dữ liệu.'
+          : 'Mất kết nối. Hãy làm mới để kiểm tra.',
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  return (
+    <main id="support43" className={admin ? '' : 'wrap learner43'}>
+      <div inert={busy}>
+        <div className="split40">
+          <div>
+            <h1>{admin ? 'Hỗ trợ học viên' : 'Yêu cầu hỗ trợ'}</h1>
+            <p>
+              {admin
+                ? 'Tiếp nhận yêu cầu, phản hồi học viên và theo dõi tiến độ xử lý.'
+                : 'Gửi câu hỏi và theo dõi phản hồi từ LingoStep.'}
+            </p>
+          </div>
+          <div className="actions40">
+            <button className="icon40" title="Làm mới" onClick={() => save()}>
+              <LuRefreshCw />
+            </button>
+            {admin ? (
+              <button className="bt40" onClick={insert}>
+                <LuFileText />
+                Mẫu phản hồi
+              </button>
+            ) : (
+              <button
+                className="primary40"
+                onClick={() => {
+                  warn('');
+                  create.current?.showModal();
+                }}
+              >
+                ＋ Tạo yêu cầu
+              </button>
+            )}
+          </div>
+        </div>
+        <p role="status">{error || notice}</p>
+        <div className="stats42">
+          {labels.map((s, i) => {
+            const Icon = [LuHeadset, LuMail, LuClock, LuCheck][i];
+            return (
+              <button
+                key={s}
+                style={{ '--c': colors[i] } as CSSProperties}
+                className={state === i ? 'active' : ''}
+                onClick={() => filter(i)}
+              >
+                <span>
+                  <i>
+                    <Icon />
+                  </i>
+                  {s}
+                </span>
+                <b>{rows.filter((x) => !i || x.status === keys[i]).length}</b>
+                <small>
+                  {
+                    [
+                      'Tổng số yêu cầu',
+                      'Chờ tiếp nhận',
+                      'Đang hỗ trợ học viên',
+                      'Đã hoàn tất hỗ trợ',
+                    ][i]
+                  }
+                </small>
+              </button>
+            );
+          })}
+        </div>
+        <div className="desk43">
+          <section className="box40">
+            <h2>
+              Yêu cầu hỗ trợ <span className="count40">{results.length}</span>
+            </h2>
+            <div className="tools43">
+              <button
+                onClick={() =>
+                  pick(
+                    'Chủ đề',
+                    ['Tất cả chủ đề', ...topics],
+                    topics.indexOf(topic) + 1,
+                    (i) => category(topics[i - 1] || ''),
+                  )
+                }
+              >
+                {topic || 'Chủ đề'}
+                <LuChevronDown />
+              </button>
+              {admin && (
+                <button
+                  onClick={() =>
+                    pick(
+                      'Người xử lý',
+                      ['Tất cả', ...names],
+                      ids.indexOf(owner) + 1,
+                      (i) => assign(ids[i - 1] ?? '*'),
+                    )
+                  }
+                >
+                  {names[ids.indexOf(owner)] || 'Người xử lý'}
+                  <LuChevronDown />
+                </button>
+              )}
+            </div>
+            <div id="tickets43">
+              {results.map((x) => (
+                <button
+                  key={x.id}
+                  className={'ticket43 ' + (t === x ? 'sel' : '')}
+                  onClick={() => {
+                    select(x.id);
+                    mode(false);
+                    if (innerWidth <= 900)
+                      detail.current?.scrollIntoView({ block: 'center' });
+                  }}
+                >
+                  <span className="split40">
+                    <span className="person43">
+                      {avatar(x)}
+                      {x.name}
+                    </span>
+                    <small>{date(x.messages.at(-1)!.created)}</small>
+                  </span>
+                  <strong>{x.title}</strong>
+                  <span className="split40">
+                    <small>
+                      #HT-{x.id} · {x.topic}
+                    </small>
+                    <span className={'tag43 s' + keys.indexOf(x.status)}>
+                      {labels[keys.indexOf(x.status)]}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="box40" id="detail43" ref={detail}>
+            {!t ? (
+              <>
+                <h2>
+                  {rows.length
+                    ? 'Không tìm thấy yêu cầu'
+                    : 'Chưa có yêu cầu hỗ trợ'}
+                </h2>
+                {!!rows.length && (
+                  <button className="mint40" onClick={reset}>
+                    Đặt lại bộ lọc
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="split40">
+                  <div className="actions40">
+                    <b style={{ color: '#008468' }}>#HT-{t.id}</b>
+                    <span className="tag43">{t.topic}</span>
+                  </div>
+                  {admin && (
+                    <button
+                      className={'tag43 ' + (t.urgent ? 'urgent43' : '')}
+                      onClick={() =>
+                        pick(
+                          'Mức ưu tiên',
+                          ['Bình thường', 'Ưu tiên cao'],
+                          Number(t.urgent),
+                          (i) => save('priority', { urgent: !!i }),
+                        )
+                      }
+                    >
+                      <LuFlag />
+                      {t.urgent ? 'Ưu tiên cao' : 'Bình thường'}
+                      <LuChevronDown />
+                    </button>
+                  )}
+                </div>
+                <h2>{t.title}</h2>
+                <div className="person43">
+                  {avatar(t)}
+                  <div>
+                    <b>{t.name}</b>
+                    <span className="sub43">
+                      Học viên · Gửi lúc {date(t.messages[0].created)}
+                    </span>
+                  </div>
+                </div>
+                {admin && (
+                  <div className="tools43">
+                    <button
+                      onClick={() =>
+                        pick(
+                          'Phân công xử lý',
+                          names,
+                          ids.indexOf(t.owner_id ?? ''),
+                          (i) => save('assign', { owner: ids[i] || null }),
+                        )
+                      }
+                    >
+                      <LuUsers />
+                      {names[ids.indexOf(t.owner_id ?? '')] ??
+                        'Tài khoản không hoạt động'}
+                      <LuChevronDown />
+                    </button>
+                    <button
+                      onClick={() =>
+                        pick(
+                          'Trạng thái yêu cầu',
+                          labels.slice(1),
+                          idx - 1,
+                          (i) => save('status', { status: keys[i + 1] }),
+                        )
+                      }
+                    >
+                      <LuClock />
+                      {labels[idx]}
+                      <LuChevronDown />
+                    </button>
+                  </div>
+                )}
+                <div className="thread43">
+                  {t.messages.map((m) => (
+                    <div
+                      key={m.id}
+                      className={
+                        'bub43 ' +
+                        (m.internal
+                          ? 'note'
+                          : m.student !== admin
+                            ? 'mine'
+                            : '')
+                      }
+                    >
+                      <small>
+                        <b>{m.name}</b>　{date(m.created)}
+                        {m.internal ? ' · Chỉ Admin thấy' : ''}
+                      </small>
+                      {m.body}
+                    </div>
+                  ))}
+                </div>
+                {idx === 3 ? (
+                  <div className="split40">
+                    <b>Đã giải quyết</b>
+                    {admin && (
+                      <button
+                        className="mint40"
+                        onClick={() => save('status', { status: 'working' })}
+                      >
+                        Mở lại yêu cầu
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="compose43">
+                    {admin && (
+                      <div className="actions40">
+                        {['Phản hồi học viên', 'Ghi chú nội bộ'].map((v, i) => (
+                          <button
+                            key={v}
+                            className={
+                              'plain40 ' + (internal === !!i ? 'active' : '')
+                            }
+                            onClick={() => mode(!!i)}
+                          >
+                            {v}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <textarea
+                      rows={3}
+                      maxLength={4000}
+                      placeholder={
+                        internal
+                          ? 'Ghi chú chỉ dành cho Admin…'
+                          : 'Nhập nội dung phản hồi…'
+                      }
+                      value={body}
+                      onChange={(e) =>
+                        write({ ...drafts, [draft]: e.target.value })
+                      }
+                    />
+                    <div className="split40">
+                      {internal ? (
+                        <small>Học viên không thấy ghi chú này.</small>
+                      ) : admin ? (
+                        <button className="plain40" onClick={insert}>
+                          <LuFileText />
+                          Chèn mẫu
+                        </button>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        className="primary40"
+                        disabled={!body.trim()}
+                        onClick={() =>
+                          save(internal ? 'note' : 'reply', { body })
+                        }
+                      >
+                        <LuMail />
+                        {internal ? 'Lưu ghi chú' : 'Gửi phản hồi'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </div>
+      </div>
+      <dialog ref={pop} id="pop40">
+        <div className="split40">
+          <h2>{menu?.title}</h2>
+          <button
+            className="icon40"
+            aria-label="Đóng"
+            onClick={() => pop.current?.close()}
+          >
+            <LuX />
+          </button>
+        </div>
+        <div id="opts43">
+          {menu?.items.map((v, i) => (
+            <button
+              key={i}
+              className={menu.selected === i ? 'selected' : ''}
+              onClick={() => {
+                pop.current?.close();
+                menu.choose(i);
+              }}
+            >
+              {menu.selected === i && <LuCheck />}
+              {v}
+            </button>
+          ))}
+        </div>
+      </dialog>
+      <dialog ref={create}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save(
+              'create',
+              Object.fromEntries(new FormData(e.currentTarget)),
+            );
+          }}
+        >
+          <div className="split40">
+            <h2>Tạo yêu cầu hỗ trợ</h2>
+            <button
+              type="button"
+              className="icon40"
+              aria-label="Đóng"
+              onClick={() => create.current?.close()}
+            >
+              <LuX />
+            </button>
+          </div>
+          <label>
+            Chủ đề
+            <select name="topic">
+              {topics.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Tiêu đề
+            <input name="title" required maxLength={160} />
+          </label>
+          <label>
+            Nội dung
+            <textarea
+              name="body"
+              required
+              rows={6}
+              maxLength={4000}
+              placeholder="Mô tả vấn đề bạn gặp phải…"
+            />
+          </label>
+          <p className="hint40">
+            Không gửi mật khẩu, thông tin thẻ hoặc mã OTP.
+          </p>
+          <p role="alert">{error}</p>
+          <button className="primary40" disabled={busy}>
+            Gửi yêu cầu
+          </button>
+        </form>
+      </dialog>
+    </main>
+  );
+}

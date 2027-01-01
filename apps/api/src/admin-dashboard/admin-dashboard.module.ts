@@ -1,3 +1,8 @@
+import {
+  AdminSupportController,
+  StudentSupportController,
+} from './support.controller.js';
+import { SupportService } from './support.service.js';
 import { FaqController } from './faq.controller.js';
 import { FaqService } from './faq.service.js';
 import { ContentPagesController } from './content-pages.controller.js';
@@ -39,6 +44,8 @@ import { AdminSessionsService } from './admin-sessions.service.js';
 @Module({
   imports: [AuthModule, PrismaModule, MediaModule],
   controllers: [
+    AdminSupportController,
+    StudentSupportController,
     FaqController,
     ContentPagesController,
     HomepageController,
@@ -58,6 +65,7 @@ import { AdminSessionsService } from './admin-sessions.service.js';
     SettingsController,
   ],
   providers: [
+    SupportService,
     FaqService,
     ContentPagesService,
     AdminSessionsService,
