@@ -1,0 +1,56 @@
+#contact47 {
+  margin: 40px auto;
+  width: min(720px, 92%);
+  color: #103d36;
+}
+#contact47 h1 {
+  font-size: clamp(26px, 4vw, 34px);
+  margin-bottom: 10px;
+}
+#contact47 form {
+  margin-top: 24px;
+  background: white;
+  box-shadow: 0 12px 36px #153c3010;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 22px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#contact47 label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+#contact47 label:nth-child(n + 3),
+#contact47 form p {
+  grid-column: 1/-1;
+}
+#contact47 :is(input, textarea, select) {
+  background: #f1f7f5;
+  color: inherit;
+  border: 0;
+  border-radius: 13px;
+  padding: 14px;
+  font: inherit;
+  font-weight: 400;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+#contact47 form button {
+  background: #008468;
+  color: white;
+  padding: 14px;
+  border-radius: 14px;
+  grid-column: -2/-1;
+}
+#contact47 form p:empty {
+  display: none;
+}
+@media (max-width: 600px) {
+  #contact47 form {
+    grid-template-columns: 1fr;
+  }
+}

@@ -90,6 +90,7 @@ export function Footer({
         <section>
           <h3>Hỗ trợ học viên</h3>
           <a href="/support">Yêu cầu hỗ trợ</a>
+          <a href="/contact">Liên hệ và góp ý</a>
           <a href="/faq">Câu hỏi thường gặp</a>
           {group(help)}
         </section>
