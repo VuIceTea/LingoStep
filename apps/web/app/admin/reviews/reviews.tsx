@@ -1,4 +1,5 @@
 'use client';
+import { Pick } from '../pick';
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import {
   LuBookOpen,
@@ -9,7 +10,6 @@ import {
   LuCheck,
   LuTrash2,
   LuRotateCcw,
-  LuChevronDown,
   LuSend,
   LuX,
   LuFileText,
@@ -52,72 +52,6 @@ function Stars({ n }: { n: number }) {
       {'★'.repeat(n)}
       <span style={{ color: '#dae4e1' }}>{'★'.repeat(5 - n)}</span>
     </span>
-  );
-}
-function Pick({
-  items,
-  value,
-  choose,
-  course = false,
-}: {
-  items: string[];
-  value: number;
-  choose: (i: number) => void;
-  course?: boolean;
-}) {
-  const [open, toggle] = useState(false),
-    root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    function outside(e: Event) {
-      if (!root.current?.contains(e.target as Node)) toggle(false);
-    }
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('focusin', outside);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('focusin', outside);
-    };
-  }, [open]);
-  return (
-    <div
-      className={'pick46 ' + (course ? 'courses46' : '')}
-      ref={root}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          toggle(false);
-          root.current?.querySelector('button')?.focus();
-        }
-      }}
-    >
-      <button
-        className={course ? 'bt40' : 'mint40'}
-        aria-expanded={open}
-        onClick={() => toggle(!open)}
-      >
-        {course && <LuBookOpen />}
-        {!value && !course ? 'Số sao' : items[value]}
-        <LuChevronDown />
-      </button>
-      {open && (
-        <div>
-          {items.map((v, i) => (
-            <button
-              key={i}
-              className={i === value ? 'selected' : ''}
-              onClick={() => {
-                choose(i);
-                toggle(false);
-                root.current?.querySelector('button')?.focus();
-              }}
-            >
-              {v}
-              {i === value && <LuCheck />}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 export default function Reviews() {
@@ -236,6 +170,7 @@ export default function Reviews() {
             </p>
           </div>
           <Pick
+            title="Khóa học"
             course
             items={['Tất cả khóa học', ...courses.map((c) => c.title)]}
             value={index + 1}
@@ -293,6 +228,7 @@ export default function Reviews() {
                 </button>
               ))}
               <Pick
+                title="Số sao"
                 items={[
                   'Tất cả số sao',
                   '5 sao',
@@ -302,6 +238,7 @@ export default function Reviews() {
                   '1 sao',
                 ]}
                 value={star ? 6 - star : 0}
+                children={star ? undefined : 'Số sao'}
                 choose={(i) => rate(i ? 6 - i : 0)}
               />
               <button

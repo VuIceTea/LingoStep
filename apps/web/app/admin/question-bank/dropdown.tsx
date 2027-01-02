@@ -1,3 +1,4 @@
+import { positionMenu } from '../menu-position';
 import { useState, useId, useRef } from 'react';
 import { Icon } from '../icons';
 import { levels } from './client';
@@ -110,7 +111,7 @@ export function Dropdown({
       </button>
       {open && (
         <div
-          role="listbox"
+          ref={positionMenu} role="listbox"
           aria-label={label}
           id={id}
           className={up ? 'above51' : ''}

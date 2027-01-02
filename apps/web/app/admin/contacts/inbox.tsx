@@ -1,4 +1,5 @@
 'use client';
+import { positionMenu } from '../menu-position';
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import {
   LuMail,
@@ -81,7 +82,7 @@ function Menu({
         {label || items[index]}
         <LuChevronDown />
       </summary>
-      <div>
+      <div ref={positionMenu}>
         {items.map((v, i) => (
           <button
             type="button"
