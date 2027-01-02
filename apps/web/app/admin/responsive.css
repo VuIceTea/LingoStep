@@ -1,0 +1,674 @@
+/* Admin shell and shared control sizes. Keep semantic states (danger, status, charts) local. */
+#admin14 {
+  --green: #008367;
+  --admin-hover: #00694f;
+  --admin-soft: #edf6f3;
+  --admin-selected: #daf5eb;
+  --admin-ink: #103d36;
+  --admin-muted: #58736e;
+  --admin-radius: 13px;
+  --admin-card: 21px;
+  --admin-gap: 20px;
+  --admin-pad: 22px;
+  --admin-inline: clamp(24px, 3vw, 56px);
+  --admin-height: 44px;
+  --admin-pop: 0 12px 36px #123d3621, 0 0 0 1px #103d360a;
+  --gray: var(--admin-muted);
+  --shadow: 0 5px 22px #153c300c;
+}
+#admin14 .head14,
+#admin14 main[id] {
+  padding-inline: var(--admin-inline);
+  min-width: 0;
+}
+#admin14 .head14 {
+  z-index: 20;
+}
+#admin14 aside {
+  z-index: 32;
+}
+#admin14.open #shade {
+  z-index: 31;
+}
+#admin14 .head14 .search {
+  min-width: 0;
+}
+#admin14 .head14 .user {
+  max-width: 260px;
+}
+#admin14 .head14 .user div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#admin14 aside .nav14 button[data-nav] {
+  min-height: 44px;
+  gap: 10px;
+  font-size: 13px;
+  padding: 10px 11px;
+  letter-spacing: -0.15px;
+  text-align: left;
+}
+#admin14 .nav14 button[data-nav] svg {
+  width: 18px;
+  flex: none;
+}
+#admin14 .nav14 button em {
+  flex: none;
+}
+#admin14 :is(button, a, summary, select):focus-visible {
+  outline: 2px solid #009474;
+  outline-offset: 2px;
+}
+#admin14 button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+#admin14 :is(main, #directory14, #reports) {
+  min-width: 0;
+  & h1 {
+    font-size: clamp(23px, 2.2vw, 30px);
+    letter-spacing: -0.8px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  &
+    :is(
+      .title,
+      .split40,
+      .row40,
+      .tools43,
+      .actions40,
+      .actions41,
+      .actions44,
+      .actions51,
+      .actions56,
+      .actions57,
+      .actions24,
+      .actions31,
+      .actions46,
+      .actions21,
+      .filterLeft,
+      .filters142,
+      .tools34,
+      .toolgroup,
+      .tabs24,
+      .pager,
+      .bar19,
+      .courseActions,
+      .bar41
+    ) {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    gap: 10px;
+  }
+  &
+    :is(
+      .title,
+      .split40,
+      .row40,
+      .filters142,
+      .actions40,
+      .filterLeft,
+      .tools43,
+      .tabs24,
+      .toolgroup,
+      .r23,
+      .actions24,
+      .pager
+    )
+    > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  & :is(.title, .split40, .row40) h1 + p {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--admin-muted);
+  }
+  &
+    :is(
+      .stats,
+      .rack,
+      .stats42,
+      .graphs,
+      .desk43,
+      .layout46,
+      .grid42,
+      .grid20,
+      .grid48,
+      .grid55,
+      .grid57,
+      .grid54,
+      .ops:has(> section)
+    ) {
+    gap: var(--admin-gap);
+  }
+  & :is(.stats, .rack, .stats42) {
+    margin-block: var(--admin-gap);
+  }
+  & :is(.stats, .rack, .stats42) > * {
+    min-width: 0;
+    border-radius: var(--admin-card);
+    overflow-wrap: anywhere;
+  }
+  & :is(.box, .box40) {
+    border-radius: var(--admin-card);
+    min-width: 0;
+  }
+  & :is(.box:not(.directory, .metric), .box40):not(button) {
+    padding: var(--admin-pad);
+  }
+  &
+    :is(button, a):is(
+      .btn,
+      .bt40,
+      .mint40,
+      .primary40,
+      .green41,
+      .mint41,
+      .b24,
+      .b48,
+      .soft48,
+      .save36,
+      .filter24,
+      .trigger51
+    ),
+  & .buttons48 button,
+  & .drop47 summary,
+  & .menu14 > button,
+  & select {
+    min-height: var(--admin-height);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    line-height: 1.4;
+    border-radius: var(--admin-radius);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 8px;
+    padding: 10px 16px;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  &
+    :is(button, a):is(
+      .btn.white,
+      .bt40,
+      .btn:not(.solid, .negative, .danger, .red, .red56, .remove45)
+    ):not(:disabled) {
+    color: var(--admin-ink);
+    background: white;
+    box-shadow: var(--shadow);
+  }
+  &
+    :is(
+      .mint40,
+      .mint41,
+      .filter24,
+      .trigger51,
+      .menu14 > button:not(.white, .solid),
+      .drop47 summary,
+      button.b24:not(.ok24),
+      button.b48:not(.end48)
+    ) {
+    background: var(--admin-soft);
+    color: #205d51;
+    box-shadow: none;
+  }
+  & :is(.menu14, .picks, .pick46, .drop51, .drop47, .select27) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  & :is(.menu14, .picks, .pick46, .drop51, .select27) > button,
+  & .drop47 summary {
+    text-align: left;
+    justify-content: space-between;
+  }
+  &
+    :is(
+      .btn.white,
+      .bt40,
+      .mint40,
+      .mint41,
+      .filter24,
+      .trigger51,
+      .drop47 summary,
+      .menu14 > button,
+      .pick46 > button,
+      .picks > button
+    ):is(:hover, [aria-expanded='true']):not(:disabled) {
+    color: var(--admin-hover);
+    background: var(--admin-selected);
+  }
+  &
+    :is(
+      .btn.solid:not(.red56, .red, .remove45),
+      .primary40,
+      .green41,
+      .b24.ok24,
+      .buttons48 button[type='submit'],
+      .save36
+    ) {
+    background: var(--green);
+    color: white;
+    box-shadow: 0 4px 12px #00795d16;
+  }
+  &
+    :is(
+      .btn.solid:not(.red56, .red, .remove45),
+      .primary40,
+      .green41,
+      .b24.ok24,
+      .buttons48 button[type='submit'],
+      .save36
+    ):hover:not(:disabled) {
+    background: var(--admin-hover);
+    color: white;
+  }
+  & button:is(.icon40, .round51, .eye24, .round.quiet) {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    flex: none;
+    border-radius: 50%;
+  }
+  & :is(.tabs24, .tabs, .seg20, .seg, .tabs48) > button {
+    font-weight: 600;
+    font-size: 13px;
+    min-height: 38px;
+    line-height: 1.35;
+  }
+  &
+    :is(.tabs24, .tabs, .seg20, .seg, .tabs48)
+    > button:is(.active, .sel24, .on, [aria-pressed='true']):not(.sandbox) {
+    background: var(--green);
+    color: white;
+  }
+  &
+    :is(
+      input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='file']
+      ),
+      textarea,
+      select
+    ) {
+    min-width: 0;
+    max-width: 100%;
+    font-family: inherit;
+  }
+  &
+    :is(
+      input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='file']
+      ),
+      textarea
+    ):focus-visible {
+    outline: 2px solid #8ed7c4;
+    outline-offset: 0;
+  }
+  & .search input:focus-visible {
+    outline: none;
+  }
+  & select {
+    background-color: var(--admin-soft);
+    color: var(--admin-ink);
+    text-align: left;
+    border: 0;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  & dialog {
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px);
+    border-radius: var(--admin-card);
+    overscroll-behavior: contain;
+  }
+  & dialog::backdrop {
+    background: #103d365c;
+    backdrop-filter: blur(4px);
+  }
+  &
+    :is(
+      .scroll23,
+      .scroll54,
+      .scroll55,
+      .scroll56,
+      .scroll57,
+      .wrap34,
+      .directory,
+      .table
+    ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  &
+    :is(
+      .scroll23,
+      .scroll54,
+      .scroll55,
+      .scroll56,
+      .scroll57,
+      .wrap34,
+      .table,
+      div:has(> table)
+    ) {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #a2c5bb transparent;
+  }
+}
+#admin14
+  #reports
+  :is(.rack section, .graphs section, section:has(> .scroll23)) {
+  padding: var(--admin-pad);
+  border-radius: var(--admin-card);
+}
+#admin14 :is(main, #reports) :is(.admin-options, .options27[popover]) {
+  background: white;
+  border: none;
+  border-radius: 16px;
+  box-shadow: var(--admin-pop);
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  max-width: calc(100vw - 16px);
+  color: var(--admin-ink);
+  & button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+    min-height: 40px;
+    height: auto;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 12px;
+    text-align: left;
+    background: white;
+    color: var(--admin-ink);
+    box-shadow: none;
+    margin: 0;
+  }
+  & button + button {
+    margin-top: 2px;
+  }
+  & button:is(:hover, :focus-visible) {
+    background: #f2f7f5;
+    color: var(--admin-hover);
+    outline-offset: -2px;
+  }
+  &
+    button:is(
+      .on,
+      .picked,
+      .selected,
+      [aria-selected='true'],
+      [aria-pressed='true']
+    ) {
+    background: var(--admin-selected);
+    color: var(--admin-hover);
+    font-weight: 600;
+  }
+}
+#admin14 main[id] .admin-options {
+  position: fixed !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  z-index: 45;
+  transform: none;
+  transition: none;
+}
+@supports (appearance: base-select) {
+  #admin14 main[id] select,
+  #admin14 main[id] select::picker(select) {
+    appearance: base-select;
+  }
+  #admin14 main[id] select::picker(select) {
+    color: var(--admin-ink);
+    background: white;
+    border: none;
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: var(--admin-pop);
+    margin-block: 6px;
+    max-height: min(300px, 50dvh);
+    max-width: calc(100vw - 24px);
+    overflow: auto;
+  }
+  #admin14 main[id] select option {
+    min-height: 40px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #admin14 main[id] select option:hover {
+    background: var(--admin-soft);
+  }
+  #admin14 main[id] select option:checked {
+    background: var(--admin-selected);
+    color: var(--admin-hover);
+    font-weight: 600;
+  }
+}
+@media (max-width: 1280px) {
+  #admin14 {
+    --admin-pad: 18px;
+    --admin-gap: 16px;
+    --admin-inline: 22px;
+  }
+}
+@media (max-width: 1100px) {
+  #admin14.open aside {
+    width: min(280px, 88vw);
+    overscroll-behavior: contain;
+  }
+  body:has(#admin14.open) {
+    overflow: hidden;
+  }
+  #admin14 .head14 {
+    height: 68px;
+    gap: 12px;
+  }
+}
+@media (max-width: 960px), (min-width: 1101px) and (max-width: 1199px) {
+  #admin14 main[id] :is(.stats, .stats42, .rack) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #admin14
+    main[id]
+    :is(
+      .graphs,
+      .desk43,
+      .layout46,
+      .grid20,
+      .grid48,
+      .grid42,
+      .grid55,
+      .grid57,
+      .grid54,
+      .ops:has(> section)
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  #admin14 {
+    --admin-inline: 16px;
+    --admin-gap: 14px;
+    --admin-pad: 16px;
+    --admin-card: 18px;
+  }
+  #admin14 main[id] {
+    padding-block: 20px 32px;
+  }
+  #admin14 main[id] .title {
+    align-items: stretch;
+    gap: 16px;
+  }
+  #admin14
+    main[id]
+    :is(
+      .title,
+      .filters142,
+      .pager,
+      .tabs,
+      .r23,
+      .actions40,
+      .tools43,
+      .toolrow,
+      .flex19,
+      .pair24,
+      .buttons48
+    ) {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  #admin14 main[id] :is(.filters142, .pager, .directory > .tabs) {
+    padding-inline: var(--admin-pad);
+  }
+  #admin14 main[id] :is(.stats, .rack, .stats42) > * {
+    padding: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #admin14 main[id] :is(.stats, .rack, .stats42) :is(b, strong) {
+    overflow-wrap: anywhere;
+  }
+  #admin14 main[id] dialog {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  #admin14
+    main[id]
+    :is(
+      .pair41,
+      .pair24,
+      .pair34,
+      .fields19,
+      .fields40,
+      .fields48,
+      .form27,
+      .limits33 > div,
+      .form > .pair
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #admin14 .head14 {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  #admin14 .head14 .mobile,
+  #admin14 .head14 .round,
+  #admin14 .head14 .user {
+    min-width: 40px;
+    min-height: 40px;
+    flex: none;
+  }
+  #admin14 .head14 .search {
+    margin: 0;
+    max-width: none;
+    padding: 10px;
+    gap: 6px;
+  }
+  #admin14 .head14 .search input {
+    font-size: 14px;
+  }
+  #admin14 .account14 {
+    position: static;
+  }
+  #admin14 .account14 #account-links,
+  #admin14 #bell-list14 {
+    right: 12px;
+    max-width: calc(100vw - 24px);
+    top: calc(100% + 6px);
+  }
+}
+@media (max-width: 540px) {
+  #admin14 {
+    --admin-inline: 12px;
+    --admin-pad: 14px;
+    --admin-gap: 12px;
+    --admin-radius: 12px;
+  }
+  #admin14 main[id] :is(.stats, .stats42, .rack) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #admin14 main[id] :is(.title, .split40) > .actions40,
+  #admin14 main[id] .title > .r23 {
+    width: 100%;
+  }
+  #admin14 main[id] :is(.title, .split40) > .actions40 > :is(button, .picks),
+  #admin14 main[id] .title > .r23 > :is(button, .picks) {
+    flex: 1 1 auto;
+  }
+  #admin14 main[id] .title .picks > button {
+    width: 100%;
+  }
+  #admin14 main[id] .filters142 .search {
+    width: 100%;
+    max-width: none;
+  }
+  #admin14
+    main[id]
+    :is(.filterLeft, .filters142, .actions40, .tabs24, .toolgroup) {
+    gap: 8px;
+  }
+  #admin14 main[id] :is(.title, .actions40, .filters142) .btn {
+    padding-inline: 12px;
+  }
+  #admin14 main[id] dialog:not(.voucherDialog):not(:has(.fields48)) {
+    padding: 16px;
+  }
+}
+@media (pointer: coarse) {
+  #admin14
+    main[id]
+    :is(
+      .admin-options button,
+      .options27 button,
+      .icon40,
+      .eye24,
+      .round51,
+      .tabs24 > button
+    ) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #admin14
+    main[id]
+    :is(input, select, textarea):not([type='checkbox'], [type='radio']) {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 980px) {
+  #admin14 #reports.monitor32 .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #admin14 #reports.monitor32 .pair > * {
+    min-width: 0;
+  }
+}

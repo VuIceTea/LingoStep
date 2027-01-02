@@ -1,4 +1,5 @@
 'use client';
+import { positionMenu } from '../menu-position';
 import { useState, useEffect, type CSSProperties } from 'react';
 import { Icon, type SymbolName } from '../icons';
 import {
@@ -219,7 +220,7 @@ export default function Courses() {
                   <Icon n="down" />
                 </button>
                 {menu === i && (
-                  <div className="pop">
+                  <div ref={positionMenu} className="pop">
                     {Object.entries({ '': 'Tất cả', ...o }).map(([k, t]) => (
                       <button
                         key={k}

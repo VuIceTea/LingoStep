@@ -1,4 +1,5 @@
 'use client';
+import { positionMenu } from '../../../menu-position';
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { Icon, type SymbolName } from '../../../icons';
 import { img, labels, norm } from '../../client';
@@ -367,7 +368,7 @@ export default function Lessons({ course }: { course: string }) {
                     <Icon n="down" />
                   </button>
                   {menu && (
-                    <div className="pop">
+                    <div ref={positionMenu} className="pop">
                       {filters.map((f, i) => (
                         <button
                           key={f}

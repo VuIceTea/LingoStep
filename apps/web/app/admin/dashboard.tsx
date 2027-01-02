@@ -7,6 +7,7 @@ import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { Icon, Logo, StatIcon, colors, tints, type SymbolName } from './icons';
 import { Chart, Ring, Select, Spark, fmt, type Day } from './charts';
 import './admin.css';
+import './responsive.css';
 type Course = {
   title: string;
   slug: string;
@@ -433,7 +434,7 @@ export default function Dashboard({
       <div id="shade" onClick={() => toggle(false)} />
       <aside>
         <Logo />
-        <div className="nav14" role="navigation">
+        <div className="nav14" id="admin-navigation" role="navigation">
           {[0, 22, 24, 25, 26, 27, 28, 29, 30, 31, 16, 17, 18, 19, 20, 21, 23, 1, 2, 14, 15, 3, 4, 5, 12, 6, 7, 8, 9, 10, 13, 11]
             .filter((i) => !d.sections || d.sections.includes(i))
             .map((i) => (
@@ -469,7 +470,7 @@ export default function Dashboard({
       <div className="head14">
         <button
           className="mobile"
-          aria-label="Menu"
+          aria-label="Menu" aria-expanded={open} aria-controls="admin-navigation"
           onClick={() => toggle(true)}
         >
           <Icon n="menu" />

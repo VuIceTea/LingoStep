@@ -1,4 +1,5 @@
 'use client';
+import { positionMenu } from '../menu-position';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Icon } from '../icons';
 import './analytics.css';
@@ -279,7 +280,7 @@ export default function Analytics() {
               <Icon n="down" />
             </button>
             {open && (
-              <div>
+              <div ref={positionMenu}>
                 {(Object.keys(periods) as Period[]).map((p) => (
                   <button
                     className={period === p ? 'on' : ''}

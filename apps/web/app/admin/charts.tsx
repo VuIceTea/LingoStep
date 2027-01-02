@@ -1,3 +1,4 @@
+import { positionMenu } from './menu-position';
 import { useEffect, useRef, useState } from 'react';
 import { colors, Icon } from './icons';
 export type Day = {
@@ -86,7 +87,7 @@ export function Select({
         <Icon n="down" />
       </button>
       {open && (
-        <div className="pop">
+        <div ref={positionMenu} className="pop">
           {items.map((s, i) => (
             <button
               key={s}

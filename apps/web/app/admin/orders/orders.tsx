@@ -1,4 +1,5 @@
 'use client';
+import { positionMenu } from '../menu-position';
 import {
   useEffect,
   useState,
@@ -134,7 +135,7 @@ export function Pick({
         <Icon n="down" />
       </button>
       {open && (
-        <div className="pop">
+        <div ref={positionMenu} className="pop">
           {Object.entries(items).map(([k, v]) => (
             <button
               type="button"

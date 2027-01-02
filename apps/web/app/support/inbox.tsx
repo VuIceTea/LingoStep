@@ -1,4 +1,5 @@
 'use client';
+import { Pick } from '../admin/pick';
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import {
   LuPaperclip,
@@ -425,7 +426,6 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
             refresh={() => reload((v) => v + 1)}
             insert={chooseTicket}
             query={query}
-            pick={pick}
           />
         ) : (
           <div className="split40">
@@ -503,33 +503,39 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                   <span className="count40">{results.length}</span>
                 </h2>
                 <div className="tools43">
-                  <button
-                    onClick={() =>
-                      pick(
-                        'Chủ đề',
-                        ['Tất cả chủ đề', ...topics],
-                        topics.indexOf(topic) + 1,
-                        (i) => category(topics[i - 1] || ''),
-                      )
-                    }
-                  >
-                    {topic || 'Chủ đề'}
-                    <LuChevronDown />
-                  </button>
-                  {admin && (
+                  {admin ? (
+                    <Pick
+                      title="Chủ đề"
+                      items={['Tất cả chủ đề', ...topics]}
+                      value={topics.indexOf(topic) + 1}
+                      choose={(i) => category(topics[i - 1] || '')}
+                    >
+                      {topic || 'Chủ đề'}
+                    </Pick>
+                  ) : (
                     <button
                       onClick={() =>
                         pick(
-                          'Người xử lý',
-                          ['Tất cả', ...names],
-                          ids.indexOf(owner) + 1,
-                          (i) => assign(ids[i - 1] ?? '*'),
+                          'Chủ đề',
+                          ['Tất cả chủ đề', ...topics],
+                          topics.indexOf(topic) + 1,
+                          (i) => category(topics[i - 1] || ''),
                         )
                       }
                     >
-                      {names[ids.indexOf(owner)] || 'Người xử lý'}
+                      {topic || 'Chủ đề'}
                       <LuChevronDown />
                     </button>
+                  )}
+                  {admin && (
+                    <Pick
+                      title="Người xử lý"
+                      items={['Tất cả', ...names]}
+                      value={ids.indexOf(owner) + 1}
+                      choose={(i) => assign(ids[i - 1] ?? '*')}
+                    >
+                      {names[ids.indexOf(owner)] || 'Người xử lý'}
+                    </Pick>
                   )}
                 </div>
                 <div id="tickets43">
@@ -586,21 +592,16 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                         <span className="tag43">{t.topic}</span>
                       </div>
                       {admin && (
-                        <button
+                        <Pick
                           className={'tag43 ' + (t.urgent ? 'urgent43' : '')}
-                          onClick={() =>
-                            pick(
-                              'Mức ưu tiên',
-                              ['Bình thường', 'Ưu tiên cao'],
-                              Number(t.urgent),
-                              (i) => save('priority', { urgent: !!i }),
-                            )
-                          }
+                          title="Mức ưu tiên"
+                          items={['Bình thường', 'Ưu tiên cao']}
+                          value={Number(t.urgent)}
+                          choose={(i) => save('priority', { urgent: !!i })}
                         >
                           <LuFlag />
                           {t.urgent ? 'Ưu tiên cao' : 'Bình thường'}
-                          <LuChevronDown />
-                        </button>
+                        </Pick>
                       )}
                     </div>
                     <h2>{t.title}</h2>
@@ -615,35 +616,29 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                     </div>
                     {admin && (
                       <div className="tools43">
-                        <button
-                          onClick={() =>
-                            pick(
-                              'Phân công xử lý',
-                              names,
-                              ids.indexOf(t.owner_id ?? ''),
-                              (i) => save('assign', { owner: ids[i] || null }),
-                            )
+                        <Pick
+                          title="Phân công xử lý"
+                          items={names}
+                          value={ids.indexOf(t.owner_id ?? '')}
+                          choose={(i) =>
+                            save('assign', { owner: ids[i] || null })
                           }
                         >
                           <LuUsers />
                           {names[ids.indexOf(t.owner_id ?? '')] ??
                             'Tài khoản không hoạt động'}
-                          <LuChevronDown />
-                        </button>
-                        <button
-                          onClick={() =>
-                            pick(
-                              'Trạng thái yêu cầu',
-                              labels.slice(1),
-                              idx - 1,
-                              (i) => save('status', { status: keys[i + 1] }),
-                            )
+                        </Pick>
+                        <Pick
+                          title="Trạng thái yêu cầu"
+                          items={labels.slice(1)}
+                          value={idx - 1}
+                          choose={(i) =>
+                            save('status', { status: keys[i + 1] })
                           }
                         >
                           <LuClock />
                           {labels[idx]}
-                          <LuChevronDown />
-                        </button>
+                        </Pick>
                       </div>
                     )}
                     <div className="thread43">

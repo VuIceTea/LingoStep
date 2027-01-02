@@ -1,3 +1,5 @@
+import { Pick } from '../admin/pick';
+import { positionMenu } from '../admin/menu-position';
 import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import {
   LuFileText,
@@ -49,7 +51,6 @@ export function Tools({
   refresh,
   insert,
   query,
-  pick,
 }: {
   tab: number;
   change: (i: number) => void;
@@ -58,12 +59,6 @@ export function Tools({
   refresh: () => void;
   insert: (x: Template) => void;
   query: string;
-  pick: (
-    title: string,
-    items: string[],
-    selected: number,
-    choose: (i: number) => void,
-  ) => void;
 }) {
   const [topic, filter] = useState(''),
     [days, period] = useState(7),
@@ -184,25 +179,19 @@ export function Tools({
             </button>
           ) : tab === 1 ? (
             <>
-              <button
+              <Pick
+                title="Khoảng thời gian"
                 className="bt40"
-                onClick={() =>
-                  pick(
-                    'Khoảng thời gian',
-                    ['7 ngày qua', '30 ngày qua'],
-                    days === 7 ? 0 : 1,
-                    (i) => {
-                      const next = i ? 30 : 7;
-                      if (next !== days) {
-                        set(undefined);
-                        period(next);
-                      }
-                    },
-                  )
-                }
-              >
-                {days} ngày qua <LuChevronDown />
-              </button>
+                items={['7 ngày qua', '30 ngày qua']}
+                value={days === 7 ? 0 : 1}
+                choose={(i) => {
+                  const next = i ? 30 : 7;
+                  if (next !== days) {
+                    set(undefined);
+                    period(next);
+                  }
+                }}
+              />
               <a
                 className="primary40 export45"
                 href={url + '?view=report/' + days + '/xlsx'}
@@ -349,7 +338,7 @@ export function Tools({
                   <LuChevronDown />
                 </button>
                 {open && (
-                  <div>
+                  <div ref={positionMenu}>
                     {topics.map((t) => (
                       <button
                         type="button"

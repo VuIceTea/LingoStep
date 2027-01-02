@@ -1,4 +1,5 @@
 'use client';
+import { positionMenu } from '../menu-position';
 import { useState, useEffect, type CSSProperties } from 'react';
 import { Icon } from '../icons';
 import { norm } from '../courses/client';
@@ -56,7 +57,7 @@ function Menu({
         <Icon n="down" />
       </button>
       {open && (
-        <div className="pop">
+        <div ref={positionMenu} className="pop">
           {options.map((s, i) => (
             <button
               key={s}
