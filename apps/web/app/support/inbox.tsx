@@ -2,19 +2,20 @@
 import { Pick } from '../admin/pick';
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import {
-  LuPaperclip,
-  LuStar,
-  LuHeadset,
-  LuMail,
-  LuClock,
-  LuCheck,
-  LuUsers,
-  LuChevronDown,
-  LuFlag,
-  LuFileText,
-  LuX,
-  LuRefreshCw,
-} from 'react-icons/lu';
+  PiPaperclipLight,
+  PiStarLight,
+  PiStarFill,
+  PiHeadsetLight,
+  PiEnvelopeSimpleLight,
+  PiClockLight,
+  PiCheckLight,
+  PiUsersLight,
+  PiCaretDownLight,
+  PiFlagLight,
+  PiFileTextLight,
+  PiXLight,
+  PiArrowsClockwiseLight,
+} from 'react-icons/pi';
 import './support.css';
 type Ticket = {
   id: number;
@@ -82,7 +83,7 @@ function Attachment({ file, pick }: { file?: File; pick: (f?: File) => void }) {
   return (
     <div className="attach44">
       <label>
-        <LuPaperclip /> {file?.name || 'Đính kèm ảnh hoặc tài liệu'}
+        <PiPaperclipLight /> {file?.name || 'Đính kèm ảnh hoặc tài liệu'}
         <input
           type="file"
           accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.xlsx,.pptx,.txt"
@@ -97,7 +98,7 @@ function Attachment({ file, pick }: { file?: File; pick: (f?: File) => void }) {
       </label>
       {file ? (
         <button type="button" aria-label="Bỏ tệp" onClick={() => pick()}>
-          <LuX />
+          <PiXLight />
         </button>
       ) : (
         <small>Tối đa 10 MB</small>
@@ -133,7 +134,11 @@ function Rating({
             aria-pressed={n === (t.rating || stars)}
             onClick={() => choose(n)}
           >
-            <LuStar fill={n <= (t.rating || stars) ? '#ffb52b' : 'none'} />
+            {n <= (t.rating || stars) ? (
+              <PiStarFill color="#ffb52b" />
+            ) : (
+              <PiStarLight />
+            )}
           </button>
         ))}
       </div>
@@ -439,7 +444,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
             </div>
             <div className="actions40">
               <button className="icon40" title="Làm mới" onClick={() => save()}>
-                <LuRefreshCw />
+                <PiArrowsClockwiseLight />
               </button>
               {
                 <button
@@ -465,7 +470,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
           <>
             <div className="stats42">
               {labels.map((s, i) => {
-                const Icon = [LuHeadset, LuMail, LuClock, LuCheck][i];
+                const Icon = [PiHeadsetLight, PiEnvelopeSimpleLight, PiClockLight, PiCheckLight][i];
                 return (
                   <button
                     key={s}
@@ -524,7 +529,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                       }
                     >
                       {topic || 'Chủ đề'}
-                      <LuChevronDown />
+                      <PiCaretDownLight />
                     </button>
                   )}
                   {admin && (
@@ -599,7 +604,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                           value={Number(t.urgent)}
                           choose={(i) => save('priority', { urgent: !!i })}
                         >
-                          <LuFlag />
+                          <PiFlagLight />
                           {t.urgent ? 'Ưu tiên cao' : 'Bình thường'}
                         </Pick>
                       )}
@@ -624,7 +629,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                             save('assign', { owner: ids[i] || null })
                           }
                         >
-                          <LuUsers />
+                          <PiUsersLight />
                           {names[ids.indexOf(t.owner_id ?? '')] ??
                             'Tài khoản không hoạt động'}
                         </Pick>
@@ -636,7 +641,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                             save('status', { status: keys[i + 1] })
                           }
                         >
-                          <LuClock />
+                          <PiClockLight />
                           {labels[idx]}
                         </Pick>
                       </div>
@@ -747,7 +752,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                             <small>Học viên không thấy ghi chú này.</small>
                           ) : admin ? (
                             <button className="plain40" onClick={insert}>
-                              <LuFileText />
+                              <PiFileTextLight />
                               Chèn mẫu
                             </button>
                           ) : (
@@ -760,7 +765,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                               save(internal ? 'note' : 'reply', { body })
                             }
                           >
-                            <LuMail />
+                            <PiEnvelopeSimpleLight />
                             {internal ? 'Lưu ghi chú' : 'Gửi phản hồi'}
                           </button>
                         </div>
@@ -781,7 +786,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
             aria-label="Đóng"
             onClick={() => pop.current?.close()}
           >
-            <LuX />
+            <PiXLight />
           </button>
         </div>
         <div id="opts43">
@@ -794,7 +799,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
                 menu.choose(i);
               }}
             >
-              {menu.selected === i && <LuCheck />}
+              {menu.selected === i && <PiCheckLight />}
               {v}
             </button>
           ))}
@@ -818,7 +823,7 @@ export default function Inbox({ admin = false }: { admin?: boolean }) {
               aria-label="Đóng"
               onClick={() => create.current?.close()}
             >
-              <LuX />
+              <PiXLight />
             </button>
           </div>
           <label>

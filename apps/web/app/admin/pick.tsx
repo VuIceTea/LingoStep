@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, type ReactNode } from 'react';
-import { LuCheck, LuChevronDown, LuBookOpen } from 'react-icons/lu';
+import { PiCheckLight, PiCaretDownLight, PiBookOpenLight } from 'react-icons/pi';
 import { positionMenu } from './menu-position';
 export function Pick({
   items,
@@ -50,9 +50,9 @@ export function Pick({
         aria-expanded={open}
         onClick={() => toggle(!open)}
       >
-        {course && <LuBookOpen />}
+        {course && <PiBookOpenLight />}
         {children ?? items[value]}
-        <LuChevronDown />
+        <PiCaretDownLight />
       </button>
       {open && (
         <div ref={positionMenu}>
@@ -69,7 +69,7 @@ export function Pick({
               }}
             >
               {v}
-              {i === value && <LuCheck />}
+              {i === value && <PiCheckLight />}
             </button>
           ))}
         </div>

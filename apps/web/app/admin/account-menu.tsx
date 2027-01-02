@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LuSettings, LuLogOut } from 'react-icons/lu';
+import { PiGearSixLight, PiSignOutLight } from 'react-icons/pi';
 import { LogoutDialog } from '../logout-dialog';
 import { Icon } from './icons';
 import { useHeaderMenu } from './use-header-menu';
@@ -33,7 +33,7 @@ export function AccountMenu({
       {open && (
         <div id="account-links">
           <a href="/settings">
-            <LuSettings />
+            <PiGearSixLight />
             Cài đặt tài khoản
           </a>
           <button
@@ -42,7 +42,7 @@ export function AccountMenu({
               ask(true);
             }}
           >
-            <LuLogOut />
+            <PiSignOutLight />
             Đăng xuất
           </button>
         </div>

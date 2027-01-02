@@ -29,8 +29,8 @@ const names = {
   },
   colors = { api: '#008568', db: '#3077dd', media: '#009378', disk: '#8760de' },
   icons = {
-    api: 'trend23',
-    db: 'layers',
+    api: 'pulse',
+    db: 'database',
     media: 'media',
     disk: 'disk',
   } as const;

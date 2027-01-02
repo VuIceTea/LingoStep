@@ -36,15 +36,17 @@
     background: #e5f6ef;
     color: #00644d;
   }
+  .nav14 svg.i,
+  .stats42 i > svg,
+  .ico > svg.i {
+    scale: 1.12;
+  }
   svg.i {
     width: 20px;
     height: 20px;
     flex: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    fill: none;
+    stroke: none;
+    fill: currentColor;
   }
   aside {
     position: fixed;

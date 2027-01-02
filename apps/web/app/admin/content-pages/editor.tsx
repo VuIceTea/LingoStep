@@ -1,13 +1,13 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import {
-  LuBookOpen,
-  LuChevronRight,
-  LuPlus,
-  LuEye,
-  LuX,
-  LuUpload,
-} from 'react-icons/lu';
+  PiBookOpenLight,
+  PiCaretRightLight,
+  PiPlusLight,
+  PiEyeLight,
+  PiXLight,
+  PiUploadSimpleLight,
+} from 'react-icons/pi';
 const path = '/api/auth/admin-content-pages';
 const blank = { title: '', slug: '', description: '', body: '', footer: false };
 type Row = {
@@ -133,7 +133,7 @@ export default function Editor() {
           </p>
         </div>
         <button className="green41" onClick={() => choose()}>
-          <LuPlus /> Tạo trang
+          <PiPlusLight /> Tạo trang
         </button>
       </div>
       <div className="grid41">
@@ -148,12 +148,12 @@ export default function Editor() {
               aria-pressed={r.id === row?.id}
               onClick={() => choose(r)}
             >
-              <LuBookOpen />
+              <PiBookOpenLight />
               <span>
                 {r.draft.title}
                 <em>{status(r)}</em>
               </span>
-              <LuChevronRight />
+              <PiCaretRightLight />
             </button>
           ))}
           {!list.length && <p>Không có trang phù hợp.</p>}
@@ -229,7 +229,7 @@ export default function Editor() {
               <i /> Hiện ở chân trang
             </button>
             <button type="button" onClick={() => dialog.current?.showModal()}>
-              <LuEye /> Xem trước
+              <PiEyeLight /> Xem trước
             </button>
           </div>
           <div className="bar41">
@@ -258,7 +258,7 @@ export default function Editor() {
                 Lưu nháp
               </button>
               <button className="green41" value="publish">
-                <LuUpload />
+                <PiUploadSimpleLight />
                 Xuất bản
               </button>
             </div>
@@ -269,7 +269,7 @@ export default function Editor() {
         <div className="bar41">
           <b>LingoStep</b>
           <button aria-label="Đóng" onClick={() => dialog.current?.close()}>
-            <LuX />
+            <PiXLight />
           </button>
         </div>
         <h1>{d.title}</h1>

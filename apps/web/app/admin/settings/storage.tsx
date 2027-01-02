@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { FiHardDrive, FiCheckCircle, FiSave } from 'react-icons/fi';
+import { PiHardDriveLight, PiCheckCircleLight, PiFloppyDiskLight } from 'react-icons/pi';
 import './storage.css';
 type Disk = {
   drive: string;
@@ -101,7 +101,7 @@ export default function Storage({ editable = false }: { editable?: boolean }) {
             disabled={!choice || choice === data.selected || busy}
             onClick={save}
           >
-            <FiSave />
+            <PiFloppyDiskLight />
             {busy ? 'Đang lưu…' : 'Lưu ổ đĩa'}
           </button>
         ) : (
@@ -133,8 +133,8 @@ export default function Storage({ editable = false }: { editable?: boolean }) {
               }}
             >
               <span>
-                <FiHardDrive />Ổ {d.drive}
-                {selected && <FiCheckCircle />}
+                <PiHardDriveLight />Ổ {d.drive}
+                {selected && <PiCheckCircleLight />}
               </span>
               <span>
                 <b>{pct === null ? '—' : pct.toLocaleString('vi-VN') + '%'}</b>{' '}

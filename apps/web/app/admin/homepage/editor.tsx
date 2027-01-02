@@ -7,24 +7,24 @@ import {
   type DragEvent,
 } from 'react';
 import {
-  LuEye,
-  LuUpload,
-  LuPlus,
-  LuChevronLeft,
-  LuChevronRight,
-  LuTrash2,
-  LuPencil,
-  LuImage,
-  LuLayoutGrid,
-  LuBookOpen,
-  LuClipboardList,
-  LuLayers,
-  LuZap,
-  LuRotateCcw,
-  LuX,
-  LuArrowUp,
-  LuArrowDown,
-} from 'react-icons/lu';
+  PiEyeLight,
+  PiUploadSimpleLight,
+  PiPlusLight,
+  PiCaretLeftLight,
+  PiCaretRightLight,
+  PiTrashLight,
+  PiPencilSimpleLineLight,
+  PiImageLight,
+  PiSquaresFourLight,
+  PiBookOpenLight,
+  PiClipboardTextLight,
+  PiStackLight,
+  PiLightningLight,
+  PiArrowCounterClockwiseLight,
+  PiXLight,
+  PiArrowUpLight,
+  PiArrowDownLight,
+} from 'react-icons/pi';
 import {
   initial,
   meta,
@@ -36,12 +36,12 @@ import {
 } from '../../home/content';
 const path = '/api/auth/admin-homepage';
 const icons = [
-  LuImage,
-  LuLayoutGrid,
-  LuBookOpen,
-  LuClipboardList,
-  LuLayers,
-  LuZap,
+  PiImageLight,
+  PiSquaresFourLight,
+  PiBookOpenLight,
+  PiClipboardTextLight,
+  PiStackLight,
+  PiLightningLight,
 ];
 function Hero({ b, list }: { b: Slide; list: Slide[] }) {
   const [paper, ink] = palette(b.img);
@@ -282,7 +282,7 @@ export default function Editor() {
           disabled={!i}
           onClick={() => move(key, i, i - 1)}
         >
-          <LuArrowUp />
+          <PiArrowUpLight />
         </button>
         <button
           className="icon40"
@@ -290,7 +290,7 @@ export default function Editor() {
           disabled={i === doc[key].length - 1}
           onClick={() => move(key, i, i + 1)}
         >
-          <LuArrowDown />
+          <PiArrowDownLight />
         </button>
       </>
     );
@@ -305,7 +305,7 @@ export default function Editor() {
         </div>
         <div className="actions40">
           <button className="bt40" onClick={() => open()}>
-            <LuEye /> Xem trước
+            <PiEyeLight /> Xem trước
           </button>
           <button
             className="mint40"
@@ -319,7 +319,7 @@ export default function Editor() {
             disabled={busy}
             onClick={() => save('publish')}
           >
-            <LuUpload /> Xuất bản
+            <PiUploadSimpleLight /> Xuất bản
           </button>
         </div>
       </div>
@@ -346,7 +346,7 @@ export default function Editor() {
                 )
               }
             >
-              <LuPlus /> Thêm banner
+              <PiPlusLight /> Thêm banner
             </button>
           </div>
           <div className="strip40">
@@ -366,14 +366,14 @@ export default function Editor() {
                   select((idx + banners.length - 1) % banners.length)
                 }
               >
-                <LuChevronLeft />
+                <PiCaretLeftLight />
               </button>
               <button
                 className="icon40"
                 title="Sau"
                 onClick={() => select((idx + 1) % banners.length)}
               >
-                <LuChevronRight />
+                <PiCaretRightLight />
               </button>
             </div>
           </div>
@@ -429,10 +429,10 @@ export default function Editor() {
                   }
                 }}
               >
-                <LuTrash2 />
+                <PiTrashLight />
               </button>
               <button className="plain40" onClick={() => open(b, idx)}>
-                <LuPencil /> Chỉnh sửa
+                <PiPencilSimpleLineLight /> Chỉnh sửa
               </button>
             </div>
           </div>
@@ -478,7 +478,7 @@ export default function Editor() {
                     title={'Chỉnh sửa ' + name}
                     onClick={() => (k ? open(a, i) : open(b, idx))}
                   >
-                    <LuPencil />
+                    <PiPencilSimpleLineLight />
                   </button>
                   <Toggle
                     label={name}
@@ -497,7 +497,7 @@ export default function Editor() {
             );
           })}
           <div className="note40">
-            <LuEye />
+            <PiEyeLight />
             Thay đổi chỉ hiển thị trên trang chủ sau khi xuất bản.
           </div>
         </div>
@@ -521,7 +521,7 @@ export default function Editor() {
             }
           }}
         >
-          <LuRotateCcw /> Khôi phục bản đã xuất bản
+          <PiArrowCounterClockwiseLight /> Khôi phục bản đã xuất bản
         </button>
       </div>
       <dialog
@@ -548,7 +548,7 @@ export default function Editor() {
             disabled={busy}
             onClick={() => dialog.current?.close()}
           >
-            <LuX />
+            <PiXLight />
           </button>
         </div>
         {edit ? (
@@ -615,7 +615,7 @@ export default function Editor() {
                         alignItems: 'center',
                       }}
                     >
-                      <LuUpload />
+                      <PiUploadSimpleLight />
                       {busy ? 'Đang tải…' : 'Tải ảnh từ máy'}
                       <input
                         hidden
@@ -685,7 +685,7 @@ export default function Editor() {
                   className="plain40"
                   onClick={() => show((preview + 1) % enabled.length)}
                 >
-                  Banner tiếp theo <LuChevronRight />
+                  Banner tiếp theo <PiCaretRightLight />
                 </button>
               )}
             </div>

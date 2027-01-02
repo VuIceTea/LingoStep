@@ -8,26 +8,26 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  LuReceipt,
-  LuUsers,
-  LuBookOpen,
-  LuFileText,
-  LuDownload,
-  LuHeadset,
-  LuStar,
-  LuFlag,
-  LuMail,
-  LuUndo2,
-  LuChevronRight,
-  LuActivity,
-  LuHardDrive,
-  LuShield,
-  LuHistory,
-  LuTicket,
-  LuZap,
-  LuAward,
-  LuRefreshCw,
-} from 'react-icons/lu';
+  PiReceiptLight,
+  PiUsersLight,
+  PiBookOpenLight,
+  PiFileTextLight,
+  PiDownloadSimpleLight,
+  PiHeadsetLight,
+  PiStarLight,
+  PiFlagLight,
+  PiEnvelopeSimpleLight,
+  PiArrowUUpLeftLight,
+  PiCaretRightLight,
+  PiPulseLight,
+  PiHardDriveLight,
+  PiShieldLight,
+  PiClockCounterClockwiseLight,
+  PiTicketLight,
+  PiLightningLight,
+  PiCertificateLight,
+  PiArrowsClockwiseLight,
+} from 'react-icons/pi';
 import '../support/support.css';
 import './operations.css';
 const keys = [
@@ -109,7 +109,7 @@ function csv(rows: Day[], source: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 function row(
-  Icon: typeof LuUsers,
+  Icon: typeof PiUsersLight,
   title: string,
   sub: string,
   num: ReactNode,
@@ -131,7 +131,7 @@ function row(
         {sub && <small>{sub}</small>}
       </div>
       <b>{num}</b>
-      <LuChevronRight />
+      <PiCaretRightLight />
     </a>
   );
 }
@@ -279,7 +279,7 @@ export default function Operations() {
             disabled={!d}
             onClick={() => csv(current, moneySource)}
           >
-            <LuDownload />
+            <PiDownloadSimpleLight />
             Xuất CSV
           </button>
         </div>
@@ -287,7 +287,7 @@ export default function Operations() {
       {d && (
         <>
           <div className="stats42">
-            {[LuReceipt, LuUsers, LuBookOpen, LuFileText].map((Icon, i) => {
+            {[PiReceiptLight, PiUsersLight, PiBookOpenLight, PiFileTextLight].map((Icon, i) => {
               const v = sum(current, keys[i]),
                 b = sum(prev, keys[i]);
               return (
@@ -441,7 +441,7 @@ export default function Operations() {
                 d.ranking.map((x, i) => (
                   <div key={i}>
                     {row(
-                      LuBookOpen,
+                      PiBookOpenLight,
                       x.title,
                       fmt(x.enrolled) + ' lượt ghi danh',
                       <span className="cash">{money(x.revenue)}</span>,
@@ -461,7 +461,7 @@ export default function Operations() {
                   {d.tasks.reduce((x, y) => x + y)} mục
                 </span>
               </div>
-              {[LuHeadset, LuStar, LuFlag, LuMail, LuUndo2].map((Icon, i) =>
+              {[PiHeadsetLight, PiStarLight, PiFlagLight, PiEnvelopeSimpleLight, PiArrowUUpLeftLight].map((Icon, i) =>
                 row(
                   Icon,
                   [
@@ -483,7 +483,7 @@ export default function Operations() {
               <div className="line">
                 <h2>Hoạt động gần đây</h2>
                 <button className="mint40" onClick={() => reload(version + 1)}>
-                  <LuRefreshCw />
+                  <PiArrowsClockwiseLight />
                   Làm mới
                 </button>
               </div>
@@ -491,7 +491,7 @@ export default function Operations() {
                 d.recent.map((x, i) => (
                   <div key={i}>
                     {row(
-                      [LuUsers, LuReceipt, LuBookOpen, LuHistory][x.kind],
+                      [PiUsersLight, PiReceiptLight, PiBookOpenLight, PiClockCounterClockwiseLight][x.kind],
                       x.title,
                       [
                         'Đăng ký học viên',
@@ -517,7 +517,7 @@ export default function Operations() {
                 </a>
               </div>
               {row(
-                LuActivity,
+                PiPulseLight,
                 'API · PostgreSQL · Media',
                 s ? 'Lần đo ' + stamp(s.at) : 'Chưa có dữ liệu',
                 !s || d.at - s.at > 120000
@@ -531,7 +531,7 @@ export default function Operations() {
                 'monitor',
               )}
               {row(
-                LuHardDrive,
+                PiHardDriveLight,
                 'Dung lượng lưu trữ',
                 s?.disk != null
                   ? 'Còn trống ' + fmt(Math.round(s.free / 1073741824)) + ' GB'
@@ -546,7 +546,7 @@ export default function Operations() {
                 </div>
               )}
               {row(
-                LuShield,
+                PiShieldLight,
                 'Bảo mật',
                 'Trong 24 giờ qua',
                 d.security + ' cảnh báo',
@@ -554,7 +554,7 @@ export default function Operations() {
                 'security',
               )}
               {row(
-                LuHistory,
+                PiClockCounterClockwiseLight,
                 'Sao lưu',
                 d.backup ? stamp(d.backup.at) : '',
                 !d.backup
@@ -571,7 +571,7 @@ export default function Operations() {
             <div className="offers50">
               <section>
                 <h2>Hiệu quả ưu đãi</h2>
-                {[LuReceipt, LuTicket, LuZap, LuAward].map((Icon, i) =>
+                {[PiReceiptLight, PiTicketLight, PiLightningLight, PiCertificateLight].map((Icon, i) =>
                   row(
                     Icon,
                     names[i + 4],

@@ -1,16 +1,16 @@
 'use client';
 import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import {
-  LuMail,
-  LuFileText,
-  LuClock,
-  LuCheck,
-  LuHistory,
-  LuPlus,
-  LuPencil,
-  LuX,
-  LuSave,
-} from 'react-icons/lu';
+  PiEnvelopeSimpleLight,
+  PiFileTextLight,
+  PiClockLight,
+  PiCheckLight,
+  PiClockCounterClockwiseLight,
+  PiPlusLight,
+  PiPencilSimpleLineLight,
+  PiXLight,
+  PiFloppyDiskLight,
+} from 'react-icons/pi';
 import '../../support/support.css';
 import './emails.css';
 const blank = {
@@ -181,16 +181,16 @@ export default function Emails() {
         </div>
         <div className="actions40">
           <button className="bt40" onClick={() => switchTo(4)}>
-            <LuHistory /> Lịch sử gửi
+            <PiClockCounterClockwiseLight /> Lịch sử gửi
           </button>
           <button className="primary40" onClick={() => open(blank)}>
-            <LuPlus /> Tạo mẫu
+            <PiPlusLight /> Tạo mẫu
           </button>
         </div>
       </div>
       <div className="stats42">
         {states.slice(0, 4).map((s, i) => {
-          const Icon = [LuFileText, LuCheck, LuClock, LuMail][i];
+          const Icon = [PiFileTextLight, PiCheckLight, PiClockLight, PiEnvelopeSimpleLight][i];
           return (
             <button
               key={s}
@@ -246,7 +246,7 @@ export default function Emails() {
             >
               <span className="split40">
                 <b>{'to' in x ? x.to : x.name}</b>
-                <LuMail />
+                <PiEnvelopeSimpleLight />
               </span>
               <small>
                 {'to' in x
@@ -307,7 +307,7 @@ export default function Emails() {
               <div className="split40">
                 <h2>{r.name}</h2>
                 <button className="mint40" onClick={() => open(r)}>
-                  <LuPencil /> Chỉnh sửa
+                  <PiPencilSimpleLineLight /> Chỉnh sửa
                 </button>
               </div>
               <p>Xem trước · mai@example.com</p>
@@ -347,7 +347,7 @@ export default function Emails() {
               className="icon40"
               onClick={() => dialog.current?.close()}
             >
-              <LuX />
+              <PiXLight />
             </button>
           </div>
           <div className="fields48" key={draft.id ?? 0}>
@@ -428,7 +428,7 @@ export default function Emails() {
               Hủy
             </button>
             <button type="submit" disabled={busy}>
-              <LuSave />
+              <PiFloppyDiskLight />
               {busy ? 'Đang lưu…' : 'Lưu mẫu'}
             </button>
           </div>

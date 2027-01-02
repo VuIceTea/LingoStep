@@ -2,16 +2,16 @@
 import { positionMenu } from '../menu-position';
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import {
-  LuMail,
-  LuFileText,
-  LuClock,
-  LuCheck,
-  LuRotateCcw,
-  LuDownload,
-  LuStar,
-  LuSend,
-  LuChevronDown,
-} from 'react-icons/lu';
+  PiEnvelopeSimpleLight,
+  PiFileTextLight,
+  PiClockLight,
+  PiCheckLight,
+  PiArrowCounterClockwiseLight,
+  PiDownloadSimpleLight,
+  PiStarLight,
+  PiPaperPlaneTiltLight,
+  PiCaretDownLight,
+} from 'react-icons/pi';
 import { topics } from '../../contact/form';
 import '../../support/support.css';
 import './inbox.css';
@@ -80,7 +80,7 @@ function Menu({
     >
       <summary>
         {label || items[index]}
-        <LuChevronDown />
+        <PiCaretDownLight />
       </summary>
       <div ref={positionMenu}>
         {items.map((v, i) => (
@@ -94,7 +94,7 @@ function Menu({
             }}
           >
             {v}
-            {i === index && <LuCheck />}
+            {i === index && <PiCheckLight />}
           </button>
         ))}
       </div>
@@ -293,16 +293,16 @@ export default function Inbox() {
           </div>
           <div className="actions40">
             <button className="bt40" onClick={reset}>
-              <LuRotateCcw /> Đặt lại
+              <PiArrowCounterClockwiseLight /> Đặt lại
             </button>
             <button className="primary40" onClick={csv} disabled={!list.length}>
-              <LuDownload /> Xuất CSV
+              <PiDownloadSimpleLight /> Xuất CSV
             </button>
           </div>
         </div>
         <div className="stats42">
           {states.map((s, i) => {
-            const Icon = [LuMail, LuFileText, LuClock, LuCheck][i];
+            const Icon = [PiEnvelopeSimpleLight, PiFileTextLight, PiClockLight, PiCheckLight][i];
             return (
               <button
                 key={s}
@@ -345,7 +345,7 @@ export default function Inbox() {
                 aria-pressed={fav}
                 onClick={() => star(!fav)}
               >
-                <LuStar />
+                <PiStarLight />
               </button>
             </div>
             <div id="tickets43">
@@ -397,7 +397,7 @@ export default function Inbox() {
                     aria-pressed={r.starred}
                     onClick={() => change('star', { starred: !r.starred })}
                   >
-                    <LuStar />
+                    <PiStarLight />
                   </button>
                 </div>
                 <h2>{r.title}</h2>
@@ -482,7 +482,7 @@ export default function Inbox() {
                   }}
                 >
                   <label htmlFor="msg47">
-                    <LuMail /> Phản hồi {r.name}
+                    <PiEnvelopeSimpleLight /> Phản hồi {r.name}
                   </label>
                   <textarea
                     ref={text}
@@ -526,7 +526,7 @@ export default function Inbox() {
                         }
                         className="primary40"
                       >
-                        <LuSend />
+                        <PiPaperPlaneTiltLight />
                         {busy
                           ? 'Đang xử lý…'
                           : transport === 'file'

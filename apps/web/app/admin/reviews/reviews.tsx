@@ -2,18 +2,18 @@
 import { Pick } from '../pick';
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import {
-  LuBookOpen,
-  LuStar,
-  LuClock,
-  LuMail,
-  LuReply,
-  LuCheck,
-  LuTrash2,
-  LuRotateCcw,
-  LuSend,
-  LuX,
-  LuFileText,
-} from 'react-icons/lu';
+  PiBookOpenLight,
+  PiStarLight,
+  PiClockLight,
+  PiEnvelopeSimpleLight,
+  PiArrowBendUpLeftLight,
+  PiCheckLight,
+  PiTrashLight,
+  PiArrowCounterClockwiseLight,
+  PiPaperPlaneTiltLight,
+  PiXLight,
+  PiFileTextLight,
+} from 'react-icons/pi';
 import '../../support/support.css';
 import './reviews.css';
 
@@ -184,7 +184,7 @@ export default function Reviews() {
             'Chờ duyệt',
             'Chưa phản hồi',
           ].map((t, i) => {
-            const Icon = [LuFileText, LuStar, LuClock, LuMail][i],
+            const Icon = [PiFileTextLight, PiStarLight, PiClockLight, PiEnvelopeSimpleLight][i],
               k = [0, 2, 1, 4][i];
             return (
               <button
@@ -246,7 +246,7 @@ export default function Reviews() {
                 className="icon40"
                 onClick={() => reset()}
               >
-                <LuRotateCcw />
+                <PiArrowCounterClockwiseLight />
               </button>
             </div>
             <div className="split40">
@@ -289,7 +289,7 @@ export default function Reviews() {
                     <span className={'status s' + k}>{filters[k]}</span>
                   </div>
                   <div className="course">
-                    <LuBookOpen />
+                    <PiBookOpenLight />
                     {titles.get(x.courseId)}
                   </div>
                   <p>{x.body}</p>
@@ -310,7 +310,7 @@ export default function Reviews() {
                       }}
                     >
                       <label htmlFor="reply46">
-                        <LuReply />
+                        <PiArrowBendUpLeftLight />
                         Trả lời {x.name}
                       </label>
                       <textarea
@@ -339,7 +339,7 @@ export default function Reviews() {
                           Hủy
                         </button>
                         <button disabled={!draft.trim()} className="primary40">
-                          <LuSend />
+                          <PiPaperPlaneTiltLight />
                           {x.reply ? 'Lưu thay đổi' : 'Gửi phản hồi'}
                         </button>
                       </div>
@@ -347,7 +347,7 @@ export default function Reviews() {
                   ) : (
                     <div className="actions40">
                       <button className="mint40" onClick={() => edit(x)}>
-                        <LuReply />
+                        <PiArrowBendUpLeftLight />
                         {x.reply ? 'Sửa phản hồi' : 'Phản hồi'}
                       </button>
                       {k !== 2 && (
@@ -357,7 +357,7 @@ export default function Reviews() {
                             save(x, 'status', { status: 'visible' })
                           }
                         >
-                          <LuCheck />
+                          <PiCheckLight />
                           {k === 1 ? 'Duyệt' : 'Hiển thị lại'}
                         </button>
                       )}
@@ -375,7 +375,7 @@ export default function Reviews() {
                         style={{ color: '#b63546', marginLeft: 'auto' }}
                         onClick={() => ask({ row: x, remove: true })}
                       >
-                        <LuTrash2 />
+                        <PiTrashLight />
                       </button>
                     </div>
                   )}
@@ -447,7 +447,7 @@ export default function Reviews() {
                 aria-label="Đóng"
                 onClick={() => dialog.current?.close()}
               >
-                <LuX />
+                <PiXLight />
               </button>
             </div>
             <div className="confirm46">

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { LuLogOut, LuX } from 'react-icons/lu';
+import { PiSignOutLight, PiXLight } from 'react-icons/pi';
 import './logout-dialog.css';
 
 export function LogoutDialog({
@@ -62,10 +62,10 @@ export function LogoutDialog({
         aria-label="Đóng"
         onClick={() => dialog.current?.close()}
       >
-        <LuX />
+        <PiXLight />
       </button>
       <span className="logout-icon" aria-hidden="true">
-        <LuLogOut />
+        <PiSignOutLight />
       </span>
       <h2 id="logout-title">{title}</h2>
       <p id="logout-hint">{hint}</p>

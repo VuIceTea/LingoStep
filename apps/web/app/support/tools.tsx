@@ -2,20 +2,20 @@ import { Pick } from '../admin/pick';
 import { positionMenu } from '../admin/menu-position';
 import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import {
-  LuFileText,
-  LuChartNoAxesCombined,
-  LuHeadset,
-  LuPlus,
-  LuPencil,
-  LuTrash2,
-  LuDownload,
-  LuChevronDown,
-  LuX,
-  LuCheck,
-  LuClock,
-  LuHistory,
-  LuStar,
-} from 'react-icons/lu';
+  PiFileTextLight,
+  PiChartLineUpLight,
+  PiHeadsetLight,
+  PiPlusLight,
+  PiPencilSimpleLineLight,
+  PiTrashLight,
+  PiDownloadSimpleLight,
+  PiCaretDownLight,
+  PiXLight,
+  PiCheckLight,
+  PiClockLight,
+  PiClockCounterClockwiseLight,
+  PiStarLight,
+} from 'react-icons/pi';
 import './tools.css';
 export type Template = {
   id: number;
@@ -39,7 +39,7 @@ type Report = {
 };
 const url = '/api/auth/admin-support',
   titles = ['Mẫu phản hồi nhanh', 'Hiệu quả hỗ trợ', 'Hộp thư hỗ trợ'],
-  icons = [LuFileText, LuChartNoAxesCombined, LuHeadset],
+  icons = [PiFileTextLight, PiChartLineUpLight, PiHeadsetLight],
   colors = ['#774bd7', '#266cce', '#cd6b0c', '#008468'];
 const format = (n: number | null, s: string) =>
   n === null ? '—' : n.toLocaleString('vi-VN') + s;
@@ -175,7 +175,7 @@ export function Tools({
               className="primary40"
               onClick={() => start({ topic: topic || topics[0] })}
             >
-              <LuPlus /> Tạo mẫu
+              <PiPlusLight /> Tạo mẫu
             </button>
           ) : tab === 1 ? (
             <>
@@ -198,7 +198,7 @@ export function Tools({
                 download
                 title="Xuất toàn bộ báo cáo trong kỳ"
               >
-                <LuDownload /> Xuất Excel
+                <PiDownloadSimpleLight /> Xuất Excel
               </a>
             </>
           ) : null}
@@ -267,7 +267,7 @@ export function Tools({
                       title="Sửa mẫu"
                       onClick={() => start(x)}
                     >
-                      <LuPencil />
+                      <PiPencilSimpleLineLight />
                     </button>
                     <button
                       className="icon40"
@@ -275,7 +275,7 @@ export function Tools({
                       style={{ color: '#c32846' }}
                       onClick={() => start(x, true)}
                     >
-                      <LuTrash2 />
+                      <PiTrashLight />
                     </button>
                   </div>
                 </article>
@@ -304,7 +304,7 @@ export function Tools({
             aria-label="Đóng"
             onClick={() => dialog.current?.close()}
           >
-            <LuX />
+            <PiXLight />
           </button>
         </div>
         <form
@@ -335,7 +335,7 @@ export function Tools({
                   onClick={() => toggle(!open)}
                 >
                   {item.topic}
-                  <LuChevronDown />
+                  <PiCaretDownLight />
                 </button>
                 {open && (
                   <div ref={positionMenu}>
@@ -349,7 +349,7 @@ export function Tools({
                         }}
                       >
                         {t}
-                        {item.topic === t && <LuCheck />}
+                        {item.topic === t && <PiCheckLight />}
                       </button>
                     ))}
                   </div>
@@ -412,7 +412,7 @@ export function Tools({
                 'Xử lý trung bình',
                 'Điểm hài lòng',
               ].map((t, i) => {
-                const Icon = [LuCheck, LuClock, LuHistory, LuStar][i],
+                const Icon = [PiCheckLight, PiClockLight, PiClockCounterClockwiseLight, PiStarLight][i],
                   m = report.total;
                 return (
                   <button

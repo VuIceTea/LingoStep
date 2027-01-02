@@ -1,22 +1,22 @@
 'use client';
 import Storage from './storage';
-import { FiHardDrive } from 'react-icons/fi';
 import { useState, useEffect, useRef } from 'react';
 import {
-  FiMonitor,
-  FiPhone,
-  FiShare2,
-  FiSettings,
-  FiRotateCcw,
-  FiSave,
-  FiImage,
-  FiEye,
-  FiMail,
-  FiMapPin,
-  FiCalendar,
-  FiChevronRight,
-  FiX,
-} from 'react-icons/fi';
+  PiHardDriveLight,
+  PiMonitorLight,
+  PiPhoneLight,
+  PiShareNetworkLight,
+  PiGearSixLight,
+  PiArrowCounterClockwiseLight,
+  PiFloppyDiskLight,
+  PiImageLight,
+  PiEyeLight,
+  PiEnvelopeSimpleLight,
+  PiMapPinLight,
+  PiCalendarLight,
+  PiCaretRightLight,
+  PiXLight,
+} from 'react-icons/pi';
 import { FaFacebook, FaYoutube, FaInstagram, FaTiktok } from 'react-icons/fa6';
 import { defaults, type Site, Maintenance, Social } from '../../site';
 import './settings.css';
@@ -94,7 +94,7 @@ function Preview({ d }: { d: Site }) {
       </p>
       <p>{d.desc}</p>
       {[d.email, d.phone, d.address, d.hours].map((v, j) => {
-        const I = [FiMail, FiPhone, FiMapPin, FiCalendar][j];
+        const I = [PiEnvelopeSimpleLight, PiPhoneLight, PiMapPinLight, PiCalendarLight][j];
         return v ? (
           <div key={j} className="contact19">
             <I />
@@ -260,7 +260,7 @@ export default function Settings() {
               fail('');
             }}
           >
-            <FiRotateCcw />
+            <PiArrowCounterClockwiseLight />
             Hoàn tác
           </button>
           <button
@@ -268,7 +268,7 @@ export default function Settings() {
             disabled={!saved || busy}
             onClick={() => save()}
           >
-            <FiSave />
+            <PiFloppyDiskLight />
             Lưu thay đổi
           </button>
         </div>
@@ -280,7 +280,7 @@ export default function Settings() {
         <>
           <div className="bar19 box">
             {tabs.map((t, j) => {
-              const I = [FiMonitor, FiPhone, FiShare2, FiSettings, FiHardDrive][
+              const I = [PiMonitorLight, PiPhoneLight, PiShareNetworkLight, PiGearSixLight, PiHardDriveLight][
                 j
               ];
               return (
@@ -313,7 +313,7 @@ export default function Settings() {
                           disabled={busy}
                           onClick={() => file.current?.click()}
                         >
-                          <FiImage />
+                          <PiImageLight />
                           Tải logo lên
                         </button>
                         <button
@@ -402,19 +402,19 @@ export default function Settings() {
                   <div className="flex19 apart19">
                     <h2>Xem trước</h2>
                     <button className="link" onClick={() => modal(false)}>
-                      <FiEye /> Phóng to
+                      <PiEyeLight /> Phóng to
                     </button>
                   </div>
                   <p>{legend}</p>
                   {preview}
                 </section>
                 <div className={'state19 ' + (saved.on ? 'warn19' : '')}>
-                  <FiMonitor />
+                  <PiMonitorLight />
                   <b>
                     {saved.on ? 'Chế độ bảo trì' : 'Website đang hoạt động'}
                   </b>
                   <button className="link" onClick={() => tab(3)}>
-                    Cài đặt <FiChevronRight />
+                    Cài đặt <PiCaretRightLight />
                   </button>
                 </div>
                 <p className="hint19" role="status">
@@ -433,7 +433,7 @@ export default function Settings() {
             aria-label="Đóng"
             onClick={() => dialog.current?.close()}
           >
-            <FiX />
+            <PiXLight />
           </button>
         </div>
         {confirm ? (

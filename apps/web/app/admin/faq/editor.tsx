@@ -1,26 +1,26 @@
 'use client';
 import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import {
-  LuLayers,
-  LuCheck,
-  LuPencil,
-  LuPause,
-  LuLayoutGrid,
-  LuUsers,
-  LuBookOpen,
-  LuReceipt,
-  LuClipboardList,
-  LuAward,
-  LuFolder,
-  LuEye,
-  LuPlus,
-  LuX,
-  LuChevronDown,
-  LuChevronUp,
-  LuGripVertical,
-  LuArrowUp,
-  LuArrowDown,
-} from 'react-icons/lu';
+  PiStackLight,
+  PiCheckLight,
+  PiPencilSimpleLineLight,
+  PiPauseLight,
+  PiSquaresFourLight,
+  PiUsersLight,
+  PiBookOpenLight,
+  PiReceiptLight,
+  PiClipboardTextLight,
+  PiCertificateLight,
+  PiFolderLight,
+  PiEyeLight,
+  PiPlusLight,
+  PiXLight,
+  PiCaretDownLight,
+  PiCaretUpLight,
+  PiDotsSixVerticalLight,
+  PiArrowUpLight,
+  PiArrowDownLight,
+} from 'react-icons/pi';
 import { Questions, type Question } from '../../faq/questions';
 type Row = Question & { status: 'draft' | 'published' | 'hidden' };
 type Board = { revision: number; topics: string[]; rows: Row[] };
@@ -149,18 +149,18 @@ export default function Editor() {
           </div>
           <div className="actions40">
             <button className="bt40" onClick={() => open('preview')}>
-              <LuEye />
+              <PiEyeLight />
               Xem trước
             </button>
             <button className="primary40" onClick={() => open('edit')}>
-              <LuPlus />
+              <PiPlusLight />
               Thêm câu hỏi
             </button>
           </div>
         </div>
         <div className="stats42">
           {labels.map((label, i) => {
-            const Icon = [LuLayers, LuCheck, LuPencil, LuPause][i];
+            const Icon = [PiStackLight, PiCheckLight, PiPencilSimpleLineLight, PiPauseLight][i];
             return (
               <button
                 key={label}
@@ -189,20 +189,20 @@ export default function Editor() {
                 title="Thêm chủ đề"
                 onClick={() => open('topic')}
               >
-                <LuPlus />
+                <PiPlusLight />
               </button>
             </div>
             <div id="cats42">
               {['', ...topics].map((t, i) => {
                 const Icon =
                   [
-                    LuLayoutGrid,
-                    LuUsers,
-                    LuBookOpen,
-                    LuReceipt,
-                    LuClipboardList,
-                    LuAward,
-                  ][i] ?? LuFolder;
+                    PiSquaresFourLight,
+                    PiUsersLight,
+                    PiBookOpenLight,
+                    PiReceiptLight,
+                    PiClipboardTextLight,
+                    PiCertificateLight,
+                  ][i] ?? PiFolderLight;
                 return (
                   <button
                     key={t}
@@ -268,7 +268,7 @@ export default function Editor() {
                       }
                       onDragEnd={() => hover('')}
                     >
-                      <LuGripVertical />
+                      <PiDotsSixVerticalLight />
                     </span>
                     <button
                       className="question42"
@@ -292,14 +292,14 @@ export default function Editor() {
                       title="Chỉnh sửa"
                       onClick={() => open('edit', r)}
                     >
-                      <LuPencil />
+                      <PiPencilSimpleLineLight />
                     </button>
                     <button
                       className="icon40"
                       title="Xem câu trả lời"
                       onClick={toggle}
                     >
-                      {active ? <LuChevronUp /> : <LuChevronDown />}
+                      {active ? <PiCaretUpLight /> : <PiCaretDownLight />}
                     </button>
                     <span className="order42">
                       <button
@@ -308,7 +308,7 @@ export default function Editor() {
                         disabled={!i}
                         onClick={() => move(r.id, list[i - 1].id)}
                       >
-                        <LuArrowUp />
+                        <PiArrowUpLight />
                       </button>
                       <button
                         className="icon40"
@@ -316,7 +316,7 @@ export default function Editor() {
                         disabled={i === list.length - 1}
                         onClick={() => move(r.id, list[i + 1].id)}
                       >
-                        <LuArrowDown />
+                        <PiArrowDownLight />
                       </button>
                     </span>
                   </div>
@@ -351,7 +351,7 @@ export default function Editor() {
             aria-label="Đóng"
             onClick={() => dialog.current?.close()}
           >
-            <LuX />
+            <PiXLight />
           </button>
         </div>
         {mode === 'preview' ? (
