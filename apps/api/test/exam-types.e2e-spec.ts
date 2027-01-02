@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { type INestApplication, StandardSchemaValidationPipe, } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -16,9 +17,9 @@ describe('ExamTypes (e2e)', () => {
     };
 
     beforeAll(async () => {
-        const moduleFixture = await Test.createTestingModule({ imports: [AppModule] })
+        const moduleFixture = await httpFixture(Test.createTestingModule({ imports: [AppModule] }))
             .overrideProvider(PrismaService)
-            .useValue(Object.assign(mockPrisma, { permissionRevision: { findFirst: async () => null } }))
+            .useValue(Object.assign(mockPrisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
             .compile();
         app = moduleFixture.createNestApplication();
         app.setGlobalPrefix('api/v1');

@@ -103,7 +103,12 @@ export function permissionKeys(
   if (base === 'me/dashboard' && path === 'profile') return ['profile.read'];
   if (base === 'me/chat-settings' && path.endsWith('/report'))
     return ['report.submit'];
-  if(base==='admin/emails')return ['settings'];
+  if (base === 'admin/audit') return ['audit'];
+  if (base === 'admin/sessions') return ['permissions'];
+  if (['admin/emails', 'admin/backups', 'admin/storage'].includes(base))
+    return ['settings'];
+  if (base === 'admin/monitor' && path !== 'security')
+    return [path === 'preferences' || path === 'ack' || path === 'check' ? 'settings' : 'dashboard'];
   if (base === 'admin/reviews' || base === 'admin/contacts') return [read ? 'report.read' : 'report.resolve'];
   if (base === 'admin/support') return [read || ['live-ticket','read'].includes(path) ? 'report.read' : 'report.resolve'];
   if (base === 'admin/reports' || base === 'admin/chat-reports')
@@ -196,6 +201,8 @@ export class RolesGuard implements CanActivate {
     if (teacher && base === 'admin/attempts') throw new ForbiddenException();
     const matches = user.roles.filter((r) => required.includes(r as Role));
     if (!keys.length) {
+      if (base.startsWith('admin/') && !(base === 'admin/permissions' && path === 'workspace'))
+        throw new ForbiddenException();
       if (!matches.length) throw new ForbiddenException();
       return true;
     }
@@ -213,6 +220,8 @@ export class RolesGuard implements CanActivate {
       select: { grants: true },
     });
     const allowed = grants(row?.grants);
+    if (base === 'admin/dashboard')
+      Object.defineProperty(user, 'dashboardGrants', {value: allowed.admin ?? []});
     if (teacher && base.startsWith('teacher/')) keys.push('course.read');
     if (scope && !doc && !keys.every((k) => allowed.teacher?.includes(k)))
       throw new ForbiddenException();

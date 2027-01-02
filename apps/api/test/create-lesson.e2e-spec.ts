@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { randomUUID } from 'node:crypto';
 import { TokenService } from '@nestjs/authentication';
 import {
@@ -62,9 +63,9 @@ describe('Admin lesson writes', () => {
         refreshToken: { create: async () => ({}) },
       }),
     );
-    const mod = await Test.createTestingModule({ imports: [AppModule] })
+    const mod = await httpFixture(Test.createTestingModule({ imports: [AppModule] }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
+      .useValue(Object.assign(prisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api/v1');

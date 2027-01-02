@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { api, authenticated, json, origin } from '../session';
 export async function POST(req: NextRequest) {
   if (req.headers.get('origin') !== origin) return json({}, 403);
+  const view = req.nextUrl.searchParams.get('view');
   const days = req.nextUrl.searchParams.get('days') ?? '7';
   if (!['7', '30', '90'].includes(days)) return json({}, 400);
   try {
@@ -9,7 +10,9 @@ export async function POST(req: NextRequest) {
       req,
       async (token) => {
         const res = await api(
-          '/admin/dashboard?days=' + days,
+          view === 'navigation' || view === 'search'
+            ? '/admin/dashboard/navigation?search=' + (view === 'search' ? '1' : '0')
+            : '/admin/dashboard?days=' + days,
           undefined,
           token,
         );

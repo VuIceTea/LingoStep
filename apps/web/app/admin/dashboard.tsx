@@ -18,6 +18,7 @@ type Course = {
   lessons: number;
 };
 type Overview = {
+  adminSections?: number[];
   sections?: number[];
   assigned?: { id: string; title: string; count: number; rights: string[] }[];
   name: string;
@@ -154,13 +155,14 @@ export default function Dashboard({
     [error, fail] = useState(0),
     [open, toggle] = useState(false);
   const bell = useHeaderMenu();
-  const alerts=useAlerts(!!data&&!data.sections), supportBell=useSupportBell(!!data&&!data.sections),unread=(alerts.inbox?.unread??0)+(supportBell?.unread??0);
+  const view = children ? (active === 0 ? 'search' : 'navigation') : 'overview';
+  const alerts=useAlerts(!!data&&!data.sections), supportBell=useSupportBell(!!data&&!data.sections && (!data.adminSections || data.adminSections.includes(28))),unread=(alerts.inbox?.unread??0)+(supportBell?.unread??0);
   const [modal, show] = useState<{ title: string; body: ReactNode }>();
   const dialog = useRef<HTMLDialogElement>(null),
     input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/auth/admin-dashboard?days=' + ranges[range], {
+    fetch('/api/auth/admin-dashboard?days=' + ranges[range] + '&view=' + view, {
       method: 'POST',
       cache: 'no-store',
       signal: controller.signal,
@@ -171,13 +173,13 @@ export default function Dashboard({
           return;
         }
         const next = await r.json();
-        if (!controller.signal.aborted) set(next);
+        if (!controller.signal.aborted) set({daily: [],previous: [],distribution: [], ...next});
       })
       .catch(() => {
         if (!controller.signal.aborted) fail(503);
       });
     return () => controller.abort();
-  }, [range, retry]);
+  }, [range, retry, view]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') toggle(false);
@@ -222,6 +224,7 @@ export default function Dashboard({
       </div>
     );
   const d = data;
+  const visible = d.sections ?? d.adminSections;
   const values = [
     d.students,
     d.courses,
@@ -412,7 +415,7 @@ export default function Dashboard({
   function search() {
     const q = input.current!.value.trim().toLowerCase();
     const links = navs.flatMap((s, i) =>
-      s.toLowerCase().includes(q)
+      (!visible || visible.includes(i)) && s.toLowerCase().includes(q)
         ? [
             <button className="entry" key={i} onClick={() => go(i)}>
               {s}
@@ -436,7 +439,7 @@ export default function Dashboard({
         <Logo />
         <div className="nav14" id="admin-navigation" role="navigation">
           {[0, 22, 24, 25, 26, 27, 28, 29, 30, 31, 16, 17, 18, 19, 20, 21, 23, 1, 2, 14, 15, 3, 4, 5, 12, 6, 7, 8, 9, 10, 13, 11]
-            .filter((i) => !d.sections || d.sections.includes(i))
+            .filter((i) => !visible || visible.includes(i))
             .map((i) => (
               <div key={navs[i]}>
                 {[0, 2, 9].includes(i) && (
@@ -518,13 +521,13 @@ export default function Dashboard({
                 }}><Icon n="close" /></button>
               </div>
               {!d.sections && <>
-                <SupportBell data={supportBell} />
+                {(!visible || visible.includes(28)) && <SupportBell data={supportBell} />}
                 <AlertList {...alerts} />
               </>}
-              <button className="entry" onClick={() => {
+              {(!visible || visible.includes(10)) && <button className="entry" onClick={() => {
                 bell.toggle(false);
                 go(10);
-              }}>{d.pending} báo cáo chờ xử lý</button>
+              }}>{d.pending} báo cáo chờ xử lý</button>}
               <h3>Hoạt động gần đây</h3>
               {events(5)}
             </section>
@@ -562,11 +565,11 @@ export default function Dashboard({
             </section>
           ))}
         </main>
-      ) : d.sections && !d.sections.includes(children ? active : 0) ? (
+      ) : visible && !visible.includes(children ? active : 0) ? (
         <main>
-          <h1>Khu vực giảng dạy</h1>
+          <h1>{d.sections ? 'Khu vực giảng dạy' : 'Bạn chưa được cấp quyền truy cập'}</h1>
           <p>Chọn chức năng được cấp quyền.</p>
-          {d.sections.map((i) => (
+          {visible.map((i) => (
             <button className="btn white" key={i} onClick={() => go(i)}>
               {navs[i]}
             </button>

@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { randomUUID } from 'node:crypto';
 import {
   type INestApplication,
@@ -39,9 +40,9 @@ describe('Public test library', () => {
   const question = { groupBy: vi.fn() };
   const prisma = { $transaction: vi.fn() };
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [AppModule] })
+    const mod = await httpFixture(Test.createTestingModule({ imports: [AppModule] }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
+      .useValue(Object.assign(prisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api/v1');

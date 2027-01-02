@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { randomUUID } from 'node:crypto';
 import { PasswordHasher } from '@nestjs/authentication';
 import {
@@ -30,6 +31,8 @@ describe('AdminExamTypes (e2e)', () => {
   }));
 
   const tx = {
+    loginLock: securityFixture().loginLock,
+    $queryRaw: async () => [],
     session: { upsert: vi.fn() },
     refreshToken: { create: vi.fn() },
   };
@@ -50,11 +53,11 @@ describe('AdminExamTypes (e2e)', () => {
   };
 
   beforeAll(async () => {
-    const moduleFixture = await Test.createTestingModule({
+    const moduleFixture = await httpFixture(Test.createTestingModule({
       imports: [AppModule],
-    })
+    }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(mockPrisma, { permissionRevision: { findFirst: async () => null } }))
+      .useValue(Object.assign(mockPrisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -70,7 +73,7 @@ describe('AdminExamTypes (e2e)', () => {
     mockPrisma.user.findUnique.mockImplementation(async ({ where }) => {
       const user = accounts.find((account) => account.email === where.email);
       return user
-        ? { id: user.id, status: user.status, password_hash: passwordHash }
+        ? { id: user.id, status: user.status, roles: user.roles, password_hash: passwordHash }
         : null;
     });
 

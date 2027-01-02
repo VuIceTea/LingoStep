@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { randomUUID } from 'node:crypto';
 import { TokenService } from '@nestjs/authentication';
 import {
@@ -147,9 +148,9 @@ describe('Attempt lifecycle (e2e)', () => {
     $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
   };
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [AppModule] })
+    const mod = await httpFixture(Test.createTestingModule({ imports: [AppModule] }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
+      .useValue(Object.assign(prisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api/v1');
