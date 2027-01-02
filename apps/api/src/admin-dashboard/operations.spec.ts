@@ -28,3 +28,29 @@ it('shares refreshes only for identical periods and sources', async () => {
   await controller.snapshot({ ...q, days: '90' });
   expect(read).toHaveBeenCalledTimes(3);
 });
+
+it('isolates audit visibility, coalesces slow reads and retries failed refreshes', async () => {
+  const controller = new OperationsController(
+    {} as never,
+    {} as never,
+    {} as never,
+  );
+  const read = vi
+    .spyOn(
+      controller as unknown as {
+        read: (q: unknown, audit: boolean) => Promise<boolean>;
+      },
+      'read',
+    )
+    .mockRejectedValueOnce(new Error('unavailable'))
+    .mockImplementation(async (_, audit) => audit);
+  const q = { days: '7', source: 'real' } as const;
+  await expect(controller.snapshot(q)).rejects.toThrow('unavailable');
+  const pending = controller.snapshot(q);
+  expect(controller.snapshot(q)).toBe(pending);
+  expect(await pending).toBe(false);
+  expect(
+    await controller.snapshot(q, { dashboardGrants: ['audit'] } as never),
+  ).toBe(true);
+  expect(read).toHaveBeenCalledTimes(3);
+});

@@ -1,3 +1,4 @@
+import { httpFixture } from './fixtures.js';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -9,9 +10,9 @@ import { setupSwagger } from '../src/config/swagger.config.js';
 describe('Swagger (e2e)', () => {
   let app: INestApplication<App>;
   beforeAll(async () => {
-    const moduleFixture = await Test.createTestingModule({
+    const moduleFixture = await httpFixture(Test.createTestingModule({
       imports: [AppModule],
-    })
+    }))
       .overrideProvider(PrismaService)
       .useValue({})
       .compile();

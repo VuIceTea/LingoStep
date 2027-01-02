@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 ﻿import { randomUUID } from 'node:crypto';
 import { TokenService } from '@nestjs/authentication';
 import { type INestApplication, StandardSchemaValidationPipe, } from '@nestjs/common';
@@ -46,9 +47,9 @@ describe('Course lists (e2e)', () => {
   };
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [AppModule] })
+    const module = await httpFixture(Test.createTestingModule({ imports: [AppModule] }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
+      .useValue(Object.assign(prisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');

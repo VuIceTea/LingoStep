@@ -1,3 +1,5 @@
+import { CurrentUser } from '@nestjs/authentication';
+import type { CurrentAccount } from '../auth/jwt-auth.provider.js';
 import { Controller, Get, Sse, Header, Query } from '@nestjs/common';
 import { exhaustMap, timer, takeUntil } from 'rxjs';
 import { z } from 'zod';
@@ -33,24 +35,40 @@ export class OperationsController {
     private monitor: MonitorService,
     private backup: BackupService,
   ) {}
-  @Sse('live') live(@Query({ schema: query }) q: Filter) {
+  @Sse('live') live(
+    @Query({ schema: query }) q: Filter,
+    @CurrentUser() me?: CurrentAccount,
+  ) {
     return timer(0, 5000).pipe(
-      exhaustMap(async () => ({ data: await this.snapshot(q) })),
+      exhaustMap(async () => ({ data: await this.snapshot(q, me) })),
       takeUntil(timer(60000)),
     );
   }
   @Get('operations')
   @Header('Cache-Control', 'private, no-store')
-  snapshot(@Query({ schema: query }) q: Filter) {
-    const key = q.days + q.source;
+  snapshot(
+    @Query({ schema: query }) q: Filter,
+    @CurrentUser() me?: CurrentAccount,
+  ) {
+    const audit = me?.dashboardGrants?.includes('audit') ?? false;
+    const key = q.days + q.source + ':' + audit;
     const old = this.cache.get(key);
     if (old && old.until > Date.now()) return old.data;
-    const data = this.read(q);
-    this.cache.set(key, { data, until: Date.now() + 3500 });
+    const data = this.read(q, audit);
+    const entry = { data, until: Infinity };
+    this.cache.set(key, entry);
+    data.then(
+      () => {
+        entry.until = Date.now() + 3500;
+      },
+      () => {
+        this.cache.delete(key);
+      },
+    );
     return data;
   }
   private cache = new Map<string, { until: number; data: Promise<unknown> }>();
-  private async read(q: Filter) {
+  private async read(q: Filter, audit: boolean) {
     const days = Number(q.days),
       sandbox = q.source === 'sandbox';
     const { from, previous, until } = period(days);
@@ -104,7 +122,7 @@ SELECT c.title,coalesce(s.revenue,0) revenue,count(e.id)::int enrolled FROM cour
 (SELECT 0 kind,u.display_name title,r.created_at at FROM user_roles r JOIN users u ON u.id=r.user_id WHERE role='student' ORDER BY r.created_at DESC LIMIT 4)
 UNION ALL (SELECT 1,o.title,t.created_at FROM order_transactions t JOIN course_orders o ON o.id=t.order_id WHERE t.kind='paid' AND (o.method='vnpay_test')=${sandbox} ORDER BY t.created_at DESC LIMIT 4)
 UNION ALL (SELECT 2,title,created_at FROM courses WHERE status='published' ORDER BY created_at DESC LIMIT 4)
-UNION ALL (SELECT 3,actor||' · '||area,"createdAt" FROM admin_audit WHERE success ORDER BY "createdAt" DESC LIMIT 4)
+UNION ALL (SELECT 3,actor||' · '||area,"createdAt" FROM admin_audit WHERE ${audit} AND success ORDER BY "createdAt" DESC LIMIT 4)
 ) a WHERE a.at>=${from.toISOString()}::timestamptz ORDER BY a.at DESC LIMIT 4`,
         this.db.$queryRaw<
           Distribution[]

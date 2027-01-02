@@ -5,6 +5,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { z } from 'zod';
 
 export type CurrentAccount = {
+    dashboardGrants?: readonly string[];
     assignedDocument?:boolean;
     id: string,
     email: string,

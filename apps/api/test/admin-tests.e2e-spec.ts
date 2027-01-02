@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { randomUUID } from 'node:crypto';
 import { TokenService } from '@nestjs/authentication';
 import {
@@ -115,9 +116,9 @@ describe('/api/v1/admin/tests', () => {
         refreshToken: { create: async () => ({}) },
       }),
     );
-    const mod = await Test.createTestingModule({ imports: [AppModule] })
+    const mod = await httpFixture(Test.createTestingModule({ imports: [AppModule] }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => policy } }))
+      .useValue(Object.assign(prisma, securityFixture(), { permissionRevision: { findFirst: async () => policy } }))
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api/v1');
@@ -847,10 +848,10 @@ await read(assignedId).expect(403)
       'distinguishes missing tests from conflicting state on :id%s',
       async (suffix) => {
         prisma.test.update.mockRejectedValue(dbError('P2025'));
-        prisma.test.findUnique
-          .mockResolvedValueOnce(null)
-          .mockResolvedValueOnce({ id });
+        // Both audit snapshots and the business check see the same record per request.
+        prisma.test.findUnique.mockResolvedValue(null);
         await patch(suffix).expect(404);
+        prisma.test.findUnique.mockResolvedValue({ id });
         await patch(suffix).expect(409);
         expect(prisma.test.findUnique).toHaveBeenCalledWith({
           where: { id },

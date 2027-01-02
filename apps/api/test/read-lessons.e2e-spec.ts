@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { MediaStorageService } from '../src/media/media-storage.service.js';
 import { randomUUID } from 'node:crypto';
@@ -67,9 +68,9 @@ describe('Lesson reads (e2e)', () => {
     ),
   };
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [AppModule] })
+    const mod = await httpFixture(Test.createTestingModule({ imports: [AppModule] }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
+      .useValue(Object.assign(prisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
       .overrideProvider(MediaStorageService)
       .useValue({ signReadUrl,putObject,deleteObject })
       .compile();

@@ -1,3 +1,4 @@
+import { httpFixture } from './fixtures.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -9,9 +10,9 @@ describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
+    const moduleFixture: TestingModule = await httpFixture(Test.createTestingModule({
       imports: [AppModule],
-    })
+    }))
       .overrideProvider(PrismaService)
       .useValue({})
       .compile();

@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { Readable } from 'node:stream';
 import {
   Output,
@@ -74,6 +75,7 @@ describe('AdminMedia (e2e)', () => {
     delete: vi.fn(),
   };
   const tx = {
+    loginLock: securityFixture().loginLock,
     mediaAsset,
     $queryRaw: vi.fn(),
     session: { upsert: vi.fn() },
@@ -90,11 +92,11 @@ describe('AdminMedia (e2e)', () => {
   };
 
   beforeAll(async () => {
-    const moduleFixture = await Test.createTestingModule({
+    const moduleFixture = await httpFixture(Test.createTestingModule({
       imports: [AppModule],
-    })
+    }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(mockPrisma, { permissionRevision: { findFirst: async () => null } }))
+      .useValue(Object.assign(mockPrisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
       .overrideProvider(MediaStorageService)
       .useValue(storage)
       .compile();
@@ -112,7 +114,7 @@ describe('AdminMedia (e2e)', () => {
     mockPrisma.user.findUnique.mockImplementation(async ({ where }) => {
       const user = accounts.find((account) => account.email === where.email);
       return user
-        ? { id: user.id, status: user.status, password_hash: passwordHash }
+        ? { id: user.id, status: user.status, roles: user.roles, password_hash: passwordHash }
         : null;
     });
 

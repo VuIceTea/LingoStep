@@ -1,3 +1,4 @@
+import { httpFixture, securityFixture } from './fixtures.js';
 import { randomUUID } from 'node:crypto';
 import { TokenService } from '@nestjs/authentication';
 import {
@@ -53,9 +54,9 @@ describe('Course management (e2e)', () => {
   };
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [AppModule] })
+    const module = await httpFixture(Test.createTestingModule({ imports: [AppModule] }))
       .overrideProvider(PrismaService)
-      .useValue(Object.assign(prisma, { permissionRevision: { findFirst: async () => null } }))
+      .useValue(Object.assign(prisma, securityFixture(), { permissionRevision: { findFirst: async () => null } }))
       .compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');
@@ -284,9 +285,11 @@ describe('Course management (e2e)', () => {
         expect(course.update).not.toHaveBeenCalled();
       },
     );
-    it('rejects invalid status before querying', async () => {
+    it('rejects invalid status after only the audit snapshot', async () => {
       await adminWrite(statusUrl, { status: 'active' }).expect(400);
-      expect(course.findUnique).not.toHaveBeenCalled();
+      expect(course.findUnique).toHaveBeenCalledTimes(1);
+      expect(course.findUnique).toHaveBeenCalledWith({ where: { id } });
+      expect(course.update).not.toHaveBeenCalled();
     });
     it('returns 404 when the course does not exist', async () => {
       course.findUnique.mockResolvedValue(null);
