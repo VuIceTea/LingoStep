@@ -142,6 +142,38 @@ function Blank({ children }: { children: ReactNode }) {
     </div>
   );
 }
+function useDashboardData(url: string) {
+  const [retry, reload] = useState(0);
+  const [result, set] = useState<{ url: string; data?: Overview; error?: number }>();
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(url, {
+      method: 'POST',
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+      .then(async (r) => {
+        if (controller.signal.aborted) return;
+        if (!r.ok) {
+          set({ url, error: r.status });
+          return;
+        }
+        const next = await r.json();
+        if (!controller.signal.aborted) set({ url, data: { daily: [], previous: [], distribution: [], ...next } });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) set({ url, error: 503 });
+      });
+    return () => controller.abort();
+  }, [url, retry]);
+
+  function retryRequest() {
+    set(undefined);
+    reload((n) => n + 1);
+  }
+  return { ...(result?.url === url ? result : {}), retryRequest };
+}
+
 export default function Dashboard({
   children,
   active = 1,
@@ -150,36 +182,16 @@ export default function Dashboard({
   active?: number;
 }) {
   const [range, change] = useState(0),
-    [retry, reload] = useState(0),
-    [data, set] = useState<Overview>(),
-    [error, fail] = useState(0),
     [open, toggle] = useState(false);
   const bell = useHeaderMenu();
   const view = children ? (active === 0 ? 'search' : 'navigation') : 'overview';
+  const { data, error, retryRequest } = useDashboardData(
+    `/api/auth/admin-dashboard?days=${ranges[range]}&view=${view}`,
+  );
   const alerts=useAlerts(!!data&&!data.sections), supportBell=useSupportBell(!!data&&!data.sections && (!data.adminSections || data.adminSections.includes(28))),unread=(alerts.inbox?.unread??0)+(supportBell?.unread??0);
   const [modal, show] = useState<{ title: string; body: ReactNode }>();
   const dialog = useRef<HTMLDialogElement>(null),
     input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/auth/admin-dashboard?days=' + ranges[range] + '&view=' + view, {
-      method: 'POST',
-      cache: 'no-store',
-      signal: controller.signal,
-    })
-      .then(async (r) => {
-        if (!r.ok) {
-          fail(r.status);
-          return;
-        }
-        const next = await r.json();
-        if (!controller.signal.aborted) set({daily: [],previous: [],distribution: [], ...next});
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) fail(503);
-      });
-    return () => controller.abort();
-  }, [range, retry, view]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') toggle(false);
@@ -211,12 +223,7 @@ export default function Dashboard({
               <a href="/">Về trang chủ →</a>
             </>
           ) : (
-            <button
-              onClick={() => {
-                fail(0);
-                reload(retry + 1);
-              }}
-            >
+            <button onClick={retryRequest}>
               Không tải được dữ liệu. Thử lại
             </button>
           )}
@@ -588,12 +595,7 @@ export default function Dashboard({
                   white
                   items={ranges.map((v) => v + ' ngày qua')}
                   value={range}
-                  change={(i) => {
-                    if (i !== range) {
-                      set(undefined);
-                      change(i);
-                    }
-                  }}
+                  change={change}
                 />
                 <button className="btn solid" onClick={() => csv(d)}>
                   <Icon n="download" /> Xuất báo cáo
